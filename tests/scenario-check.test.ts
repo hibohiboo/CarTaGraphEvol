@@ -37,10 +37,9 @@ describe('シナリオの検査', () => {
     s.scenes.a = { text: [''], choices: [{ label: '進む', to: 'b', from: 'seed' }] };
     expect(rulesOf(s)).toContain('no-dead-end');
   });
-  it('出どころの無い選択肢', () => {
+  it('出どころが Issue 番号になっていない', () => {
     const s = structuredClone(ok);
-    const c = s.scenes.a?.choices[0] as unknown as { from: unknown };
-    c.from = undefined;
+    s.scenes.a?.choices.splice(0, 1, { label: '進む', to: 'b', from: 0 });
     expect(rulesOf(s)).toEqual(['choice-has-origin']);
   });
 });

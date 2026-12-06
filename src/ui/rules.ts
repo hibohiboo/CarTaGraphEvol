@@ -1,4 +1,4 @@
-import { rules as eslintRules } from '../../eslint-rules/index.ts';
+import { rules as lintRules } from '../../lint-rules/index.ts';
 import { REPO } from '../config.ts';
 import { scenarioRules } from '../scenario/check.ts';
 import { h } from './h.ts';
@@ -26,17 +26,17 @@ export function rulesView(): HTMLElement {
       { class: 'list' },
       ...scenarioRules.map((r) => h('li', {}, r.description, ' ', issueLink(r.origin))),
     ),
-    h('h2', {}, 'コード（ESLint）'),
+    h('h2', {}, 'コード（oxlint）'),
     h(
       'ul',
       { class: 'list' },
-      ...Object.entries(eslintRules).map(([id, r]) =>
+      ...Object.values(lintRules).map((r) =>
         h(
           'li',
           {},
-          r.meta?.docs?.description ?? id,
+          r.meta.docs.description,
           ' ',
-          h('a', { href: r.meta?.docs?.url ?? '#', target: '_blank', rel: 'noopener' }, 'きっかけ'),
+          h('a', { href: r.meta.docs.url, target: '_blank', rel: 'noopener' }, 'きっかけ'),
         ),
       ),
     ),

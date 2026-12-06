@@ -15,5 +15,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["src", "scripts", "eslint-rules", "tests", "*.ts"]
+  "include": ["src", "scripts", "lint-rules", "tests", "*.ts"]
 }

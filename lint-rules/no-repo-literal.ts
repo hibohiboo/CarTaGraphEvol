@@ -1,11 +1,11 @@
-import type { Rule } from 'eslint';
+import type { Ranged, Rule } from '@oxlint/plugins';
 
 /**
  * リポジトリ名を文字列で直に書かず、src/config.ts の REPO を使う。
  * きっかけ：#1 の途中でリポジトリ名を変えた（CarTaGraghEvol → CarTaGraphEvol）。
  * 名前が散らばっていると、変えるたびに直し漏れが出る。
  */
-const rule: Rule.RuleModule = {
+const rule = {
   meta: {
     type: 'problem',
     docs: {
@@ -19,20 +19,20 @@ const rule: Rule.RuleModule = {
   },
   create(context) {
     const pattern = /cartagra(ph|gh)evol/i;
-    const check = (node: Rule.Node, value: unknown) => {
+    const check = (node: Ranged, value: unknown) => {
       if (typeof value === 'string' && pattern.test(value)) {
         context.report({ node, messageId: 'literal' });
       }
     };
     return {
-      Literal: (node) => {
-        check(node, (node as { value: unknown }).value);
+      Literal(node) {
+        check(node, node.value);
       },
-      TemplateElement: (node) => {
-        check(node, (node as { value: { cooked: unknown } }).value.cooked);
+      TemplateElement(node) {
+        check(node, node.value.cooked);
       },
     };
   },
-};
+} satisfies Rule;
 
 export default rule;
