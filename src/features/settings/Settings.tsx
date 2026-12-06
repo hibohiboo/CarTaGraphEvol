@@ -51,6 +51,10 @@ export function Settings() {
         </button>
       </div>
       <p className="status">{status}</p>
+      <h2>見本帳</h2>
+      <p>
+        画面の部品を並べたページ：<a href="#/catalog">見本帳を開く</a>
+      </p>
     </section>
   );
 }

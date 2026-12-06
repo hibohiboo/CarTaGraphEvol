@@ -6,6 +6,7 @@ import { currentBeat, fillText, playCard, startPlay } from '../../domain/game/pl
 import type { Scenario } from '../../domain/scenario/types.ts';
 import { BlankCard } from './BlankCard.tsx';
 import { End } from './End.tsx';
+import { Outcome } from './Outcome.tsx';
 import './play.css';
 import { Prose } from './Prose.tsx';
 
@@ -30,15 +31,7 @@ export function Play({ book, character, scenario, onBack }: Props) {
   return (
     <section className="play">
       <p className="prog">{scenario.title}</p>
-      {play.last ? (
-        <div className="outcome">
-          <p className="played">「{play.last.card.name}」を出した</p>
-          <Prose lines={play.last.outcome.text} fill={fill} />
-          {typeof play.last.outcome.from === 'number' ? (
-            <p className="origin">#{play.last.outcome.from} の提案から</p>
-          ) : null}
-        </div>
-      ) : null}
+      {play.last ? <Outcome card={play.last.card} outcome={play.last.outcome} fill={fill} /> : null}
       <h1>{beat.title}</h1>
       <div className="text">
         <Prose lines={beat.text} fill={fill} />
