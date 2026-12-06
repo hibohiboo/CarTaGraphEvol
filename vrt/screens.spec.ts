@@ -34,9 +34,11 @@ test('キャラクター作り', async ({ page }) => {
   await shot(page, 'create-3-name.png');
 });
 
-test('冒険者証', async ({ page }) => {
+test('シナリオ選びと冒険者証', async ({ page }) => {
   await makeCharacter(page);
   await shot(page, 'home.png');
+  await page.getByRole('button', { name: '冒険者証を開く' }).click();
+  await shot(page, 'home-license.png');
 });
 
 test('冒険者試験を通しで遊ぶ', async ({ page }) => {

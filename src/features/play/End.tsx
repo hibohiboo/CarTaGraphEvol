@@ -1,6 +1,6 @@
 import type { Play } from '../../domain/game/play.ts';
 
-/** 結末：足跡を見せ、もう一度か冒険者証へ */
+/** 結末：足跡を見せ、もう一度かシナリオ選びへ */
 export function End({
   play,
   onAgain,
@@ -25,7 +25,7 @@ export function End({
           もう一度
         </button>
         <button type="button" className="secondary" onClick={onBack}>
-          冒険者証へ
+          シナリオ選びへ
         </button>
       </div>
     </div>

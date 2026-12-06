@@ -1,10 +1,13 @@
+import { useState } from 'react';
 import { ChoiceCard } from '../../components/ChoiceCard.tsx';
 import type { Character, CharacterBook } from '../../domain/card/types.ts';
 import type { ComingScenario, Scenario } from '../../domain/scenario/types.ts';
 import './home.css';
 import { License } from './License.tsx';
 
-/** 冒険者証（キャラカード）と、シナリオを選ぶところ */
+/**
+ * シナリオを選ぶところ。冒険者証（キャラカード）は、ふだん閉じておき、右上の印から開く（#22）
+ */
 export function Home({
   book,
   character: ch,
@@ -20,10 +23,34 @@ export function Home({
   onPlay: (s: Scenario) => void;
   onRemake: () => void;
 }) {
+  const [open, setOpen] = useState(false);
   return (
     <section className="home">
-      <License book={book} character={ch} />
-      <h2>シナリオを選ぶ</h2>
+      <div className="home-head">
+        <h1>シナリオを選ぶ</h1>
+        <button
+          type="button"
+          className="license-tab"
+          aria-expanded={open}
+          aria-label={open ? '冒険者証を閉じる' : '冒険者証を開く'}
+          onClick={() => {
+            setOpen(!open);
+          }}
+        >
+          <span className="license-icon" aria-hidden>
+            証
+          </span>
+          {ch.name}
+        </button>
+      </div>
+      {open ? (
+        <div className="license-panel">
+          <License book={book} character={ch} />
+          <button type="button" className="secondary" onClick={onRemake}>
+            冒険者を作り直す
+          </button>
+        </div>
+      ) : null}
       <div className="hand">
         {scenarios.map((s) => (
           <ChoiceCard
@@ -40,9 +67,6 @@ export function Home({
           <ChoiceCard key={s.title} top="準備中" name={s.title} text={s.summary} />
         ))}
       </div>
-      <button type="button" className="secondary" onClick={onRemake}>
-        冒険者を作り直す
-      </button>
     </section>
   );
 }
