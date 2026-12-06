@@ -1,19 +1,27 @@
 /**
- * scenarios/ のシナリオをすべて検査する（CI でも流す）。
+ * data/character.json と scenarios/ のシナリオをすべて検査する（CI でも流す）。
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { checkScenario } from '../src/scenario/check.ts';
-import { parseScenario } from '../src/scenario/parse.ts';
+import { checkBook, checkScenario, type Problem } from '../src/scenario/check.ts';
+import { parseCharacterBook, parseScenario } from '../src/scenario/parse.ts';
 
-const dir = join(import.meta.dirname, '..', 'scenarios');
+const root = join(import.meta.dirname, '..');
+const read = (path: string): unknown => JSON.parse(readFileSync(join(root, path), 'utf8'));
+
 let failed = 0;
-for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
-  const scenario = parseScenario(JSON.parse(readFileSync(join(dir, file), 'utf8')), file);
-  const problems = checkScenario(scenario);
+const report = (file: string, problems: Problem[]) => {
   for (const p of problems) process.stderr.write(`${file}: [${p.rule}] ${p.message}\n`);
   failed += problems.length;
+};
+
+const book = parseCharacterBook(read('data/character.json'), 'data/character.json');
+report('data/character.json', checkBook(book));
+for (const file of readdirSync(join(root, 'scenarios')).filter((f) => f.endsWith('.json'))) {
+  const path = `scenarios/${file}`;
+  report(path, checkScenario(parseScenario(read(path), path), book));
 }
+
 if (failed > 0) {
   process.stderr.write(`シナリオの問題：${String(failed)} 件\n`);
   process.exit(1);

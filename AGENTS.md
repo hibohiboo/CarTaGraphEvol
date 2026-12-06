@@ -14,15 +14,17 @@
 
 ## どこが正か
 
-| 情報                             | 正（1か所）                            | 見せ方                   |
-| -------------------------------- | -------------------------------------- | ------------------------ |
-| シナリオの中身・選択肢の出どころ | `scenarios/*.json`                     | アプリの「遊ぶ」         |
-| 提案・やりたいこと・注文         | GitHub Issues                          | アプリの「提案」、GitHub |
-| 守るルールと、そのきっかけ       | `lint-rules/`・`src/scenario/check.ts` | アプリの「ルール」       |
-| 決めた理由と、採らなかった案     | `docs/decisions/`                      | —                        |
-| 構想（縛りではないメモ）         | `docs/vision.md`                       | —                        |
-| 進め方                           | `docs/process.md`                      | —                        |
-| リポジトリの場所                 | `src/config.ts`                        | —                        |
+| 情報                           | 正（1か所）                            | 見せ方                   |
+| ------------------------------ | -------------------------------------- | ------------------------ |
+| シナリオの中身・結果の出どころ | `scenarios/*.json`                     | アプリの「遊ぶ」         |
+| 札・生まれ・得意               | `data/character.json`                  | アプリの「遊ぶ」         |
+| 準備中のシナリオ               | `data/scenarios.json`                  | アプリの「遊ぶ」         |
+| 提案・やりたいこと・注文       | GitHub Issues                          | アプリの「提案」、GitHub |
+| 守るルールと、そのきっかけ     | `lint-rules/`・`src/scenario/check.ts` | アプリの「ルール」       |
+| 決めた理由と、採らなかった案   | `docs/decisions/`                      | —                        |
+| 構想（縛りではないメモ）       | `docs/vision.md`                       | —                        |
+| 進め方                         | `docs/process.md`                      | —                        |
+| リポジトリの場所               | `src/config.ts`                        | —                        |
 
 ## コマンド
 
@@ -35,7 +37,8 @@ npm run check        # lint・整形・textlint・型・テスト・シナリオ
 ## ディレクトリ
 
 - `scenarios/` … シナリオのデータ
-- `src/` … アプリ（Vite＋TypeScript、UI フレームワーク無し）。`src/scenario/parse.ts` はシナリオの形、`src/scenario/check.ts` はつじつまの検査
+- `data/` … キャラクターを作るための札・生まれ・得意と、準備中のシナリオ
+- `src/` … アプリ（Vite＋TypeScript、UI フレームワーク無し）。`src/scenario/parse.ts` はデータの形、`src/scenario/check.ts` はつじつまの検査
 - `lint-rules/` … このプロジェクト専用のリントのルール（oxlint の JS プラグイン）
 - `scripts/` … 検査などの小さなスクリプト
 - `tests/` … テスト
