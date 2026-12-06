@@ -1,8 +1,6 @@
 import { BlankFace } from '../../components/BlankFace.tsx';
 import { CardView } from '../../components/CardView.tsx';
 import { ChoiceCard } from '../../components/ChoiceCard.tsx';
-import { HandDrawer } from '../../components/HandDrawer.tsx';
-import { HandFan } from '../../components/HandFan.tsx';
 import { HandScroll } from '../../components/HandScroll.tsx';
 import { cardOf } from '../../domain/card/character.ts';
 import { currentBeat, fillText } from '../../domain/game/play.ts';
@@ -101,21 +99,11 @@ export function Catalog() {
       <h2>結末と足跡</h2>
       <End play={finishedPlay} onAgain={noop} onBack={noop} />
 
-      <h2>手札の見せ方（#11 の案）</h2>
+      <h2>手札</h2>
       <p className="lead">
-        どれも触れる。札を選ぶと持ち上がり、「出す」で場に置かれる。「手札に戻す」でやり直せる。
+        触れる。指で左右に送り、札を選ぶと持ち上がり、「出す」で場に置かれる。札を上へはじいても出せる。「手札に戻す」でやり直せる。
       </p>
-      <h3>案A 扇</h3>
-      <p className="lead">
-        手に持っている感じが強い。札が重なるので、名前は選ぶまで一部しか見えない。
-      </p>
-      <HandDemo hand={HandFan} />
-      <h3>案B 横にめくる</h3>
-      <p className="lead">1枚ずつよく読める。全部を一度に見渡せず、指で送る。</p>
       <HandDemo hand={HandScroll} />
-      <h3>案C 引き出し</h3>
-      <p className="lead">物語を広く読める。出すときに、引き出す手間が1回増える。</p>
-      <HandDemo hand={HandDrawer} />
     </section>
   );
 }

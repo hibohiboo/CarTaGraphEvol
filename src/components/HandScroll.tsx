@@ -1,18 +1,86 @@
-import { useState } from 'react';
-import { face, keyOf, playBar, type HandProps } from './hand.tsx';
+import { useRef, useState, type PointerEvent } from 'react';
+import { face, keyOf, playBar, type HandItem, type HandProps } from './hand.tsx';
+import { isSwipeUp, liftOf, SWIPE_DISTANCE } from './swipe.ts';
 
-/** 案B 横にめくる：縦長の札を横一列に並べ、指で左右に送る。選んだ札は持ち上がる */
+interface Drag {
+  key: string;
+  id: number;
+  x: number;
+  y: number;
+  lift: number;
+}
+
+/**
+ * 手札（#11 の案B 横にめくる）：縦長の札を横一列に並べ、指で左右に送る。
+ * 札を選ぶと持ち上がり、「出す」で場に出る。札を上へはじいても出せる。
+ */
 export function HandScroll({ items, onPlay }: HandProps) {
   const [selected, setSelected] = useState<string>();
+  const [drag, setDrag] = useState<Drag>();
+  // はじいた後に続けて届くクリックで、札を選び直さない
+  const swiped = useRef(false);
   const chosen = items.find((it) => keyOf(it) === selected);
+  const play = (it: HandItem) => {
+    setSelected(undefined);
+    onPlay(it);
+  };
+
+  const gesture = (it: HandItem, k: string) => {
+    if (it.type === 'card' && it.disabled) return {};
+    const end = (e: PointerEvent<HTMLDivElement>, cancel: boolean) => {
+      if (drag?.id !== e.pointerId) return;
+      setDrag(undefined);
+      if (!cancel && isSwipeUp(e.clientX - drag.x, e.clientY - drag.y)) {
+        swiped.current = true;
+        play(it);
+      }
+    };
+    return {
+      onPointerDown: (e: PointerEvent<HTMLDivElement>) => {
+        swiped.current = false;
+        setDrag({ key: k, id: e.pointerId, x: e.clientX, y: e.clientY, lift: 0 });
+      },
+      onPointerMove: (e: PointerEvent<HTMLDivElement>) => {
+        if (drag?.id !== e.pointerId) return;
+        const lift = liftOf(e.clientX - drag.x, e.clientY - drag.y);
+        // 上へ動かし始めたら、指が札の外へ出ても追えるようにつかむ
+        if (lift < -8 && !e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }
+        setDrag({ ...drag, lift });
+      },
+      onPointerUp: (e: PointerEvent<HTMLDivElement>) => {
+        end(e, false);
+      },
+      onPointerCancel: (e: PointerEvent<HTMLDivElement>) => {
+        end(e, true);
+      },
+    };
+  };
+
   return (
     <div className="hand-scroll tall">
       <div className="rail">
         {items.map((it) => {
           const k = keyOf(it);
           const on = k === selected;
+          const lift = drag?.key === k ? drag.lift : 0;
+          const ready = lift <= -SWIPE_DISTANCE;
+          // 札の列の上は狭いので、浮かせるのは少しだけにし、出せる所まで来たら縁で知らせる
           return (
-            <div key={k} className={on ? 'slot is-selected' : 'slot'}>
+            <div
+              key={k}
+              className={`slot${on ? ' is-selected' : ''}${lift ? ' is-dragging' : ''}${ready ? ' is-ready' : ''}`}
+              style={
+                lift ? { transform: `translateY(${String(Math.max(lift, -18))}px)` } : undefined
+              }
+              {...gesture(it, k)}
+              onClickCapture={(e) => {
+                if (!swiped.current) return;
+                swiped.current = false;
+                e.stopPropagation();
+              }}
+            >
               {face(it, () => {
                 setSelected(on ? undefined : k);
               })}
@@ -20,10 +88,7 @@ export function HandScroll({ items, onPlay }: HandProps) {
           );
         })}
       </div>
-      {playBar(chosen, (it) => {
-        setSelected(undefined);
-        onPlay(it);
-      })}
+      {playBar(chosen, play)}
     </div>
   );
 }

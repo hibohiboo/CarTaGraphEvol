@@ -1,11 +1,12 @@
 import type { Card } from '../domain/card/types.ts';
+import type { Beat } from '../domain/scenario/types.ts';
 import { BlankFace } from './BlankFace.tsx';
 import { CardView } from './CardView.tsx';
 import './hand.css';
 
 /**
- * 手札の見せ方（#11）に共通するもの。手札の1枚は、ふつうの札か白紙の札。
- * 札を選ぶと持ち上がり、「出す」で場に出る（2段にして、押しまちがいで出さない）。
+ * 手札（#11）の1枚は、ふつうの札か白紙の札。
+ * 札を選ぶと持ち上がり、「出す」で場に出る（2段にして、押しまちがいで出さない）。上へはじいても出せる。
  */
 export type HandItem =
   | { type: 'card'; card: Card; label?: string; disabled?: boolean; note?: string }
@@ -15,6 +16,21 @@ export interface HandProps {
   items: HandItem[];
   onPlay: (item: HandItem) => void;
 }
+
+/** 場面で持つ手札：場面の札・自分の札（この場面でもう出した札は出せない）・白紙の札 */
+export const handItems = (beat: Beat, hand: Card[], tried: string[]): HandItem[] => [
+  ...beat.sceneCards.map((c): HandItem => ({
+    type: 'card',
+    card: c.card,
+    label: `場面の札・${c.card.kind}`,
+  })),
+  ...hand.map((card): HandItem =>
+    tried.includes(card.id)
+      ? { type: 'card', card, disabled: true, note: 'この場面では、もう出した' }
+      : { type: 'card', card },
+  ),
+  { type: 'blank' },
+];
 
 export const keyOf = (item: HandItem): string => (item.type === 'blank' ? '白紙' : item.card.id);
 
@@ -46,7 +62,7 @@ export function playBar(chosen: HandItem | undefined, onPlay: (item: HandItem) =
           if (chosen) onPlay(chosen);
         }}
       >
-        {chosen ? `「${nameOf(chosen)}」を出す` : '札を選ぶ'}
+        {chosen ? `「${nameOf(chosen)}」を出す` : '札を選ぶ（上へはじいても出せる）'}
       </button>
     </div>
   );

@@ -10,8 +10,8 @@ type Sent =
   | { at: 'done'; number: number; url: string }
   | { at: 'error'; message: string };
 
-/** 白紙の札：手札に無いことを書いて出すと、提案になる */
-export function BlankCard({ play, hand }: { play: Play; hand: Card[] }) {
+/** 白紙の札：手札に無いことを書いて出すと、提案になる。open なら開いた形で出す */
+export function BlankCard({ play, hand, open }: { play: Play; hand: Card[]; open?: boolean }) {
   const [wish, setWish] = useState('');
   const [sent, setSent] = useState<Sent>({ at: 'idle' });
 
@@ -43,7 +43,7 @@ export function BlankCard({ play, hand }: { play: Play; hand: Card[] }) {
   };
 
   return (
-    <details className="card blank">
+    <details className="card blank" open={open}>
       <summary>
         <span className="card-top">
           <i>白</i>白紙の札
