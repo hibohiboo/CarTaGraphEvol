@@ -1,5 +1,5 @@
 /**
- * リポジトリの場所。ここだけに書く（ESLint の cartagraph/no-repo-literal が見張る）。
+ * リポジトリの場所。ここだけに書く（oxlint の cartagraph/no-repo-literal が見張る）。
  */
 export const REPO = {
   owner: 'hibohiboo',

@@ -1,5 +1,5 @@
 import scenarioJson from '../scenarios/kiri-no-watashiba.json';
-import type { Scenario } from './scenario/types.ts';
+import { parseScenario } from './scenario/parse.ts';
 import './style.css';
 import { h } from './ui/h.ts';
 import { playView } from './ui/play.ts';
@@ -7,7 +7,7 @@ import { proposalsView } from './ui/proposals.ts';
 import { rulesView } from './ui/rules.ts';
 import { settingsView } from './ui/settings.ts';
 
-const scenario = scenarioJson as Scenario;
+const scenario = parseScenario(scenarioJson);
 
 const routes: Record<string, { label: string; view: () => HTMLElement }> = {
   '#/': { label: '遊ぶ', view: () => playView(scenario) },

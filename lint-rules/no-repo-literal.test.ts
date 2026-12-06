@@ -1,4 +1,4 @@
-import { RuleTester } from 'eslint';
+import { RuleTester } from 'oxlint/plugins-dev';
 import rule from './no-repo-literal.ts';
 
 // RuleTester は、グローバルの describe・it（vitest の globals）でテストを組み立てる

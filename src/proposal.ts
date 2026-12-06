@@ -53,7 +53,11 @@ export async function postProposal(
     body: JSON.stringify({ ...draft, labels: [PROPOSAL_LABEL] }),
   });
   if (!res.ok) throw new Error(`送れませんでした（${String(res.status)}）`);
-  return (await res.json()) as { number: number; html_url: string };
+  const data: unknown = await res.json();
+  if (!isObject(data) || typeof data.number !== 'number' || typeof data.html_url !== 'string') {
+    throw new Error('送ったあとの返事が読めませんでした');
+  }
+  return { number: data.number, html_url: data.html_url };
 }
 
 export interface ProposalSummary {
@@ -71,7 +75,36 @@ export async function listProposals(): Promise<ProposalSummary[]> {
     headers: { Accept: 'application/vnd.github+json' },
   });
   if (!res.ok) throw new Error(`読めませんでした（${String(res.status)}）`);
-  return (await res.json()) as ProposalSummary[];
+  const data: unknown = await res.json();
+  if (!Array.isArray(data)) throw new Error('一覧が読めませんでした');
+  return data.flatMap((d: unknown) => {
+    const p = toProposalSummary(d);
+    return p ? [p] : [];
+  });
+}
+
+/** GitHub の Issue の返事から、一覧に要るところだけを取り出す。形が違うものは捨てる */
+export function toProposalSummary(d: unknown): ProposalSummary | undefined {
+  if (
+    !isObject(d) ||
+    typeof d.number !== 'number' ||
+    typeof d.title !== 'string' ||
+    typeof d.html_url !== 'string' ||
+    (d.state !== 'open' && d.state !== 'closed')
+  ) {
+    return undefined;
+  }
+  return {
+    number: d.number,
+    title: d.title,
+    html_url: d.html_url,
+    state: d.state,
+    state_reason: typeof d.state_reason === 'string' ? d.state_reason : null,
+  };
+}
+
+function isObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
 }
 
 /** 一覧での状態の呼び方 */

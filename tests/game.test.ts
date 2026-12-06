@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { choose, currentScene, startPlay } from '../src/game.ts';
-import { draftProposal, proposalStatus } from '../src/proposal.ts';
+import { draftProposal, proposalStatus, toProposalSummary } from '../src/proposal.ts';
 import type { Scenario } from '../src/scenario/types.ts';
 
 const scenario: Scenario = {
@@ -41,5 +41,19 @@ describe('提案', () => {
     expect(proposalStatus({ ...base, state: 'closed', state_reason: 'not_planned' })).toBe(
       '見送り',
     );
+  });
+
+  it('GitHub の返事から一覧の項目を取り出し、形が違うものは捨てる', () => {
+    expect(
+      toProposalSummary({
+        number: 3,
+        title: 't',
+        html_url: 'u',
+        state: 'closed',
+        state_reason: 'completed',
+        body: '…',
+      }),
+    ).toEqual({ number: 3, title: 't', html_url: 'u', state: 'closed', state_reason: 'completed' });
+    expect(toProposalSummary({ number: '3' })).toBeUndefined();
   });
 });

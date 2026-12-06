@@ -43,8 +43,7 @@ export const scenarioRules: ScenarioRule[] = [
     check: (s) => {
       const seen = new Set<string>();
       const queue = [s.start];
-      while (queue.length > 0) {
-        const id = queue.shift() as string;
+      for (let id = queue.shift(); id !== undefined; id = queue.shift()) {
         if (seen.has(id)) continue;
         seen.add(id);
         for (const c of s.scenes[id]?.choices ?? []) queue.push(c.to);
@@ -68,15 +67,16 @@ export const scenarioRules: ScenarioRule[] = [
   },
   {
     id: 'choice-has-origin',
-    description: "選択肢には出どころ（'seed' か提案の Issue 番号）がある",
+    description: "選択肢の出どころは 'seed' か、提案の Issue 番号（1以上の整数）",
     origin: 1,
     check: (s) =>
       Object.entries(s.scenes).flatMap(([id, scene]) =>
         scene.choices
-          .filter(
-            (c) => c.from !== 'seed' && !(typeof c.from === 'number' && Number.isInteger(c.from)),
-          )
-          .map((c) => `場面 "${id}" の「${c.label}」に出どころがありません`),
+          .filter((c) => c.from !== 'seed' && !(Number.isInteger(c.from) && c.from >= 1))
+          .map(
+            (c) =>
+              `場面 "${id}" の「${c.label}」の出どころ ${String(c.from)} が、Issue 番号になっていません`,
+          ),
       ),
   },
 ];
