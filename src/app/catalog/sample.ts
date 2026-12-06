@@ -1,3 +1,4 @@
+import type { HandItem } from '../../components/hand.tsx';
 import { handOf } from '../../domain/card/character.ts';
 import { KINDS, type Card, type Character } from '../../domain/card/types.ts';
 import { currentBeat, playCard, startPlay, type Play } from '../../domain/game/play.ts';
@@ -46,3 +47,18 @@ export const firstStep: Play = playCard(
   startedPlay,
   first(currentBeat(startedPlay).sceneCards, '場面の札').card,
 );
+
+/** 手札の見せ方の試しに持たせる札：場面の札・手札（1枚はもう出した）・白紙の札 */
+export const sampleItems: HandItem[] = [
+  ...currentBeat(startedPlay).sceneCards.map((s): HandItem => ({
+    type: 'card',
+    card: s.card,
+    label: `場面の札・${s.card.kind}`,
+  })),
+  ...sampleHand.map((card, i): HandItem =>
+    i === 0
+      ? { type: 'card', card, disabled: true, note: 'この場面では、もう出した' }
+      : { type: 'card', card },
+  ),
+  { type: 'blank' },
+];
