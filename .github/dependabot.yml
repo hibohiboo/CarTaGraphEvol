@@ -1,0 +1,29 @@
+# 古くなったアクションと npm パッケージを、週に1回 PR にしてもらう（#3）。
+# 扱い方は docs/process.md「Dependabot の PR」、決めた理由は docs/decisions/0003。
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 3
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 3
+    groups:
+      npm:
+        patterns: ['*']
