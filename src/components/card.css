@@ -72,3 +72,9 @@ button.card:disabled {
 .k-観察 {
   --kc: #7a5aa3;
 }
+.k-blank {
+  --kc: var(--muted);
+}
+.card.k-blank {
+  border-style: dashed;
+}
