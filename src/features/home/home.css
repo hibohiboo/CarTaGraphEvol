@@ -27,6 +27,41 @@
 .license .card {
   min-height: 0;
 }
-.home > button.secondary {
-  margin-top: 1rem;
+.home-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.home-head h1 {
+  margin: 0.5rem 0;
+}
+.license-tab {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem 0.3rem 0.3rem;
+  border-color: var(--line);
+  border-radius: 2rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.license-tab[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+.license-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--card);
+  font-size: 0.8rem;
+}
+.license-panel {
+  margin: 0.4rem 0 1rem;
+}
+.license-panel > button.secondary {
+  margin-top: 0.6rem;
 }
