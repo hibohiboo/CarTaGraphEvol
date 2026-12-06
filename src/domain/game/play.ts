@@ -32,12 +32,26 @@ export function currentBeat(play: Play): Beat {
 
 /** 札を出したとき、場面がどう応えるか：場面の札 → 札そのもの → 系統 → それ以外 */
 export function respond(beat: Beat, card: Card): Outcome | undefined {
-  return (
-    beat.sceneCards.find((c) => c.card.id === card.id)?.outcome ??
-    beat.byCard[card.id] ??
-    beat.byKind[card.kind] ??
-    beat.otherwise
-  );
+  return responder(beat, card)?.outcome;
+}
+
+/**
+ * 応えと、それが場面の中のどこに書かれているか（場面からの道のり。文を直すときに使う、#29）。
+ * 応える順は、ここだけに書く。
+ */
+export function responder(
+  beat: Beat,
+  card: Card,
+): { outcome: Outcome; at: (string | number)[] } | undefined {
+  const i = beat.sceneCards.findIndex((c) => c.card.id === card.id);
+  const scene = beat.sceneCards[i];
+  if (scene) return { outcome: scene.outcome, at: ['sceneCards', i, 'outcome'] };
+  const byCard = beat.byCard[card.id];
+  if (byCard) return { outcome: byCard, at: ['byCard', card.id] };
+  const byKind = beat.byKind[card.kind];
+  if (byKind) return { outcome: byKind, at: ['byKind', card.kind] };
+  if (beat.otherwise) return { outcome: beat.otherwise, at: ['otherwise'] };
+  return undefined;
 }
 
 const STAY: Outcome = { text: ['それでは、何も変わらなかった。'], from: 'seed' };

@@ -78,3 +78,22 @@
   display: block;
   margin: 0.4rem auto 0;
 }
+.edit-bar {
+  margin: 0.2rem 0 0.6rem;
+}
+.edit-bar button {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.85rem;
+}
+.edit-bar .status {
+  margin: 0.3rem 0 0;
+}
+.edit-line {
+  display: block;
+  field-sizing: content;
+  margin: 0 0 0.6rem;
+  line-height: 1.7;
+}
+.edit-line.is-edited {
+  border-color: var(--accent);
+}

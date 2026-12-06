@@ -1,18 +1,18 @@
 import { CardView } from '../../components/CardView.tsx';
+import type { ReactNode } from 'react';
 import type { Card } from '../../domain/card/types.ts';
 import type { Outcome as OutcomeData } from '../../domain/scenario/types.ts';
 import './play.css';
-import { Prose } from './Prose.tsx';
 
-/** 場に置いた札と、場面の応え。提案から足された応えなら、その Issue 番号も見せる */
+/** 場に置いた札と、場面の応え（children に文を渡す）。提案から足された応えなら、その Issue 番号も見せる */
 export function Outcome({
   card,
   outcome,
-  fill,
+  children,
 }: {
   card: Card;
   outcome: OutcomeData;
-  fill: (t: string) => string;
+  children: ReactNode;
 }) {
   return (
     <div className="outcome">
@@ -20,7 +20,7 @@ export function Outcome({
         <CardView card={card} />
         <p className="played">「{card.name}」を出した</p>
       </div>
-      <Prose lines={outcome.text} fill={fill} />
+      {children}
       {typeof outcome.from === 'number' ? (
         <p className="origin">#{outcome.from} の提案から</p>
       ) : null}

@@ -1,0 +1,60 @@
+import { isObject } from '../shape.ts';
+
+/**
+ * シナリオの文を、アプリの中で直す（#29）。直せるのは場面の文と応えの文だけで、道筋や札は変えない。
+ * 直した結果は、シナリオの JSON を書き換えて PR にする。
+ */
+
+/** 文の場所：シナリオの JSON の根からの道のり（例 ['beats', 'desk', 'text', 0]） */
+export type TextPath = (string | number)[];
+
+/** 1か所の直し。before は直す前の文で、main で変わっていないかを確かめるのに使う */
+export interface TextEdit {
+  path: TextPath;
+  before: string;
+  after: string;
+}
+
+export const pathKey = (path: TextPath): string => path.join('/');
+
+/** シナリオのファイルの場所。ファイル名は id と同じ（tests/scenario-format.test.ts が見張る） */
+export const scenarioFile = (id: string): string => `scenarios/${id}.json`;
+
+/** シナリオの JSON の書き方。アプリが書き出す形にそろえる（tests/scenario-format.test.ts が見張る） */
+export const formatScenarioJson = (data: unknown): string => `${JSON.stringify(data, null, 2)}\n`;
+
+/** 文の場所かどうか：場面の文（beats.*.text.n）か、応えの文（…text.n） */
+const isTextPath = (path: TextPath): boolean =>
+  path[0] === 'beats' && path.at(-2) === 'text' && typeof path.at(-1) === 'number';
+
+/** 直しを、シナリオの JSON（読んだままのもの）に当てる。元のデータは変えない */
+export function applyTextEdits(data: unknown, edits: TextEdit[]): unknown {
+  const root: unknown = structuredClone(data);
+  for (const e of edits) {
+    if (!isTextPath(e.path)) throw new Error(`${pathKey(e.path)} は、直せる文の場所ではありません`);
+    if (!e.after.trim()) throw new Error(`空の文にはできません（${pathKey(e.path)}）`);
+    let at: unknown = root;
+    for (const k of e.path.slice(0, -1)) {
+      at = Array.isArray(at) ? at[Number(k)] : isObject(at) ? at[String(k)] : undefined;
+    }
+    const last = Number(e.path.at(-1));
+    if (!Array.isArray(at) || at[last] !== e.before) {
+      throw new Error(`「${e.before}」は、main で変わっています。読み込み直してから直してください`);
+    }
+    at[last] = e.after;
+  }
+  return root;
+}
+
+/** 直しの PR の題と本文 */
+export function draftTextPr(title: string, edits: TextEdit[]): { title: string; body: string } {
+  const lines = edits.flatMap((e) => [
+    `- \`${pathKey(e.path)}\``,
+    `  - 前：${e.before}`,
+    `  - 後：${e.after}`,
+  ]);
+  return {
+    title: `「${title}」の文を直す（アプリから）`,
+    body: ['アプリの「文を直す」から作った PR（#29）。', '', ...lines].join('\n'),
+  };
+}
