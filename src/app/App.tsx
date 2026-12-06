@@ -4,13 +4,14 @@ import { Rules } from '../features/rules/Rules.tsx';
 import { Settings } from '../features/settings/Settings.tsx';
 import { Adventure } from './Adventure.tsx';
 import { Catalog } from './catalog/Catalog.tsx';
+import { book } from './data.ts';
 import './app.css';
 
 /** label の無い画面は、下のナビに出さない（URL で開く） */
 const routes: Record<string, { label?: string; page: () => ReactNode }> = {
   '#/': { label: '遊ぶ', page: () => <Adventure /> },
   '#/proposals': { label: '提案', page: () => <Proposals /> },
-  '#/rules': { label: 'ルール', page: () => <Rules /> },
+  '#/rules': { label: 'ルール', page: () => <Rules book={book} /> },
   '#/settings': { label: '設定', page: () => <Settings /> },
   '#/catalog': { page: () => <Catalog /> },
 };
