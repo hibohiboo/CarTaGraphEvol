@@ -38,7 +38,7 @@ npm run check        # lint・整形・textlint・型・テスト・シナリオ
 
 - `scenarios/` … シナリオのデータ
 - `data/` … キャラクターを作るための札・生まれ・得意と、準備中のシナリオ
-- `src/` … アプリ（Vite＋TypeScript、UI フレームワーク無し）。`src/scenario/parse.ts` はデータの形、`src/scenario/check.ts` はつじつまの検査
+- `src/` … アプリ（Vite＋TypeScript＋React 19。画面は `src/ui/`）。`src/scenario/parse.ts` はデータの形、`src/scenario/check.ts` はつじつまの検査
 - `lint-rules/` … このプロジェクト専用のリントのルール（oxlint の JS プラグイン）
 - `scripts/` … 検査などの小さなスクリプト
 - `tests/` … テスト

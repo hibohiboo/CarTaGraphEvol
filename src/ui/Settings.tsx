@@ -1,0 +1,55 @@
+import { useState } from 'react';
+import { REPO } from '../config.ts';
+import { clearToken, loadToken, saveToken } from '../token.ts';
+
+export function Settings() {
+  const [token, setToken] = useState(loadToken);
+  const [status, setStatus] = useState(() =>
+    loadToken() ? 'トークンが入っています' : 'トークンは入っていません',
+  );
+  return (
+    <section>
+      <h1>設定</h1>
+      <p>アプリから直に提案を送るための GitHub のトークン。この端末のブラウザにだけ保存します。</p>
+      <ul>
+        <li>Fine-grained personal access token で作る</li>
+        <li>Repository access：{REPO.name} だけ</li>
+        <li>Permissions：Issues を Read and write（ほかは無し）</li>
+        <li>有効期限を付ける</li>
+      </ul>
+      <input
+        type="password"
+        autoComplete="off"
+        placeholder="github_pat_…"
+        aria-label="GitHub のトークン"
+        value={token}
+        onChange={(e) => {
+          setToken(e.target.value);
+        }}
+      />
+      <div className="row">
+        <button
+          type="button"
+          onClick={() => {
+            saveToken(token);
+            setStatus('保存しました');
+          }}
+        >
+          保存
+        </button>
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => {
+            clearToken();
+            setToken('');
+            setStatus('消しました');
+          }}
+        >
+          消す
+        </button>
+      </div>
+      <p className="status">{status}</p>
+    </section>
+  );
+}

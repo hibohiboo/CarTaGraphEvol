@@ -1,7 +1,9 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "options": { "typeAware": true },
-  "plugins": ["eslint", "typescript", "unicorn", "oxc"],
+  "options": {
+    "typeAware": true
+  },
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "react", "jsx-a11y"],
   "jsPlugins": ["./lint-rules/index.ts"],
   "categories": {
     "correctness": "error",
@@ -19,7 +21,10 @@
     "typescript/no-unsafe-member-access": "error",
     "typescript/no-unsafe-return": "error",
     "typescript/restrict-template-expressions": "error",
-    "cartagraph/no-repo-literal": "error"
+    "cartagraph/no-repo-literal": "error",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/react-in-jsx-scope": "off"
   },
   "overrides": [
     {
@@ -28,7 +33,9 @@
         "lint-rules/no-repo-literal.ts",
         "lint-rules/no-repo-literal.test.ts"
       ],
-      "rules": { "cartagraph/no-repo-literal": "off" }
+      "rules": {
+        "cartagraph/no-repo-literal": "off"
+      }
     }
   ],
   "ignorePatterns": ["dist/**"]
