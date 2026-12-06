@@ -32,6 +32,7 @@
 npm install          # git フック（.githooks）も設定される
 npm run dev          # 手元で遊ぶ
 npm run check        # lint・整形・textlint・型・テスト・シナリオの検査（CI と同じ）
+npm run vrt          # 見た目の比べ合わせ。基準は CI が Playwright のコンテナで撮る（docs/process.md）
 ```
 
 ## ディレクトリ
@@ -42,4 +43,5 @@ npm run check        # lint・整形・textlint・型・テスト・シナリオ
 - `lint-rules/` … このプロジェクト専用のリントのルール（oxlint の JS プラグイン）
 - `scripts/` … 検査などの小さなスクリプト
 - `tests/` … テスト
+- `vrt/` … 見た目の比べ合わせ（Playwright のスクリーンショット）
 - `docs/` … 構想・進め方・決定の記録
