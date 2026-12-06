@@ -18,6 +18,7 @@
 | ------------------------------ | --------------------------------------------- | ------------------------ |
 | シナリオの中身・結果の出どころ | `scenarios/*.json`                            | アプリの「遊ぶ」         |
 | 札・生まれ・得意               | `data/character.json`                         | アプリの「遊ぶ」         |
+| 遊び方（ルールブック）         | `src/features/rules/Rulebook.tsx`             | アプリの「ルール」       |
 | 準備中のシナリオ               | `data/scenarios.json`                         | アプリの「遊ぶ」         |
 | 提案・やりたいこと・注文       | GitHub Issues                                 | アプリの「提案」、GitHub |
 | 守るルールと、そのきっかけ     | `lint-rules/`・`src/domain/scenario/check.ts` | アプリの「ルール」       |

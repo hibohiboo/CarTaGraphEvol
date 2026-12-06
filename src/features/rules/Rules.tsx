@@ -1,13 +1,21 @@
 import { rules as lintRules } from '../../../lint-rules/index.ts';
 import { bookRules, scenarioRules } from '../../domain/scenario/check.ts';
+import type { CharacterBook } from '../../domain/card/types.ts';
 import { issueUrl } from '../../lib/github.ts';
+import { Rulebook } from './Rulebook.tsx';
 
-/** 守っているルールの一覧。中身はルールのファイルが正で、ここは写さずに読むだけ */
-export function Rules() {
+/**
+ * ルール：遊び方（ルールブック）と、シナリオやコードを作るときに守っているルールの一覧。
+ * 守るルールの中身はルールのファイルが正で、ここは写さずに読むだけ
+ */
+export function Rules({ book }: { book: CharacterBook }) {
   return (
-    <section>
+    <section className="rules">
       <h1>ルール</h1>
-      <h2>シナリオ</h2>
+      <Rulebook book={book} />
+      <h2>作るときに守ること</h2>
+      <p className="lead">シナリオとアプリを作るときの決まり。遊ぶだけなら読まなくてよい。</p>
+      <h3>シナリオ</h3>
       <ul className="list">
         {[...scenarioRules, ...bookRules].map((r) => (
           <li key={r.id}>
@@ -18,7 +26,7 @@ export function Rules() {
           </li>
         ))}
       </ul>
-      <h2>コード（oxlint）</h2>
+      <h3>コード（oxlint）</h3>
       <ul className="list">
         {Object.entries(lintRules).map(([id, r]) => (
           <li key={id}>

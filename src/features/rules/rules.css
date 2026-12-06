@@ -1,0 +1,12 @@
+/* ルールブック（#23）。h2 は app.css で小さく灰色なので、h3 をそれより目立たせない */
+.rulebook h3,
+.rules h3 {
+  font-size: 0.9rem;
+  margin: 1rem 0 0.2rem;
+}
+.rulebook small {
+  color: var(--muted);
+}
+.rulebook li {
+  margin-bottom: 0.2rem;
+}
