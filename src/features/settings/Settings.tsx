@@ -11,11 +11,18 @@ export function Settings() {
   return (
     <section>
       <h1>設定</h1>
-      <p>アプリから直に提案を送るための GitHub のトークン。この端末のブラウザにだけ保存します。</p>
+      <p>
+        アプリから直に提案を送る・文を直して PR を作るための GitHub
+        のトークン。この端末のブラウザにだけ保存します。
+      </p>
       <ul>
         <li>Fine-grained personal access token で作る</li>
         <li>Repository access：{REPO.name} だけ</li>
-        <li>Permissions：Issues を Read and write（ほかは無し）</li>
+        <li>Permissions：Issues を Read and write（提案を送る）</li>
+        <li>
+          文を直して PR を作るなら、Contents と Pull requests も Read and
+          write（作者だけ。ほかは無し）
+        </li>
         <li>有効期限を付ける</li>
       </ul>
       <input

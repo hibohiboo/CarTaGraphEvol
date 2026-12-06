@@ -1,9 +1,17 @@
 import { PROPOSAL_LABEL, REPO } from '../config.ts';
 import type { IssueDraft } from '../domain/proposal/draft.ts';
 import { toProposalSummary, type ProposalSummary } from '../domain/proposal/summary.ts';
+import {
+  applyTextEdits,
+  draftTextPr,
+  formatScenarioJson,
+  scenarioFile,
+  type TextEdit,
+} from '../domain/scenario/edit.ts';
+import { parseScenario } from '../domain/scenario/parse.ts';
 import { isObject } from '../domain/shape.ts';
 
-/** GitHub の Issue とのやりとり。提案は Issue が正（AGENTS.md「どこが正か」） */
+/** GitHub とのやりとり。提案は Issue が正（AGENTS.md「どこが正か」）。文の直しは PR にする（#29） */
 
 const API = `https://api.github.com/repos/${REPO.owner}/${REPO.name}`;
 
@@ -50,4 +58,84 @@ export async function listProposals(): Promise<ProposalSummary[]> {
     const p = toProposalSummary(d);
     return p ? [p] : [];
   });
+}
+
+const headers = (token: string) => ({
+  Accept: 'application/vnd.github+json',
+  Authorization: `Bearer ${token}`,
+  'X-GitHub-Api-Version': '2022-11-28',
+});
+
+/** GitHub の API を呼び、返事の JSON を返す。しくじったら、どの段かを添えて止める */
+async function call(
+  what: string,
+  url: string,
+  token: string,
+  init: { method?: string; body?: unknown } = {},
+): Promise<Record<string, unknown>> {
+  const res = await fetch(url, {
+    method: init.method ?? 'GET',
+    headers: headers(token),
+    ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
+  });
+  if (!res.ok) {
+    const hint =
+      res.status === 403 || res.status === 404
+        ? '。トークンの権限を「設定」で確かめてください'
+        : '';
+    throw new Error(`${what}でしくじりました（${String(res.status)}${hint}）`);
+  }
+  const data: unknown = await res.json();
+  if (!isObject(data)) throw new Error(`${what}の返事が読めませんでした`);
+  return data;
+}
+
+const fromBase64 = (b64: string): string =>
+  new TextDecoder().decode(Uint8Array.from(atob(b64.replaceAll('\n', '')), (c) => c.charCodeAt(0)));
+
+const toBase64 = (text: string): string =>
+  btoa(Array.from(new TextEncoder().encode(text), (b) => String.fromCharCode(b)).join(''));
+
+/**
+ * 直した文を、main から切ったブランチにコミットし、PR を作る（#29）。
+ * いまの main のファイルに直しを当てるので、ほかの変更は消さない。直す前の文が main で変わっていたら止める。
+ */
+export async function openTextPr(
+  scenario: { id: string; title: string },
+  edits: TextEdit[],
+  token: string,
+): Promise<{ number: number; html_url: string }> {
+  const path = scenarioFile(scenario.id);
+  const ref = await call('main を読むところ', `${API}/git/ref/heads/main`, token);
+  const sha = isObject(ref.object) ? ref.object.sha : undefined;
+  const file = await call('シナリオを読むところ', `${API}/contents/${path}?ref=main`, token);
+  if (typeof sha !== 'string' || typeof file.content !== 'string' || typeof file.sha !== 'string') {
+    throw new Error('main のシナリオが読めませんでした');
+  }
+  const next = applyTextEdits(JSON.parse(fromBase64(file.content)), edits);
+  parseScenario(next, path); // 形がくずれていないことを、送る前に確かめる
+  const draft = draftTextPr(scenario.title, edits);
+  const stamp = new Date().toISOString().replace(/\D/g, '').slice(0, 14);
+  const branch = `text/${scenario.id}-${stamp}`;
+  await call('ブランチを作るところ', `${API}/git/refs`, token, {
+    method: 'POST',
+    body: { ref: `refs/heads/${branch}`, sha },
+  });
+  await call('コミットするところ', `${API}/contents/${path}`, token, {
+    method: 'PUT',
+    body: {
+      message: draft.title,
+      content: toBase64(formatScenarioJson(next)),
+      sha: file.sha,
+      branch,
+    },
+  });
+  const pr = await call('PR を作るところ', `${API}/pulls`, token, {
+    method: 'POST',
+    body: { title: draft.title, body: draft.body, head: branch, base: 'main' },
+  });
+  if (typeof pr.number !== 'number' || typeof pr.html_url !== 'string') {
+    throw new Error('PR を作ったあとの返事が読めませんでした');
+  }
+  return { number: pr.number, html_url: pr.html_url };
 }

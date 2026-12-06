@@ -64,6 +64,13 @@ test('白紙の札を開く', async ({ page }) => {
   await shot(page, 'blank-card.png');
 });
 
+test('文を直す', async ({ page }) => {
+  await makeCharacter(page);
+  await card(page, '冒険者試験').click();
+  await page.getByRole('button', { name: '文を直す' }).click();
+  await shot(page, 'edit-text.png');
+});
+
 test('見本帳', async ({ page }) => {
   await page.goto('./#/catalog');
   await shot(page, 'catalog.png');
