@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
-import { listProposals, proposalStatus, type ProposalSummary } from '../proposal.ts';
+import { proposalStatus, type ProposalSummary } from '../../domain/proposal/summary.ts';
+import { listProposals } from '../../lib/github.ts';
+import './proposals.css';
 
 type Load =
   { at: 'loading' } | { at: 'done'; items: ProposalSummary[] } | { at: 'error'; message: string };
 
+/** 送られた提案（Issue）の一覧と、その状態 */
 export function Proposals() {
   const [load, setLoad] = useState<Load>({ at: 'loading' });
   useEffect(() => {

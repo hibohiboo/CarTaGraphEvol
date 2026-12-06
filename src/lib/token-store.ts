@@ -1,3 +1,4 @@
+/** GitHub のトークン。この端末のブラウザにだけ置く */
 const KEY = 'cartagraph.githubToken';
 
 export const loadToken = (): string => localStorage.getItem(KEY) ?? '';

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { handOf, normalizeName } from '../src/card/character.ts';
-import { currentBeat, fillText, playCard, startPlay } from '../src/game.ts';
-import { draftProposal, proposalStatus, toProposalSummary } from '../src/proposal.ts';
+import { handOf, normalizeName } from '../src/domain/card/character.ts';
+import { currentBeat, fillText, playCard, startPlay } from '../src/domain/game/play.ts';
+import { draftProposal } from '../src/domain/proposal/draft.ts';
+import { proposalStatus, toProposalSummary } from '../src/domain/proposal/summary.ts';
 import { book, character, scenario } from './fixtures.ts';
 
 const card = (id: string) => {

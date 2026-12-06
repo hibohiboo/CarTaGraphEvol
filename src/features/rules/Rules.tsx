@@ -1,8 +1,6 @@
-import { rules as lintRules } from '../../lint-rules/index.ts';
-import { REPO } from '../config.ts';
-import { bookRules, scenarioRules } from '../scenario/check.ts';
-
-const issueUrl = (n: number) => `https://github.com/${REPO.owner}/${REPO.name}/issues/${String(n)}`;
+import { rules as lintRules } from '../../../lint-rules/index.ts';
+import { bookRules, scenarioRules } from '../../domain/scenario/check.ts';
+import { issueUrl } from '../../lib/github.ts';
 
 /** 守っているルールの一覧。中身はルールのファイルが正で、ここは写さずに読むだけ */
 export function Rules() {

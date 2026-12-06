@@ -40,3 +40,9 @@ export interface Scenario {
   start: string;
   beats: Record<string, Beat>;
 }
+
+/** 準備中のシナリオ（題と、ひとこと） */
+export interface ComingScenario {
+  title: string;
+  summary: string;
+}

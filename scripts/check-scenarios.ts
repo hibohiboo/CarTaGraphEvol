@@ -3,8 +3,9 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { checkBook, checkScenario, type Problem } from '../src/scenario/check.ts';
-import { parseCharacterBook, parseScenario } from '../src/scenario/parse.ts';
+import { checkBook, checkScenario, type Problem } from '../src/domain/scenario/check.ts';
+import { parseCharacterBook } from '../src/domain/card/parse.ts';
+import { parseScenario } from '../src/domain/scenario/parse.ts';
 
 const root = join(import.meta.dirname, '..');
 const read = (path: string): unknown => JSON.parse(readFileSync(join(root, path), 'utf8'));
