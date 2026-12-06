@@ -55,3 +55,8 @@ test('白紙の札を開く', async ({ page }) => {
   await page.getByText('手札に無いことをする').click();
   await shot(page, 'blank-card.png');
 });
+
+test('見本帳', async ({ page }) => {
+  await page.goto('./#/catalog');
+  await shot(page, 'catalog.png');
+});

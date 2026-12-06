@@ -1,9 +1,8 @@
-import { CardView } from '../../components/CardView.tsx';
 import { ChoiceCard } from '../../components/ChoiceCard.tsx';
-import { handOf, traitOf } from '../../domain/card/character.ts';
 import type { Character, CharacterBook } from '../../domain/card/types.ts';
 import type { ComingScenario, Scenario } from '../../domain/scenario/types.ts';
 import './home.css';
+import { License } from './License.tsx';
 
 /** 冒険者証（キャラカード）と、シナリオを選ぶところ */
 export function Home({
@@ -23,20 +22,7 @@ export function Home({
 }) {
   return (
     <section className="home">
-      <div className="license">
-        <p className="license-top">冒険者証</p>
-        <p className="license-name">{ch.name}</p>
-        <p className="license-meta">
-          生まれ：{traitOf(book.origins, ch.origin).name}　得意：
-          {traitOf(book.fortes, ch.forte).name}
-        </p>
-        <p className="lbl">手札</p>
-        <div className="hand">
-          {handOf(book, ch).map((c) => (
-            <CardView key={c.id} card={c} />
-          ))}
-        </div>
-      </div>
+      <License book={book} character={ch} />
       <h2>シナリオを選ぶ</h2>
       <div className="hand">
         {scenarios.map((s) => (

@@ -3,13 +3,16 @@ import { Proposals } from '../features/proposals/Proposals.tsx';
 import { Rules } from '../features/rules/Rules.tsx';
 import { Settings } from '../features/settings/Settings.tsx';
 import { Adventure } from './Adventure.tsx';
+import { Catalog } from './catalog/Catalog.tsx';
 import './app.css';
 
-const routes: Record<string, { label: string; page: () => ReactNode }> = {
+/** label の無い画面は、下のナビに出さない（URL で開く） */
+const routes: Record<string, { label?: string; page: () => ReactNode }> = {
   '#/': { label: '遊ぶ', page: () => <Adventure /> },
   '#/proposals': { label: '提案', page: () => <Proposals /> },
   '#/rules': { label: 'ルール', page: () => <Rules /> },
   '#/settings': { label: '設定', page: () => <Settings /> },
+  '#/catalog': { page: () => <Catalog /> },
 };
 
 const current = () => (location.hash in routes ? location.hash : '#/');
@@ -35,11 +38,13 @@ export function App() {
     <>
       <main key={hash}>{routes[hash]?.page()}</main>
       <nav>
-        {Object.entries(routes).map(([h, r]) => (
-          <a key={h} href={h} aria-current={h === hash ? 'page' : undefined}>
-            {r.label}
-          </a>
-        ))}
+        {Object.entries(routes).map(([h, r]) =>
+          r.label ? (
+            <a key={h} href={h} aria-current={h === hash ? 'page' : undefined}>
+              {r.label}
+            </a>
+          ) : null,
+        )}
       </nav>
     </>
   );
