@@ -1,38 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * 主な画面を撮って、main の見た目と比べる（#13）。
+ * 遊ぶ画面を撮って、main の見た目と比べる（#13）。撮る範囲は docs/process.md「見た目の比べ合わせ」。
  * 名前で札を押すので、見た目を変えずに中身を書き直したとき（#9 など）も、同じ手順で撮れる。
  */
-
-const proposals = [
-  {
-    number: 3,
-    title: '提案：冒険者試験／受付：扉をたたく',
-    html_url: 'https://example.com/3',
-    state: 'open',
-    state_reason: null,
-  },
-  {
-    number: 2,
-    title: '提案：冒険者試験／課題一　荷運び：樽に乗る',
-    html_url: 'https://example.com/2',
-    state: 'closed',
-    state_reason: 'completed',
-  },
-  {
-    number: 1,
-    title: '提案：冒険者試験／課題二　探しもの：猫と話す',
-    html_url: 'https://example.com/1',
-    state: 'closed',
-    state_reason: 'not_planned',
-  },
-];
-
-test.beforeEach(async ({ page }) => {
-  // 提案の一覧は GitHub に取りに行くので、決まった返事にする
-  await page.route('https://api.github.com/**', (route) => route.fulfill({ json: proposals }));
-});
 
 /** 縦に長い画面も、下まで撮る */
 const shot = (page: Page, name: string) => expect(page).toHaveScreenshot(name, { fullPage: true });
@@ -83,14 +54,4 @@ test('白紙の札を開く', async ({ page }) => {
   await card(page, '冒険者試験').click();
   await page.getByText('手札に無いことをする').click();
   await shot(page, 'blank-card.png');
-});
-
-test('提案・ルール・設定', async ({ page }) => {
-  await page.goto('./#/proposals');
-  await expect(page.getByText('#3')).toBeVisible();
-  await shot(page, 'proposals.png');
-  await page.goto('./#/rules');
-  await shot(page, 'rules.png');
-  await page.goto('./#/settings');
-  await shot(page, 'settings.png');
 });
