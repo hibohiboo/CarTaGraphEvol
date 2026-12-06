@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { CardView } from '../../components/CardView.tsx';
+import { handItems } from '../../components/hand.tsx';
+import { HandScroll } from '../../components/HandScroll.tsx';
 import { handOf } from '../../domain/card/character.ts';
 import type { Card, Character, CharacterBook } from '../../domain/card/types.ts';
 import { currentBeat, fillText, playCard, startPlay } from '../../domain/game/play.ts';
@@ -17,16 +18,18 @@ interface Props {
   onBack: () => void;
 }
 
-/** シナリオを、手札を1枚ずつ出して進める */
+/** シナリオを、手札を1枚ずつ出して進める。手札は画面の下に持ち、上で物語を読む（#11） */
 export function Play({ book, character, scenario, onBack }: Props) {
   const [play, setPlay] = useState(() => startPlay(scenario, character));
   const hand = handOf(book, character);
   const beat = currentBeat(play);
   const fill = (t: string) => fillText(t, book, character);
+  const [writing, setWriting] = useState(false);
   const put = (card: Card) => {
     setPlay((p) => playCard(p, card));
     window.scrollTo(0, 0);
   };
+  const items = handItems(beat, hand, play.tried);
 
   return (
     <section className="play">
@@ -45,35 +48,29 @@ export function Play({ book, character, scenario, onBack }: Props) {
           onBack={onBack}
         />
       ) : (
-        <div>
-          <p className="lbl">札を1枚出す</p>
-          <div className="hand">
-            {beat.sceneCards.map((c) => (
-              <CardView
-                key={c.card.id}
-                card={c.card}
-                label={`場面の札・${c.card.kind}`}
-                onPlay={() => {
-                  put(c.card);
+        <div className="hand-dock">
+          {writing ? (
+            <>
+              <BlankCard play={play} hand={hand} open />
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => {
+                  setWriting(false);
                 }}
-              />
-            ))}
-            {hand.map((c) => {
-              const tried = play.tried.includes(c.id);
-              return (
-                <CardView
-                  key={c.id}
-                  card={c}
-                  disabled={tried}
-                  {...(tried ? { note: 'この場面では、もう出した' } : {})}
-                  onPlay={() => {
-                    put(c);
-                  }}
-                />
-              );
-            })}
-          </div>
-          <BlankCard play={play} hand={hand} />
+              >
+                手札に戻す
+              </button>
+            </>
+          ) : (
+            <HandScroll
+              items={items}
+              onPlay={(it) => {
+                if (it.type === 'blank') setWriting(true);
+                else put(it.card);
+              }}
+            />
+          )}
         </div>
       )}
     </section>

@@ -10,7 +10,7 @@ import './catalog.css';
 
 const fill = (t: string) => fillText(t, book, sampleCharacter);
 
-/** 手札の見せ方の試し：スマホの画面に見立てた枠で、上に物語、下に手札。出した札は場に置く */
+/** 手札の試し：スマホの画面に見立てた枠で、上に物語、下に手札。出した札は場に置く */
 export function HandDemo({ hand: Hand }: { hand: ComponentType<HandProps> }) {
   const [played, setPlayed] = useState<HandItem>();
   return (

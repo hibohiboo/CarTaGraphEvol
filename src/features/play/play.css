@@ -46,3 +46,35 @@
 .end h2 {
   margin-top: 2rem;
 }
+.field {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 0.6rem;
+}
+.field .card {
+  flex: 0 0 4.2rem;
+  min-height: 0;
+  aspect-ratio: 1 / 1.414;
+  overflow: hidden;
+  padding: 0.3rem 0.35rem;
+  font-size: 0.62rem;
+  line-height: 1.35;
+  transform: rotate(-3deg);
+}
+.field .card-text {
+  display: none;
+}
+/* 手札は画面の下（ナビの上）に持ち、上の物語だけが流れる */
+.hand-dock {
+  position: sticky;
+  bottom: calc(3.6rem + env(safe-area-inset-bottom));
+  margin: 1rem -1rem 0;
+  padding: 0 0.5rem 0.4rem;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+.hand-dock > .secondary {
+  display: block;
+  margin: 0.4rem auto 0;
+}
