@@ -97,3 +97,7 @@
 .edit-line.is-edited {
   border-color: var(--accent);
 }
+/* 文を書いている間は手札をしまい、キーボードの上を書き換え欄に使う（#31） */
+.play:has(.edit-line:focus) .hand-dock {
+  display: none;
+}
