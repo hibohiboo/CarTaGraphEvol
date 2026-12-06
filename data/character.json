@@ -1,0 +1,161 @@
+{
+  "cards": {
+    "look": {
+      "id": "look",
+      "name": "様子を見る",
+      "kind": "観察",
+      "text": "まず落ち着いて、まわりをよく見る。"
+    },
+
+    "haggle": {
+      "id": "haggle",
+      "name": "かけあい",
+      "kind": "話術",
+      "text": "相手の顔を立てながら、こちらの言い分も通す。"
+    },
+    "mast": {
+      "id": "mast",
+      "name": "帆柱のぼり",
+      "kind": "身軽",
+      "text": "揺れる高い所でも、足がすくまない。"
+    },
+    "chop": {
+      "id": "chop",
+      "name": "薪割り",
+      "kind": "力",
+      "text": "斧を振り下ろす腕には、冬を越すぶんの力がある。"
+    },
+    "tracks": {
+      "id": "tracks",
+      "name": "足跡読み",
+      "kind": "観察",
+      "text": "土の上に残ったものから、通ったものを読む。"
+    },
+    "slip": {
+      "id": "slip",
+      "name": "すり抜け",
+      "kind": "身軽",
+      "text": "人混みでも路地でも、するりと抜けていく。"
+    },
+    "rumor": {
+      "id": "rumor",
+      "name": "うわさ通",
+      "kind": "話術",
+      "text": "だれに聞けば早いかを知っている。"
+    },
+    "lore": {
+      "id": "lore",
+      "name": "書物の知識",
+      "kind": "知恵",
+      "text": "どこかで読んだことが、ふと役に立つ。"
+    },
+    "stars": {
+      "id": "stars",
+      "name": "星読み",
+      "kind": "観察",
+      "text": "空と風の具合から、この先を読む。"
+    },
+
+    "strike": {
+      "id": "strike",
+      "name": "打ち込み",
+      "kind": "力",
+      "text": "迷わず、まっすぐに踏み込む。"
+    },
+    "parry": {
+      "id": "parry",
+      "name": "受け流し",
+      "kind": "身軽",
+      "text": "正面から受けず、力を横へ逃がす。"
+    },
+    "salve": {
+      "id": "salve",
+      "name": "手当て",
+      "kind": "知恵",
+      "text": "傷や痛みに合った草と巻き方を知っている。"
+    },
+    "gather": {
+      "id": "gather",
+      "name": "草さがし",
+      "kind": "観察",
+      "text": "茂みの中から、目当ての葉を見つけ出す。"
+    },
+    "sing": {
+      "id": "sing",
+      "name": "歌う",
+      "kind": "話術",
+      "text": "歌えば、たいていの相手は耳を傾ける。"
+    },
+    "listen": {
+      "id": "listen",
+      "name": "耳をすます",
+      "kind": "観察",
+      "text": "かすかな音も聞きのがさない。"
+    },
+    "mend": {
+      "id": "mend",
+      "name": "繕う",
+      "kind": "知恵",
+      "text": "壊れたものの直し方を、手が覚えている。"
+    },
+    "rope": {
+      "id": "rope",
+      "name": "縄さばき",
+      "kind": "力",
+      "text": "結ぶ、引く、吊るす。縄があれば、たいていは何とかなる。"
+    }
+  },
+  "origins": [
+    {
+      "id": "harbor",
+      "name": "港町",
+      "text": "潮の匂いの中で育った。人の多い波止場では、口が立たなければやっていけない。",
+      "cards": ["haggle", "mast"]
+    },
+    {
+      "id": "mountain",
+      "name": "山の村",
+      "text": "冬の長い山あいの村。薪を割り、獣の足跡を追って暮らしてきた。",
+      "cards": ["chop", "tracks"]
+    },
+    {
+      "id": "downtown",
+      "name": "都の下町",
+      "text": "石畳の路地が遊び場だった。人混みと噂話には慣れている。",
+      "cards": ["slip", "rumor"]
+    },
+    {
+      "id": "tower",
+      "name": "学びの塔",
+      "text": "塔の書庫で、見習いとして本の埃を払ってきた。",
+      "cards": ["lore", "stars"]
+    }
+  ],
+  "fortes": [
+    {
+      "id": "sword",
+      "name": "剣",
+      "text": "村の自警団で、木剣を握ってきた。",
+      "cards": ["strike", "parry"]
+    },
+    {
+      "id": "herb",
+      "name": "薬草",
+      "text": "薬師の手伝いで、野山の草を覚えた。",
+      "cards": ["salve", "gather"]
+    },
+    {
+      "id": "song",
+      "name": "歌",
+      "text": "祭りのたびに、人前で歌ってきた。",
+      "cards": ["sing", "listen"]
+    },
+    {
+      "id": "craft",
+      "name": "手仕事",
+      "text": "家の仕事で、道具を直し、縄をなってきた。",
+      "cards": ["mend", "rope"]
+    }
+  ],
+  "common": ["look"]
+}

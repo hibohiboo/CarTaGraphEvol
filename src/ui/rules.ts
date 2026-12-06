@@ -1,6 +1,6 @@
 import { rules as lintRules } from '../../lint-rules/index.ts';
 import { REPO } from '../config.ts';
-import { scenarioRules } from '../scenario/check.ts';
+import { bookRules, scenarioRules } from '../scenario/check.ts';
 import { h } from './h.ts';
 
 const issueLink = (n: number) =>
@@ -24,7 +24,9 @@ export function rulesView(): HTMLElement {
     h(
       'ul',
       { class: 'list' },
-      ...scenarioRules.map((r) => h('li', {}, r.description, ' ', issueLink(r.origin))),
+      ...[...scenarioRules, ...bookRules].map((r) =>
+        h('li', {}, r.description, ' ', issueLink(r.origin)),
+      ),
     ),
     h('h2', {}, 'コード（oxlint）'),
     h(

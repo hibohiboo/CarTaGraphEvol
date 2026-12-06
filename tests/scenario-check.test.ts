@@ -1,45 +1,61 @@
 import { describe, expect, it } from 'vitest';
-import { checkScenario } from '../src/scenario/check.ts';
+import { checkBook, checkScenario } from '../src/scenario/check.ts';
 import type { Scenario } from '../src/scenario/types.ts';
+import { book, scenario } from './fixtures.ts';
 
-const ok: Scenario = {
-  id: 't',
-  title: 'テスト',
-  start: 'a',
-  scenes: {
-    a: { text: [''], choices: [{ label: '進む', to: 'b', from: 'seed' }] },
-    b: { text: [''], choices: [], end: true },
-  },
-};
-
-const rulesOf = (s: Scenario) => checkScenario(s).map((p) => p.rule);
+const rulesOf = (s: Scenario) => checkScenario(s, book).map((p) => p.rule);
 
 describe('シナリオの検査', () => {
   it('整ったシナリオは問題なし', () => {
-    expect(checkScenario(ok)).toEqual([]);
+    expect(checkScenario(scenario(), book)).toEqual([]);
   });
   it('始まりの場面が無い', () => {
-    expect(rulesOf({ ...ok, start: 'x' })).toContain('start-exists');
+    expect(rulesOf({ ...scenario(), start: 'x' })).toContain('start-exists');
   });
   it('行き先が無い', () => {
-    const s = structuredClone(ok);
-    s.scenes.a?.choices.push({ label: '迷う', to: 'nowhere', from: 'seed' });
-    expect(rulesOf(s)).toContain('choice-target-exists');
+    const s = scenario();
+    if (s.beats.a) s.beats.a.otherwise = { text: [''], to: 'nowhere', from: 'seed' };
+    expect(rulesOf(s)).toContain('target-exists');
   });
   it('たどり着けない場面がある', () => {
-    const s = structuredClone(ok);
-    s.scenes.c = { text: [''], choices: [], end: true };
+    const s = scenario();
+    s.beats.c = { title: '', text: [], sceneCards: [], byCard: {}, byKind: {}, end: true };
     expect(rulesOf(s)).toEqual(['reachable']);
   });
-  it('結末でないのに選択肢が無い／結末なのに選択肢がある', () => {
-    const s = structuredClone(ok);
-    s.scenes.b = { text: [''], choices: [{ label: '戻る', to: 'a', from: 'seed' }], end: true };
-    s.scenes.a = { text: [''], choices: [{ label: '進む', to: 'b', from: 'seed' }] };
-    expect(rulesOf(s)).toContain('no-dead-end');
+  it('結末でないのに、先へ進める場面の札が無い', () => {
+    const s = scenario();
+    if (s.beats.a) s.beats.a.sceneCards = [];
+    expect(rulesOf(s)).toEqual(['can-advance']);
+  });
+  it('結末に札がある', () => {
+    const s = scenario();
+    if (s.beats.b) s.beats.b.otherwise = { text: [''], from: 'seed' };
+    expect(rulesOf(s)).toEqual(['end-has-no-cards']);
+  });
+  it('応える札が、キャラクターの札に無い', () => {
+    const s = scenario();
+    if (s.beats.a) s.beats.a.byCard.fly = { text: [''], from: 'seed' };
+    expect(rulesOf(s)).toEqual(['known-cards']);
   });
   it('出どころが Issue 番号になっていない', () => {
-    const s = structuredClone(ok);
-    s.scenes.a?.choices.splice(0, 1, { label: '進む', to: 'b', from: 0 });
-    expect(rulesOf(s)).toEqual(['choice-has-origin']);
+    const s = scenario();
+    if (s.beats.a) s.beats.a.byKind.力 = { text: [''], to: 'b', from: 0 };
+    expect(rulesOf(s)).toEqual(['has-source']);
+  });
+});
+
+describe('キャラクターの元データの検査', () => {
+  it('整った元データは問題なし', () => {
+    expect(checkBook(book)).toEqual([]);
+  });
+  it('生まれの札が、札の一覧に無い', () => {
+    const b = structuredClone(book);
+    b.origins[0]?.cards.push('nothing');
+    expect(checkBook(b).map((p) => p.rule)).toEqual(['trait-cards-exist']);
+  });
+  it('札の id がキーと違う', () => {
+    const b = structuredClone(book);
+    if (b.cards.push) b.cards.push.id = 'pull';
+    expect(checkBook(b).map((p) => p.rule)).toContain('card-id-matches');
   });
 });

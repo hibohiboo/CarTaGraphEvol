@@ -1,35 +1,68 @@
 import { describe, expect, it } from 'vitest';
-import { choose, currentScene, startPlay } from '../src/game.ts';
+import { handOf, normalizeName } from '../src/card/character.ts';
+import { currentBeat, fillText, playCard, startPlay } from '../src/game.ts';
 import { draftProposal, proposalStatus, toProposalSummary } from '../src/proposal.ts';
-import type { Scenario } from '../src/scenario/types.ts';
+import { book, character, scenario } from './fixtures.ts';
 
-const scenario: Scenario = {
-  id: 't',
-  title: 'テスト',
-  start: 'a',
-  scenes: {
-    a: { text: ['はじめ'], choices: [{ label: '進む', to: 'b', from: 'seed' }] },
-    b: { text: ['おわり'], choices: [], end: true },
-  },
+const card = (id: string) => {
+  const c = book.cards[id];
+  if (!c) throw new Error(id);
+  return c;
 };
 
-describe('遊ぶ', () => {
-  it('選ぶと次の場面へ進み、足跡に選んだ選択肢が残る', () => {
-    const first = startPlay(scenario);
-    const choice = currentScene(first).choices[0];
-    if (!choice) throw new Error('選択肢がない');
-    const next = choose(first, choice);
-    expect(next.sceneId).toBe('b');
-    expect(next.footprints).toEqual([{ sceneId: 'a', choice: '進む' }, { sceneId: 'b' }]);
+describe('キャラクター', () => {
+  it('手札は、生まれ・得意・共通の札', () => {
+    expect(handOf(book, character).map((c) => c.id)).toEqual(['push', 'talk', 'peek']);
+  });
+  it('名前は前後の空白を除いて1〜10文字（見た目の1文字で数える）', () => {
+    expect(normalizeName('  リオ ')).toBe('リオ');
+    expect(normalizeName('   ')).toBeUndefined();
+    expect(normalizeName('👨‍👩‍👧'.repeat(10))).toBe('👨‍👩‍👧'.repeat(10));
+    expect(normalizeName('あ'.repeat(11))).toBeUndefined();
+  });
+  it('文の {名前}・{生まれ}・{得意} を置き換える', () => {
+    expect(fillText('{名前}は{生まれ}の出、得意は{得意}', book, character)).toBe(
+      'リオは村の出、得意は歌',
+    );
+  });
+});
+
+describe('札を出す', () => {
+  it('系統に応える結果があれば、その行き先へ進み、足跡に残る', () => {
+    const next = playCard(startPlay(scenario(), character), card('push'));
+    expect(next.beatId).toBe('b');
+    expect(next.last?.outcome.text).toEqual(['押し通った']);
+    expect(next.footprints.map((f) => f.card.id)).toEqual(['push']);
+  });
+  it('札そのものへの応えは、系統より先に効く。行き先が無ければとどまり、その札はもう出せない', () => {
+    const next = playCard(startPlay(scenario(), character), card('talk'));
+    expect(next.beatId).toBe('a');
+    expect(next.last?.outcome.text).toEqual(['話した']);
+    expect(next.tried).toEqual(['talk']);
+  });
+  it('どれにも当たらない札は otherwise', () => {
+    const next = playCard(startPlay(scenario(), character), card('peek'));
+    expect(next.last?.outcome.text).toEqual(['何も起きない']);
+  });
+  it('場面の札で進むと、出せなかった札の記録は消える', () => {
+    const s = scenario();
+    let play = playCard(startPlay(s, character), card('peek'));
+    const go = currentBeat(play).sceneCards[0]?.card;
+    if (!go) throw new Error('場面の札が無い');
+    play = playCard(play, go);
+    expect(play.beatId).toBe('b');
+    expect(play.tried).toEqual([]);
   });
 });
 
 describe('提案', () => {
-  it('場面と足跡を本文に入れる', () => {
-    const draft = draftProposal(startPlay(scenario), '  別の道を探す\n詳しく  ');
-    expect(draft.title).toBe('提案：テスト／a：別の道を探す');
-    expect(draft.body).toContain('- 足跡：a');
-    expect(draft.body).toContain('<!-- cartagraph-proposal {"scenario":"t","scene":"a"} -->');
+  it('場面・キャラクター・手札・足跡を本文に入れる', () => {
+    const play = playCard(startPlay(scenario(), character), card('peek'));
+    const draft = draftProposal(play, handOf(book, character), '  扉をたたく\n詳しく  ');
+    expect(draft.title).toBe('提案：テスト／はじめ：扉をたたく');
+    expect(draft.body).toContain('- 手札：押す（力）、話す（話術）、のぞく（観察）');
+    expect(draft.body).toContain('- 足跡：a:のぞく');
+    expect(draft.body).toContain('<!-- cartagraph-proposal {"scenario":"t","beat":"a"} -->');
   });
 
   it('閉じた理由で、反映済みと見送りを分ける', () => {
