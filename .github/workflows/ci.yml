@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-    # ラベル（見た目を変える）を付け外ししたときも走り直す
+    # ラベル（見た目を変えない）を付け外ししたときも走り直す
     types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
@@ -28,8 +28,8 @@ jobs:
         with:
           path: dist
 
-  # 見た目の比べ合わせ（VRT、#13）。main の基準と比べ、違えば落ちる。
-  # PR に「見た目を変える」ラベルがあれば、差分のレポートは残すが落とさない。
+  # 見た目の比べ合わせ（VRT、#13）。main の基準と比べ、差分のレポートを残す。
+  # 違っても落とさず、警告だけを出す。PR に「見た目を変えない」ラベルがあれば、違うと落ちる（#27）。
   # 撮るのはいつも Playwright の公式コンテナの中（package.json の @playwright/test と版を合わせる）。
   vrt:
     runs-on: ubuntu-latest
@@ -58,8 +58,14 @@ jobs:
           github-token: ${{ github.token }}
       - name: 比べる
         if: github.event_name == 'pull_request'
-        continue-on-error: ${{ contains(github.event.pull_request.labels.*.name, '見た目を変える') }}
+        id: compare
+        continue-on-error: ${{ !contains(github.event.pull_request.labels.*.name, '見た目を変えない') }}
         run: npx playwright test --update-snapshots=missing
+      - name: 見た目が変わったことを知らせる
+        if: github.event_name == 'pull_request' && steps.compare.outcome == 'failure'
+        run: |
+          echo "::warning title=VRT::見た目が main と違います。差分は成果物 vrt-report で見られます"
+          echo "見た目が main と違います。差分は成果物 \`vrt-report\` で見られます。" >> "$GITHUB_STEP_SUMMARY"
       - name: main の基準を撮る
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: npx playwright test --update-snapshots=all
