@@ -26,6 +26,14 @@ export function EditProse({
         aria-label={`文 ${String(i + 1)}`}
         rows={Math.ceil(before.length / 18) + 1}
         value={edited?.after ?? before}
+        onFocus={(e) => {
+          // スマホでは、キーボードが出たあとに、欄を見えている所の上のほうへ送る（#31）
+          const el = e.currentTarget;
+          setTimeout(() => {
+            const top = window.visualViewport?.offsetTop ?? 0;
+            window.scrollBy({ top: el.getBoundingClientRect().top - top - 16, behavior: 'smooth' });
+          }, 300);
+        }}
         onChange={(e) => {
           const after = e.target.value;
           onEdit(path, before, after === before ? undefined : after);

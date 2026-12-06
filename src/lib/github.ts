@@ -66,6 +66,19 @@ const headers = (token: string) => ({
   'X-GitHub-Api-Version': '2022-11-28',
 });
 
+/** しくじった理由：GitHub の返した文と、よくある原因（#31） */
+async function reason(res: Response): Promise<string> {
+  const data: unknown = await res.json().catch(() => undefined);
+  const message = isObject(data) && typeof data.message === 'string' ? data.message : '';
+  const hint =
+    res.status === 401
+      ? 'トークンが違うか、期限が切れています。'
+      : res.status === 403 || res.status === 404
+        ? 'トークンの権限に、Contents と Pull requests の Read and write があるかを、GitHub の設定で確かめてください。'
+        : '';
+  return [hint, message && `GitHub：${message}`].filter(Boolean).join(' ');
+}
+
 /** GitHub の API を呼び、返事の JSON を返す。しくじったら、どの段かを添えて止める */
 async function call(
   what: string,
@@ -79,11 +92,7 @@ async function call(
     ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
   });
   if (!res.ok) {
-    const hint =
-      res.status === 403 || res.status === 404
-        ? '。トークンの権限を「設定」で確かめてください'
-        : '';
-    throw new Error(`${what}でしくじりました（${String(res.status)}${hint}）`);
+    throw new Error(`${what}でしくじりました（${String(res.status)}）。${await reason(res)}`);
   }
   const data: unknown = await res.json();
   if (!isObject(data)) throw new Error(`${what}の返事が読めませんでした`);
