@@ -39,7 +39,7 @@ npm run vrt          # 見た目の比べ合わせ。基準は CI が Playwright
 
 - `scenarios/` … シナリオのデータ
 - `data/` … キャラクターを作るための札・生まれ・得意と、準備中のシナリオ
-- `src/` … アプリ（Vite＋TypeScript、UI フレームワーク無し）。`src/scenario/parse.ts` はデータの形、`src/scenario/check.ts` はつじつまの検査
+- `src/` … アプリ（Vite＋TypeScript＋React 19。画面は `src/ui/`）。`src/scenario/parse.ts` はデータの形、`src/scenario/check.ts` はつじつまの検査
 - `lint-rules/` … このプロジェクト専用のリントのルール（oxlint の JS プラグイン）
 - `scripts/` … 検査などの小さなスクリプト
 - `tests/` … テスト
