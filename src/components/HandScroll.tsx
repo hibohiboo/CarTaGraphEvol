@@ -13,6 +13,7 @@ interface Drag {
 /**
  * 手札（#11 の案B 横にめくる）：縦長の札を横一列に並べ、指で左右に送る。
  * 札を選ぶと持ち上がり、「出す」で場に出る。札を上へはじいても出せる。
+ * ふだんは札を低く持って物語を広く見せ、札を選んでいる間だけ大きく広げる（#21）。
  */
 export function HandScroll({ items, onPlay }: HandProps) {
   const [selected, setSelected] = useState<string>();
@@ -59,7 +60,7 @@ export function HandScroll({ items, onPlay }: HandProps) {
   };
 
   return (
-    <div className="hand-scroll tall">
+    <div className={chosen ? 'hand-scroll tall is-choosing' : 'hand-scroll tall'}>
       <div className="rail">
         {items.map((it) => {
           const k = keyOf(it);
@@ -74,6 +75,7 @@ export function HandScroll({ items, onPlay }: HandProps) {
               style={
                 lift ? { transform: `translateY(${String(Math.max(lift, -18))}px)` } : undefined
               }
+              data-hand-key={k}
               {...gesture(it, k)}
               onClickCapture={(e) => {
                 if (!swiped.current) return;
@@ -83,6 +85,12 @@ export function HandScroll({ items, onPlay }: HandProps) {
             >
               {face(it, () => {
                 setSelected(on ? undefined : k);
+                // 広げたあとで、選んだ札を真ん中へ送る
+                requestAnimationFrame(() => {
+                  document
+                    .querySelector(`[data-hand-key="${k}"]`)
+                    ?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+                });
               })}
             </div>
           );
