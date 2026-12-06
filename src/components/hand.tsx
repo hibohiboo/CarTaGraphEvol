@@ -51,18 +51,18 @@ export function face(item: HandItem, onSelect: () => void) {
   );
 }
 
-/** 選んだ札を出すボタン。選ぶまでは押せない */
+/** 選んだ札を出すボタン。選ぶまでは、出し方の案内だけを小さく出す */
 export function playBar(chosen: HandItem | undefined, onPlay: (item: HandItem) => void) {
+  if (!chosen) return <p className="hand-hint">札を選ぶか、上へはじいて出す</p>;
   return (
     <div className="hand-play">
       <button
         type="button"
-        disabled={!chosen}
         onClick={() => {
-          if (chosen) onPlay(chosen);
+          onPlay(chosen);
         }}
       >
-        {chosen ? `「${nameOf(chosen)}」を出す` : '札を選ぶ（上へはじいても出せる）'}
+        「{nameOf(chosen)}」を出す
       </button>
     </div>
   );

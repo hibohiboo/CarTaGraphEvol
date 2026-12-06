@@ -31,6 +31,13 @@
   justify-content: center;
   padding: 0.4rem 0 0.2rem;
 }
+.hand-hint {
+  margin: 0;
+  padding: 0.1rem 0 0.2rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
 .hand-play button {
   min-width: 12rem;
   text-align: center;
@@ -63,4 +70,28 @@
 }
 .rail .slot.is-selected {
   transform: translateY(-0.8rem);
+}
+
+/* ふだんは低く持つ（#21）。札を選んでいる間（is-choosing）は、上の大きさに広げる */
+.hand-scroll:not(.is-choosing) .rail {
+  padding: 0.6rem calc(50% - 3rem) 0.3rem;
+}
+.hand-scroll:not(.is-choosing) .rail .slot {
+  flex-basis: 6rem;
+}
+.hand-scroll:not(.is-choosing) .card {
+  aspect-ratio: auto;
+  height: 4.4rem;
+}
+.hand-scroll:not(.is-choosing) .card-text,
+.hand-scroll:not(.is-choosing) .card-note {
+  display: none;
+}
+/* 低く持つ間は、見出しを系統の印だけにして、札の名前を見せる */
+.hand-scroll:not(.is-choosing) .card-top {
+  font-size: 0;
+}
+.hand-scroll:not(.is-choosing) .card-name {
+  font-size: 0.8rem;
+  line-height: 1.35;
 }
