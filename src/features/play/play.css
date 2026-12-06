@@ -1,0 +1,48 @@
+.origin {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.end {
+  text-align: center;
+  color: var(--muted);
+}
+.card.blank {
+  --kc: var(--muted);
+  border-style: dashed;
+  min-height: 0;
+  margin-top: 0.6rem;
+}
+.card.blank summary {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  cursor: pointer;
+}
+.card.blank summary::-webkit-details-marker {
+  display: none;
+}
+.prog {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin: 0;
+}
+.outcome {
+  border-left: 3px solid var(--accent);
+  padding: 0.2rem 0 0.2rem 0.8rem;
+  margin: 0.6rem 0 1.2rem;
+}
+.outcome p {
+  margin: 0 0 0.6rem;
+}
+.played {
+  font-size: 0.8rem;
+  color: var(--accent);
+}
+.footprints {
+  padding-left: 1.4rem;
+}
+.end h2 {
+  margin-top: 2rem;
+}

@@ -1,8 +1,9 @@
-import type { Card, Kind } from '../card/types.ts';
+import type { Card, Kind } from '../domain/card/types.ts';
+import './card.css';
 
 const GLYPH: Record<Kind, string> = { 力: '力', 身軽: '軽', 知恵: '知', 話術: '話', 観察: '観' };
 
-interface CardProps {
+interface Props {
   card: Card;
   /** 渡すと、出せる札（ボタン）になる */
   onPlay?: () => void;
@@ -13,7 +14,7 @@ interface CardProps {
 }
 
 /** 手札・場面の札 */
-export function CardView({ card, onPlay, label, disabled, note }: CardProps) {
+export function CardView({ card, onPlay, label, disabled, note }: Props) {
   const body = (
     <>
       <span className="card-top">
@@ -32,26 +33,5 @@ export function CardView({ card, onPlay, label, disabled, note }: CardProps) {
     </button>
   ) : (
     <div className={className}>{body}</div>
-  );
-}
-
-interface ChoiceProps {
-  top: string;
-  name: string;
-  text: string;
-  note?: string;
-  /** 省くと、選べない札になる */
-  onChoose?: () => void;
-}
-
-/** 生まれ・得意・シナリオなどを選ぶ札 */
-export function ChoiceCard({ top, name, text, note, onChoose }: ChoiceProps) {
-  return (
-    <button type="button" className="card k-choice" onClick={onChoose} disabled={!onChoose}>
-      <span className="card-top">{top}</span>
-      <span className="card-name">{name}</span>
-      <span className="card-text">{text}</span>
-      {note ? <span className="card-note">{note}</span> : null}
-    </button>
   );
 }

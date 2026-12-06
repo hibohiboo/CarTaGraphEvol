@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseCharacterBook, parseScenario } from '../src/scenario/parse.ts';
+import { parseCharacterBook } from '../src/domain/card/parse.ts';
+import { parseScenario } from '../src/domain/scenario/parse.ts';
 import { book, scenario } from './fixtures.ts';
 
 describe('データの読み込み', () => {

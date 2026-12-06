@@ -1,4 +1,4 @@
-import type { Character, CharacterBook } from './types.ts';
+import type { Character, CharacterBook } from '../domain/card/types.ts';
 
 const KEY = 'cartagraph.character';
 

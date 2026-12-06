@@ -1,4 +1,5 @@
 import type { Ranged, Rule } from '@oxlint/plugins';
+import { issueUrl } from './issue.ts';
 
 /**
  * リポジトリ名を文字列で直に書かず、src/config.ts の REPO を使う。
@@ -10,7 +11,7 @@ const rule = {
     type: 'problem',
     docs: {
       description: 'リポジトリ名は src/config.ts の REPO だけに書く',
-      url: 'https://github.com/hibohiboo/CarTaGraphEvol/issues/1',
+      url: issueUrl(1),
     },
     messages: {
       literal: 'リポジトリ名を直に書かず、src/config.ts の REPO を使ってください',

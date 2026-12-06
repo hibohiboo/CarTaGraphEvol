@@ -1,6 +1,6 @@
-import { traitOf } from './card/character.ts';
-import type { Card, Character, CharacterBook } from './card/types.ts';
-import type { Beat, Outcome, Scenario } from './scenario/types.ts';
+import { traitOf } from '../card/character.ts';
+import type { Card, Character, CharacterBook } from '../card/types.ts';
+import type { Beat, Outcome, Scenario } from '../scenario/types.ts';
 
 /** 足跡：出した札と、そのときの場面 */
 export interface Footprint {

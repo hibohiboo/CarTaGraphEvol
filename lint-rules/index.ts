@@ -1,4 +1,5 @@
 import type { Plugin } from '@oxlint/plugins';
+import layerDirection from './layer-direction.ts';
 import noRepoLiteral from './no-repo-literal.ts';
 
 /**
@@ -8,6 +9,7 @@ import noRepoLiteral from './no-repo-literal.ts';
  */
 export const rules = {
   'no-repo-literal': noRepoLiteral,
+  'layer-direction': layerDirection,
 };
 
 const plugin = { meta: { name: 'cartagraph' }, rules } satisfies Plugin;

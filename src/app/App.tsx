@@ -1,8 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { Proposals } from '../features/proposals/Proposals.tsx';
+import { Rules } from '../features/rules/Rules.tsx';
+import { Settings } from '../features/settings/Settings.tsx';
 import { Adventure } from './Adventure.tsx';
-import { Proposals } from './Proposals.tsx';
-import { Rules } from './Rules.tsx';
-import { Settings } from './Settings.tsx';
+import './app.css';
 
 const routes: Record<string, { label: string; page: () => ReactNode }> = {
   '#/': { label: '遊ぶ', page: () => <Adventure /> },

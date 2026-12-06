@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { REPO } from '../config.ts';
-import { clearToken, loadToken, saveToken } from '../token.ts';
+import { REPO } from '../../config.ts';
+import { clearToken, loadToken, saveToken } from '../../lib/token-store.ts';
 
+/** 提案をアプリから送るためのトークンを入れる */
 export function Settings() {
   const [token, setToken] = useState(loadToken);
   const [status, setStatus] = useState(() =>
