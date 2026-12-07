@@ -27,7 +27,6 @@ function outcomesOf(s: Scenario): { beat: string; label: string; outcome: Outcom
     ...b.sceneCards.map((c) => ({ beat, label: `場面の札「${c.card.name}」`, outcome: c.outcome })),
     ...Object.entries(b.byCard).map(([id, outcome]) => ({ beat, label: `札 ${id}`, outcome })),
     ...Object.entries(b.byKind).map(([k, outcome]) => ({ beat, label: `系統 ${k}`, outcome })),
-    ...(b.otherwise ? [{ beat, label: 'otherwise', outcome: b.otherwise }] : []),
   ]);
 }
 
@@ -97,8 +96,7 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
             b.end === true &&
             (b.sceneCards.length > 0 ||
               Object.keys(b.byCard).length > 0 ||
-              Object.keys(b.byKind).length > 0 ||
-              b.otherwise !== undefined),
+              Object.keys(b.byKind).length > 0),
         )
         .map(([id]) => `結末の場面 "${id}" に、札か応えがあります`),
   },
