@@ -95,3 +95,26 @@
   font-size: 0.8rem;
   line-height: 1.35;
 }
+
+/* 場面で配られた札と自分の札を分ける（#37） */
+.rail-group {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.rail-group + .rail-group {
+  padding-left: 0.6rem;
+  border-left: 1px dashed var(--line);
+}
+.rail-cards {
+  display: flex;
+  gap: 0.6rem;
+}
+.rail-label {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.rail .slot.is-scene .card {
+  background: color-mix(in srgb, var(--kc) 10%, var(--card));
+}

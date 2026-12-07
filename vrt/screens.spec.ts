@@ -45,8 +45,6 @@ test('冒険者試験を通しで遊ぶ', async ({ page }) => {
   await makeCharacter(page);
   await card(page, '冒険者試験').click();
   await shot(page, 'exam-1-desk.png');
-  await put(page, '足跡読み');
-  await shot(page, 'exam-2-desk-stay.png');
   await put(page, 'よろしくお願いします');
   await shot(page, 'exam-3-cart.png');
   await put(page, '縄さばき');

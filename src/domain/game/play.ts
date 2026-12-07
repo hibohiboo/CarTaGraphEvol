@@ -54,6 +54,15 @@ export function responder(
   return undefined;
 }
 
+/**
+ * 自分の札を、この場面で出せるか（#37）。場面の札・札への応え・系統への応えのどれかに当たる札だけを出せる。
+ * 「それ以外」にしか当たらない札は、場面が応えない札として出せない。
+ */
+export function answers(beat: Beat, card: Card): boolean {
+  const r = responder(beat, card);
+  return r !== undefined && r.at[0] !== 'otherwise';
+}
+
 const STAY: Outcome = { text: ['それでは、何も変わらなかった。'], from: 'seed' };
 
 export function playCard(play: Play, card: Card): Play {
