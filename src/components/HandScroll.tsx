@@ -1,9 +1,17 @@
 import { useRef, useState, type PointerEvent } from 'react';
-import { face, keyOf, playBar, type HandItem, type HandProps } from './hand.tsx';
+import {
+  face,
+  keyOf,
+  playBar,
+  type HandItem,
+  type HandProps,
+  groupOf,
+  HAND_GROUPS,
+} from './hand.tsx';
 import { isSwipeUp, liftOf, SWIPE_DISTANCE } from './swipe.ts';
 
 /** 場面で配られた札か */
-const isScene = (it: HandItem): boolean => it.type === 'card' && it.scene === true;
+const isScene = (it: HandItem): boolean => groupOf(it) === 'この場面の札';
 
 interface Drag {
   key: string;
@@ -62,11 +70,11 @@ export function HandScroll({ items, onPlay }: HandProps) {
     };
   };
 
-  // 場面で配られた札と自分の札は混ぜず、まとまりごとに見出しを付けて並べる（#37）
-  const groups = [
-    { label: 'この場面の札', items: items.filter(isScene) },
-    { label: '手札', items: items.filter((it) => !isScene(it)) },
-  ].filter((g) => g.items.length > 0);
+  // 場面の札・仲間・持ち物・自分の札は混ぜず、まとまりごとに見出しを付けて並べる（#37・#42）
+  const groups = HAND_GROUPS.map((label) => ({
+    label,
+    items: items.filter((it) => groupOf(it) === label),
+  })).filter((g) => g.items.length > 0);
 
   const slot = (it: HandItem) => {
     const k = keyOf(it);

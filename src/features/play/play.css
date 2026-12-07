@@ -128,3 +128,24 @@ main:has(.play) {
 .play:has(.edit-line:focus) {
   padding-bottom: 70vh;
 }
+/* 判定・傷・配られた札（#42） */
+.roll {
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+.roll.is-ok {
+  color: var(--accent);
+}
+.roll.is-ng,
+.outcome .hurt {
+  color: #b3261e;
+}
+.wounds {
+  margin-left: 0.6rem;
+  color: #b3261e;
+  letter-spacing: 0.1em;
+}
+.dealt {
+  font-size: 0.85rem;
+  color: var(--accent);
+}

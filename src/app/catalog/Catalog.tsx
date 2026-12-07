@@ -90,7 +90,7 @@ export function Catalog() {
 
       <h2>場面の文と、札を出した結果</h2>
       {firstStep.last ? (
-        <Outcome card={firstStep.last.card} outcome={firstStep.last.outcome}>
+        <Outcome last={firstStep.last}>
           <Prose lines={firstStep.last.outcome.text} fill={fill} />
         </Outcome>
       ) : null}

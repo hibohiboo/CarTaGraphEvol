@@ -1,26 +1,29 @@
 import { CardView } from '../../components/CardView.tsx';
 import type { ReactNode } from 'react';
-import type { Card } from '../../domain/card/types.ts';
-import type { Outcome as OutcomeData } from '../../domain/scenario/types.ts';
+import type { Last } from '../../domain/game/play.ts';
 import './play.css';
 
-/** 場に置いた札と、場面の応え（children に文を渡す）。提案から足された応えなら、その Issue 番号も見せる */
-export function Outcome({
-  card,
-  outcome,
-  children,
-}: {
-  card: Card;
-  outcome: OutcomeData;
-  children: ReactNode;
-}) {
+/**
+ * 場に置いた札と、場面の応え（children に文を渡す）。判定の出目・傷も見せる（#42）。
+ * 提案から足された応えなら、その Issue 番号も見せる
+ */
+export function Outcome({ last, children }: { last: Last; children: ReactNode }) {
+  const { card, outcome, roll } = last;
   return (
     <div className="outcome">
       <div className="field">
         <CardView card={card} />
         <p className="played">「{card.name}」を出した</p>
       </div>
+      {roll ? (
+        <p className={roll.ok ? 'roll is-ok' : 'roll is-ng'}>
+          判定 2d6：{roll.dice[0]}＋{roll.dice[1]}＝{roll.dice[0] + roll.dice[1]}（{roll.target}
+          以上で成功）……{roll.ok ? '成功' : '失敗'}
+        </p>
+      ) : null}
       {children}
+      {outcome.hurt ? <p className="hurt">傷を{outcome.hurt}つ負った</p> : null}
+      {last.fell ? <p className="hurt">傷が重なり、もう進めない……</p> : null}
       {typeof outcome.from === 'number' ? (
         <p className="origin">#{outcome.from} の提案から</p>
       ) : null}

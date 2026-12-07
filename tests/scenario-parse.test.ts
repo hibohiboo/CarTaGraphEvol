@@ -38,3 +38,45 @@ describe('データの読み込み', () => {
     );
   });
 });
+
+const withOutcome = (outcome: unknown) => {
+  const s = scenario();
+  return {
+    ...s,
+    beats: { ...s.beats, a: { ...s.beats.a, byCard: { talk: outcome } } },
+  };
+};
+
+describe('判定・配られた札の読み込み（#42）', () => {
+  it('判定の目標は 2〜12', () => {
+    const raw = withOutcome({
+      text: [''],
+      from: 'seed',
+      roll: { target: 13, failure: { text: [''], from: 'seed' } },
+    });
+    expect(() => parseScenario(raw)).toThrow('roll.target');
+  });
+  it('失敗の応えに、さらに判定は置けない', () => {
+    const inner = {
+      text: [''],
+      from: 'seed',
+      roll: { target: 7, failure: { text: [''], from: 'seed' } },
+    };
+    const raw = withOutcome({ text: [''], from: 'seed', roll: { target: 7, failure: inner } });
+    expect(() => parseScenario(raw)).toThrow();
+  });
+  it('配られる札のまとまりは、仲間か持ち物', () => {
+    const s = scenario();
+    const raw = {
+      ...s,
+      beats: {
+        ...s.beats,
+        a: {
+          ...s.beats.a,
+          deal: [{ group: '武器', card: { id: 'x', name: 'x', kind: '力', text: '' } }],
+        },
+      },
+    };
+    expect(() => parseScenario(raw)).toThrow('group は 仲間・持ち物 のどれか');
+  });
+});
