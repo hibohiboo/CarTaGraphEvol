@@ -59,6 +59,10 @@ const advances = (o: Outcome, here: string): boolean => {
   return moves(o) && (!o.roll || moves(o.roll.failure) || (o.roll.failure.hurt ?? 0) > 0);
 };
 
+/** とどまる応え：行き先が無いか、同じ場面 */
+const stays = (o: Outcome | undefined, here: string): boolean =>
+  o !== undefined && (o.to === undefined || o.to === here);
+
 /**
  * シナリオの検査。ルールを足すときは、出どころの Issue 番号を必ず書く。
  * 一覧はアプリの「ルール」に出る（ここが正）。
@@ -106,8 +110,31 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
     origin: 7,
     check: ({ scenario: s }) =>
       Object.entries(s.beats)
-        .filter(([id, b]) => !b.end && !b.sceneCards.some((c) => advances(c.outcome, id)))
+        .filter(
+          ([id, b]) =>
+            !b.end && !b.sceneCards.some((c) => c.after === undefined && advances(c.outcome, id)),
+        )
         .map(([id]) => `場面 "${id}" に、先へ進める場面の札がありません`),
+  },
+  {
+    id: 'after-stays',
+    description:
+      'あとから出てくる場面の札（after）は、同じ場面で出せて、とどまる札のあとに出てくる',
+    origin: 44,
+    check: ({ scenario: s }) =>
+      Object.entries(s.beats).flatMap(([id, b]) =>
+        b.sceneCards
+          .filter((c) => c.after !== undefined)
+          .filter((c) => {
+            const after = c.after ?? '';
+            const scene = b.sceneCards.find((x) => x.card.id === after);
+            return !(stays(b.byCard[after], id) || (scene !== c && stays(scene?.outcome, id)));
+          })
+          .map(
+            (c) =>
+              `場面 "${id}" の札「${c.card.name}」の after "${c.after ?? ''}" は、この場面でとどまる札ではありません`,
+          ),
+      ),
   },
   {
     id: 'end-has-no-cards',

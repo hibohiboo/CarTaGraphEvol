@@ -37,6 +37,11 @@ export interface Dealt {
 export interface SceneCard {
   card: Card;
   outcome: Outcome;
+  /**
+   * この札の id を、この場面で出したあとにだけ出てくる（#44）。
+   * 例：仲間と相談して、とどまったあとに増える札
+   */
+  after?: string;
 }
 
 export interface Beat {

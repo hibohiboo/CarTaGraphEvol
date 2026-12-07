@@ -13,6 +13,15 @@ import { isSwipeUp, liftOf, SWIPE_DISTANCE } from './swipe.ts';
 /** 場面で配られた札か */
 const isScene = (it: HandItem): boolean => groupOf(it) === 'この場面の札';
 
+/** 新しく出てきた札を、列の真ん中へ送る（ページは動かさない、#44） */
+const centerInRail = (el: HTMLDivElement | null) => {
+  const rail = el?.closest('.rail');
+  if (!el || !rail) return;
+  const box = el.getBoundingClientRect();
+  const view = rail.getBoundingClientRect();
+  rail.scrollLeft += box.left - view.left - (view.width - box.width) / 2;
+};
+
 interface Drag {
   key: string;
   id: number;
@@ -32,6 +41,8 @@ export function HandScroll({ items, onPlay }: HandProps) {
   // はじいた後に続けて届くクリックで、札を選び直さない
   const swiped = useRef(false);
   const chosen = items.find((it) => keyOf(it) === selected);
+  // 札の顔ぶれが変わったら（場面が進んだ・新しく札が出てきた）、列を作り直して、場面の札のある左端から見せる（#44）
+  const lineup = items.map(keyOf).join('|');
   const play = (it: HandItem) => {
     setSelected(undefined);
     onPlay(it);
@@ -88,6 +99,7 @@ export function HandScroll({ items, onPlay }: HandProps) {
         className={`slot${isScene(it) ? ' is-scene' : ''}${on ? ' is-selected' : ''}${lift ? ' is-dragging' : ''}${ready ? ' is-ready' : ''}`}
         style={lift ? { transform: `translateY(${String(Math.max(lift, -18))}px)` } : undefined}
         data-hand-key={k}
+        ref={it.type === 'card' && it.fresh ? centerInRail : undefined}
         {...gesture(it, k)}
         onClickCapture={(e) => {
           if (!swiped.current) return;
@@ -110,7 +122,7 @@ export function HandScroll({ items, onPlay }: HandProps) {
 
   return (
     <div className={chosen ? 'hand-scroll tall is-choosing' : 'hand-scroll tall'}>
-      <div className="rail">
+      <div className="rail" key={lineup}>
         {groups.map((g) => (
           <div key={g.label} className="rail-group">
             <span className="rail-label">{g.label}</span>
