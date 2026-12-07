@@ -61,7 +61,20 @@ export function Play({ book, character, scenario, onBack }: Props) {
 
   return (
     <section className="play">
-      <p className="prog">{scenario.title}</p>
+      <div className="play-head">
+        <p className="prog">{scenario.title}</p>
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => {
+            const lost =
+              Object.keys(edits).length > 0 ? '直した文は PR にしていないので消えます。' : '';
+            if (window.confirm(`ここでやめて、シナリオ選びに戻りますか？${lost}`)) onBack();
+          }}
+        >
+          やめる
+        </button>
+      </div>
       <EditBar
         scenario={scenario}
         editing={editing}
