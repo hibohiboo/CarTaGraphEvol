@@ -101,3 +101,7 @@
 .play:has(.edit-line:focus) .hand-dock {
   display: none;
 }
+/* いちばん下の欄も上へ送れるよう、書いている間だけページの下に余白を足す（#34） */
+.play:has(.edit-line:focus) {
+  padding-bottom: 70vh;
+}
