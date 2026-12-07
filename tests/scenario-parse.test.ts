@@ -13,9 +13,20 @@ describe('データの読み込み', () => {
     const s = scenario();
     const raw = {
       ...s,
-      beats: { ...s.beats, a: { ...s.beats.a, otherwise: { text: [''], from: undefined } } },
+      beats: {
+        ...s.beats,
+        a: { ...s.beats.a, byCard: { talk: { text: [''], from: undefined } } },
+      },
     };
-    expect(() => parseScenario(raw)).toThrow("シナリオ.beats.a.otherwise.from は 'seed' か");
+    expect(() => parseScenario(raw)).toThrow("シナリオ.beats.a.byCard.talk.from は 'seed' か");
+  });
+  it('「それ以外」の応えは置かない（#40）', () => {
+    const s = scenario();
+    const raw = {
+      ...s,
+      beats: { ...s.beats, a: { ...s.beats.a, otherwise: { text: [''], from: 'seed' } } },
+    };
+    expect(() => parseScenario(raw)).toThrow('シナリオ.beats.a.otherwise は使わない');
   });
   it('系統に無いものは止まる', () => {
     const raw = {

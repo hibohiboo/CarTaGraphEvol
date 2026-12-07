@@ -34,7 +34,6 @@ export function scenario(): Scenario {
         ],
         byCard: { talk: { text: ['話した'], from: 'seed' } },
         byKind: { 力: { text: ['押し通った'], to: 'b', from: 3 } },
-        otherwise: { text: ['何も起きない'], from: 'seed' },
       },
       b: { title: 'おわり', text: ['おわり'], sceneCards: [], byCard: {}, byKind: {}, end: true },
     },

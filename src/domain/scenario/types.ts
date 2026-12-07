@@ -28,8 +28,6 @@ export interface Beat {
   byCard: Record<string, Outcome>;
   /** 系統への応え */
   byKind: Partial<Record<Kind, Outcome>>;
-  /** どれにも当たらない札を出したとき */
-  otherwise?: Outcome;
   end?: boolean;
 }
 

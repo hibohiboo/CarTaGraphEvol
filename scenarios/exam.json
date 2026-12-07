@@ -38,12 +38,6 @@
           "to": "cart",
           "from": "seed"
         }
-      },
-      "otherwise": {
-        "text": [
-          "ミルダ：「試験はまだ始まってないよ。まずは挨拶から」"
-        ],
-        "from": "seed"
       }
     },
     "cart": {
@@ -107,12 +101,6 @@
           "to": "search",
           "from": "seed"
         }
-      },
-      "otherwise": {
-        "text": [
-          "それだけでは、荷車はびくともしなかった。泥が、靴の中まで入ってきた。"
-        ],
-        "from": "seed"
       }
     },
     "search": {
@@ -175,12 +163,6 @@
           "to": "duel",
           "from": "seed"
         }
-      },
-      "otherwise": {
-        "text": [
-          "あちこち探したが、こむぎの姿は見えなかった。日が少し傾いた。"
-        ],
-        "from": "seed"
       }
     },
     "duel": {

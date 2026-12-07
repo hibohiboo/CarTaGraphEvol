@@ -41,9 +41,10 @@ describe('札を出す', () => {
     expect(next.last?.outcome.text).toEqual(['話した']);
     expect(next.tried).toEqual(['talk']);
   });
-  it('どれにも当たらない札は otherwise', () => {
+  it('どれにも当たらない札は、何も変わらない（画面では出せない）', () => {
     const next = playCard(startPlay(scenario(), character), card('peek'));
-    expect(next.last?.outcome.text).toEqual(['何も起きない']);
+    expect(next.beatId).toBe('a');
+    expect(next.last?.outcome.text).toEqual(['それでは、何も変わらなかった。']);
   });
   it('場面の札で進むと、出せなかった札の記録は消える', () => {
     const s = scenario();
@@ -100,7 +101,7 @@ describe('出せる札', () => {
     expect(answers(beat(), card('talk'))).toBe(true);
     expect(answers(beat(), card('push'))).toBe(true);
   });
-  it('「それ以外」にしか当たらない札は出せない', () => {
+  it('どの応えにも当たらない札は出せない', () => {
     expect(answers(beat(), card('peek'))).toBe(false);
   });
 });

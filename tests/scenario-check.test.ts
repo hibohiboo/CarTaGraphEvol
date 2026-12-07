@@ -14,7 +14,7 @@ describe('シナリオの検査', () => {
   });
   it('行き先が無い', () => {
     const s = scenario();
-    if (s.beats.a) s.beats.a.otherwise = { text: [''], to: 'nowhere', from: 'seed' };
+    if (s.beats.a) s.beats.a.byCard.talk = { text: [''], to: 'nowhere', from: 'seed' };
     expect(rulesOf(s)).toContain('target-exists');
   });
   it('たどり着けない場面がある', () => {
@@ -29,7 +29,7 @@ describe('シナリオの検査', () => {
   });
   it('結末に札がある', () => {
     const s = scenario();
-    if (s.beats.b) s.beats.b.otherwise = { text: [''], from: 'seed' };
+    if (s.beats.b) s.beats.b.byKind.力 = { text: [''], from: 'seed' };
     expect(rulesOf(s)).toEqual(['end-has-no-cards']);
   });
   it('応える札が、キャラクターの札に無い', () => {

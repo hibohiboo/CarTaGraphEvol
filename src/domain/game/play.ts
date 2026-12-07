@@ -30,7 +30,7 @@ export function currentBeat(play: Play): Beat {
   return beat;
 }
 
-/** 札を出したとき、場面がどう応えるか：場面の札 → 札そのもの → 系統 → それ以外 */
+/** 札を出したとき、場面がどう応えるか：場面の札 → 札そのもの → 系統 */
 export function respond(beat: Beat, card: Card): Outcome | undefined {
   return responder(beat, card)?.outcome;
 }
@@ -50,18 +50,13 @@ export function responder(
   if (byCard) return { outcome: byCard, at: ['byCard', card.id] };
   const byKind = beat.byKind[card.kind];
   if (byKind) return { outcome: byKind, at: ['byKind', card.kind] };
-  if (beat.otherwise) return { outcome: beat.otherwise, at: ['otherwise'] };
   return undefined;
 }
 
 /**
  * 自分の札を、この場面で出せるか（#37）。場面の札・札への応え・系統への応えのどれかに当たる札だけを出せる。
- * 「それ以外」にしか当たらない札は、場面が応えない札として出せない。
  */
-export function answers(beat: Beat, card: Card): boolean {
-  const r = responder(beat, card);
-  return r !== undefined && r.at[0] !== 'otherwise';
-}
+export const answers = (beat: Beat, card: Card): boolean => responder(beat, card) !== undefined;
 
 const STAY: Outcome = { text: ['それでは、何も変わらなかった。'], from: 'seed' };
 

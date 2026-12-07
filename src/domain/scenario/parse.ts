@@ -31,7 +31,10 @@ function beat(data: unknown, where: string): Beat {
     ),
     byKind: byKind(o.byKind, `${where}.byKind`),
   };
-  if (o.otherwise !== undefined) result.otherwise = outcome(o.otherwise, `${where}.otherwise`);
+  // 応えの無い札は出せないので、「それ以外」の応えは置かない（#40）
+  if (o.otherwise !== undefined) {
+    throw new Error(`${where}.otherwise は使わない（場面が応えない札は出せない）`);
+  }
   if (o.end !== undefined) {
     if (typeof o.end !== 'boolean') throw new Error(`${where}.end は true か false`);
     result.end = o.end;
