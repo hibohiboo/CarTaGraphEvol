@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { handOf, normalizeName } from '../src/domain/card/character.ts';
-import { currentBeat, fillText, playCard, startPlay } from '../src/domain/game/play.ts';
+import { answers, currentBeat, fillText, playCard, startPlay } from '../src/domain/game/play.ts';
 import { draftProposal } from '../src/domain/proposal/draft.ts';
 import { proposalStatus, toProposalSummary } from '../src/domain/proposal/summary.ts';
 import { book, character, scenario } from './fixtures.ts';
@@ -89,5 +89,18 @@ describe('提案', () => {
       }),
     ).toEqual({ number: 3, title: 't', html_url: 'u', state: 'closed', state_reason: 'completed' });
     expect(toProposalSummary({ number: '3' })).toBeUndefined();
+  });
+});
+
+// 応えの無い自分の札は出せない（#37）
+const beat = () => currentBeat(startPlay(scenario(), character));
+
+describe('出せる札', () => {
+  it('札への応え・系統への応えがある札は出せる', () => {
+    expect(answers(beat(), card('talk'))).toBe(true);
+    expect(answers(beat(), card('push'))).toBe(true);
+  });
+  it('「それ以外」にしか当たらない札は出せない', () => {
+    expect(answers(beat(), card('peek'))).toBe(false);
   });
 });

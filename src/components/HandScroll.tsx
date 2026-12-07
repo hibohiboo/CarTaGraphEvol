@@ -2,6 +2,9 @@ import { useRef, useState, type PointerEvent } from 'react';
 import { face, keyOf, playBar, type HandItem, type HandProps } from './hand.tsx';
 import { isSwipeUp, liftOf, SWIPE_DISTANCE } from './swipe.ts';
 
+/** 場面で配られた札か */
+const isScene = (it: HandItem): boolean => it.type === 'card' && it.scene === true;
+
 interface Drag {
   key: string;
   id: number;
@@ -59,42 +62,53 @@ export function HandScroll({ items, onPlay }: HandProps) {
     };
   };
 
+  // 場面で配られた札と自分の札は混ぜず、まとまりごとに見出しを付けて並べる（#37）
+  const groups = [
+    { label: 'この場面の札', items: items.filter(isScene) },
+    { label: '手札', items: items.filter((it) => !isScene(it)) },
+  ].filter((g) => g.items.length > 0);
+
+  const slot = (it: HandItem) => {
+    const k = keyOf(it);
+    const on = k === selected;
+    const lift = drag?.key === k ? drag.lift : 0;
+    const ready = lift <= -SWIPE_DISTANCE;
+    // 札の列の上は狭いので、浮かせるのは少しだけにし、出せる所まで来たら縁で知らせる
+    return (
+      <div
+        key={k}
+        className={`slot${isScene(it) ? ' is-scene' : ''}${on ? ' is-selected' : ''}${lift ? ' is-dragging' : ''}${ready ? ' is-ready' : ''}`}
+        style={lift ? { transform: `translateY(${String(Math.max(lift, -18))}px)` } : undefined}
+        data-hand-key={k}
+        {...gesture(it, k)}
+        onClickCapture={(e) => {
+          if (!swiped.current) return;
+          swiped.current = false;
+          e.stopPropagation();
+        }}
+      >
+        {face(it, () => {
+          setSelected(on ? undefined : k);
+          // 広げたあとで、選んだ札を真ん中へ送る
+          requestAnimationFrame(() => {
+            document
+              .querySelector(`[data-hand-key="${k}"]`)
+              ?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+          });
+        })}
+      </div>
+    );
+  };
+
   return (
     <div className={chosen ? 'hand-scroll tall is-choosing' : 'hand-scroll tall'}>
       <div className="rail">
-        {items.map((it) => {
-          const k = keyOf(it);
-          const on = k === selected;
-          const lift = drag?.key === k ? drag.lift : 0;
-          const ready = lift <= -SWIPE_DISTANCE;
-          // 札の列の上は狭いので、浮かせるのは少しだけにし、出せる所まで来たら縁で知らせる
-          return (
-            <div
-              key={k}
-              className={`slot${on ? ' is-selected' : ''}${lift ? ' is-dragging' : ''}${ready ? ' is-ready' : ''}`}
-              style={
-                lift ? { transform: `translateY(${String(Math.max(lift, -18))}px)` } : undefined
-              }
-              data-hand-key={k}
-              {...gesture(it, k)}
-              onClickCapture={(e) => {
-                if (!swiped.current) return;
-                swiped.current = false;
-                e.stopPropagation();
-              }}
-            >
-              {face(it, () => {
-                setSelected(on ? undefined : k);
-                // 広げたあとで、選んだ札を真ん中へ送る
-                requestAnimationFrame(() => {
-                  document
-                    .querySelector(`[data-hand-key="${k}"]`)
-                    ?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
-                });
-              })}
-            </div>
-          );
-        })}
+        {groups.map((g) => (
+          <div key={g.label} className="rail-group">
+            <span className="rail-label">{g.label}</span>
+            <div className="rail-cards">{g.items.map(slot)}</div>
+          </div>
+        ))}
       </div>
       {playBar(chosen, play)}
     </div>
