@@ -65,11 +65,34 @@
 .field .card-text {
   display: none;
 }
-/* 手札は画面の下（ナビの上）に持ち、上の物語だけが流れる */
+/* 遊んでいる間は下のナビを隠し、物語に浸れるようにする（#36） */
+body:has(.play) nav {
+  display: none;
+}
+main:has(.play) {
+  padding-bottom: 0;
+}
+/* 物語が短くても、手札は画面の下端に置く */
+.play {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 1rem);
+}
+.play-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.play-head button {
+  padding: 0.3rem 0.8rem;
+  font-size: 0.8rem;
+}
+/* 手札は画面の下に持ち、上の物語だけが流れる */
 .hand-dock {
   position: sticky;
-  bottom: calc(3.6rem + env(safe-area-inset-bottom));
-  margin: 1rem -1rem 0;
+  bottom: env(safe-area-inset-bottom);
+  margin: auto -1rem 0;
   padding: 0 0.5rem 0.4rem;
   background: var(--bg);
   border-top: 1px solid var(--line);
