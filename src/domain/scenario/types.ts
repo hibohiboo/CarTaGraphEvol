@@ -12,6 +12,25 @@ export interface Outcome {
   text: string[];
   to?: string;
   from: Source;
+  /** 判定（#42）。2d6 が target 以上なら成功でこの応え、下回れば failure の応えになる */
+  roll?: Roll;
+  /** 負う傷の数（#42） */
+  hurt?: number;
+}
+
+/** 判定（#42）。failure には、さらに判定を重ねない */
+export interface Roll {
+  target: number;
+  failure: Outcome;
+}
+
+/** 札のまとまり。仲間と持ち物は、場面に入ると配られ、シナリオの終わりまで持つ（#42） */
+export type DealtGroup = '仲間' | '持ち物';
+export const DEALT_GROUPS: readonly DealtGroup[] = ['仲間', '持ち物'];
+
+export interface Dealt {
+  group: DealtGroup;
+  card: Card;
 }
 
 /** その場面にだけある札。だれの手札にも加わる */
@@ -29,6 +48,8 @@ export interface Beat {
   /** 系統への応え */
   byKind: Partial<Record<Kind, Outcome>>;
   end?: boolean;
+  /** この場面に入ったときに配られる札（#42） */
+  deal?: Dealt[];
 }
 
 export interface Scenario {
@@ -37,6 +58,8 @@ export interface Scenario {
   summary: string;
   start: string;
   beats: Record<string, Beat>;
+  /** 傷の限度（#42）。傷が hurt に達したら、to の場面へ行く */
+  limit?: { hurt: number; to: string };
 }
 
 /** 準備中のシナリオ（題と、ひとこと） */

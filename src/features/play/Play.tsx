@@ -3,7 +3,7 @@ import { handItems } from '../../components/hand.tsx';
 import { HandScroll } from '../../components/HandScroll.tsx';
 import { handOf } from '../../domain/card/character.ts';
 import type { Card, Character, CharacterBook } from '../../domain/card/types.ts';
-import { currentBeat, fillText, playCard, responder, startPlay } from '../../domain/game/play.ts';
+import { currentBeat, fillText, playCard, startPlay } from '../../domain/game/play.ts';
 import { pathKey, type TextEdit, type TextPath } from '../../domain/scenario/edit.ts';
 import type { Scenario } from '../../domain/scenario/types.ts';
 import { BlankCard } from './BlankCard.tsx';
@@ -32,7 +32,7 @@ export function Play({ book, character, scenario, onBack }: Props) {
     setPlay((p) => playCard(p, card));
     window.scrollTo(0, 0);
   };
-  const items = handItems(beat, hand, play.tried);
+  const items = handItems(beat, hand, play.tried, play.held);
 
   // 文を直す（#29）。直しは、PR にするまでこの画面に持つ
   const [editing, setEditing] = useState(false);
@@ -53,16 +53,22 @@ export function Play({ book, character, scenario, onBack }: Props) {
         fill={fill}
       />
     );
-  const lastBeat = play.footprints.at(-1)?.beatId;
-  const lastAt =
-    play.last && lastBeat !== undefined
-      ? responder(play.scenario.beats[lastBeat] ?? beat, play.last.card)?.at
-      : undefined;
 
   return (
     <section className="play">
       <div className="play-head">
-        <p className="prog">{scenario.title}</p>
+        <p className="prog">
+          {scenario.title}
+          {scenario.limit ? (
+            <span
+              className="wounds"
+              aria-label={`傷 ${String(play.hurt)}／${String(scenario.limit.hurt)}`}
+            >
+              {'●'.repeat(Math.min(play.hurt, scenario.limit.hurt))}
+              {'○'.repeat(Math.max(scenario.limit.hurt - play.hurt, 0))}
+            </span>
+          ) : null}
+        </p>
         <button
           type="button"
           className="secondary"
@@ -88,15 +94,17 @@ export function Play({ book, character, scenario, onBack }: Props) {
         }}
       />
       {play.last ? (
-        <Outcome card={play.last.card} outcome={play.last.outcome}>
-          {text(
-            lastAt && lastBeat !== undefined ? ['beats', lastBeat, ...lastAt, 'text'] : undefined,
-            play.last.outcome.text,
-          )}
+        <Outcome last={play.last}>
+          {text(play.last.at ? [...play.last.at, 'text'] : undefined, play.last.outcome.text)}
         </Outcome>
       ) : null}
       <h1>{beat.title}</h1>
       <div className="text">{text(['beats', play.beatId, 'text'], beat.text)}</div>
+      {beat.deal && beat.deal.length > 0 ? (
+        <p className="dealt">
+          受け取った札：{beat.deal.map((d) => `「${d.card.name}」（${d.group}）`).join('・')}
+        </p>
+      ) : null}
       {beat.end ? (
         <End
           play={play}

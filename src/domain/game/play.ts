@@ -1,6 +1,6 @@
 import { traitOf } from '../card/character.ts';
 import type { Card, Character, CharacterBook } from '../card/types.ts';
-import type { Beat, Outcome, Scenario } from '../scenario/types.ts';
+import type { Beat, Dealt, Outcome, Scenario } from '../scenario/types.ts';
 
 /** 足跡：出した札と、そのときの場面 */
 export interface Footprint {
@@ -15,14 +15,53 @@ export interface Play {
   beatId: string;
   footprints: Footprint[];
   /** 直前に出した札と、その結果（場面の文の前に見せる） */
-  last?: { card: Card; outcome: Outcome };
+  last?: Last;
   /** この場面で出して、先へ進めなかった札（同じ場面ではもう出せない） */
   tried: string[];
+  /** 配られて持っている仲間・持ち物の札（#42）。シナリオの終わりまで持つ */
+  held: Dealt[];
+  /** 負った傷の数（#42） */
+  hurt: number;
+}
+
+/** 2d6 の出目 */
+export type Dice = [number, number];
+
+/** 直前に出した札の結果 */
+export interface Last {
+  card: Card;
+  outcome: Outcome;
+  /** 応えの文の、シナリオの中の場所（文を直すときに使う、#29） */
+  at?: (string | number)[];
+  /** 判定をしたとき（#42） */
+  roll?: { dice: Dice; target: number; ok: boolean };
+  /** 傷が限度に達して、行き先が変わったとき（#42） */
+  fell?: boolean;
+}
+
+/** 場面に入る：その場面で配られる札を持つ（#42） */
+function enter(play: Play, beatId: string): Play {
+  const deal = play.scenario.beats[beatId]?.deal ?? [];
+  const fresh = deal.filter((d) => !play.held.some((h) => h.card.id === d.card.id));
+  return { ...play, beatId, tried: [], held: [...play.held, ...fresh] };
 }
 
 export function startPlay(scenario: Scenario, character: Character): Play {
-  return { scenario, character, beatId: scenario.start, footprints: [], tried: [] };
+  const play: Play = {
+    scenario,
+    character,
+    beatId: scenario.start,
+    footprints: [],
+    tried: [],
+    held: [],
+    hurt: 0,
+  };
+  return enter(play, scenario.start);
 }
+
+/** 配られて持っている札か（仲間・持ち物） */
+export const isHeld = (play: Play, card: Card): boolean =>
+  play.held.some((h) => h.card.id === card.id);
 
 export function currentBeat(play: Play): Beat {
   const beat = play.scenario.beats[play.beatId];
@@ -31,23 +70,25 @@ export function currentBeat(play: Play): Beat {
 }
 
 /** 札を出したとき、場面がどう応えるか：場面の札 → 札そのもの → 系統 */
-export function respond(beat: Beat, card: Card): Outcome | undefined {
-  return responder(beat, card)?.outcome;
+export function respond(beat: Beat, card: Card, held = false): Outcome | undefined {
+  return responder(beat, card, held)?.outcome;
 }
 
 /**
  * 応えと、それが場面の中のどこに書かれているか（場面からの道のり。文を直すときに使う、#29）。
- * 応える順は、ここだけに書く。
+ * 応える順は、ここだけに書く。配られた札（仲間・持ち物、held）には、系統では応えない（#42）。
  */
 export function responder(
   beat: Beat,
   card: Card,
+  held = false,
 ): { outcome: Outcome; at: (string | number)[] } | undefined {
   const i = beat.sceneCards.findIndex((c) => c.card.id === card.id);
   const scene = beat.sceneCards[i];
   if (scene) return { outcome: scene.outcome, at: ['sceneCards', i, 'outcome'] };
   const byCard = beat.byCard[card.id];
   if (byCard) return { outcome: byCard, at: ['byCard', card.id] };
+  if (held) return undefined;
   const byKind = beat.byKind[card.kind];
   if (byKind) return { outcome: byKind, at: ['byKind', card.kind] };
   return undefined;
@@ -56,17 +97,47 @@ export function responder(
 /**
  * 自分の札を、この場面で出せるか（#37）。場面の札・札への応え・系統への応えのどれかに当たる札だけを出せる。
  */
-export const answers = (beat: Beat, card: Card): boolean => responder(beat, card) !== undefined;
+export const answers = (beat: Beat, card: Card, held = false): boolean =>
+  responder(beat, card, held) !== undefined;
+
+const d6 = (): number => Math.floor(Math.random() * 6) + 1;
+const rollDice = (): Dice => [d6(), d6()];
 
 const STAY: Outcome = { text: ['それでは、何も変わらなかった。'], from: 'seed' };
 
-export function playCard(play: Play, card: Card): Play {
-  const outcome = respond(currentBeat(play), card) ?? STAY;
+/**
+ * 札を出す。判定のある応えなら 2d6 を振り（dice はテストで出目を決めるため）、
+ * 失敗なら失敗の応えになる。傷を負い、限度に達したら、シナリオの決めた場面へ行く（#42）。
+ */
+export function playCard(play: Play, card: Card, dice: () => Dice = rollDice): Play {
+  const r = responder(currentBeat(play), card, isHeld(play, card));
   const footprints = [...play.footprints, { beatId: play.beatId, card }];
-  if (outcome.to === undefined || outcome.to === play.beatId) {
-    return { ...play, footprints, last: { card, outcome }, tried: [...play.tried, card.id] };
+  let outcome = r?.outcome ?? STAY;
+  let at = r ? ['beats', play.beatId, ...r.at] : undefined;
+  const last: Last = { card, outcome };
+  if (outcome.roll) {
+    const d = dice();
+    const ok = d[0] + d[1] >= outcome.roll.target;
+    last.roll = { dice: d, target: outcome.roll.target, ok };
+    if (!ok) {
+      at = at ? [...at, 'roll', 'failure'] : undefined;
+      outcome = outcome.roll.failure;
+    }
   }
-  return { ...play, beatId: outcome.to, footprints, last: { card, outcome }, tried: [] };
+  last.outcome = outcome;
+  if (at) last.at = at;
+  const hurt = play.hurt + (outcome.hurt ?? 0);
+  const limit = play.scenario.limit;
+  let to = outcome.to;
+  if (limit && (outcome.hurt ?? 0) > 0 && hurt >= limit.hurt) {
+    to = limit.to;
+    last.fell = true;
+  }
+  const next: Play = { ...play, footprints, last, hurt };
+  if (to === undefined || to === play.beatId) {
+    return { ...next, tried: [...play.tried, card.id] };
+  }
+  return enter(next, to);
 }
 
 /** 文の中の {名前}・{生まれ}・{得意} を、キャラクターのものに置き換える */

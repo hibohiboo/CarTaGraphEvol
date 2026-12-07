@@ -21,14 +21,43 @@ export interface ScenarioWithBook {
   book: CharacterBook;
 }
 
-/** 場面ごとの、札を出した結果をすべて並べる */
-function outcomesOf(s: Scenario): { beat: string; label: string; outcome: Outcome }[] {
-  return Object.entries(s.beats).flatMap(([beat, b]) => [
-    ...b.sceneCards.map((c) => ({ beat, label: `場面の札「${c.card.name}」`, outcome: c.outcome })),
-    ...Object.entries(b.byCard).map(([id, outcome]) => ({ beat, label: `札 ${id}`, outcome })),
-    ...Object.entries(b.byKind).map(([k, outcome]) => ({ beat, label: `系統 ${k}`, outcome })),
-  ]);
+type Found = { beat: string; label: string; outcome: Outcome };
+
+/** 場面ごとの、札を出した結果をすべて並べる。判定に失敗したときの応えも入れる（#42） */
+function outcomesOf(s: Scenario): Found[] {
+  const withFailure = (f: Found): Found[] =>
+    f.outcome.roll
+      ? [f, { ...f, label: `${f.label}（判定に失敗）`, outcome: f.outcome.roll.failure }]
+      : [f];
+  return Object.entries(s.beats).flatMap(([beat, b]) =>
+    [
+      ...b.sceneCards.map((c) => ({
+        beat,
+        label: `場面の札「${c.card.name}」`,
+        outcome: c.outcome,
+      })),
+      ...Object.entries(b.byCard).map(([id, outcome]) => ({ beat, label: `札 ${id}`, outcome })),
+      ...Object.entries(b.byKind).map(([k, outcome]) => ({ beat, label: `系統 ${k}`, outcome })),
+    ].flatMap(withFailure),
+  );
 }
+
+/** 場面から行ける場面：応えの行き先と、傷を負う応えがあれば傷の限度の行き先（#42） */
+function edgesOf(s: Scenario): Map<string, string[]> {
+  const next = new Map<string, string[]>();
+  const add = (from: string, to: string) => next.set(from, [...(next.get(from) ?? []), to]);
+  for (const o of outcomesOf(s)) {
+    if (o.outcome.to !== undefined) add(o.beat, o.outcome.to);
+    if (s.limit && (o.outcome.hurt ?? 0) > 0) add(o.beat, s.limit.to);
+  }
+  return next;
+}
+
+/** 進める応え：行き先が別の場面。判定があれば、失敗しても別の場面へ行くか、傷を負う */
+const advances = (o: Outcome, here: string): boolean => {
+  const moves = (x: Outcome) => x.to !== undefined && x.to !== here;
+  return moves(o) && (!o.roll || moves(o.roll.failure) || (o.roll.failure.hurt ?? 0) > 0);
+};
 
 /**
  * シナリオの検査。ルールを足すときは、出どころの Issue 番号を必ず書く。
@@ -46,21 +75,19 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
     id: 'target-exists',
     description: '札を出した結果の行き先の場面がある',
     origin: 1,
-    check: ({ scenario: s }) =>
-      outcomesOf(s)
+    check: ({ scenario: s }) => [
+      ...outcomesOf(s)
         .filter((o) => o.outcome.to !== undefined && !s.beats[o.outcome.to])
         .map((o) => `場面 "${o.beat}" の${o.label}の行き先 "${String(o.outcome.to)}" がありません`),
+      ...(s.limit && !s.beats[s.limit.to] ? [`傷の限度の行き先 "${s.limit.to}" がありません`] : []),
+    ],
   },
   {
     id: 'reachable',
     description: 'どの場面も、始まりからたどり着ける',
     origin: 1,
     check: ({ scenario: s }) => {
-      const next = new Map<string, string[]>();
-      for (const o of outcomesOf(s)) {
-        if (o.outcome.to !== undefined)
-          next.set(o.beat, [...(next.get(o.beat) ?? []), o.outcome.to]);
-      }
+      const next = edgesOf(s);
       const seen = new Set<string>();
       const queue = [s.start];
       for (let id = queue.shift(); id !== undefined; id = queue.shift()) {
@@ -79,10 +106,7 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
     origin: 7,
     check: ({ scenario: s }) =>
       Object.entries(s.beats)
-        .filter(
-          ([id, b]) =>
-            !b.end && !b.sceneCards.some((c) => c.outcome.to !== undefined && c.outcome.to !== id),
-        )
+        .filter(([id, b]) => !b.end && !b.sceneCards.some((c) => advances(c.outcome, id)))
         .map(([id]) => `場面 "${id}" に、先へ進める場面の札がありません`),
   },
   {
@@ -102,14 +126,30 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
   },
   {
     id: 'known-cards',
-    description: '場面が応える札は、キャラクターが持ちうる札である',
+    description: '場面が応える札は、キャラクターが持ちうる札か、シナリオで配られる札である',
     origin: 7,
-    check: ({ scenario: s, book }) =>
-      Object.entries(s.beats).flatMap(([id, b]) =>
+    check: ({ scenario: s, book }) => {
+      const dealt = new Set(
+        Object.values(s.beats).flatMap((b) => (b.deal ?? []).map((d) => d.card.id)),
+      );
+      return Object.entries(s.beats).flatMap(([id, b]) =>
         Object.keys(b.byCard)
-          .filter((card) => !book.cards[card])
+          .filter((card) => !book.cards[card] && !dealt.has(card))
           .map((card) => `場面 "${id}" が応える札 "${card}" は、キャラクターの札にありません`),
-      ),
+      );
+    },
+  },
+  {
+    id: 'limit-needs-hurt',
+    description:
+      '傷の限度を決めたシナリオには、傷を負う応えがある。傷を負う応えがあれば、限度も決める',
+    origin: 42,
+    check: ({ scenario: s }) => {
+      const hurts = outcomesOf(s).some((o) => (o.outcome.hurt ?? 0) > 0);
+      if (s.limit && !hurts) return ['傷の限度があるのに、傷を負う応えがありません'];
+      if (!s.limit && hurts) return ['傷を負う応えがあるのに、傷の限度がありません'];
+      return [];
+    },
   },
   {
     id: 'has-source',
