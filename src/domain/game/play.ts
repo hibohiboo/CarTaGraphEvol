@@ -1,6 +1,6 @@
 import { traitOf } from '../card/character.ts';
 import type { Card, Character, CharacterBook } from '../card/types.ts';
-import type { Beat, Dealt, Outcome, Scenario } from '../scenario/types.ts';
+import type { Beat, Dealt, Outcome, Scenario, SceneCard } from '../scenario/types.ts';
 
 /** 足跡：出した札と、そのときの場面 */
 export interface Footprint {
@@ -70,9 +70,18 @@ export function currentBeat(play: Play): Beat {
 }
 
 /** 札を出したとき、場面がどう応えるか：場面の札 → 札そのもの → 系統 */
-export function respond(beat: Beat, card: Card, held = false): Outcome | undefined {
-  return responder(beat, card, held)?.outcome;
+export function respond(
+  beat: Beat,
+  card: Card,
+  held = false,
+  tried: string[] = [],
+): Outcome | undefined {
+  return responder(beat, card, held, tried)?.outcome;
 }
+
+/** 場面の札が、いま出ているか。after の札をこの場面で出していれば出てくる（#44） */
+export const isOpen = (scene: SceneCard, tried: string[]): boolean =>
+  scene.after === undefined || tried.includes(scene.after);
 
 /**
  * 応えと、それが場面の中のどこに書かれているか（場面からの道のり。文を直すときに使う、#29）。
@@ -82,8 +91,9 @@ export function responder(
   beat: Beat,
   card: Card,
   held = false,
+  tried: string[] = [],
 ): { outcome: Outcome; at: (string | number)[] } | undefined {
-  const i = beat.sceneCards.findIndex((c) => c.card.id === card.id);
+  const i = beat.sceneCards.findIndex((c) => c.card.id === card.id && isOpen(c, tried));
   const scene = beat.sceneCards[i];
   if (scene) return { outcome: scene.outcome, at: ['sceneCards', i, 'outcome'] };
   const byCard = beat.byCard[card.id];
@@ -110,7 +120,7 @@ const STAY: Outcome = { text: ['それでは、何も変わらなかった。'],
  * 失敗なら失敗の応えになる。傷を負い、限度に達したら、シナリオの決めた場面へ行く（#42）。
  */
 export function playCard(play: Play, card: Card, dice: () => Dice = rollDice): Play {
-  const r = responder(currentBeat(play), card, isHeld(play, card));
+  const r = responder(currentBeat(play), card, isHeld(play, card), play.tried);
   const footprints = [...play.footprints, { beatId: play.beatId, card }];
   let outcome = r?.outcome ?? STAY;
   let at = r ? ['beats', play.beatId, ...r.at] : undefined;

@@ -1,5 +1,5 @@
 import type { Card } from '../domain/card/types.ts';
-import { answers } from '../domain/game/play.ts';
+import { answers, isOpen } from '../domain/game/play.ts';
 import type { Beat, Dealt } from '../domain/scenario/types.ts';
 import { BlankFace } from './BlankFace.tsx';
 import { CardView } from './CardView.tsx';
@@ -18,6 +18,8 @@ export type HandItem =
       label?: string;
       disabled?: boolean;
       note?: string;
+      /** この場面で新しく出てきた札（#44）。手札を開いたとき、真ん中に見せる */
+      fresh?: boolean;
     }
   | { type: 'blank' };
 
@@ -53,11 +55,15 @@ export const handItems = (
     return { type: 'card', card, group };
   };
   return [
-    ...beat.sceneCards.map((c): HandItem => ({
-      type: 'card',
-      card: c.card,
-      group: 'この場面の札',
-    })),
+    // 出てきていない場面の札は、まだ見せない。出てきた札には、そう書き添える（#44）
+    ...beat.sceneCards
+      .filter((c) => isOpen(c, tried))
+      .map((c): HandItem => ({
+        type: 'card',
+        card: c.card,
+        group: 'この場面の札',
+        ...(c.after === undefined ? {} : { note: '新しく出てきた', fresh: true }),
+      })),
     ...held.map((d) => mine(d.card, d.group, true)),
     ...hand.map((card) => mine(card, '手札', false)),
     { type: 'blank' },

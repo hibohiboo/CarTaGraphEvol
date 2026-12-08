@@ -88,10 +88,12 @@ function byKind(data: unknown, where: string): Partial<Record<Kind, Outcome>> {
 
 function sceneCard(data: unknown, where: string): SceneCard {
   const o = record(data, where);
-  return {
+  const result: SceneCard = {
     card: parseCard(o.card, `${where}.card`),
     outcome: outcome(o.outcome, `${where}.outcome`),
   };
+  if (o.after !== undefined) result.after = str(o.after, `${where}.after`);
+  return result;
 }
 
 function outcome(data: unknown, where: string, nested = false): Outcome {
