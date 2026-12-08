@@ -29,7 +29,7 @@ jobs:
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          path: apps/web/dist
 
   # 見た目の比べ合わせ（VRT、#13）。main の基準と比べ、差分のレポートを残す。
   # 違っても落とさず、警告だけを出す。PR に「見た目を変えない」ラベルがあれば、違うと落ちる（#27）。
@@ -56,13 +56,14 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: vrt-baseline
-          path: vrt/__screenshots__
+          path: apps/web/vrt/__screenshots__
           run-id: ${{ steps.baseline.outputs.run-id }}
           github-token: ${{ github.token }}
       - name: 比べる
         if: github.event_name == 'pull_request'
         id: compare
         continue-on-error: ${{ !contains(github.event.pull_request.labels.*.name, '見た目を変えない') }}
+        working-directory: apps/web
         run: npx playwright test --update-snapshots=missing
       - name: 見た目が変わったことを知らせる
         if: github.event_name == 'pull_request' && steps.compare.outcome == 'failure'
@@ -71,20 +72,21 @@ jobs:
           echo "見た目が main と違います。差分は成果物 \`vrt-report\` で見られます。" >> "$GITHUB_STEP_SUMMARY"
       - name: main の基準を撮る
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        working-directory: apps/web
         run: npx playwright test --update-snapshots=all
       - name: main の基準を残す
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v7
         with:
           name: vrt-baseline
-          path: vrt/__screenshots__
+          path: apps/web/vrt/__screenshots__
           retention-days: 90
       - name: 差分のレポートを残す
         if: always() && github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7
         with:
           name: vrt-report
-          path: playwright-report
+          path: apps/web/playwright-report
           retention-days: 14
 
   # PR ごとのプレビュー（#46）。Cloudflare Pages に出し、PR にプレビューの URL を書く。
@@ -134,7 +136,7 @@ jobs:
         env:
           BRANCH: ${{ github.head_ref }}
         run: |
-          npx --yes wrangler@4 pages deploy dist --project-name="$PROJECT" --branch="$BRANCH" \
+          npx --yes wrangler@4 pages deploy apps/web/dist --project-name="$PROJECT" --branch="$BRANCH" \
             --commit-hash="${{ github.event.pull_request.head.sha }}" | tee deploy.log
           # ブランチの別名の URL（push しても変わらない）があればそれを、無ければこの版の URL を使う
           url=$(grep -oE 'https://[a-z0-9.-]+\.pages\.dev' deploy.log | tail -1)

@@ -1,47 +1,4 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "options": {
-    "typeAware": true
-  },
-  "plugins": ["eslint", "typescript", "unicorn", "oxc", "react", "jsx-a11y", "import"],
-  "jsPlugins": ["./lint-rules/index.ts"],
-  "categories": {
-    "correctness": "error",
-    "suspicious": "error"
-  },
-  "rules": {
-    "typescript/await-thenable": "error",
-    "typescript/no-confusing-void-expression": "error",
-    "typescript/no-misused-promises": "error",
-    "typescript/no-unnecessary-condition": "error",
-    "typescript/no-unnecessary-type-assertion": "error",
-    "typescript/no-unsafe-argument": "error",
-    "typescript/no-unsafe-assignment": "error",
-    "typescript/no-unsafe-call": "error",
-    "typescript/no-unsafe-member-access": "error",
-    "typescript/no-unsafe-return": "error",
-    "typescript/restrict-template-expressions": "error",
-    "cartagraph/no-repo-literal": "error",
-    "react/rules-of-hooks": "error",
-    "react/exhaustive-deps": "error",
-    "react/react-in-jsx-scope": "off",
-    "cartagraph/layer-direction": "error",
-    "react/no-multi-comp": "error",
-    "import/no-cycle": "error",
-    "import/no-unassigned-import": [
-      "error",
-      {
-        "allow": ["**/*.css"]
-      }
-    ]
-  },
-  "overrides": [
-    {
-      "files": ["src/config.ts", "lint-rules/no-repo-literal.test.ts"],
-      "rules": {
-        "cartagraph/no-repo-literal": "off"
-      }
-    }
-  ],
-  "ignorePatterns": ["dist/**"]
+  "extends": ["./packages/lint/oxlintrc.json"]
 }

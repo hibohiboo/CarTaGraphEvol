@@ -4,13 +4,13 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { handOf } from '../src/domain/card/character.ts';
-import { parseCharacterBook } from '../src/domain/card/parse.ts';
-import type { Card } from '../src/domain/card/types.ts';
-import { entered } from '../src/domain/game/messages.ts';
-import { answers, currentBeat, isOpen, havingOf } from '../src/domain/game/play.ts';
-import { readReport, replay } from '../src/domain/report/report.ts';
-import { parseScenario } from '../src/domain/scenario/parse.ts';
+import { handOf } from '@cartagraph/core/card/character.ts';
+import { parseCharacterBook } from '@cartagraph/core/card/parse.ts';
+import type { Card } from '@cartagraph/core/card/types.ts';
+import { entered } from '@cartagraph/core/game/messages.ts';
+import { answers, currentBeat, isOpen, havingOf } from '@cartagraph/core/game/play.ts';
+import { readReport, replay } from '@cartagraph/core/report/report.ts';
+import { parseScenario } from '@cartagraph/core/scenario/parse.ts';
 
 const root = join(import.meta.dirname, '..');
 const read = (path: string): unknown => JSON.parse(readFileSync(join(root, path), 'utf8'));

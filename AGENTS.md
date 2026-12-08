@@ -14,20 +14,20 @@
 
 ## どこが正か
 
-| 情報                           | 正（1か所）                                   | 見せ方                   |
-| ------------------------------ | --------------------------------------------- | ------------------------ |
-| シナリオの中身・結果の出どころ | `scenarios/*.json`                            | アプリの「遊ぶ」         |
-| 札・生まれ・得意               | `data/character.json`                         | アプリの「遊ぶ」         |
-| 遊び方（ルールブック）         | `src/features/rules/Rulebook.tsx`             | アプリの「ルール」       |
-| シナリオの書き方               | `src/features/rules/WriterGuide.tsx`          | アプリの「ルール」       |
-| ルールの見出しと目次           | `src/features/rules/contents.ts`              | アプリの「ルール」       |
-| 準備中のシナリオ               | `data/scenarios.json`                         | アプリの「遊ぶ」         |
-| 提案・やりたいこと・注文       | GitHub Issues                                 | アプリの「提案」、GitHub |
-| 守るルールと、そのきっかけ     | `lint-rules/`・`src/domain/scenario/check.ts` | アプリの「ルール」       |
-| 決めた理由と、採らなかった案   | `docs/decisions/`                             | —                        |
-| 構想（縛りではないメモ）       | `docs/vision.md`                              | —                        |
-| 進め方                         | `docs/process.md`                             | —                        |
-| リポジトリの場所               | `src/config.ts`                               | —                        |
+| 情報                           | 正（1か所）                                             | 見せ方                   |
+| ------------------------------ | ------------------------------------------------------- | ------------------------ |
+| シナリオの中身・結果の出どころ | `scenarios/*.json`                                      | アプリの「遊ぶ」         |
+| 札・生まれ・得意               | `data/character.json`                                   | アプリの「遊ぶ」         |
+| 遊び方（ルールブック）         | `apps/web/src/features/rules/Rulebook.tsx`              | アプリの「ルール」       |
+| シナリオの書き方               | `apps/web/src/features/rules/WriterGuide.tsx`           | アプリの「ルール」       |
+| ルールの見出しと目次           | `apps/web/src/features/rules/contents.ts`               | アプリの「ルール」       |
+| 準備中のシナリオ               | `data/scenarios.json`                                   | アプリの「遊ぶ」         |
+| 提案・やりたいこと・注文       | GitHub Issues                                           | アプリの「提案」、GitHub |
+| 守るルールと、そのきっかけ     | `packages/lint/`・`packages/core/src/scenario/check.ts` | アプリの「ルール」       |
+| 決めた理由と、採らなかった案   | `docs/decisions/`                                       | —                        |
+| 構想（縛りではないメモ）       | `docs/vision.md`                                        | —                        |
+| 進め方                         | `docs/process.md`                                       | —                        |
+| リポジトリの場所               | `packages/core/src/repo.ts`                             | —                        |
 
 ## コマンド
 
@@ -42,9 +42,13 @@ npm run vrt          # 見た目の比べ合わせ。基準は CI が Playwright
 
 - `scenarios/` … シナリオのデータ
 - `data/` … キャラクターを作るための札・生まれ・得意と、準備中のシナリオ
-- `src/` … アプリ（Vite＋TypeScript＋React 19）。置き場所と読み込みの向きは `lint-rules/layer-direction.ts` が正（理由は `docs/decisions/0006`）。ゲームの規則・データの形・つじつまの検査は `src/domain/`
-- `lint-rules/` … このプロジェクト専用のリントのルール（oxlint の JS プラグイン）
+  モノレポ（npm workspaces）。package の間の向きは `packages/lint/src/package-boundary.ts` が正（理由は `docs/decisions/0019`）。
+
+- `packages/core/` … ゲームの中核。札とシナリオの形・読み解き・つじつまの検査、遊びの進み方。外の package を読まない
+- `packages/lint/` … このプロジェクト専用のリントのルール（oxlint の JS プラグイン）と、共通の設定（`oxlintrc.json`。根の `.oxlintrc.json` が読む）
+- `apps/web/` … アプリ（Vite＋TypeScript＋React 19）。置き場所と読み込みの向きは `packages/lint/src/layer-direction.ts` が正（理由は `docs/decisions/0006`）。見た目の比べ合わせは `apps/web/vrt/`
+- `scenarios/` … シナリオのデータ
+- `data/` … キャラクターを作るための札・生まれ・得意と、準備中のシナリオ
 - `scripts/` … 検査などの小さなスクリプト
-- `tests/` … テスト
-- `vrt/` … 見た目の比べ合わせ（Playwright のスクリーンショット）
+- `tests/` … リポジトリ全体のテスト（package のテストは、それぞれの `tests/`）
 - `docs/` … 構想・進め方・決定の記録

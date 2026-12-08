@@ -1,0 +1,47 @@
+import { RuleTester } from 'oxlint/plugins-dev';
+import rule from '../src/package-boundary.ts';
+
+const at = (filename: string, code: string) => ({ filename, code });
+
+new RuleTester().run('package-boundary', rule, {
+  valid: [
+    at('apps/web/src/app/App.tsx', "import { book } from '@cartagraph/core/card/types.ts';"),
+    at('apps/web/src/features/rules/Rules.tsx', "import { rules } from '@cartagraph/lint';"),
+    at('apps/web/src/app/App.tsx', "import { useState } from 'react';"),
+    at('apps/web/src/app/data.ts', "import x from '../../../../scenarios/cave.json';"),
+    at('packages/lint/src/issue.ts', "import { REPO } from '@cartagraph/core/repo.ts';"),
+    at('packages/core/src/game/play.ts', "import { traitOf } from '../card/character.ts';"),
+    at('packages/core/tests/report.test.ts', "import { describe } from 'vitest';"),
+    at('packages/core/tests/report.test.ts', "import b from '../../../data/character.json';"),
+    at(
+      'scripts/check-scenarios.ts',
+      "import { parseScenario } from '@cartagraph/core/scenario/parse.ts';",
+    ),
+  ],
+  invalid: [
+    {
+      ...at('packages/core/src/game/play.ts', "import { useState } from 'react';"),
+      errors: [{ messageId: 'corePackage' }],
+    },
+    {
+      ...at('packages/core/src/game/play.ts', "import { rules } from '@cartagraph/lint';"),
+      errors: [{ messageId: 'corePackage' }],
+    },
+    {
+      ...at('packages/lint/src/index.ts', "import { App } from '@cartagraph/web/src/app/App.tsx';"),
+      errors: [{ messageId: 'upward' }],
+    },
+    {
+      ...at('scripts/x.ts', "import { App } from '@cartagraph/web/src/app/App.tsx';"),
+      errors: [{ messageId: 'upward' }],
+    },
+    {
+      ...at('apps/web/src/app/App.tsx', "import { x } from '../../../../packages/core/src/x.ts';"),
+      errors: [{ messageId: 'escape' }],
+    },
+    {
+      ...at('scripts/x.ts', "import { x } from '../packages/core/src/x.ts';"),
+      errors: [{ messageId: 'escape' }],
+    },
+  ],
+});

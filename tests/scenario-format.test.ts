@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { formatScenarioJson } from '../src/domain/scenario/edit.ts';
+import { formatScenarioJson } from '@cartagraph/core/scenario/edit.ts';
 
 // アプリから文を直して PR にする（#29）。アプリが書き出す形と、ファイルの形をそろえておく
 describe('シナリオのファイルの形', () => {

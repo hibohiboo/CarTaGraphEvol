@@ -1,0 +1,18 @@
+{
+  "name": "@cartagraph/lint",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "このプロジェクト専用の lint のルール（oxlint の JS プラグイン）と、共通の設定（#66）",
+  "exports": {
+    ".": "./src/index.ts",
+    "./oxlintrc.json": "./oxlintrc.json"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@cartagraph/core": "*"
+  }
+}

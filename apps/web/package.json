@@ -1,0 +1,28 @@
+{
+  "name": "@cartagraph/web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "遊ぶアプリ（Vite＋React 19）",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "vrt": "playwright test"
+  },
+  "dependencies": {
+    "@cartagraph/core": "*",
+    "@cartagraph/lint": "*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.1",
+    "@playwright/test": "^1.65.2"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "@cartagraph/core",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "ゲームの中核：シナリオと札の形・読み解き・検査、遊びの進み方。外の package を読まない（#66）",
+  "exports": {
+    "./tests/*": "./tests/*",
+    "./*": "./src/*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  }
+}

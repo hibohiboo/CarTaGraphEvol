@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest';
+import { handItems } from '../src/components/hand.tsx';
+import { currentBeat, playCard, startPlay, type Dice } from '@cartagraph/core/game/play.ts';
+import { checkScenario } from '@cartagraph/core/scenario/check.ts';
+import type { Card } from '@cartagraph/core/card/types.ts';
+import type { Scenario } from '@cartagraph/core/scenario/types.ts';
+import { book, character } from '@cartagraph/core/tests/fixtures.ts';
+
+const sword: Card = { id: 'sword', name: '斬る', kind: '力', text: '' };
+const friend: Card = { id: 'friend', name: '仲間の矢', kind: '力', text: '' };
+const push = book.cards.push;
+if (!push) throw new Error('push');
+const fixed = (d: Dice) => (): Dice => d;
+
+/** 判定・傷・配られた札を試す小さなシナリオ（#42）：a で仲間を受け取り、斬れば b へ。傷が2つで c へ */
+function battle(): Scenario {
+  return {
+    id: 'battle',
+    title: '戦い',
+    summary: '',
+    start: 'a',
+    limit: { hurt: 2, to: 'c' },
+    beats: {
+      a: {
+        title: 'はじめ',
+        text: [],
+        situation: ['戦いの場'],
+        deal: [{ group: '仲間', card: friend }],
+        sceneCards: [
+          {
+            card: sword,
+            outcome: {
+              text: ['倒した'],
+              to: 'b',
+              from: 'seed',
+              roll: { target: 8, failure: { text: ['打たれた'], from: 'seed', hurt: 1 } },
+            },
+          },
+        ],
+        byCard: { friend: { text: ['矢が刺さった'], from: 'seed' } },
+        byKind: { 力: { text: ['転んだ'], from: 'seed', hurt: 2 } },
+      },
+      b: { title: '勝ち', text: [], sceneCards: [], byCard: {}, byKind: {}, end: true },
+      c: { title: '倒れた', text: [], sceneCards: [], byCard: {}, byKind: {}, end: true },
+    },
+  };
+}
+
+describe('判定・傷・配られた札（#42）', () => {
+  it('整ったシナリオは問題なし', () => {
+    expect(checkScenario(battle(), book)).toEqual([]);
+  });
+  it('場面に入ると、配られた札を持つ', () => {
+    expect(startPlay(battle(), character).held.map((h) => h.card.id)).toEqual(['friend']);
+  });
+  it('2d6 が目標以上なら成功の応え', () => {
+    const next = playCard(startPlay(battle(), character), sword, fixed([4, 4]));
+    expect(next.beatId).toBe('b');
+    expect(next.last?.roll).toEqual({ dice: [4, 4], target: 8, ok: true });
+    expect(next.last?.at).toEqual(['beats', 'a', 'sceneCards', 0, 'outcome']);
+  });
+  it('目標に届かなければ失敗の応えになり、傷を負う', () => {
+    const next = playCard(startPlay(battle(), character), sword, fixed([3, 4]));
+    expect(next.beatId).toBe('a');
+    expect(next.last?.outcome.text).toEqual(['打たれた']);
+    expect(next.last?.at).toEqual(['beats', 'a', 'sceneCards', 0, 'outcome', 'roll', 'failure']);
+    expect(next.hurt).toBe(1);
+  });
+  it('傷が限度に達したら、限度の行き先へ行く', () => {
+    const next = playCard(startPlay(battle(), character), push);
+    expect(next.hurt).toBe(2);
+    expect(next.last?.fell).toBe(true);
+    expect(next.beatId).toBe('c');
+  });
+  it('配られた札には、系統では応えない。札そのものへの応えだけ', () => {
+    const s = battle();
+    if (s.beats.a) s.beats.a.byCard = {};
+    const play = startPlay(s, character);
+    const items = handItems(currentBeat(play), [push], [], play.held);
+    expect(
+      items.map((x) => (x.type === 'card' ? [x.card.id, x.group, x.disabled] : 'blank')),
+    ).toEqual([
+      ['sword', 'この場面の札', undefined],
+      ['friend', '仲間', true],
+      ['push', '手札', undefined],
+      'blank',
+    ]);
+  });
+  it('傷を負う応えがあるのに限度が無い、限度の行き先が無い', () => {
+    const { limit: _, ...noLimit } = battle();
+    expect(checkScenario(noLimit, book).map((p) => p.rule)).toContain('limit-needs-hurt');
+    const s = { ...battle(), limit: { hurt: 2, to: 'x' } };
+    expect(checkScenario(s, book).map((p) => p.rule)).toContain('target-exists');
+  });
+  it('判定の失敗が先へ進まず傷も負わなければ、進める札にならない', () => {
+    const s = battle();
+    const o = s.beats.a?.sceneCards[0]?.outcome.roll;
+    if (o) o.failure = { text: [''], from: 'seed' };
+    expect(checkScenario(s, book).map((p) => p.rule)).toContain('can-advance');
+  });
+});
