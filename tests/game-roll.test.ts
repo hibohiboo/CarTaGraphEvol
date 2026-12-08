@@ -24,6 +24,7 @@ function battle(): Scenario {
       a: {
         title: 'はじめ',
         text: [],
+        situation: ['戦いの場'],
         deal: [{ group: '仲間', card: friend }],
         sceneCards: [
           {

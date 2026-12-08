@@ -23,9 +23,11 @@ export const scenarioFile = (id: string): string => `scenarios/${id}.json`;
 /** シナリオの JSON の書き方。アプリが書き出す形にそろえる（tests/scenario-format.test.ts が見張る） */
 export const formatScenarioJson = (data: unknown): string => `${JSON.stringify(data, null, 2)}\n`;
 
-/** 文の場所かどうか：場面の文（beats.*.text.n）か、応えの文（…text.n） */
+/** 文の場所かどうか：場面の文（beats.*.text.n）、いまの状況（beats.*.situation.n、#50）か、応えの文（…text.n） */
 const isTextPath = (path: TextPath): boolean =>
-  path[0] === 'beats' && path.at(-2) === 'text' && typeof path.at(-1) === 'number';
+  path[0] === 'beats' &&
+  (path.at(-2) === 'text' || (path.length === 4 && path[2] === 'situation')) &&
+  typeof path.at(-1) === 'number';
 
 /** 直しを、シナリオの JSON（読んだままのもの）に当てる。元のデータは変えない */
 export function applyTextEdits(data: unknown, edits: TextEdit[]): unknown {

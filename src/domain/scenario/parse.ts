@@ -66,6 +66,7 @@ function beat(data: unknown, where: string): Beat {
   if (o.otherwise !== undefined) {
     throw new Error(`${where}.otherwise は使わない（場面が応えない札は出せない）`);
   }
+  if (o.situation !== undefined) result.situation = strs(o.situation, `${where}.situation`);
   if (o.deal !== undefined) {
     result.deal = list(o.deal, `${where}.deal`).map((d, i) =>
       dealt(d, `${where}.deal[${String(i)}]`),

@@ -7,7 +7,7 @@ import './play.css';
  * 場に置いた札と、場面の応え（children に文を渡す）。判定の出目・傷も見せる（#42）。
  * 提案から足された応えなら、その Issue 番号も見せる
  */
-export function Outcome({ last, children }: { last: Last; children: ReactNode }) {
+export function Outcome({ last, children }: { last: Last; children?: ReactNode }) {
   const { card, outcome, roll } = last;
   return (
     <div className="outcome">
@@ -22,8 +22,9 @@ export function Outcome({ last, children }: { last: Last; children: ReactNode })
         </p>
       ) : null}
       {children}
-      {outcome.hurt ? <p className="hurt">傷を{outcome.hurt}つ負った</p> : null}
-      {last.fell ? <p className="hurt">傷が重なり、もう進めない……</p> : null}
+      {/* 文を渡さないとき（メッセージの窓で読むとき、#50）は、傷の知らせも窓に出す */}
+      {children && outcome.hurt ? <p className="hurt">傷を{outcome.hurt}つ負った</p> : null}
+      {children && last.fell ? <p className="hurt">傷が重なり、もう進めない……</p> : null}
       {typeof outcome.from === 'number' ? (
         <p className="origin">#{outcome.from} の提案から</p>
       ) : null}

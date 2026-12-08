@@ -4,12 +4,14 @@ import { HandScroll } from '../../components/HandScroll.tsx';
 import { handOf } from '../../domain/card/character.ts';
 import type { Card, Character, CharacterBook } from '../../domain/card/types.ts';
 import { currentBeat, fillText, playCard, startPlay } from '../../domain/game/play.ts';
+import { messagesOf, type Message } from '../../domain/game/messages.ts';
 import { pathKey, type TextEdit, type TextPath } from '../../domain/scenario/edit.ts';
 import type { Scenario } from '../../domain/scenario/types.ts';
 import { BlankCard } from './BlankCard.tsx';
 import { EditBar } from './EditBar.tsx';
 import { EditProse } from './EditProse.tsx';
 import { End } from './End.tsx';
+import { MessageWindow } from './MessageWindow.tsx';
 import { Outcome } from './Outcome.tsx';
 import './play.css';
 import { Prose } from './Prose.tsx';
@@ -28,9 +30,17 @@ export function Play({ book, character, scenario, onBack }: Props) {
   const beat = currentBeat(play);
   const fill = (t: string) => fillText(t, book, character);
   const [writing, setWriting] = useState(false);
+  // 応えと場面の説明は、メッセージの窓で読む（#50）。読み終えると、いまの状況と手札に戻る
+  const [reading, setReading] = useState(true);
+  const [readKey, setReadKey] = useState(0);
+  const read = () => {
+    setReading(true);
+    setReadKey((k) => k + 1);
+    window.scrollTo(0, 0);
+  };
   const put = (card: Card) => {
     setPlay((p) => playCard(p, card));
-    window.scrollTo(0, 0);
+    read();
   };
   const items = handItems(beat, hand, play.tried, play.held);
 
@@ -43,6 +53,9 @@ export function Play({ book, character, scenario, onBack }: Props) {
       return after === undefined ? rest : { ...rest, [pathKey(path)]: { path, before, after } };
     });
   };
+  const messages = messagesOf(play);
+  const listening = reading && !editing && messages.length > 0;
+  const show = (m: Message) => fill((m.path ? edits[pathKey(m.path)]?.after : undefined) ?? m.text);
   /** 文の並び：直しているときは書き換える欄、ふだんは直しを当てた文 */
   const text = (base: TextPath | undefined, lines: string[]) =>
     editing && base ? (
@@ -93,23 +106,56 @@ export function Play({ book, character, scenario, onBack }: Props) {
           setEditing(false);
         }}
       />
-      {play.last ? (
-        <Outcome last={play.last}>
-          {text(play.last.at ? [...play.last.at, 'text'] : undefined, play.last.outcome.text)}
-        </Outcome>
-      ) : null}
-      <h1>{beat.title}</h1>
-      <div className="text">{text(['beats', play.beatId, 'text'], beat.text)}</div>
-      {beat.deal && beat.deal.length > 0 ? (
-        <p className="dealt">
-          受け取った札：{beat.deal.map((d) => `「${d.card.name}」（${d.group}）`).join('・')}
-        </p>
-      ) : null}
-      {beat.end ? (
+      {editing ? (
+        // 直すときは、応え・場面の説明・いまの状況を全部並べて、どれでも直せるようにする
+        <>
+          {play.last ? (
+            <Outcome last={play.last}>
+              {text(play.last.at ? [...play.last.at, 'text'] : undefined, play.last.outcome.text)}
+            </Outcome>
+          ) : null}
+          <h1>{beat.title}</h1>
+          <div className="text">{text(['beats', play.beatId, 'text'], beat.text)}</div>
+          {beat.situation ? (
+            <>
+              <p className="situation-label">いまの状況</p>
+              <div className="situation">
+                {text(['beats', play.beatId, 'situation'], beat.situation)}
+              </div>
+            </>
+          ) : null}
+        </>
+      ) : listening ? (
+        <>
+          {play.last ? <Outcome last={play.last} /> : null}
+          <MessageWindow
+            key={readKey}
+            messages={messages}
+            show={show}
+            onDone={() => {
+              setReading(false);
+            }}
+          />
+        </>
+      ) : (
+        <>
+          <h1>{beat.title}</h1>
+          {beat.situation ? (
+            <div className="situation">
+              {text(['beats', play.beatId, 'situation'], beat.situation)}
+            </div>
+          ) : null}
+          <button type="button" className="secondary reread" onClick={read}>
+            読み返す
+          </button>
+        </>
+      )}
+      {listening ? null : beat.end ? (
         <End
           play={play}
           onAgain={() => {
             setPlay(startPlay(scenario, character));
+            read();
           }}
           onBack={onBack}
         />

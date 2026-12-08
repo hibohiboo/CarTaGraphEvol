@@ -149,3 +149,68 @@ main:has(.play) {
   font-size: 0.85rem;
   color: var(--accent);
 }
+/* メッセージの窓（#50）。応えや場面の説明を、一文ずつタップで送って読む */
+.message-dock {
+  position: sticky;
+  bottom: env(safe-area-inset-bottom);
+  margin: auto -0.5rem 0;
+  padding: 0 0 0.6rem;
+  background: var(--bg);
+}
+.message {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 11rem;
+  padding: 1rem 1.1rem 0.6rem;
+  text-align: left;
+  font: inherit;
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: var(--fg);
+  background: var(--card, var(--bg));
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+.message.is-title {
+  justify-content: center;
+  align-items: center;
+  font-size: 1.3rem;
+  font-weight: bold;
+}
+.message.is-note {
+  color: var(--accent);
+  font-size: 0.95rem;
+}
+.message-next {
+  align-self: flex-end;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.message-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.message-bar button {
+  padding: 0.3rem 0.8rem;
+  font-size: 0.8rem;
+}
+.situation p {
+  margin: 0 0 0.6rem;
+}
+.situation-label {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.reread {
+  align-self: flex-start;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.8rem;
+}

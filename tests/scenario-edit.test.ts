@@ -23,6 +23,13 @@ describe('文を直す', () => {
     });
     expect(data.beats.desk.text[1]).toBe('二つめ');
   });
+  it('いまの状況の文も直せる（#50）', () => {
+    const withSituation = { beats: { desk: { ...data.beats.desk, situation: ['受付'] } } };
+    const next = applyTextEdits(withSituation, [
+      { path: ['beats', 'desk', 'situation', 0], before: '受付', after: '受付の前' },
+    ]);
+    expect(next).toEqual({ beats: { desk: { ...data.beats.desk, situation: ['受付の前'] } } });
+  });
   it('main で文が変わっていたら止める', () => {
     expect(() =>
       applyTextEdits(data, [{ path: ['beats', 'desk', 'text', 0], before: '前の文', after: 'x' }]),

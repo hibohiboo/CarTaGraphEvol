@@ -26,6 +26,7 @@ export function scenario(): Scenario {
       a: {
         title: 'はじめ',
         text: ['{名前}は{生まれ}の出'],
+        situation: ['はじめの場面'],
         sceneCards: [
           {
             card: { id: 'go', name: '進む', kind: '身軽', text: '' },

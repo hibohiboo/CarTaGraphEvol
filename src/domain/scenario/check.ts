@@ -162,6 +162,16 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
         .map(([id]) => `場面 "${id}" に、系統「観察」への応えがあります`),
   },
   {
+    id: 'has-situation',
+    description:
+      '結末でない場面には「いまの状況」を書く。場面の説明は入ったときだけ読み、札を選ぶ間はいまの状況を見せる',
+    origin: 50,
+    check: ({ scenario: s }) =>
+      Object.entries(s.beats)
+        .filter(([, b]) => !b.end && !(b.situation ?? []).some((t) => t.trim()))
+        .map(([id]) => `場面 "${id}" に、いまの状況（situation）がありません`),
+  },
+  {
     id: 'end-has-no-cards',
     description: '結末の場面には、札も応えも無い',
     origin: 7,
