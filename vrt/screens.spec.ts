@@ -28,17 +28,18 @@ async function start(page: Page, title: string) {
 /**
  * くじの目を決める（#52）：生まれは山の村、得意は手仕事になる。そのあとは 0 を返す。
  * 札の名前で遊ぶ手順を、いつも同じ手札で撮るため。
+ * 読み込み中にも Math.random は呼ばれる（#60）ので、ページを開いてから、抽選の直前に差しかえる。
  */
 const fixLots = (page: Page) =>
-  page.addInitScript(() => {
+  page.evaluate(() => {
     const lots = [0.3, 0.8];
     Math.random = () => lots.shift() ?? 0;
   });
 
 async function makeCharacter(page: Page) {
-  await fixLots(page);
   await page.goto('./');
   await page.getByRole('textbox').fill('リオ');
+  await fixLots(page);
   await page.getByRole('button', { name: '登録用紙を出す' }).click();
 }
 
