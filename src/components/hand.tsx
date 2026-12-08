@@ -44,6 +44,7 @@ export const handItems = (
   hand: Card[],
   tried: string[],
   held: Dealt[] = [],
+  focus?: string,
 ): HandItem[] => {
   const mine = (card: Card, group: HandGroup, isHeld: boolean): HandItem => {
     if (tried.includes(card.id)) {
@@ -54,16 +55,36 @@ export const handItems = (
     }
     return { type: 'card', card, group };
   };
+  // 出てきていない場面の札は、まだ見せない。出てきた札には、そう書き添える（#44）。
+  // 一度出してとどまった場面の札は、もう出せない（#54）
+  const scene = beat.sceneCards
+    .filter((c) => isOpen(c, tried))
+    .map((c): HandItem =>
+      tried.includes(c.card.id)
+        ? {
+            type: 'card',
+            card: c.card,
+            group: 'この場面の札',
+            disabled: true,
+            note: 'この場面では、もう出した',
+          }
+        : {
+            type: 'card',
+            card: c.card,
+            group: 'この場面の札',
+            ...(c.after === undefined ? {} : { note: '新しく出てきた', fresh: true }),
+          },
+    );
+  // しぼっているときは、その札から出てきた札と白紙の札だけ（#54）
+  if (focus !== undefined) {
+    const opened = beat.sceneCards.filter((c) => c.after === focus).map((c) => c.card.id);
+    return [
+      ...scene.filter((it) => it.type === 'card' && opened.includes(it.card.id)),
+      { type: 'blank' },
+    ];
+  }
   return [
-    // 出てきていない場面の札は、まだ見せない。出てきた札には、そう書き添える（#44）
-    ...beat.sceneCards
-      .filter((c) => isOpen(c, tried))
-      .map((c): HandItem => ({
-        type: 'card',
-        card: c.card,
-        group: 'この場面の札',
-        ...(c.after === undefined ? {} : { note: '新しく出てきた', fresh: true }),
-      })),
+    ...scene,
     ...held.map((d) => mine(d.card, d.group, true)),
     ...hand.map((card) => mine(card, '手札', false)),
     { type: 'blank' },

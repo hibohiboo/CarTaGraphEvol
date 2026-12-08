@@ -3,7 +3,7 @@ import { handItems } from '../../components/hand.tsx';
 import { HandScroll } from '../../components/HandScroll.tsx';
 import { handOf } from '../../domain/card/character.ts';
 import type { Card, Character, CharacterBook } from '../../domain/card/types.ts';
-import { currentBeat, fillText, playCard, startPlay } from '../../domain/game/play.ts';
+import { currentBeat, fillText, playCard, startPlay, unfocus } from '../../domain/game/play.ts';
 import { entered, messagesOf, type Message } from '../../domain/game/messages.ts';
 import { pathKey, type TextEdit, type TextPath } from '../../domain/scenario/edit.ts';
 import type { Scenario } from '../../domain/scenario/types.ts';
@@ -42,7 +42,7 @@ export function Play({ book, character, scenario, onBack }: Props) {
     setPlay((p) => playCard(p, card));
     read();
   };
-  const items = handItems(beat, hand, play.tried, play.held);
+  const items = handItems(beat, hand, play.tried, play.held, play.focus);
 
   // 文を直す（#29）。直しは、PR にするまでこの画面に持つ
   const [editing, setEditing] = useState(false);
@@ -188,13 +188,26 @@ export function Play({ book, character, scenario, onBack }: Props) {
               </button>
             </>
           ) : (
-            <HandScroll
-              items={items}
-              onPlay={(it) => {
-                if (it.type === 'blank') setWriting(true);
-                else put(it.card);
-              }}
-            />
+            <>
+              {play.focus ? (
+                <button
+                  type="button"
+                  className="secondary back-to-hand"
+                  onClick={() => {
+                    setPlay(unfocus);
+                  }}
+                >
+                  ほかの札に戻る
+                </button>
+              ) : null}
+              <HandScroll
+                items={items}
+                onPlay={(it) => {
+                  if (it.type === 'blank') setWriting(true);
+                  else put(it.card);
+                }}
+              />
+            </>
           )}
         </div>
       )}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { handItems } from '../src/components/hand.tsx';
-import { currentBeat, playCard, startPlay } from '../src/domain/game/play.ts';
+import { currentBeat, playCard, startPlay, unfocus } from '../src/domain/game/play.ts';
 import { checkScenario } from '../src/domain/scenario/check.ts';
 import type { Card } from '../src/domain/card/types.ts';
 import type { Scenario } from '../src/domain/scenario/types.ts';
@@ -65,5 +65,47 @@ describe('観察と判定の置き場所（#48）', () => {
     const roll = { target: 7, failure: { text: [''], to: 'b', from: 'seed' as const } };
     if (s.beats.a) s.beats.a.byCard.talk = { text: [''], from: 'seed', roll };
     expect(rules(s)).toEqual(['roll-only-scene']);
+  });
+});
+
+const look: Card = { id: 'look-here', name: '辺りを見る', kind: '観察', text: '' };
+const a: Card = { id: 'thing-a', name: 'aを見る', kind: '観察', text: '' };
+const b: Card = { id: 'thing-b', name: 'bを見る', kind: '観察', text: '' };
+const looking = (): Scenario => {
+  const s = scenario();
+  s.beats.a?.sceneCards.push(
+    { card: look, outcome: { text: ['見た'], from: 'seed' } },
+    { card: a, outcome: { text: ['aだった'], from: 'seed' }, after: 'look-here' },
+    { card: b, outcome: { text: ['bだった'], to: 'b', from: 'seed' }, after: 'look-here' },
+  );
+  return s;
+};
+const ids = (play: ReturnType<typeof startPlay>) =>
+  handItems(currentBeat(play), [talk], play.tried, play.held, play.focus).map((x) =>
+    x.type === 'card' ? `${x.card.id}${x.disabled ? '×' : ''}` : '白紙',
+  );
+
+describe('見る札を出したら、出てきた札にしぼる（#54）', () => {
+  it('整ったシナリオは問題なし', () => {
+    expect(checkScenario(looking(), book)).toEqual([]);
+  });
+  it('見る札を出すと、出てきた札と白紙の札だけになる', () => {
+    const play = playCard(startPlay(looking(), character), look);
+    expect(play.focus).toBe('look-here');
+    expect(ids(play)).toEqual(['thing-a', 'thing-b', '白紙']);
+  });
+  it('しぼった中の札でとどまると、しぼったまま。出した札はもう出せない', () => {
+    const play = playCard(playCard(startPlay(looking(), character), look), a);
+    expect(play.focus).toBe('look-here');
+    expect(ids(play)).toEqual(['thing-a×', 'thing-b', '白紙']);
+  });
+  it('ほかの札に戻ると、いつもの手札。見る札はもう出せない', () => {
+    const play = unfocus(playCard(startPlay(looking(), character), look));
+    expect(ids(play)).toEqual(['go', 'look-here×', 'thing-a', 'thing-b', 'talk', '白紙']);
+  });
+  it('場面を移ると、しぼりは外れる', () => {
+    const play = playCard(playCard(startPlay(looking(), character), look), b);
+    expect(play.beatId).toBe('b');
+    expect(play.focus).toBeUndefined();
   });
 });
