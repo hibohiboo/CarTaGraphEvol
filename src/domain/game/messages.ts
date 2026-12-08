@@ -1,9 +1,10 @@
 import type { TextPath } from '../scenario/edit.ts';
+import { dealtIn } from '../scenario/dealt.ts';
 import type { Play } from './play.ts';
 
 /**
  * メッセージの窓で、一文ずつ読ませるもの（#50）。
- * line は応えの文、note は傷の知らせ。
+ * line は応えの文、note は札の出入り（#63）と傷の知らせ。
  * path は文の場所（文を直したものを当てるのに使う、#29）。
  */
 export interface Message {
@@ -11,6 +12,10 @@ export interface Message {
   text: string;
   path?: TextPath;
 }
+
+/** 手放した札の名前。手放したあとなので、シナリオの中から探す（#63） */
+const lostName = (play: Play, id: string): string =>
+  dealtIn(play.scenario).find((d) => d.card.id === id)?.card.name ?? id;
 
 /** 場面を移ったか（始めたばかりも、移ったことにする） */
 export const entered = (play: Play): boolean =>
@@ -29,6 +34,12 @@ export function messagesOf(play: Play): Message[] {
     last.outcome.text.forEach((text, i) => {
       out.push({ kind: 'line', text, ...(at ? { path: [...at, 'text', i] } : {}) });
     });
+    for (const g of last.outcome.gain ?? []) {
+      out.push({ kind: 'note', text: `「${g.card.name}」を手に入れた` });
+    }
+    for (const id of last.outcome.lose ?? []) {
+      out.push({ kind: 'note', text: `「${lostName(play, id)}」を手放した` });
+    }
     if (last.outcome.hurt)
       out.push({ kind: 'note', text: `傷を${String(last.outcome.hurt)}つ負った` });
     if (last.fell) out.push({ kind: 'note', text: '傷が重なり、もう進めない……' });

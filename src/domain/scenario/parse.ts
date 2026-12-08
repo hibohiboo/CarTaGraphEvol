@@ -94,6 +94,12 @@ function sceneCard(data: unknown, where: string): SceneCard {
     outcome: outcome(o.outcome, `${where}.outcome`),
   };
   if (o.after !== undefined) result.after = str(o.after, `${where}.after`);
+  if (o.when !== undefined) {
+    const w = record(o.when, `${where}.when`);
+    result.when = {};
+    if (w.has !== undefined) result.when.has = strs(w.has, `${where}.when.has`);
+    if (w.lacks !== undefined) result.when.lacks = strs(w.lacks, `${where}.when.lacks`);
+  }
   return result;
 }
 
@@ -105,6 +111,12 @@ function outcome(data: unknown, where: string, nested = false): Outcome {
   };
   if (o.to !== undefined) result.to = str(o.to, `${where}.to`);
   if (o.hurt !== undefined) result.hurt = count(o.hurt, `${where}.hurt`);
+  if (o.gain !== undefined) {
+    result.gain = list(o.gain, `${where}.gain`).map((d, i) =>
+      dealt(d, `${where}.gain[${String(i)}]`),
+    );
+  }
+  if (o.lose !== undefined) result.lose = strs(o.lose, `${where}.lose`);
   if (o.roll !== undefined) {
     if (nested) throw new Error(`${where}.roll：判定に失敗した応えに、判定は重ねない`);
     const r = record(o.roll, `${where}.roll`);
