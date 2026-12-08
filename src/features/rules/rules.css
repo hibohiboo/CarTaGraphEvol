@@ -1,12 +1,101 @@
-/* ルールブック（#23）。h2 は app.css で小さく灰色なので、h3 をそれより目立たせない */
-.rulebook h3,
+/* ルール（#23・#62）。部が h2、節が h3、その下が h4 */
+main:has(.rules) {
+  max-width: 60rem;
+}
+.rules h2 {
+  font-size: 1.15rem;
+  color: inherit;
+  margin: 2rem 0 0.5rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 2px solid var(--line);
+}
 .rules h3 {
+  font-size: 1rem;
+  margin: 1.4rem 0 0.3rem;
+}
+.rules h4 {
   font-size: 0.9rem;
   margin: 1rem 0 0.2rem;
+}
+.rules h2,
+.rules h3,
+.rules h4 {
+  scroll-margin-top: 3rem;
 }
 .rulebook small {
   color: var(--muted);
 }
 .rulebook li {
   margin-bottom: 0.2rem;
+}
+
+/* 目次：狭い画面では上に「目次」ボタンを固定し、押すと開く */
+.toc {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  padding: 0.3rem 0;
+}
+.toc-toggle {
+  margin: 0;
+  padding: 0.3rem 0.9rem;
+  font-size: 0.9rem;
+}
+.toc > ul {
+  display: none;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+.toc.open > ul {
+  display: block;
+}
+.toc ul {
+  list-style: none;
+  margin: 0;
+  padding-left: 0;
+}
+.toc ul ul {
+  padding-left: 1rem;
+  border-left: 1px solid var(--line);
+  margin-left: 0.4rem;
+}
+.toc li button {
+  background: none;
+  border: none;
+  padding: 0.25rem 0.3rem;
+  color: var(--accent);
+  text-align: left;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.toc > ul > li > button {
+  font-weight: bold;
+}
+
+/* 広い画面：目次を左に固定する */
+@media (min-width: 52rem) {
+  .rules-body {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  .toc {
+    top: 1rem;
+    border-bottom: none;
+    border-right: 1px solid var(--line);
+    padding: 0 0.5rem 0 0;
+  }
+  .toc-toggle {
+    display: none;
+  }
+  .toc > ul {
+    display: block;
+    max-height: calc(100vh - 2rem);
+  }
+  .rules-text {
+    max-width: 36rem;
+  }
 }

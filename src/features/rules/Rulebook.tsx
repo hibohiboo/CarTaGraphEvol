@@ -1,9 +1,9 @@
 import { cardOf, NAME_MAX } from '../../domain/card/character.ts';
 import { KINDS, type CharacterBook, type Trait } from '../../domain/card/types.ts';
-import './rules.css';
+import { Heading } from './Heading.tsx';
 
 /**
- * ルールブック：いまのゲームの遊び方（#23）。遊び方の文はここが正。
+ * ルールブック：遊ぶ人へ（#23・#62）。遊び方の文はここが正。
  * 生まれ・得意・札の中身は data/character.json が正なので、写さずに読んで並べる。
  */
 export function Rulebook({ book }: { book: CharacterBook }) {
@@ -22,12 +22,13 @@ export function Rulebook({ book }: { book: CharacterBook }) {
   );
   return (
     <div className="rulebook">
-      <h2>あらまし</h2>
+      <Heading id="player" level={2} />
+      <Heading id="outline" level={3} />
       <p>
         冒険者を1人作り、シナリオを遊ぶ。シナリオは場面の連なりで、場面ごとに手札から札を1枚出して進む。手札に無いことをしたいときは、白紙の札に書いて出す。それが作者への提案になり、取り込まれるとシナリオが育つ。
       </p>
 
-      <h2>冒険者を作る</h2>
+      <Heading id="create" level={3} />
       <ol>
         <li>
           <b>名前</b>をつける（1〜{NAME_MAX}文字）。「おまかせ」を押すと、候補から1つ入る。
@@ -41,17 +42,17 @@ export function Rulebook({ book }: { book: CharacterBook }) {
         手札は、生まれの札・得意の札と、だれでも持つ札（{names(book.common)}
         ）。名前と手札は冒険者証に書かれ、このブラウザに残る。作り直すと、冒険者証は破いて最初からになる。
       </p>
-      <h3>生まれ</h3>
+      <Heading id="origins" level={4} />
       {traits(book.origins)}
-      <h3>得意</h3>
+      <Heading id="fortes" level={4} />
       {traits(book.fortes)}
 
-      <h2>札</h2>
+      <Heading id="cards" level={3} />
       <p>
         札には系統がある：{KINDS.join('・')}。場面は、出された札そのものか、その札の系統に応える。
       </p>
 
-      <h2>シナリオを遊ぶ</h2>
+      <Heading id="play" level={3} />
       <ol>
         <li>場面の文を読む。</li>
         <li>
@@ -83,17 +84,17 @@ export function Rulebook({ book }: { book: CharacterBook }) {
         <li>結末まで来たら終わり。出した札の並びが、足跡として残る。</li>
       </ol>
 
-      <h2>判定</h2>
+      <Heading id="roll" level={3} />
       <p>
         だれでも出せる場面の札には、うまくいくかを2d6（さいころ2つの和）で決めるものがある。目標の数以上なら成功、届かなければ失敗の応えになる。出目は応えの上に出る。状況に合う自分の札・仲間や持ち物の札を出せば、判定なしで成功する。
       </p>
 
-      <h2>傷</h2>
+      <Heading id="hurt" level={3} />
       <p>
         失敗すると、傷を負うことがある。傷の限度があるシナリオでは、遊ぶ画面の上に傷の数（●が負った傷）が出る。傷が限度に達すると、その先へは進めず、シナリオの決めた場面へ行く。
       </p>
 
-      <h2>白紙の札</h2>
+      <Heading id="blank" level={3} />
       <p>
         手札に無いことをしたいときは、白紙の札に「どうしたいか」を1文で書いて出す。白紙の札は、作者への提案として
         GitHub の Issue になる（「設定」でトークンを入れるとアプリから直に送れる。入れていなければ
