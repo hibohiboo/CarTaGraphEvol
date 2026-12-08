@@ -15,6 +15,7 @@ import { MessageWindow } from './MessageWindow.tsx';
 import { Outcome } from './Outcome.tsx';
 import './play.css';
 import { Prose } from './Prose.tsx';
+import { ReportButton } from './ReportButton.tsx';
 
 interface Props {
   book: CharacterBook;
@@ -93,6 +94,7 @@ export function Play({ book, character, scenario, onBack }: Props) {
         >
           やめる
         </button>
+        <ReportButton play={play} hand={hand} reading={listening} />
       </div>
       <EditBar
         scenario={scenario}

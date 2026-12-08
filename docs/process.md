@@ -21,6 +21,12 @@
 - push する前に、その PR がまだ開いているか確かめる（#16 で、マージ後に push したコミットが main に入らなかった）。
 - 手元で VRT を比べるときは、main を `git worktree` で出して基準を撮り、`vrt/__screenshots__/` に写してから比べる。
 
+## 気づきを直す
+
+- 遊ぶ画面の「気づき」から送った Issue には、ラベル「気づき」が付く（#58）。本文の末尾に、送ったときの場面を作り直すための状態（`cartagraph-report`）が入っている。
+- 直す前に、その場面を作り直して確かめる：`gh api repos/hibohiboo/CarTaGraphEvol/issues/<番号> --jq .body | npx tsx scripts/replay-report.ts`。場面・直前の応え・画面の文・手札が出る。
+- 直す PR は、ほかの注文と同じく `id/<番号>` のブランチで作り、本文に `Closes #<番号>` を書く。
+
 ## 提案を札にする
 
 - 提案の Issue の本文の末尾に、どのシナリオのどの場面からの提案かが入っている（`cartagraph-proposal`）。
