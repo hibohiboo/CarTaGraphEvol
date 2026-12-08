@@ -1,5 +1,5 @@
 import type { Card } from '../domain/card/types.ts';
-import { answers, isOpen } from '../domain/game/play.ts';
+import { answers, isOpen, havingOf } from '../domain/game/play.ts';
 import type { Beat, Dealt } from '../domain/scenario/types.ts';
 import { BlankFace } from './BlankFace.tsx';
 import { CardView } from './CardView.tsx';
@@ -58,7 +58,7 @@ export const handItems = (
   // 出てきていない場面の札は、まだ見せない。出てきた札には、そう書き添える（#44）。
   // 一度出してとどまった場面の札は、もう出せない（#54）
   const scene = beat.sceneCards
-    .filter((c) => isOpen(c, tried))
+    .filter((c) => isOpen(c, tried, havingOf(held)))
     .map((c): HandItem =>
       tried.includes(c.card.id)
         ? {

@@ -16,6 +16,10 @@ export interface Outcome {
   roll?: Roll;
   /** 負う傷の数（#42） */
   hurt?: number;
+  /** 手に入れる札（#63）。仲間・持ち物として、シナリオの終わりまで持つ */
+  gain?: Dealt[];
+  /** 手放す札の id（#63）。持っている仲間・持ち物の札から除く */
+  lose?: string[];
 }
 
 /** 判定（#42）。failure には、さらに判定を重ねない */
@@ -42,6 +46,17 @@ export interface SceneCard {
    * 例：仲間と相談して、とどまったあとに増える札
    */
   after?: string;
+  /**
+   * 持っている札で、出てくるかを決める（#63）。has の札をすべて持ち、lacks の札をどれも持たないときだけ出てくる。
+   * 例：依頼を済ませた札を持っていたら、その依頼は広場に出ない
+   */
+  when?: When;
+}
+
+/** 札が出てくる条件（#63）。どちらも仲間・持ち物の札の id */
+export interface When {
+  has?: string[];
+  lacks?: string[];
 }
 
 export interface Beat {

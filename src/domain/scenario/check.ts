@@ -1,5 +1,6 @@
 import { normalizeName } from '../card/character.ts';
 import type { CharacterBook } from '../card/types.ts';
+import { dealtIn } from './dealt.ts';
 import type { Outcome, Scenario } from './types.ts';
 
 export interface Problem {
@@ -107,13 +108,17 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
   },
   {
     id: 'can-advance',
-    description: '結末でない場面には、だれでも出せて先へ進める場面の札がある（行き詰まらない）',
+    description:
+      '結末でない場面には、だれでも出せて先へ進める場面の札がある（行き詰まらない）。after や when の付いた札は数えない',
     origin: 7,
     check: ({ scenario: s }) =>
       Object.entries(s.beats)
         .filter(
           ([id, b]) =>
-            !b.end && !b.sceneCards.some((c) => c.after === undefined && advances(c.outcome, id)),
+            !b.end &&
+            !b.sceneCards.some(
+              (c) => c.after === undefined && c.when === undefined && advances(c.outcome, id),
+            ),
         )
         .map(([id]) => `場面 "${id}" に、先へ進める場面の札がありません`),
   },
@@ -192,14 +197,41 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
     description: '場面が応える札は、キャラクターが持ちうる札か、シナリオで配られる札である',
     origin: 7,
     check: ({ scenario: s, book }) => {
-      const dealt = new Set(
-        Object.values(s.beats).flatMap((b) => (b.deal ?? []).map((d) => d.card.id)),
-      );
+      const dealt = new Set(dealtIn(s).map((d) => d.card.id));
       return Object.entries(s.beats).flatMap(([id, b]) =>
         Object.keys(b.byCard)
           .filter((card) => !book.cards[card] && !dealt.has(card))
           .map((card) => `場面 "${id}" が応える札 "${card}" は、キャラクターの札にありません`),
       );
+    },
+  },
+  {
+    id: 'when-cards-dealt',
+    description:
+      '札が出てくる条件（when）と、手放す札（lose）に書く札は、このシナリオで配るか、手に入る札である',
+    origin: 63,
+    check: ({ scenario: s }) => {
+      const dealt = new Set(dealtIn(s).map((d) => d.card.id));
+      return Object.entries(s.beats).flatMap(([id, b]) => [
+        ...b.sceneCards.flatMap((c) =>
+          [...(c.when?.has ?? []), ...(c.when?.lacks ?? [])]
+            .filter((x) => !dealt.has(x))
+            .map(
+              (x) =>
+                `場面 "${id}" の札「${c.card.name}」の when の "${x}" は、配る札にも手に入る札にもありません`,
+            ),
+        ),
+        ...outcomesOf(s)
+          .filter((o) => o.beat === id)
+          .flatMap((o) =>
+            (o.outcome.lose ?? [])
+              .filter((x) => !dealt.has(x))
+              .map(
+                (x) =>
+                  `場面 "${id}" の${o.label}で手放す "${x}" は、配る札にも手に入る札にもありません`,
+              ),
+          ),
+      ]);
     },
   },
   {

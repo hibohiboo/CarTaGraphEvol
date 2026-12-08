@@ -46,6 +46,14 @@ export interface Last {
   fell?: boolean;
 }
 
+/** 応えで、札を手放し、手に入れる（#63）。もう持っている札は重ねない */
+function exchange(held: Dealt[], outcome: Outcome): Dealt[] {
+  const lose = outcome.lose ?? [];
+  const kept = held.filter((h) => !lose.includes(h.card.id));
+  const fresh = (outcome.gain ?? []).filter((g) => !kept.some((h) => h.card.id === g.card.id));
+  return [...kept, ...fresh];
+}
+
 /** 場面に入る：その場面で配られる札を持つ（#42） */
 function enter(play: Play, beatId: string): Play {
   const deal = play.scenario.beats[beatId]?.deal ?? [];
@@ -99,13 +107,23 @@ export function respond(
   card: Card,
   held = false,
   tried: string[] = [],
+  having: string[] = [],
 ): Outcome | undefined {
-  return responder(beat, card, held, tried)?.outcome;
+  return responder(beat, card, held, tried, having)?.outcome;
 }
 
-/** 場面の札が、いま出ているか。after の札をこの場面で出していれば出てくる（#44） */
-export const isOpen = (scene: SceneCard, tried: string[]): boolean =>
-  scene.after === undefined || tried.includes(scene.after);
+/**
+ * 場面の札が、いま出ているか。after の札をこの場面で出していれば出てくる（#44）。
+ * when があれば、持っている札（having：仲間・持ち物の id）で決まる（#63）
+ */
+export function isOpen(scene: SceneCard, tried: string[], having: string[] = []): boolean {
+  if (scene.after !== undefined && !tried.includes(scene.after)) return false;
+  const { has = [], lacks = [] } = scene.when ?? {};
+  return has.every((id) => having.includes(id)) && !lacks.some((id) => having.includes(id));
+}
+
+/** 持っている仲間・持ち物の札の id */
+export const havingOf = (held: Dealt[]): string[] => held.map((h) => h.card.id);
 
 /**
  * 応えと、それが場面の中のどこに書かれているか（場面からの道のり。文を直すときに使う、#29）。
@@ -116,8 +134,9 @@ export function responder(
   card: Card,
   held = false,
   tried: string[] = [],
+  having: string[] = [],
 ): { outcome: Outcome; at: (string | number)[] } | undefined {
-  const i = beat.sceneCards.findIndex((c) => c.card.id === card.id && isOpen(c, tried));
+  const i = beat.sceneCards.findIndex((c) => c.card.id === card.id && isOpen(c, tried, having));
   const scene = beat.sceneCards[i];
   if (scene) return { outcome: scene.outcome, at: ['sceneCards', i, 'outcome'] };
   const byCard = beat.byCard[card.id];
@@ -144,7 +163,7 @@ const STAY: Outcome = { text: ['それでは、何も変わらなかった。'],
  * 失敗なら失敗の応えになる。傷を負い、限度に達したら、シナリオの決めた場面へ行く（#42）。
  */
 export function playCard(play: Play, card: Card, dice: () => Dice = rollDice): Play {
-  const r = responder(currentBeat(play), card, isHeld(play, card), play.tried);
+  const r = responder(currentBeat(play), card, isHeld(play, card), play.tried, havingOf(play.held));
   const step: Footprint = { beatId: play.beatId, card };
   let outcome = r?.outcome ?? STAY;
   let at = r ? ['beats', play.beatId, ...r.at] : undefined;
@@ -168,7 +187,8 @@ export function playCard(play: Play, card: Card, dice: () => Dice = rollDice): P
     to = limit.to;
     last.fell = true;
   }
-  const next: Play = { ...play, footprints: [...play.footprints, step], last, hurt };
+  const held = exchange(play.held, outcome);
+  const next: Play = { ...play, footprints: [...play.footprints, step], last, hurt, held };
   if (to === undefined || to === play.beatId) {
     const focus = focusAfter(play, card);
     const stay = { ...unfocus(next), tried: [...play.tried, card.id] };

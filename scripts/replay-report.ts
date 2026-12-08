@@ -8,7 +8,7 @@ import { handOf } from '../src/domain/card/character.ts';
 import { parseCharacterBook } from '../src/domain/card/parse.ts';
 import type { Card } from '../src/domain/card/types.ts';
 import { entered } from '../src/domain/game/messages.ts';
-import { answers, currentBeat, isOpen } from '../src/domain/game/play.ts';
+import { answers, currentBeat, isOpen, havingOf } from '../src/domain/game/play.ts';
 import { readReport, replay } from '../src/domain/report/report.ts';
 import { parseScenario } from '../src/domain/scenario/parse.ts';
 
@@ -42,7 +42,7 @@ const out = [
   ...(entered(play) || !beat.situation ? beat.text : beat.situation).map((t) => `  ${t}`),
   '手札（画面と同じ並び。しぼっているときは、出てきた札と白紙の札だけ）：',
   ...beat.sceneCards
-    .filter((c) => isOpen(c, play.tried))
+    .filter((c) => isOpen(c, play.tried, havingOf(play.held)))
     .filter((c) => play.focus === undefined || c.after === play.focus)
     .map(
       (c) =>
