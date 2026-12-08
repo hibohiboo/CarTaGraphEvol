@@ -1,3 +1,4 @@
+import { normalizeName } from '../card/character.ts';
 import type { CharacterBook } from '../card/types.ts';
 import type { Outcome, Scenario } from './types.ts';
 
@@ -253,6 +254,17 @@ export const bookRules: Rule<CharacterBook>[] = [
       ]
         .filter(({ c }) => !book.cards[c])
         .map(({ where, c }) => `${where}の札 "${c}" が、札の一覧にありません`),
+  },
+  {
+    id: 'names-valid',
+    description: '「おまかせ」の名前の候補は1つ以上あり、どれも名前の決まり（1〜10文字）に合う',
+    origin: 52,
+    check: (book) => [
+      ...(book.names.length === 0 ? ['名前の候補がありません'] : []),
+      ...book.names
+        .filter((n) => normalizeName(n) !== n)
+        .map((n) => `名前の候補「${n}」が、名前の決まりに合いません`),
+    ],
   },
 ];
 

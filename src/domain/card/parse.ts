@@ -15,6 +15,7 @@ export function parseCharacterBook(data: unknown, where = 'キャラクター'):
       trait(t, `${where}.fortes[${String(i)}]`),
     ),
     common: strs(o.common, `${where}.common`),
+    names: strs(o.names, `${where}.names`),
   };
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { handOf, normalizeName } from '../src/domain/card/character.ts';
+import { drawCharacter, handOf, normalizeName, randomName } from '../src/domain/card/character.ts';
 import { answers, currentBeat, fillText, playCard, startPlay } from '../src/domain/game/play.ts';
 import { draftProposal } from '../src/domain/proposal/draft.ts';
 import { proposalStatus, toProposalSummary } from '../src/domain/proposal/summary.ts';
@@ -20,6 +20,12 @@ describe('キャラクター', () => {
     expect(normalizeName('   ')).toBeUndefined();
     expect(normalizeName('👨‍👩‍👧'.repeat(10))).toBe('👨‍👩‍👧'.repeat(10));
     expect(normalizeName('あ'.repeat(11))).toBeUndefined();
+  });
+  it('名前だけで作ると、生まれと得意はくじで決まる（#52）', () => {
+    expect(drawCharacter(book, 'リオ', () => 0)).toEqual(character);
+  });
+  it('おまかせの名前は、候補から選ぶ（#52）', () => {
+    expect(randomName(book, () => 0.99)).toBe('テラス');
   });
   it('文の {名前}・{生まれ}・{得意} を置き換える', () => {
     expect(fillText('{名前}は{生まれ}の出、得意は{得意}', book, character)).toBe(

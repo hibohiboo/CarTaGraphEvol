@@ -30,3 +30,28 @@ export function handOf(book: CharacterBook, ch: Character): Card[] {
   ];
   return ids.map((id) => cardOf(book, id));
 }
+
+/** 並びから、くじで1つ選ぶ（rnd はテストでくじの目を決めるため） */
+function draw<T>(list: readonly T[], rnd: () => number, what: string): T {
+  const x = list[Math.floor(rnd() * list.length)];
+  if (x === undefined) throw new Error(`${what}の候補がありません`);
+  return x;
+}
+
+/** 「おまかせ」の名前（#52） */
+export const randomName = (book: CharacterBook, rnd: () => number = Math.random): string =>
+  draw(book.names, rnd, '名前');
+
+/**
+ * 名前だけで冒険者を作る（#52）。生まれと得意は、くじで決める。
+ * キャラメイクを作るときに、選べるように戻す。
+ */
+export const drawCharacter = (
+  book: CharacterBook,
+  name: string,
+  rnd: () => number = Math.random,
+): Character => ({
+  name,
+  origin: draw(book.origins, rnd, '生まれ').id,
+  forte: draw(book.fortes, rnd, '得意').id,
+});
