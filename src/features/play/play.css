@@ -80,6 +80,7 @@ main:has(.play) {
 }
 .play-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
@@ -214,4 +215,30 @@ main:has(.play) {
   margin: 0.4rem 0 0 auto;
   padding: 0.25rem 0.8rem;
   font-size: 0.8rem;
+}
+/* 気づき（#58）。見出しの行の右に小さく置き、開いたら見出しの下に欄を出す */
+.report-open {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.8rem;
+}
+.report {
+  flex-basis: 100%;
+  margin: 0.4rem 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid #d4a72c;
+  border-radius: 0.5rem;
+  background: var(--card);
+}
+.report-lead {
+  margin: 0 0 0.4rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.report textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+.play-head .prog {
+  flex: 1;
 }

@@ -6,6 +6,8 @@ import type { Beat, Dealt, Outcome, Scenario, SceneCard } from '../scenario/type
 export interface Footprint {
   beatId: string;
   card: Card;
+  /** 判定の出目（#58）。気づきから同じ場面を作り直すのに使う */
+  dice?: Dice;
 }
 
 /** 1回の遊びの状態 */
@@ -143,12 +145,13 @@ const STAY: Outcome = { text: ['それでは、何も変わらなかった。'],
  */
 export function playCard(play: Play, card: Card, dice: () => Dice = rollDice): Play {
   const r = responder(currentBeat(play), card, isHeld(play, card), play.tried);
-  const footprints = [...play.footprints, { beatId: play.beatId, card }];
+  const step: Footprint = { beatId: play.beatId, card };
   let outcome = r?.outcome ?? STAY;
   let at = r ? ['beats', play.beatId, ...r.at] : undefined;
   const last: Last = { card, outcome };
   if (outcome.roll) {
     const d = dice();
+    step.dice = d;
     const ok = d[0] + d[1] >= outcome.roll.target;
     last.roll = { dice: d, target: outcome.roll.target, ok };
     if (!ok) {
@@ -165,7 +168,7 @@ export function playCard(play: Play, card: Card, dice: () => Dice = rollDice): P
     to = limit.to;
     last.fell = true;
   }
-  const next: Play = { ...play, footprints, last, hurt };
+  const next: Play = { ...play, footprints: [...play.footprints, step], last, hurt };
   if (to === undefined || to === play.beatId) {
     const focus = focusAfter(play, card);
     const stay = { ...unfocus(next), tried: [...play.tried, card.id] };

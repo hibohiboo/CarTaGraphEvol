@@ -23,6 +23,9 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
+        env:
+          # アプリの版（気づきの Issue に添える、#58）
+          VITE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
@@ -121,6 +124,7 @@ jobs:
         run: npm run build
         env:
           BASE_PATH: /
+          VITE_COMMIT: ${{ github.event.pull_request.head.sha }}
       - name: Cloudflare Pages のプロジェクトを作る（初めてのときだけ）
         if: steps.ready.outputs.ok == 'true'
         run: npx --yes wrangler@4 pages project create "$PROJECT" --production-branch=main || true

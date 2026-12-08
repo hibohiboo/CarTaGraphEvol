@@ -15,18 +15,20 @@ import { isObject } from '../domain/shape.ts';
 
 const API = `https://api.github.com/repos/${REPO.owner}/${REPO.name}`;
 
-/** トークンが無いときの予備：中身を書き込んだ新規 Issue の画面の URL */
-export function newIssueUrl(draft: IssueDraft): string {
-  const q = new URLSearchParams({ title: draft.title, body: draft.body, labels: PROPOSAL_LABEL });
+/** トークンが無いときの予備：中身を書き込んだ新規 Issue の画面の URL。ラベルの既定は提案 */
+export function newIssueUrl(draft: IssueDraft, label: string = PROPOSAL_LABEL): string {
+  const q = new URLSearchParams({ title: draft.title, body: draft.body, labels: label });
   return `https://github.com/${REPO.owner}/${REPO.name}/issues/new?${q.toString()}`;
 }
 
 export const issueUrl = (n: number): string =>
   `https://github.com/${REPO.owner}/${REPO.name}/issues/${String(n)}`;
 
+/** Issue を作る。ラベルの既定は提案（気づきは REPORT_LABEL、#58） */
 export async function postProposal(
   draft: IssueDraft,
   token: string,
+  label: string = PROPOSAL_LABEL,
 ): Promise<{ number: number; html_url: string }> {
   const res = await fetch(`${API}/issues`, {
     method: 'POST',
@@ -35,7 +37,7 @@ export async function postProposal(
       Authorization: `Bearer ${token}`,
       'X-GitHub-Api-Version': '2022-11-28',
     },
-    body: JSON.stringify({ ...draft, labels: [PROPOSAL_LABEL] }),
+    body: JSON.stringify({ ...draft, labels: [label] }),
   });
   if (!res.ok) throw new Error(`送れませんでした（${String(res.status)}）`);
   const data: unknown = await res.json();
