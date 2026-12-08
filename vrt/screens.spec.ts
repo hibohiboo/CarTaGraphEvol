@@ -10,10 +10,19 @@ const shot = (page: Page, name: string) => expect(page).toHaveScreenshot(name, {
 
 const card = (page: Page, name: string) => page.getByRole('button', { name: new RegExp(name) });
 
-/** 手札の札を選んで、「出す」で場に出す（#11） */
+/** メッセージの窓（#50）を、読み終えたことにして閉じる */
+const skip = (page: Page) => page.getByRole('button', { name: 'とばす' }).click();
+
+/** 手札の札を選んで、「出す」で場に出し、応えを読み終える（#11・#50） */
 async function put(page: Page, name: string) {
   await card(page, name).click();
   await page.getByRole('button', { name: /を出す$/ }).click();
+  await skip(page);
+}
+
+/** シナリオを始める */
+async function start(page: Page, title: string) {
+  await card(page, title).click();
 }
 
 async function makeCharacter(page: Page) {
@@ -45,7 +54,10 @@ test('冒険者試験を通しで遊ぶ', async ({ page }) => {
   await makeCharacter(page);
   await card(page, '冒険者試験').click();
   await shot(page, 'exam-1-desk.png');
-  await put(page, 'よろしくお願いします');
+  await card(page, 'よろしくお願いします').click();
+  await page.getByRole('button', { name: /を出す$/ }).click();
+  await shot(page, 'exam-2-message.png');
+  await skip(page);
   await shot(page, 'exam-3-cart.png');
   await put(page, '縄さばき');
   await shot(page, 'exam-4-search.png');
@@ -57,14 +69,16 @@ test('冒険者試験を通しで遊ぶ', async ({ page }) => {
 
 test('白紙の札を開く', async ({ page }) => {
   await makeCharacter(page);
-  await card(page, '冒険者試験').click();
-  await put(page, '手札に無いことをする');
+  await start(page, '冒険者試験');
+  // 白紙の札は応えを読まずに、書く欄が開く
+  await card(page, '手札に無いことをする').click();
+  await page.getByRole('button', { name: /を出す$/ }).click();
   await shot(page, 'blank-card.png');
 });
 
 test('文を直す', async ({ page }) => {
   await makeCharacter(page);
-  await card(page, '冒険者試験').click();
+  await start(page, '冒険者試験');
   await page.getByRole('button', { name: '文を直す' }).click();
   await shot(page, 'edit-text.png');
 });

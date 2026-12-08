@@ -46,7 +46,10 @@ export interface SceneCard {
 
 export interface Beat {
   title: string;
+  /** 場面に入ったときに一度だけ読む説明（#50） */
   text: string[];
+  /** いまの状況（#50）。説明を読み終えたあと、札を選ぶ間ずっと見せる短い文 */
+  situation?: string[];
   sceneCards: SceneCard[];
   /** 特定の札への応え（キャラクターの札の id） */
   byCard: Record<string, Outcome>;
