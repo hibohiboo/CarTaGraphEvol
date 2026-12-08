@@ -11,6 +11,7 @@ export const book: CharacterBook = {
   origins: [{ id: 'o', name: '村', text: '', cards: ['push'] }],
   fortes: [{ id: 'f', name: '歌', text: '', cards: ['talk'] }],
   common: ['peek'],
+  names: ['リオ', 'テラス'],
 };
 
 export const character = { name: 'リオ', origin: 'o', forte: 'f' };

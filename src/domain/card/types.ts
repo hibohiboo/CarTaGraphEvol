@@ -9,7 +9,7 @@ export interface Card {
   text: string;
 }
 
-/** 生まれ・得意。選ぶと、その札が手札に入る */
+/** 生まれ・得意。その札が手札に入る（いまは登録するときにくじで決める、#52） */
 export interface Trait {
   id: string;
   name: string;
@@ -24,6 +24,8 @@ export interface CharacterBook {
   fortes: Trait[];
   /** だれでも持つ札 */
   common: string[];
+  /** 「おまかせ」で選ぶ名前の候補（#52） */
+  names: string[];
 }
 
 export interface Character {

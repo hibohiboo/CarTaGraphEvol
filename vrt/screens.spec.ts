@@ -25,22 +25,26 @@ async function start(page: Page, title: string) {
   await card(page, title).click();
 }
 
+/**
+ * くじの目を決める（#52）：生まれは山の村、得意は手仕事になる。そのあとは 0 を返す。
+ * 札の名前で遊ぶ手順を、いつも同じ手札で撮るため。
+ */
+const fixLots = (page: Page) =>
+  page.addInitScript(() => {
+    const lots = [0.3, 0.8];
+    Math.random = () => lots.shift() ?? 0;
+  });
+
 async function makeCharacter(page: Page) {
+  await fixLots(page);
   await page.goto('./');
-  await card(page, '山の村').click();
-  await card(page, '手仕事').click();
   await page.getByRole('textbox').fill('リオ');
   await page.getByRole('button', { name: '登録用紙を出す' }).click();
 }
 
 test('キャラクター作り', async ({ page }) => {
   await page.goto('./');
-  await shot(page, 'create-1-origin.png');
-  await card(page, '山の村').click();
-  await shot(page, 'create-2-forte.png');
-  await card(page, '手仕事').click();
-  await page.getByRole('textbox').fill('リオ');
-  await shot(page, 'create-3-name.png');
+  await shot(page, 'create-1-name.png');
 });
 
 test('シナリオ選びと冒険者証', async ({ page }) => {

@@ -1,0 +1,20 @@
+/* 名前の欄と「おまかせ」を横に並べる（#52） */
+.name-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+  margin-bottom: 0.6rem;
+}
+.name-row input {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+.name-row button {
+  flex: none;
+  margin: 0;
+}
+.create-note {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
