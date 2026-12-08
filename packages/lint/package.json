@@ -6,13 +6,11 @@
   "description": "このプロジェクト専用の lint のルール（oxlint の JS プラグイン）と、共通の設定（#66）",
   "exports": {
     ".": "./src/index.ts",
+    "./repo.ts": "./src/repo.ts",
     "./oxlintrc.json": "./oxlintrc.json"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
-  },
-  "dependencies": {
-    "@cartagraph/core": "*"
   }
 }

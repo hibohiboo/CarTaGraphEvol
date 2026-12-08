@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { REPO } from '@cartagraph/core/repo.ts';
+import { REPO } from '@cartagraph/lint/repo.ts';
 
 /**
  * 見た目の比べ合わせ（VRT、#13）。CI では Playwright の公式コンテナの中で撮る。

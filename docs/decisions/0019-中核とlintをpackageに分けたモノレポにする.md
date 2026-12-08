@@ -7,11 +7,11 @@
 ## 決めたこと
 
 - npm workspaces のモノレポにする。
-  - `packages/core`：ゲームの中核（札とシナリオの形・読み解き・検査、遊びの進み方）と、リポジトリの場所（`repo.ts`）。外の package を読まない。
-  - `packages/lint`：専用の lint のルールと、oxlint の共通の設定（`oxlintrc.json`）。根の `.oxlintrc.json` がこれを読み、リポジトリ全体を同じ決まりで一度に検査する。
+  - `packages/core`：ゲームの中核（札とシナリオの形・読み解き・検査、遊びの進み方）。lint の検査を受ける（devDependencies）が、コードは外の package を読まない。
+  - `packages/lint`：専用の lint のルールと、oxlint の共通の設定（`oxlintrc.json`）、リポジトリの場所（`repo.ts`）。どの package も読まない、いちばん下の package。根の `.oxlintrc.json` がこの設定を読み、リポジトリ全体を同じ決まりで一度に検査する。
   - `apps/web`：React のアプリ。
   - `scenarios/`・`data/`・`docs/`・`scripts/`・リポジトリ全体のテスト（`tests/`）は根に置く。prettier・textlint・vitest も根でまとめて流す。
-- package の間の向きは core ← lint ← web とし、lint のルール `package-boundary` で見張る。package の外へは相対パスで出ず、`@cartagraph/…` の名前で読む（根のデータは相対パスで読める）。
+- package の間の向きは lint ← core、lint ← web、core ← web（矢印の先を読む）とし、lint のルール `package-boundary` で見張る。package の外へは相対パスで出ず、`@cartagraph/…` の名前で読む（根のデータは相対パスで読める）。
 - 中核の型には、DOM と Node を入れない（`packages/core/tsconfig.json`）。
 - この後、読み解きをスキーマ（valibot か zod）に置き換える（A、別の Issue）。スキーマは中核の中に置き、別の package にはしない。
 
@@ -19,6 +19,7 @@
 
 - 足りないもの（判定の修正・回復・倒れる札など）を足すと、中核が育つ。アプリから切り出し、純粋に保てる形にしておく。
 - lint を package にすると、どの package も同じ決まりで検査できる（人間の注文）。
+- lint は検査の道具なので、いちばん下に置く。ゲームの中核が変わっても、lint は変わらない（人間の注文）。リポジトリの場所（REPO）は、それを見張るルール（no-repo-literal）と同じ package の lint で持つ。
 - npm のままにしたのは、乗り換えの手間とリスクを避けるため。
 
 ## 採らなかった案

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { REPO } from '@cartagraph/core/repo.ts';
+import { REPO } from '@cartagraph/lint/repo.ts';
 import { clearToken, loadToken, saveToken } from '../../lib/token-store.ts';
 
 /** 提案をアプリから送るためのトークンを入れる */

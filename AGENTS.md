@@ -27,7 +27,7 @@
 | 決めた理由と、採らなかった案   | `docs/decisions/`                                       | —                        |
 | 構想（縛りではないメモ）       | `docs/vision.md`                                        | —                        |
 | 進め方                         | `docs/process.md`                                       | —                        |
-| リポジトリの場所               | `packages/core/src/repo.ts`                             | —                        |
+| リポジトリの場所               | `packages/lint/src/repo.ts`                             | —                        |
 
 ## コマンド
 
@@ -44,8 +44,8 @@ npm run vrt          # 見た目の比べ合わせ。基準は CI が Playwright
 - `data/` … キャラクターを作るための札・生まれ・得意と、準備中のシナリオ
   モノレポ（npm workspaces）。package の間の向きは `packages/lint/src/package-boundary.ts` が正（理由は `docs/decisions/0019`）。
 
-- `packages/core/` … ゲームの中核。札とシナリオの形・読み解き・つじつまの検査、遊びの進み方。外の package を読まない
-- `packages/lint/` … このプロジェクト専用のリントのルール（oxlint の JS プラグイン）と、共通の設定（`oxlintrc.json`。根の `.oxlintrc.json` が読む）
+- `packages/core/` … ゲームの中核。札とシナリオの形・読み解き・つじつまの検査、遊びの進み方。lint の検査を受けるが、コードは外の package を読まない
+- `packages/lint/` … このプロジェクト専用のリントのルール（oxlint の JS プラグイン）と、共通の設定（`oxlintrc.json`。根の `.oxlintrc.json` が読む）、リポジトリの場所（`repo.ts`）。どの package も読まない、いちばん下の package
 - `apps/web/` … アプリ（Vite＋TypeScript＋React 19）。置き場所と読み込みの向きは `packages/lint/src/layer-direction.ts` が正（理由は `docs/decisions/0006`）。見た目の比べ合わせは `apps/web/vrt/`
 - `scenarios/` … シナリオのデータ
 - `data/` … キャラクターを作るための札・生まれ・得意と、準備中のシナリオ

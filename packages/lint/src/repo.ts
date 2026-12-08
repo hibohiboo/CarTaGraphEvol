@@ -1,6 +1,6 @@
 /**
  * リポジトリの場所。ここだけに書く（oxlint の cartagraph/no-repo-literal が見張る）。
- * アプリ・lint・設定ファイルのどこからも読むので、何も読み込まない中核に置く（#66）。
+ * リポジトリを見張る lint のルールと一緒に置く。lint は何も読み込まない、いちばん下の package（#66）。
  */
 export const REPO = {
   owner: 'hibohiboo',

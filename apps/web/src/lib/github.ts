@@ -1,4 +1,4 @@
-import { REPO } from '@cartagraph/core/repo.ts';
+import { REPO } from '@cartagraph/lint/repo.ts';
 import { PROPOSAL_LABEL } from '../config.ts';
 import type { IssueDraft } from '@cartagraph/core/proposal/draft.ts';
 import { toProposalSummary, type ProposalSummary } from '@cartagraph/core/proposal/summary.ts';

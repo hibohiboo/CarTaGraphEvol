@@ -1,4 +1,4 @@
-import { REPO } from '@cartagraph/core/repo.ts';
+import { REPO } from './repo.ts';
 
 /** ルールのきっかけになった Issue の URL（meta.docs.url に使う） */
 export const issueUrl = (n: number): string =>

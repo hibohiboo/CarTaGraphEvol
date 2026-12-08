@@ -5,12 +5,14 @@ import { dirOf, fromRoot, normalize } from './path.ts';
 /**
  * モノレポの package の間の向きを守る（#66）。
  *
- *   core ← lint ← web（矢印の先を読み込める。逆は読めない）
+ *   lint ← core、lint ← web、core ← web（矢印の元を読み込める。逆は読めない）
  *
- * - packages/core/src は、外の package を読み込まない（React にも Node にも触れず、どこからでも使える）
+ * - lint はいちばん下で、このモノレポの package を読まない（検査の道具なので、ゲームに引きずられない）
+ * - core は lint の検査を受ける（devDependencies）が、packages/core/src は外の package を読み込まない
+ *   （React にも Node にも触れず、どこからでも使える）
  * - package の中から、相対パスで package の外へ出ない。package は名前（@cartagraph/…）で読む。
  *   ただし、根のデータ（data/・scenarios/）は読める
- * - 根（scripts/・tests/）は、名前で core を読む
+ * - 根（scripts/・tests/）は、名前で core と lint を読む
  *
  * アプリの「ルール」にも同梱されるので、node:path は使わない。
  */
@@ -23,11 +25,11 @@ interface Pkg {
 }
 
 const PACKAGES: Pkg[] = [
-  { name: 'core', dir: 'packages/core', uses: [] },
-  { name: 'lint', dir: 'packages/lint', uses: ['core'] },
+  { name: 'lint', dir: 'packages/lint', uses: [] },
+  { name: 'core', dir: 'packages/core', uses: ['lint'] },
   { name: 'web', dir: 'apps/web', uses: ['core', 'lint'] },
 ];
-const ROOT: Pkg = { name: '根', dir: '', uses: ['core'] };
+const ROOT: Pkg = { name: '根', dir: '', uses: ['core', 'lint'] };
 
 /** 相対パスで読んでよい、根のデータ */
 const SHARED = ['data/', 'scenarios/'];
@@ -42,7 +44,7 @@ const rule = {
     type: 'problem',
     docs: {
       description:
-        'package は core ← lint ← web の向きにだけ読み込み、中核（core）は外の package を読まない。package の外へは名前で読む',
+        'package は lint ← core ← web の向きにだけ読み込み（lint はどれも読まない）、中核（core）のコードは外の package を読まない。package の外へは名前で読む',
       url: issueUrl(66),
     },
     messages: {
