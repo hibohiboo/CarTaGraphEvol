@@ -175,12 +175,6 @@ main:has(.play) {
   border-radius: 0.6rem;
   cursor: pointer;
 }
-.message.is-title {
-  justify-content: center;
-  align-items: center;
-  font-size: 1.3rem;
-  font-weight: bold;
-}
 .message.is-note {
   color: var(--accent);
   font-size: 0.95rem;

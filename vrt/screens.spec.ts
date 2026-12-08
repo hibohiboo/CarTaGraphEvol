@@ -20,10 +20,9 @@ async function put(page: Page, name: string) {
   await skip(page);
 }
 
-/** シナリオを始めて、場面の説明を読み終える */
+/** シナリオを始める */
 async function start(page: Page, title: string) {
   await card(page, title).click();
-  await skip(page);
 }
 
 async function makeCharacter(page: Page) {
@@ -54,10 +53,11 @@ test('シナリオ選びと冒険者証', async ({ page }) => {
 test('冒険者試験を通しで遊ぶ', async ({ page }) => {
   await makeCharacter(page);
   await card(page, '冒険者試験').click();
-  await shot(page, 'exam-0-message.png');
-  await skip(page);
   await shot(page, 'exam-1-desk.png');
-  await put(page, 'よろしくお願いします');
+  await card(page, 'よろしくお願いします').click();
+  await page.getByRole('button', { name: /を出す$/ }).click();
+  await shot(page, 'exam-2-message.png');
+  await skip(page);
   await shot(page, 'exam-3-cart.png');
   await put(page, '縄さばき');
   await shot(page, 'exam-4-search.png');

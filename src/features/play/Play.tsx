@@ -4,7 +4,7 @@ import { HandScroll } from '../../components/HandScroll.tsx';
 import { handOf } from '../../domain/card/character.ts';
 import type { Card, Character, CharacterBook } from '../../domain/card/types.ts';
 import { currentBeat, fillText, playCard, startPlay } from '../../domain/game/play.ts';
-import { messagesOf, type Message } from '../../domain/game/messages.ts';
+import { entered, messagesOf, type Message } from '../../domain/game/messages.ts';
 import { pathKey, type TextEdit, type TextPath } from '../../domain/scenario/edit.ts';
 import type { Scenario } from '../../domain/scenario/types.ts';
 import { BlankCard } from './BlankCard.tsx';
@@ -140,14 +140,27 @@ export function Play({ book, character, scenario, onBack }: Props) {
       ) : (
         <>
           <h1>{beat.title}</h1>
-          {beat.situation ? (
+          {/* 入ったばかりの場面は説明を、とどまったあとは、いまの状況を出す（#50） */}
+          {entered(play) || !beat.situation ? (
+            <>
+              <div className="text">{text(['beats', play.beatId, 'text'], beat.text)}</div>
+              {beat.deal && beat.deal.length > 0 ? (
+                <p className="dealt">
+                  受け取った札：
+                  {beat.deal.map((d) => `「${d.card.name}」（${d.group}）`).join('・')}
+                </p>
+              ) : null}
+            </>
+          ) : (
             <div className="situation">
               {text(['beats', play.beatId, 'situation'], beat.situation)}
             </div>
+          )}
+          {play.last ? (
+            <button type="button" className="secondary reread" onClick={read}>
+              読み返す
+            </button>
           ) : null}
-          <button type="button" className="secondary reread" onClick={read}>
-            読み返す
-          </button>
         </>
       )}
       {listening ? null : beat.end ? (
