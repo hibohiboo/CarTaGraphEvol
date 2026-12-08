@@ -3,9 +3,8 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "ゲームの中核：シナリオと札の形・読み解き・検査、遊びの進み方。外の package を読まない（#66）",
+  "description": "ゲームの中核：シナリオのつじつまの検査と、遊びの進み方。lint の検査を受け、型だけを schema から読む（#66・#70）",
   "exports": {
-    "./tests/*": "./tests/*",
     "./*": "./src/*"
   },
   "scripts": {

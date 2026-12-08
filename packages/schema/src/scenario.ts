@@ -1,0 +1,119 @@
+import { z } from 'zod';
+import { cardSchema, kindSchema } from './card.ts';
+import { read } from './read.ts';
+
+/**
+ * 結果の出どころ。
+ * - 'seed'：作者が最初から置いたもの
+ * - 数値：その番号の Issue（遊んだ人の提案）から生まれたもの。1以上の整数かは check.ts の has-source が見る
+ */
+export const sourceSchema = z.union([z.literal('seed'), z.number()], {
+  error: "'seed' か、提案の Issue 番号でなければならない",
+});
+export type Source = z.output<typeof sourceSchema>;
+
+/** 1以上の整数 */
+const count = z.int().min(1);
+
+/** 札のまとまり。仲間と持ち物は、場面に入ると配られ、シナリオの終わりまで持つ（#42） */
+export const dealtGroupSchema = z.enum(['仲間', '持ち物'], { error: '仲間・持ち物 のどれか' });
+export type DealtGroup = z.output<typeof dealtGroupSchema>;
+
+export const dealtSchema = z.strictObject({
+  group: dealtGroupSchema,
+  card: cardSchema,
+});
+export type Dealt = z.output<typeof dealtSchema>;
+
+/** 判定のない応え。判定に失敗したときの応えも、この形（判定を重ねない） */
+const plainOutcomeSchema = z.strictObject({
+  text: z.array(z.string()),
+  /** 行き先の場面。無ければ、同じ場面にとどまる */
+  to: z.string().optional(),
+  from: sourceSchema,
+  /** 負う傷の数（#42） */
+  hurt: count.optional(),
+  /** 手に入れる札（#63）。仲間・持ち物として、シナリオの終わりまで持つ */
+  gain: z.array(dealtSchema).optional(),
+  /** 手放す札の id（#63）。持っている仲間・持ち物の札から除く */
+  lose: z.array(z.string()).optional(),
+});
+
+/** 判定（#42）。2d6 が target 以上なら成功でもとの応え、下回れば failure の応えになる */
+export const rollSchema = z.strictObject({
+  target: z.int().min(2).max(12),
+  failure: plainOutcomeSchema,
+});
+export type Roll = z.output<typeof rollSchema>;
+
+/** 札を出した結果 */
+export const outcomeSchema = plainOutcomeSchema.extend({ roll: rollSchema.optional() });
+export type Outcome = z.output<typeof outcomeSchema>;
+
+/** 札が出てくる条件（#63）。どちらも仲間・持ち物の札の id */
+export const whenSchema = z.strictObject({
+  has: z.array(z.string()).optional(),
+  lacks: z.array(z.string()).optional(),
+});
+export type When = z.output<typeof whenSchema>;
+
+/** その場面にだけある札。だれの手札にも加わる */
+export const sceneCardSchema = z.strictObject({
+  card: cardSchema,
+  outcome: outcomeSchema,
+  /**
+   * この札の id を、この場面で出したあとにだけ出てくる（#44）。
+   * 例：仲間と相談して、とどまったあとに増える札
+   */
+  after: z.string().optional(),
+  /**
+   * 持っている札で、出てくるかを決める（#63）。has の札をすべて持ち、lacks の札をどれも持たないときだけ出てくる。
+   * 例：依頼を済ませた札を持っていたら、その依頼は広場に出ない
+   */
+  when: whenSchema.optional(),
+});
+export type SceneCard = z.output<typeof sceneCardSchema>;
+
+/** 場面。応えの無い札は出せないので、「それ以外」の応え（otherwise）は置かない（#40） */
+export const beatSchema = z.strictObject({
+  title: z.string(),
+  /** 場面に入ったときに一度だけ読む説明（#50） */
+  text: z.array(z.string()),
+  /** いまの状況（#50）。説明を読み終えたあと、札を選ぶ間ずっと見せる短い文 */
+  situation: z.array(z.string()).optional(),
+  sceneCards: z.array(sceneCardSchema),
+  /** 特定の札への応え（キャラクターの札の id） */
+  byCard: z.record(z.string(), outcomeSchema),
+  /** 系統への応え */
+  byKind: z.partialRecord(kindSchema, outcomeSchema),
+  end: z.boolean().optional(),
+  /** この場面に入ったときに配られる札（#42） */
+  deal: z.array(dealtSchema).optional(),
+});
+export type Beat = z.output<typeof beatSchema>;
+
+export const scenarioSchema = z.strictObject({
+  id: z.string(),
+  title: z.string(),
+  summary: z.string(),
+  start: z.string(),
+  beats: z.record(z.string(), beatSchema),
+  /** 傷の限度（#42）。傷が hurt に達したら、to の場面へ行く */
+  limit: z.strictObject({ hurt: count, to: z.string() }).optional(),
+});
+export type Scenario = z.output<typeof scenarioSchema>;
+
+/** シナリオ（scenarios/*.json）を読む */
+export const parseScenario = (data: unknown, where = 'シナリオ'): Scenario =>
+  read(scenarioSchema, data, where);
+
+/** 準備中のシナリオ（題と、ひとこと） */
+export const comingScenarioSchema = z.strictObject({ title: z.string(), summary: z.string() });
+export type ComingScenario = z.output<typeof comingScenarioSchema>;
+
+/** 準備中のシナリオの一覧（data/scenarios.json） */
+export const comingListSchema = z.strictObject({ coming: z.array(comingScenarioSchema) });
+
+/** 準備中のシナリオの一覧を読む */
+export const parseComing = (data: unknown, where = '準備中のシナリオ'): ComingScenario[] =>
+  read(comingListSchema, data, where).coming;

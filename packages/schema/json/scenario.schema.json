@@ -1,0 +1,813 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "start": {
+      "type": "string"
+    },
+    "beats": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "situation": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sceneCards": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "card": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "力",
+                        "身軽",
+                        "知恵",
+                        "話術",
+                        "観察"
+                      ]
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "kind",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                },
+                "outcome": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "to": {
+                      "type": "string"
+                    },
+                    "from": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "seed"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    "hurt": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "gain": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "group": {
+                            "type": "string",
+                            "enum": [
+                              "仲間",
+                              "持ち物"
+                            ]
+                          },
+                          "card": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "力",
+                                  "身軽",
+                                  "知恵",
+                                  "話術",
+                                  "観察"
+                                ]
+                              },
+                              "text": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "kind",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "group",
+                          "card"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "lose": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "roll": {
+                      "type": "object",
+                      "properties": {
+                        "target": {
+                          "type": "integer",
+                          "minimum": 2,
+                          "maximum": 12
+                        },
+                        "failure": {
+                          "type": "object",
+                          "properties": {
+                            "text": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "to": {
+                              "type": "string"
+                            },
+                            "from": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "const": "seed"
+                                },
+                                {
+                                  "type": "number"
+                                }
+                              ]
+                            },
+                            "hurt": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            },
+                            "gain": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "group": {
+                                    "type": "string",
+                                    "enum": [
+                                      "仲間",
+                                      "持ち物"
+                                    ]
+                                  },
+                                  "card": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "kind": {
+                                        "type": "string",
+                                        "enum": [
+                                          "力",
+                                          "身軽",
+                                          "知恵",
+                                          "話術",
+                                          "観察"
+                                        ]
+                                      },
+                                      "text": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "name",
+                                      "kind",
+                                      "text"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "group",
+                                  "card"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "lose": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "text",
+                            "from"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "target",
+                        "failure"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "text",
+                    "from"
+                  ],
+                  "additionalProperties": false
+                },
+                "after": {
+                  "type": "string"
+                },
+                "when": {
+                  "type": "object",
+                  "properties": {
+                    "has": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "lacks": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "card",
+                "outcome"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "byCard": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "to": {
+                  "type": "string"
+                },
+                "from": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "seed"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "hurt": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "gain": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "group": {
+                        "type": "string",
+                        "enum": [
+                          "仲間",
+                          "持ち物"
+                        ]
+                      },
+                      "card": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "力",
+                              "身軽",
+                              "知恵",
+                              "話術",
+                              "観察"
+                            ]
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "kind",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "group",
+                      "card"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "lose": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "roll": {
+                  "type": "object",
+                  "properties": {
+                    "target": {
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 12
+                    },
+                    "failure": {
+                      "type": "object",
+                      "properties": {
+                        "text": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "to": {
+                          "type": "string"
+                        },
+                        "from": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": "seed"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        },
+                        "hurt": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "gain": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "group": {
+                                "type": "string",
+                                "enum": [
+                                  "仲間",
+                                  "持ち物"
+                                ]
+                              },
+                              "card": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "力",
+                                      "身軽",
+                                      "知恵",
+                                      "話術",
+                                      "観察"
+                                    ]
+                                  },
+                                  "text": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "kind",
+                                  "text"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "group",
+                              "card"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "lose": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "text",
+                        "from"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "target",
+                    "failure"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "text",
+                "from"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "byKind": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "enum": [
+                "力",
+                "身軽",
+                "知恵",
+                "話術",
+                "観察"
+              ]
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "to": {
+                  "type": "string"
+                },
+                "from": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "seed"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "hurt": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "gain": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "group": {
+                        "type": "string",
+                        "enum": [
+                          "仲間",
+                          "持ち物"
+                        ]
+                      },
+                      "card": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "力",
+                              "身軽",
+                              "知恵",
+                              "話術",
+                              "観察"
+                            ]
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "kind",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "group",
+                      "card"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "lose": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "roll": {
+                  "type": "object",
+                  "properties": {
+                    "target": {
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 12
+                    },
+                    "failure": {
+                      "type": "object",
+                      "properties": {
+                        "text": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "to": {
+                          "type": "string"
+                        },
+                        "from": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": "seed"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        },
+                        "hurt": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "gain": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "group": {
+                                "type": "string",
+                                "enum": [
+                                  "仲間",
+                                  "持ち物"
+                                ]
+                              },
+                              "card": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "力",
+                                      "身軽",
+                                      "知恵",
+                                      "話術",
+                                      "観察"
+                                    ]
+                                  },
+                                  "text": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "kind",
+                                  "text"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "group",
+                              "card"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "lose": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "text",
+                        "from"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "target",
+                    "failure"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "text",
+                "from"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "end": {
+            "type": "boolean"
+          },
+          "deal": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "group": {
+                  "type": "string",
+                  "enum": [
+                    "仲間",
+                    "持ち物"
+                  ]
+                },
+                "card": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "力",
+                        "身軽",
+                        "知恵",
+                        "話術",
+                        "観察"
+                      ]
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "kind",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "group",
+                "card"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "text",
+          "sceneCards",
+          "byCard",
+          "byKind"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "limit": {
+      "type": "object",
+      "properties": {
+        "hurt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "to": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "hurt",
+        "to"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "summary",
+    "start",
+    "beats"
+  ],
+  "additionalProperties": false
+}

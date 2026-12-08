@@ -1,0 +1,10 @@
+{
+  "json.schemas": [
+    { "fileMatch": ["/scenarios/*.json"], "url": "./packages/schema/json/scenario.schema.json" },
+    {
+      "fileMatch": ["/data/character.json"],
+      "url": "./packages/schema/json/character.schema.json"
+    },
+    { "fileMatch": ["/data/scenarios.json"], "url": "./packages/schema/json/coming.schema.json" }
+  ]
+}

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { entered, messagesOf } from '../src/game/messages.ts';
 import { playCard, startPlay } from '../src/game/play.ts';
 import { checkScenario } from '../src/scenario/check.ts';
-import { book, character, scenario } from './fixtures.ts';
+import { book, character, scenario } from '@cartagraph/schema/tests/fixtures.ts';
 
 const card = (id: string) => {
   const c = book.cards[id];

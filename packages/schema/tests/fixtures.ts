@@ -1,5 +1,5 @@
-import type { CharacterBook } from '../src/card/types.ts';
-import type { Scenario } from '../src/scenario/types.ts';
+import type { CharacterBook } from '../src/card.ts';
+import type { Scenario } from '../src/scenario.ts';
 
 /** テスト用の小さなキャラクターの元データ */
 export const book: CharacterBook = {

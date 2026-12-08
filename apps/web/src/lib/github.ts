@@ -9,7 +9,7 @@ import {
   scenarioFile,
   type TextEdit,
 } from '@cartagraph/core/scenario/edit.ts';
-import { parseScenario } from '@cartagraph/core/scenario/parse.ts';
+import { parseScenario } from '@cartagraph/schema/scenario.ts';
 import { isObject } from '@cartagraph/core/shape.ts';
 
 /** GitHub とのやりとり。提案は Issue が正（AGENTS.md「どこが正か」）。文の直しは PR にする（#29） */

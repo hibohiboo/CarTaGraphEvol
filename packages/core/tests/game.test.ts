@@ -3,7 +3,7 @@ import { drawCharacter, handOf, normalizeName, randomName } from '../src/card/ch
 import { answers, currentBeat, fillText, playCard, startPlay } from '../src/game/play.ts';
 import { draftProposal } from '../src/proposal/draft.ts';
 import { proposalStatus, toProposalSummary } from '../src/proposal/summary.ts';
-import { book, character, scenario } from './fixtures.ts';
+import { book, character, scenario } from '@cartagraph/schema/tests/fixtures.ts';
 
 const card = (id: string) => {
   const c = book.cards[id];

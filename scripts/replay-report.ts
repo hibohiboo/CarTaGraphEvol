@@ -5,17 +5,19 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { handOf } from '@cartagraph/core/card/character.ts';
-import { parseCharacterBook } from '@cartagraph/core/card/parse.ts';
+import { parseCharacterBook } from '@cartagraph/schema/card.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import { entered } from '@cartagraph/core/game/messages.ts';
 import { answers, currentBeat, isOpen, havingOf } from '@cartagraph/core/game/play.ts';
-import { readReport, replay } from '@cartagraph/core/report/report.ts';
-import { parseScenario } from '@cartagraph/core/scenario/parse.ts';
+import { replay, reportJson } from '@cartagraph/core/report/report.ts';
+import { parseReportState } from '@cartagraph/schema/report.ts';
+import { parseScenario } from '@cartagraph/schema/scenario.ts';
 
 const root = join(import.meta.dirname, '..');
 const read = (path: string): unknown => JSON.parse(readFileSync(join(root, path), 'utf8'));
 
-const state = readReport(readFileSync(0, 'utf8'));
+const raw = reportJson(readFileSync(0, 'utf8'));
+const state = raw === undefined ? undefined : parseReportState(raw);
 if (!state) {
   process.stderr.write('本文に cartagraph-report がありません\n');
   process.exit(1);
