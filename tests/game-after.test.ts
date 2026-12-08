@@ -51,3 +51,19 @@ describe('あとから出てくる場面の札（#44）', () => {
     expect(checkScenario(s, book).map((p) => p.rule)).toEqual(['can-advance']);
   });
 });
+
+const rules = (s: Scenario) => checkScenario(s, book).map((p) => p.rule);
+
+describe('観察と判定の置き場所（#48）', () => {
+  it('系統「観察」への応えは置かない', () => {
+    const s = scenario();
+    if (s.beats.a) s.beats.a.byKind.観察 = { text: [''], from: 'seed' };
+    expect(rules(s)).toEqual(['observe-by-scene']);
+  });
+  it('判定は、場面の札の応えにだけ置く', () => {
+    const s = scenario();
+    const roll = { target: 7, failure: { text: [''], to: 'b', from: 'seed' as const } };
+    if (s.beats.a) s.beats.a.byCard.talk = { text: [''], from: 'seed', roll };
+    expect(rules(s)).toEqual(['roll-only-scene']);
+  });
+});

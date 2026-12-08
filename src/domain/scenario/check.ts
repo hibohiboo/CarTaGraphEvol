@@ -137,6 +137,31 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
       ),
   },
   {
+    id: 'roll-only-scene',
+    description:
+      '判定は、だれでも出せる場面の札の応えにだけ置く。状況に合う札（札・系統への応え）は判定なしで成功する',
+    origin: 48,
+    check: ({ scenario: s }) =>
+      Object.entries(s.beats).flatMap(([id, b]) =>
+        [
+          ...Object.entries(b.byCard).map(([k, o]) => ({ label: `札 ${k}`, o })),
+          ...Object.entries(b.byKind).map(([k, o]) => ({ label: `系統 ${k}`, o })),
+        ]
+          .filter(({ o }) => o.roll !== undefined)
+          .map(({ label }) => `場面 "${id}" の応え（${label}）に、判定があります`),
+      ),
+  },
+  {
+    id: 'observe-by-scene',
+    description:
+      '系統「観察」への応えは置かない。見るものは、場面の「見る」札と、そのあとに出てくる札で選ばせる',
+    origin: 48,
+    check: ({ scenario: s }) =>
+      Object.entries(s.beats)
+        .filter(([, b]) => b.byKind.観察 !== undefined)
+        .map(([id]) => `場面 "${id}" に、系統「観察」への応えがあります`),
+  },
+  {
     id: 'end-has-no-cards',
     description: '結末の場面には、札も応えも無い',
     origin: 7,
