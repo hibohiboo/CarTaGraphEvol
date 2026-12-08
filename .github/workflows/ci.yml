@@ -84,6 +84,75 @@ jobs:
           path: playwright-report
           retention-days: 14
 
+  # PR ごとのプレビュー（#46）。Cloudflare Pages に出し、PR にプレビューの URL を書く。
+  # シークレット（CLOUDFLARE_API_TOKEN・CLOUDFLARE_ACCOUNT_ID）が無いとき（Dependabot など）は飛ばす。
+  preview:
+    if: github.event_name == 'pull_request' && github.event.action != 'labeled' && github.event.action != 'unlabeled'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    concurrency:
+      group: preview-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PROJECT: cartagraphevol
+    steps:
+      - name: シークレットがあるか
+        id: ready
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=プレビュー::シークレットが無いので、プレビューは出しません"
+          fi
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/checkout@v7
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.ready.outputs.ok == 'true'
+        run: npm ci
+      - if: steps.ready.outputs.ok == 'true'
+        run: npm run build
+        env:
+          BASE_PATH: /
+      - name: Cloudflare Pages のプロジェクトを作る（初めてのときだけ）
+        if: steps.ready.outputs.ok == 'true'
+        run: npx --yes wrangler@4 pages project create "$PROJECT" --production-branch=main || true
+      - name: 出す
+        if: steps.ready.outputs.ok == 'true'
+        id: deploy
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          npx --yes wrangler@4 pages deploy dist --project-name="$PROJECT" --branch="$BRANCH" \
+            --commit-hash="${{ github.event.pull_request.head.sha }}" | tee deploy.log
+          # ブランチの別名の URL（push しても変わらない）があればそれを、無ければこの版の URL を使う
+          url=$(grep -oE 'https://[a-z0-9.-]+\.pages\.dev' deploy.log | tail -1)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "プレビュー：$url" >> "$GITHUB_STEP_SUMMARY"
+      - name: PR に URL を書く（前のコメントがあれば書き換える）
+        if: steps.deploy.outputs.url != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.deploy.outputs.url }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          body=$(printf '<!-- cartagraph-preview -->\n**プレビュー**：%s\n\n%s の版。冒険者証やトークンは、main（GitHub Pages）とは別に残ります。' "$URL" "${SHA:0:7}")
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
+            --jq '[.[] | select(.body | startswith("<!-- cartagraph-preview -->"))][0].id // empty')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" > /dev/null
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" > /dev/null
+          fi
+
   # main に入ったら GitHub Pages に出す（Settings → Pages の Source を「GitHub Actions」にしておく）
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
