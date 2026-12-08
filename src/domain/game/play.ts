@@ -22,6 +22,11 @@ export interface Play {
   held: Dealt[];
   /** 負った傷の数（#42） */
   hurt: number;
+  /**
+   * しぼり（#54）：新しい場面の札を出した札の id。その札から出てきた札と白紙の札だけを選ばせる。
+   * 「見る」札や相談の札を出したときに付き、場面を移るか、ほかの札に戻ると外れる
+   */
+  focus?: string;
 }
 
 /** 2d6 の出目 */
@@ -43,7 +48,24 @@ export interface Last {
 function enter(play: Play, beatId: string): Play {
   const deal = play.scenario.beats[beatId]?.deal ?? [];
   const fresh = deal.filter((d) => !play.held.some((h) => h.card.id === d.card.id));
-  return { ...play, beatId, tried: [], held: [...play.held, ...fresh] };
+  return { ...unfocus(play), beatId, tried: [], held: [...play.held, ...fresh] };
+}
+
+/** しぼりを外して、いつもの手札に戻る（#54） */
+export function unfocus(play: Play): Play {
+  const { focus: _, ...rest } = play;
+  return rest;
+}
+
+/**
+ * とどまったあとのしぼり（#54）：出した札から新しい札が出てくれば、その札にしぼる。
+ * しぼった中の札を出したなら、しぼったまま。ほかの札なら外す
+ */
+function focusAfter(play: Play, card: Card): string | undefined {
+  const scene = currentBeat(play).sceneCards;
+  if (scene.some((c) => c.after === card.id)) return card.id;
+  const inFocus = scene.some((c) => c.after === play.focus && c.card.id === card.id);
+  return play.focus !== undefined && inFocus ? play.focus : undefined;
 }
 
 export function startPlay(scenario: Scenario, character: Character): Play {
@@ -145,7 +167,9 @@ export function playCard(play: Play, card: Card, dice: () => Dice = rollDice): P
   }
   const next: Play = { ...play, footprints, last, hurt };
   if (to === undefined || to === play.beatId) {
-    return { ...next, tried: [...play.tried, card.id] };
+    const focus = focusAfter(play, card);
+    const stay = { ...unfocus(next), tried: [...play.tried, card.id] };
+    return focus === undefined ? stay : { ...stay, focus };
   }
   return enter(next, to);
 }

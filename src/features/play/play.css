@@ -208,3 +208,10 @@ main:has(.play) {
   padding: 0.3rem 0.8rem;
   font-size: 0.8rem;
 }
+/* しぼった手札から、いつもの手札へ戻る（#54） */
+.hand-dock .back-to-hand {
+  display: block;
+  margin: 0.4rem 0 0 auto;
+  padding: 0.25rem 0.8rem;
+  font-size: 0.8rem;
+}
