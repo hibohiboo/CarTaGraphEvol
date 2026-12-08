@@ -3,9 +3,9 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { checkBook, checkScenario, type Problem } from '../src/domain/scenario/check.ts';
-import { parseCharacterBook } from '../src/domain/card/parse.ts';
-import { parseScenario } from '../src/domain/scenario/parse.ts';
+import { checkBook, checkScenario, type Problem } from '@cartagraph/core/scenario/check.ts';
+import { parseCharacterBook } from '@cartagraph/core/card/parse.ts';
+import { parseScenario } from '@cartagraph/core/scenario/parse.ts';
 
 const root = join(import.meta.dirname, '..');
 const read = (path: string): unknown => JSON.parse(readFileSync(join(root, path), 'utf8'));

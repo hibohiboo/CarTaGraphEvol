@@ -10,7 +10,7 @@
 
 ## 遊びの形（#7）
 
-いまの遊び方は、アプリの「ルール」にあるルールブック（`src/features/rules/Rulebook.tsx`、#23）が正。
+いまの遊び方は、アプリの「ルール」にあるルールブック（`apps/web/src/features/rules/Rulebook.tsx`、#23）が正。
 
 ## いつか
 

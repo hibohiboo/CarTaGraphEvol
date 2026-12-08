@@ -1,5 +1,12 @@
 import { defineConfig } from 'vitest/config';
 
+/** テストは根でまとめて流す。package ごとの設定は、それぞれの vitest.config.ts（#66） */
 export default defineConfig({
-  test: { globals: true, include: ['tests/**/*.test.ts', 'lint-rules/**/*.test.ts'] },
+  test: {
+    projects: [
+      'packages/*',
+      'apps/*',
+      { test: { name: 'root', globals: true, include: ['tests/**/*.test.ts'] } },
+    ],
+  },
 });

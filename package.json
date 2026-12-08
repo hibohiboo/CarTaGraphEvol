@@ -3,27 +3,23 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
+    "dev": "npm run dev -w @cartagraph/web",
+    "build": "npm run build -w @cartagraph/web",
+    "preview": "npm run preview -w @cartagraph/web",
     "lint": "oxlint --deny-warnings",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "textlint": "textlint \"*.md\" \"docs/**/*.md\"",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "check:scenarios": "tsx scripts/check-scenarios.ts",
     "check": "npm run lint && npm run format:check && npm run textlint && npm run typecheck && npm run test && npm run check:scenarios",
     "prepare": "git rev-parse --git-dir > /dev/null 2>&1 && git config --local core.hooksPath .githooks || true",
-    "vrt": "playwright test"
+    "vrt": "npm run vrt -w @cartagraph/web"
   },
   "devDependencies": {
     "@oxlint/plugins": "^1.96.0",
-    "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
     "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009",
     "prettier": "^3.10.2",
@@ -31,11 +27,10 @@
     "textlint-rule-preset-ja-technical-writing": "^12.1.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1",
     "vitest": "^5.1.2"
   },
-  "dependencies": {
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
-  }
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ]
 }
