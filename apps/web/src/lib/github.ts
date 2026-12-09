@@ -48,12 +48,11 @@ export async function postProposal(
   return { number: data.number, html_url: data.html_url };
 }
 
-/** 提案の一覧。公開リポジトリなのでトークン無しで読める。signal で読むのを止められる */
-export async function listProposals(signal?: AbortSignal): Promise<ProposalSummary[]> {
+/** 提案の一覧。公開リポジトリなのでトークン無しで読める */
+export async function listProposals(): Promise<ProposalSummary[]> {
   const q = new URLSearchParams({ labels: PROPOSAL_LABEL, state: 'all', per_page: '50' });
   const res = await fetch(`${API}/issues?${q.toString()}`, {
     headers: { Accept: 'application/vnd.github+json' },
-    signal,
   });
   if (!res.ok) throw new Error(`読めませんでした（${String(res.status)}）`);
   const data: unknown = await res.json();
