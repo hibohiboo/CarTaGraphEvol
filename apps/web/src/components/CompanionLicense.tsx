@@ -1,6 +1,6 @@
 import { kindsOf } from '@cartagraph/core/card/character.ts';
 import type { Met } from '@cartagraph/core/game/companions.ts';
-import { KINDS } from '@cartagraph/schema/card.ts';
+import { KINDS } from '@cartagraph/schema/game/card.ts';
 import { CardView } from './CardView.tsx';
 import './license.css';
 

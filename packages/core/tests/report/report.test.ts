@@ -3,15 +3,15 @@ import bookJson from '../../../../data/character.json';
 import caveJson from '../../../../scenarios/cave.json';
 import { cardOf, handOf } from '../../src/card/character.ts';
 import { currentBeat, playCard, startPlay, unfocus, type Play } from '../../src/game/play.ts';
-import { parseReportState } from '@cartagraph/schema/report.ts';
+import { parseReportState } from '@cartagraph/schema/game/report.ts';
 import { draftReport, replay, reportJson, reportState } from '../../src/report/report.ts';
 
 const readReport = (body: string) => {
   const raw = reportJson(body);
   return raw === undefined ? undefined : parseReportState(raw);
 };
-import { parseCharacterBook } from '@cartagraph/schema/card.ts';
-import { parseScenario } from '@cartagraph/schema/scenario.ts';
+import { parseCharacterBook } from '@cartagraph/schema/game/card.ts';
+import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 
 const book = parseCharacterBook(bookJson);
 const cave = parseScenario(caveJson);

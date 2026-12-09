@@ -1,5 +1,5 @@
 /**
- * シナリオの形。正は @cartagraph/schema の scenario.ts（zod）で、ここは型だけを読む（#70）。
+ * シナリオの形。正は @cartagraph/schema の game/scenario.ts（zod）で、ここは型だけを読む（#70）。
  */
 export type {
   Beat,
@@ -13,4 +13,4 @@ export type {
   SceneCard,
   Source,
   When,
-} from '@cartagraph/schema/scenario.ts';
+} from '@cartagraph/schema/game/scenario.ts';

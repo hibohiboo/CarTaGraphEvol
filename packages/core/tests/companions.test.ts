@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Dealt, Scenario } from '@cartagraph/schema/scenario.ts';
+import type { Dealt, Scenario } from '@cartagraph/schema/game/scenario.ts';
 import { book } from '@cartagraph/schema/tests/fixtures.ts';
 import { kindsOf } from '../src/card/character.ts';
 import { metOf } from '../src/game/companions.ts';

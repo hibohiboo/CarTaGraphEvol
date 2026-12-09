@@ -3,12 +3,12 @@ import type { Card, CharacterBook } from '../card/types.ts';
 import { currentBeat, playCard, startPlay, unfocus, type Play } from '../game/play.ts';
 import type { IssueDraft } from '../proposal/draft.ts';
 import type { Scenario } from '../scenario/types.ts';
-import type { ReportState } from '@cartagraph/schema/report.ts';
+import type { ReportState } from '@cartagraph/schema/game/report.ts';
 
 /**
  * 気づき（#58）：遊んでいる画面から、気づいたことを状態ごと Issue にする。
  * 状態の並び（steps）を、AI が replay で同じ場面に作り直して直す。
- * 状態の形（ReportState）の正は @cartagraph/schema の report.ts。
+ * 状態の形（ReportState）の正は @cartagraph/schema の game/report.ts。
  */
 
 /** 送ったときの画面のこと */

@@ -17,35 +17,41 @@ new RuleTester().run('package-boundary', rule, {
     at('packages/core/tests/report.test.ts', "import b from '../../../data/character.json';"),
     at(
       'scripts/check-scenarios.ts',
-      "import { parseScenario } from '@cartagraph/schema/scenario.ts';",
+      "import { parseScenario } from '@cartagraph/schema/game/scenario.ts';",
     ),
     at(
       'packages/core/src/card/types.ts',
-      "export type { Card } from '@cartagraph/schema/card.ts';",
+      "export type { Card } from '@cartagraph/schema/game/card.ts';",
     ),
-    at('packages/core/src/game/play.ts', "import type { Card } from '@cartagraph/schema/card.ts';"),
-    at('packages/core/src/game/play.ts', "import { type Card } from '@cartagraph/schema/card.ts';"),
+    at(
+      'packages/core/src/game/play.ts',
+      "import type { Card } from '@cartagraph/schema/game/card.ts';",
+    ),
+    at(
+      'packages/core/src/game/play.ts',
+      "import { type Card } from '@cartagraph/schema/game/card.ts';",
+    ),
     at(
       'packages/core/tests/x.test.ts',
-      "import { parseScenario } from '@cartagraph/schema/scenario.ts';",
+      "import { parseScenario } from '@cartagraph/schema/game/scenario.ts';",
     ),
     at(
       'apps/web/src/app/data.ts',
-      "import { parseScenario } from '@cartagraph/schema/scenario.ts';",
+      "import { parseScenario } from '@cartagraph/schema/game/scenario.ts';",
     ),
   ],
   invalid: [
     {
       ...at(
         'packages/core/src/game/play.ts',
-        "import { KINDS } from '@cartagraph/schema/card.ts';",
+        "import { KINDS } from '@cartagraph/schema/game/card.ts';",
       ),
       errors: [{ messageId: 'coreTypeOnly' }],
     },
     {
       ...at(
         'packages/core/src/x.ts',
-        "export { parseScenario } from '@cartagraph/schema/scenario.ts';",
+        "export { parseScenario } from '@cartagraph/schema/game/scenario.ts';",
       ),
       errors: [{ messageId: 'coreTypeOnly' }],
     },
@@ -54,7 +60,10 @@ new RuleTester().run('package-boundary', rule, {
       errors: [{ messageId: 'corePackage' }],
     },
     {
-      ...at('packages/schema/src/card.ts', "import { x } from '@cartagraph/core/game/play.ts';"),
+      ...at(
+        'packages/schema/src/game/card.ts',
+        "import { x } from '@cartagraph/core/game/play.ts';",
+      ),
       errors: [{ messageId: 'upward' }],
     },
     {

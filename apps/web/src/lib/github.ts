@@ -1,7 +1,7 @@
 import { REPO } from '@cartagraph/lint/repo.ts';
 import { PROPOSAL_LABEL } from '../config.ts';
 import type { IssueDraft } from '@cartagraph/core/proposal/draft.ts';
-import { toProposalSummary, type ProposalSummary } from '@cartagraph/core/proposal/summary.ts';
+import type { ProposalSummary } from '@cartagraph/core/proposal/summary.ts';
 import {
   applyTextEdits,
   draftTextPr,
@@ -9,8 +9,17 @@ import {
   scenarioFile,
   type TextEdit,
 } from '@cartagraph/core/scenario/edit.ts';
-import { parseScenario } from '@cartagraph/schema/scenario.ts';
-import { isObject } from '@cartagraph/core/shape.ts';
+import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
+import {
+  anyObjectSchema,
+  createdSchema,
+  errorSchema,
+  fileSchema,
+  issueSummarySchema,
+  refSchema,
+  type Created,
+} from '@cartagraph/schema/github/api.ts';
+import { readEach, type Schema } from '@cartagraph/schema/read.ts';
 
 /** GitHub とのやりとり。提案は Issue が正（AGENTS.md「どこが正か」）。文の直しは PR にする（#29） */
 
@@ -30,7 +39,7 @@ export async function postProposal(
   draft: IssueDraft,
   token: string,
   label: string = PROPOSAL_LABEL,
-): Promise<{ number: number; html_url: string }> {
+): Promise<Created> {
   const res = await fetch(`${API}/issues`, {
     method: 'POST',
     headers: {
@@ -41,11 +50,9 @@ export async function postProposal(
     body: JSON.stringify({ ...draft, labels: [label] }),
   });
   if (!res.ok) throw new Error(`送れませんでした（${String(res.status)}）`);
-  const data: unknown = await res.json();
-  if (!isObject(data) || typeof data.number !== 'number' || typeof data.html_url !== 'string') {
-    throw new Error('送ったあとの返事が読めませんでした');
-  }
-  return { number: data.number, html_url: data.html_url };
+  const created = createdSchema.safeParse(await res.json());
+  if (!created.success) throw new Error('送ったあとの返事が読めませんでした');
+  return created.data;
 }
 
 /** 提案の一覧。公開リポジトリなのでトークン無しで読める */
@@ -55,12 +62,10 @@ export async function listProposals(): Promise<ProposalSummary[]> {
     headers: { Accept: 'application/vnd.github+json' },
   });
   if (!res.ok) throw new Error(`読めませんでした（${String(res.status)}）`);
-  const data: unknown = await res.json();
-  if (!Array.isArray(data)) throw new Error('一覧が読めませんでした');
-  return data.flatMap((d: unknown) => {
-    const p = toProposalSummary(d);
-    return p ? [p] : [];
-  });
+  // 形の違う Issue は捨てる
+  const items = readEach(issueSummarySchema, await res.json());
+  if (!items) throw new Error('一覧が読めませんでした');
+  return items;
 }
 
 const headers = (token: string) => ({
@@ -71,8 +76,8 @@ const headers = (token: string) => ({
 
 /** しくじった理由：GitHub の返した文と、よくある原因（#31） */
 async function reason(res: Response): Promise<string> {
-  const data: unknown = await res.json().catch(() => undefined);
-  const message = isObject(data) && typeof data.message === 'string' ? data.message : '';
+  const error = errorSchema.safeParse(await res.json().catch(() => undefined));
+  const message = error.success ? error.data.message : '';
   const hint =
     res.status === 401
       ? 'トークンが違うか、期限が切れています。'
@@ -82,13 +87,14 @@ async function reason(res: Response): Promise<string> {
   return [hint, message && `GitHub：${message}`].filter(Boolean).join(' ');
 }
 
-/** GitHub の API を呼び、返事の JSON を返す。しくじったら、どの段かを添えて止める */
-async function call(
+/** GitHub の API を呼び、返事の JSON を形（schema）で読んで返す。しくじったら、どの段かを添えて止める */
+async function call<T>(
   what: string,
   url: string,
   token: string,
+  schema: Schema<T>,
   init: { method?: string; body?: unknown } = {},
-): Promise<Record<string, unknown>> {
+): Promise<T> {
   const res = await fetch(url, {
     method: init.method ?? 'GET',
     headers: headers(token),
@@ -97,9 +103,9 @@ async function call(
   if (!res.ok) {
     throw new Error(`${what}でしくじりました（${String(res.status)}）。${await reason(res)}`);
   }
-  const data: unknown = await res.json();
-  if (!isObject(data)) throw new Error(`${what}の返事が読めませんでした`);
-  return data;
+  const data = schema.safeParse(await res.json());
+  if (!data.success) throw new Error(`${what}の返事が読めませんでした`);
+  return data.data;
 }
 
 const fromBase64 = (b64: string): string =>
@@ -116,24 +122,26 @@ export async function openTextPr(
   scenario: { id: string; title: string },
   edits: TextEdit[],
   token: string,
-): Promise<{ number: number; html_url: string }> {
+): Promise<Created> {
   const path = scenarioFile(scenario.id);
-  const ref = await call('main を読むところ', `${API}/git/ref/heads/main`, token);
-  const sha = isObject(ref.object) ? ref.object.sha : undefined;
-  const file = await call('シナリオを読むところ', `${API}/contents/${path}?ref=main`, token);
-  if (typeof sha !== 'string' || typeof file.content !== 'string' || typeof file.sha !== 'string') {
-    throw new Error('main のシナリオが読めませんでした');
-  }
+  const ref = await call('main を読むところ', `${API}/git/ref/heads/main`, token, refSchema);
+  const sha = ref.object.sha;
+  const file = await call(
+    'シナリオを読むところ',
+    `${API}/contents/${path}?ref=main`,
+    token,
+    fileSchema,
+  );
   const next = applyTextEdits(JSON.parse(fromBase64(file.content)), edits);
   parseScenario(next, path); // 形がくずれていないことを、送る前に確かめる
   const draft = draftTextPr(scenario.title, edits);
   const stamp = new Date().toISOString().replace(/\D/g, '').slice(0, 14);
   const branch = `text/${scenario.id}-${stamp}`;
-  await call('ブランチを作るところ', `${API}/git/refs`, token, {
+  await call('ブランチを作るところ', `${API}/git/refs`, token, anyObjectSchema, {
     method: 'POST',
     body: { ref: `refs/heads/${branch}`, sha },
   });
-  await call('コミットするところ', `${API}/contents/${path}`, token, {
+  await call('コミットするところ', `${API}/contents/${path}`, token, anyObjectSchema, {
     method: 'PUT',
     body: {
       message: draft.title,
@@ -142,12 +150,8 @@ export async function openTextPr(
       branch,
     },
   });
-  const pr = await call('PR を作るところ', `${API}/pulls`, token, {
+  return call('PR を作るところ', `${API}/pulls`, token, createdSchema, {
     method: 'POST',
     body: { title: draft.title, body: draft.body, head: branch, base: 'main' },
   });
-  if (typeof pr.number !== 'number' || typeof pr.html_url !== 'string') {
-    throw new Error('PR を作ったあとの返事が読めませんでした');
-  }
-  return { number: pr.number, html_url: pr.html_url };
 }

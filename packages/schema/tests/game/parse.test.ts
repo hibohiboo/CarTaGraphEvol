@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { parseCharacterBook } from '../src/card.ts';
-import { parseScenario } from '../src/scenario.ts';
-import { book, scenario } from './fixtures.ts';
+import { parseCharacterBook } from '../../src/game/card.ts';
+import { parseScenario } from '../../src/game/scenario.ts';
+import { book, scenario } from '../fixtures.ts';
 
 describe('データの読み込み', () => {
   it('形が合っていれば、そのまま読める', () => {

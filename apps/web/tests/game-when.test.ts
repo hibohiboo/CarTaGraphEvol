@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import bookJson from '../../../data/character.json';
 import villageJson from '../../../scenarios/village.json';
 import { handItems } from '../src/components/hand.tsx';
-import { parseCharacterBook } from '@cartagraph/schema/card.ts';
+import { parseCharacterBook } from '@cartagraph/schema/game/card.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import { messagesOf } from '@cartagraph/core/game/messages.ts';
 import { currentBeat, playCard, startPlay, type Play } from '@cartagraph/core/game/play.ts';
 import { checkScenario } from '@cartagraph/core/scenario/check.ts';
-import { parseScenario } from '@cartagraph/schema/scenario.ts';
+import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 
 const book = parseCharacterBook(bookJson);

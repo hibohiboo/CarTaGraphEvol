@@ -3,6 +3,7 @@
  * GitHub Actions の中で、GITHUB_TOKEN と GITHUB_REPOSITORY を使って動く。見つからなければ何も出さない。
  */
 import { appendFileSync } from 'node:fs';
+import { artifactListSchema } from '@cartagraph/schema/github/api.ts';
 import { latestMainRun } from './vrt-baseline.ts';
 
 const token = process.env.GITHUB_TOKEN ?? '';
@@ -14,12 +15,8 @@ const res = await fetch(
   { headers },
 );
 if (!res.ok) throw new Error(`成果物の一覧が読めない（${String(res.status)}）`);
-const data: unknown = await res.json();
-
-const runId =
-  typeof data === 'object' && data !== null && 'artifacts' in data
-    ? latestMainRun(data.artifacts)
-    : undefined;
+const list = artifactListSchema.safeParse(await res.json());
+const runId = list.success ? latestMainRun(list.data.artifacts) : undefined;
 
 if (runId === undefined) {
   process.stdout.write('main の基準が見つからない。今回撮ったものを基準にする\n');

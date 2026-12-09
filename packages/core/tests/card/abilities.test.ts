@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Scenario } from '@cartagraph/schema/scenario.ts';
+import type { Scenario } from '@cartagraph/schema/game/scenario.ts';
 import { book, character } from '@cartagraph/schema/tests/fixtures.ts';
 import { abilitiesOf } from '../../src/card/character.ts';
 import { playCard, startPlay, type Dice } from '../../src/game/play.ts';

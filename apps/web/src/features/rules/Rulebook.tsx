@@ -1,6 +1,6 @@
 import { cardOf, NAME_MAX } from '@cartagraph/core/card/character.ts';
 import type { CharacterBook, Trait } from '@cartagraph/core/card/types.ts';
-import { KINDS } from '@cartagraph/schema/card.ts';
+import { KINDS } from '@cartagraph/schema/game/card.ts';
 import { Heading } from './Heading.tsx';
 
 /**

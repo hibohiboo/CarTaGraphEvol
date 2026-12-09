@@ -5,13 +5,13 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { handOf } from '@cartagraph/core/card/character.ts';
-import { parseCharacterBook } from '@cartagraph/schema/card.ts';
+import { parseCharacterBook } from '@cartagraph/schema/game/card.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import { entered } from '@cartagraph/core/game/messages.ts';
 import { answers, currentBeat, isOpen, havingOf } from '@cartagraph/core/game/play.ts';
 import { replay, reportJson } from '@cartagraph/core/report/report.ts';
-import { parseReportState } from '@cartagraph/schema/report.ts';
-import { parseScenario } from '@cartagraph/schema/scenario.ts';
+import { parseReportState } from '@cartagraph/schema/game/report.ts';
+import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 
 const root = join(import.meta.dirname, '..');
 const read = (path: string): unknown => JSON.parse(readFileSync(join(root, path), 'utf8'));

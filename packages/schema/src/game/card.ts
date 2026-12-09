@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { read } from './read.ts';
+import { read } from '../read.ts';
 
 /** 札の系統。場面は、出された札の系統か札そのものに応える */
 export const KINDS = ['力', '身軽', '知恵', '話術', '観察'] as const;

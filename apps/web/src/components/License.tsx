@@ -2,7 +2,7 @@ import { abilitiesOf, handOf, traitOf } from '@cartagraph/core/card/character.ts
 import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Met } from '@cartagraph/core/game/companions.ts';
-import { KINDS } from '@cartagraph/schema/card.ts';
+import { KINDS } from '@cartagraph/schema/game/card.ts';
 import { CardView } from './CardView.tsx';
 import { CompanionLicense } from './CompanionLicense.tsx';
 import './license.css';

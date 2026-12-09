@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "シナリオと札の JSON の形（zod）。形のただ1つの正で、読み解きと JSON Schema の書き出しもここ（#70）",
+  "description": "外から読む JSON の形（zod）。シナリオと札は game/、GitHub の返事は github/。形のただ1つの正で、読み解きと JSON Schema の書き出しもここ（#70・#81）",
   "exports": {
     "./tests/*": "./tests/*",
     "./*": "./src/*"

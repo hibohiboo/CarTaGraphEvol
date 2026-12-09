@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { characterBookSchema } from './card.ts';
-import { comingListSchema, scenarioSchema } from './scenario.ts';
+import { characterBookSchema } from './game/card.ts';
+import { comingListSchema, scenarioSchema } from './game/scenario.ts';
 
 /**
  * エディタで JSON を書くときの補完と誤りの表示に使う JSON Schema（#70）。

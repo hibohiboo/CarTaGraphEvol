@@ -21,3 +21,18 @@ export function read<T extends z.ZodType>(schema: T, data: unknown, where: strin
   const lines = r.error.issues.map((i) => `${pathOf(where, i.path)}：${i.message}`);
   throw new Error(lines.join('\n'));
 }
+
+/** 形（スキーマ）。読む側が zod を直に読まずに済むように、ここで名前を付ける */
+export type Schema<T = unknown> = z.ZodType<T>;
+
+/**
+ * 一覧（配列）から、形の合うものだけを取り出す。合わないものは黙って捨てる（外から読む一覧のため）。
+ * 配列でなければ undefined。
+ */
+export function readEach<T extends z.ZodType>(schema: T, data: unknown): z.output<T>[] | undefined {
+  if (!Array.isArray(data)) return undefined;
+  return data.flatMap((d: unknown) => {
+    const r = schema.safeParse(d);
+    return r.success ? [r.data] : [];
+  });
+}

@@ -1,7 +1,7 @@
 import { handItems, type HandItem } from '../../components/hand.tsx';
 import { handOf } from '@cartagraph/core/card/character.ts';
 import type { Card, Character } from '@cartagraph/core/card/types.ts';
-import { KINDS } from '@cartagraph/schema/card.ts';
+import { KINDS } from '@cartagraph/schema/game/card.ts';
 import { currentBeat, playCard, startPlay, type Play } from '@cartagraph/core/game/play.ts';
 import { metOf, type Met } from '@cartagraph/core/game/companions.ts';
 import { dealtIn } from '@cartagraph/core/scenario/dealt.ts';
