@@ -12,6 +12,7 @@
     "textlint": "textlint \"*.md\" \"docs/**/*.md\"",
     "typecheck": "tsc --noEmit && npm run typecheck --workspaces --if-present",
     "test": "vitest run",
+    "test:report": "vitest run --mode report",
     "check:scenarios": "tsx scripts/check-scenarios.ts",
     "check:dup": "jscpd",
     "schema:json": "tsx scripts/json-schema.ts",
@@ -22,6 +23,7 @@
   "devDependencies": {
     "@oxlint/plugins": "^1.96.0",
     "@types/node": "^26.6.11",
+    "@vitest/ui": "^5.1.2",
     "jscpd": "^5.4.3",
     "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009",

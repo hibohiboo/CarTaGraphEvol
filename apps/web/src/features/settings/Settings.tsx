@@ -62,6 +62,13 @@ export function Settings() {
       <p>
         画面の部品を並べたページ：<a href="#/catalog">見本帳を開く</a>
       </p>
+      <h2>テストの結果</h2>
+      <p>
+        この版のテストの結果（#95）：
+        <a href={`${import.meta.env.BASE_URL}tests/`}>テストの結果を開く</a>
+        （公開したアプリと PR のプレビューで開ける。手元では npm run build と npm run test:report
+        のあとの npm run preview で開ける）
+      </p>
     </section>
   );
 }
