@@ -1,0 +1,10 @@
+{
+  "//": "書き写しを見つけて止める（#82）。1つのことは1か所に書く（AGENTS.md 最重要ルール1）",
+  "path": ["apps", "packages", "scripts", "tests"],
+  "format": ["typescript", "tsx"],
+  "minTokens": 50,
+  "minLines": 5,
+  "reporters": ["console"],
+  "exitCode": 1,
+  "noColors": true
+}

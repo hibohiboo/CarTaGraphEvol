@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Dealt, Scenario } from '@cartagraph/schema/game/scenario.ts';
-import { book } from '@cartagraph/schema/tests/fixtures.ts';
+import { beat, book, ending } from '@cartagraph/schema/tests/fixtures.ts';
 import { kindsOf } from '../src/card/character.ts';
 import { metOf } from '../src/game/companions.ts';
 import { checkScenario } from '../src/scenario/check.ts';
@@ -29,9 +29,8 @@ function party(deal: Dealt[]): Scenario {
     start: 'a',
     companions: { mina: { name: 'ミナ', text: '光の術を使う' } },
     beats: {
-      a: {
+      a: beat({
         title: 'はじめ',
-        text: [],
         situation: ['仲間といる'],
         deal,
         sceneCards: [
@@ -40,10 +39,8 @@ function party(deal: Dealt[]): Scenario {
             outcome: { text: [], to: 'b', from: 'seed' },
           },
         ],
-        byCard: {},
-        byKind: {},
-      },
-      b: { title: 'おわり', text: [], sceneCards: [], byCard: {}, byKind: {}, end: true },
+      }),
+      b: ending(),
     },
   };
 }

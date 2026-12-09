@@ -3,7 +3,6 @@
  * 使い方：gh api repos/<owner>/<repo>/issues/<番号> --jq .body | npx tsx scripts/replay-report.ts
  */
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { handOf } from '@cartagraph/core/card/character.ts';
 import { parseCharacterBook } from '@cartagraph/schema/game/card.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
@@ -12,9 +11,7 @@ import { answers, currentBeat, isOpen, havingOf } from '@cartagraph/core/game/pl
 import { replay, reportJson } from '@cartagraph/core/report/report.ts';
 import { parseReportState } from '@cartagraph/schema/game/report.ts';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
-
-const root = join(import.meta.dirname, '..');
-const read = (path: string): unknown => JSON.parse(readFileSync(join(root, path), 'utf8'));
+import { readJson } from './repo-files.ts';
 
 const raw = reportJson(readFileSync(0, 'utf8'));
 const state = raw === undefined ? undefined : parseReportState(raw);
@@ -22,8 +19,8 @@ if (!state) {
   process.stderr.write('本文に cartagraph-report がありません\n');
   process.exit(1);
 }
-const book = parseCharacterBook(read('data/character.json'));
-const scenario = parseScenario(read(`scenarios/${state.scenario}.json`));
+const book = parseCharacterBook(readJson('data/character.json'));
+const scenario = parseScenario(readJson(`scenarios/${state.scenario}.json`));
 const play = replay(scenario, book, state);
 const mark = (card: Card, group: string, held: boolean): string => {
   const why = play.tried.includes(card.id)
