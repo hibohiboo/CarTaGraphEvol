@@ -26,6 +26,9 @@ jobs:
         env:
           # アプリの版（気づきの Issue に添える、#58）
           VITE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+      # テストの結果のページ（#95）。ビルドの中（tests/）に書き出し、アプリと一緒に Pages に出す
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: npm run test:report
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
@@ -127,6 +130,8 @@ jobs:
         env:
           BASE_PATH: /
           VITE_COMMIT: ${{ github.event.pull_request.head.sha }}
+      - if: steps.ready.outputs.ok == 'true'
+        run: npm run test:report
       - name: Cloudflare Pages のプロジェクトを作る（初めてのときだけ）
         if: steps.ready.outputs.ok == 'true'
         run: npx --yes wrangler@4 pages project create "$PROJECT" --production-branch=main || true
