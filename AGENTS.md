@@ -45,7 +45,7 @@ npm run vrt          # 見た目の比べ合わせ。基準は CI が Playwright
 
 - `packages/schema/` … シナリオと札の JSON の形（zod）と、その読み解き。エディタ用の JSON Schema（`json/`）もここから書き出す（`npm run schema:json`）
 - `packages/core/` … ゲームの中核。シナリオのつじつまの検査と、遊びの進み方。動くときは外の package を読まず、形は schema から型だけを読む
-- `packages/lint/` … このプロジェクト専用のリントのルール（oxlint の JS プラグイン）と、共通の設定（`oxlintrc.json`。根の `.oxlintrc.json` が読む）、リポジトリの場所（`repo.ts`）。どの package も読まない、いちばん下の package
+- `packages/lint/` … このプロジェクト専用のリントのルール（oxlint の JS プラグイン）と、共通の設定（`oxlintrc.json`。ルートの `.oxlintrc.json` が読む）、リポジトリの場所（`repo.ts`）。どの package も読まない、いちばん下の package
 - `apps/web/` … アプリ（Vite＋TypeScript＋React 19）。置き場所と読み込みの向きは `packages/lint/src/layer-direction.ts` が正（理由は `docs/decisions/0006`）。見た目の比べ合わせは `apps/web/vrt/`
 - `scenarios/` … シナリオのデータ
 - `data/` … キャラクターを作るための札・生まれ・得意と、準備中のシナリオ

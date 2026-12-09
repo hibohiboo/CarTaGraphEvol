@@ -7,7 +7,7 @@
 ## 決めたこと
 
 - PR ごとに、CI がビルドを Cloudflare Pages に出し、プレビューの URL を PR にコメントする（push するたびに、同じコメントを書き換える）。
-- URL はブランチごとの別名（例：`https://id-46.cartagraphevol.pages.dev`）。プレビューはサイトの根に置くので、ビルドのときに `BASE_PATH=/` を渡す。
+- URL はブランチごとの別名（例：`https://id-46.cartagraphevol.pages.dev`）。プレビューはサイトのルートに置くので、ビルドのときに `BASE_PATH=/` を渡す。
 - main は、いままでどおり GitHub Pages に出す。
 - シークレット `CLOUDFLARE_API_TOKEN`（Cloudflare Pages の編集）・`CLOUDFLARE_ACCOUNT_ID` が無いとき（Dependabot の PR など）は、プレビューを飛ばす。
 
