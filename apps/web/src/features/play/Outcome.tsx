@@ -4,7 +4,7 @@ import type { Last } from '@cartagraph/core/game/play.ts';
 import './play.css';
 
 /**
- * 場に置いた札と、場面の応え（children に文を渡す）。判定の出目・傷も見せる（#42）。
+ * 場に置いた札と、場面の応え（children に文を渡す）。判定の出目と足した能力値（#72）・傷も見せる（#42）。
  * 提案から足された応えなら、その Issue 番号も見せる
  */
 export function Outcome({ last, children }: { last: Last; children?: ReactNode }) {
@@ -17,8 +17,9 @@ export function Outcome({ last, children }: { last: Last; children?: ReactNode }
       </div>
       {roll ? (
         <p className={roll.ok ? 'roll is-ok' : 'roll is-ng'}>
-          判定 2d6：{roll.dice[0]}＋{roll.dice[1]}＝{roll.dice[0] + roll.dice[1]}（{roll.target}
-          以上で成功）……{roll.ok ? '成功' : '失敗'}
+          判定 2d6＋{card.kind}：{roll.dice[0]}＋{roll.dice[1]}＋{roll.bonus}＝
+          {roll.dice[0] + roll.dice[1] + roll.bonus}（{roll.target}以上で成功）……
+          {roll.ok ? '成功' : '失敗'}
         </p>
       ) : null}
       {children}

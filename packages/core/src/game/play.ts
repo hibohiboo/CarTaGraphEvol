@@ -1,4 +1,4 @@
-import { traitOf } from '../card/character.ts';
+import { traitOf, type Abilities } from '../card/character.ts';
 import type { Card, Character, CharacterBook } from '../card/types.ts';
 import type { Beat, Dealt, Outcome, Scenario, SceneCard } from '../scenario/types.ts';
 
@@ -24,6 +24,8 @@ export interface Play {
   held: Dealt[];
   /** 負った傷の数（#42） */
   hurt: number;
+  /** 冒険者の能力値（#72）。判定で、出した場面の札の系統の値を足す */
+  abilities: Abilities;
   /**
    * しぼり（#54）：新しい場面の札を出した札の id。その札から出てきた札と白紙の札だけを選ばせる。
    * 「見る」札や相談の札を出したときに付き、場面を移るか、ほかの札に戻ると外れる
@@ -40,8 +42,8 @@ export interface Last {
   outcome: Outcome;
   /** 応えの文の、シナリオの中の場所（文を直すときに使う、#29） */
   at?: (string | number)[];
-  /** 判定をしたとき（#42） */
-  roll?: { dice: Dice; target: number; ok: boolean };
+  /** 判定をしたとき（#42）。bonus は足した能力値（#72） */
+  roll?: { dice: Dice; bonus: number; target: number; ok: boolean };
   /** 傷が限度に達して、行き先が変わったとき（#42） */
   fell?: boolean;
 }
@@ -78,7 +80,12 @@ function focusAfter(play: Play, card: Card): string | undefined {
   return play.focus !== undefined && inFocus ? play.focus : undefined;
 }
 
-export function startPlay(scenario: Scenario, character: Character): Play {
+/** 遊びを始める。abilities は冒険者の能力値（#72、card/character.ts の abilitiesOf） */
+export function startPlay(
+  scenario: Scenario,
+  character: Character,
+  abilities: Abilities = {},
+): Play {
   const play: Play = {
     scenario,
     character,
@@ -87,6 +94,7 @@ export function startPlay(scenario: Scenario, character: Character): Play {
     tried: [],
     held: [],
     hurt: 0,
+    abilities,
   };
   return enter(play, scenario.start);
 }
@@ -159,7 +167,7 @@ const rollDice = (): Dice => [d6(), d6()];
 const STAY: Outcome = { text: ['それでは、何も変わらなかった。'], from: 'seed' };
 
 /**
- * 札を出す。判定のある応えなら 2d6 を振り（dice はテストで出目を決めるため）、
+ * 札を出す。判定のある応えなら 2d6 を振って、出した札の系統の能力値を足し（#72。dice はテストで出目を決めるため）、
  * 失敗なら失敗の応えになる。傷を負い、限度に達したら、シナリオの決めた場面へ行く（#42）。
  */
 export function playCard(play: Play, card: Card, dice: () => Dice = rollDice): Play {
@@ -171,8 +179,9 @@ export function playCard(play: Play, card: Card, dice: () => Dice = rollDice): P
   if (outcome.roll) {
     const d = dice();
     step.dice = d;
-    const ok = d[0] + d[1] >= outcome.roll.target;
-    last.roll = { dice: d, target: outcome.roll.target, ok };
+    const bonus = play.abilities[card.kind] ?? 0;
+    const ok = d[0] + d[1] + bonus >= outcome.roll.target;
+    last.roll = { dice: d, bonus, target: outcome.roll.target, ok };
     if (!ok) {
       at = at ? [...at, 'roll', 'failure'] : undefined;
       outcome = outcome.roll.failure;

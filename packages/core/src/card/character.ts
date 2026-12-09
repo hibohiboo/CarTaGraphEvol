@@ -1,4 +1,4 @@
-import type { Card, Character, CharacterBook, Trait } from './types.ts';
+import type { Card, Character, CharacterBook, Kind, Trait } from './types.ts';
 
 export const NAME_MAX = 10;
 
@@ -55,3 +55,16 @@ export const drawCharacter = (
   origin: draw(book.origins, rnd, '生まれ').id,
   forte: draw(book.fortes, rnd, '得意').id,
 });
+
+/** 系統ごとの能力値（#72）。書いていない系統は 0 */
+export type Abilities = Partial<Record<Kind, number>>;
+
+/**
+ * 能力値（#72）：手札（生まれ・得意・共通の札）にある、その系統の札の枚数。
+ * 判定では、出した場面の札の系統の能力値を 2d6 に足す。データには書かず、手札から数える。
+ */
+export function abilitiesOf(book: CharacterBook, ch: Character): Abilities {
+  const out: Abilities = {};
+  for (const c of handOf(book, ch)) out[c.kind] = (out[c.kind] ?? 0) + 1;
+  return out;
+}
