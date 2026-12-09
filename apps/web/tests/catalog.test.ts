@@ -11,7 +11,7 @@ describe('見本帳', () => {
     .map((f) => f.replaceAll('\\', '/'))
     .filter((f) => /^[A-Z].*\.tsx$/.test(basename(f)));
 
-  it.each(parts)('%s が並んでいる', (file) => {
-    expect(catalog).toContain(`components/${file}`);
+  it('components/ の部品が、すべて並んでいる', () => {
+    expect(parts.filter((file) => !catalog.includes(`components/${file}`))).toEqual([]);
   });
 });

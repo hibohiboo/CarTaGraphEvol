@@ -29,24 +29,35 @@ const codeDirs = ['scripts', ...packagesWith('src').flatMap((p) => dirsUnder(`${
 // テストは package の tests/ に、src/ と同じ形で置く（#78、docs/decisions/0023）。
 // 1つの置き場所のコードを見るテストは src/ と同じパスへ、いくつもの置き場所にまたがるテストは tests/ の直下へ
 describe('テストの置き場所', () => {
-  it.each(packages)('%s の tests/ の下のディレクトリは、src/ にも同じものがある', (pkg) => {
-    const missing = dirsUnder(`${pkg}/tests`)
-      .map((d) => relative(join(root, pkg, 'tests'), join(root, d)))
-      .filter((rel) => rel !== '' && !existsSync(join(root, pkg, 'src', rel)));
+  it('tests/ の下のディレクトリは、src/ にも同じものがある', () => {
+    const missing = packages.flatMap((pkg) =>
+      dirsUnder(`${pkg}/tests`)
+        .map((d) => relative(join(root, pkg, 'tests'), join(root, d)))
+        .filter((rel) => rel !== '' && !existsSync(join(root, pkg, 'src', rel)))
+        .map((rel) => `${pkg}/tests/${rel}`),
+    );
     expect(missing).toEqual([]);
   });
 
-  it.each(testDirs)(`%s に置くテストは ${MAX_TESTS_PER_DIR} 本まで`, (dir) => {
-    const tests = readdirSync(join(root, dir)).filter((f) => f.endsWith('.test.ts'));
-    expect(tests.length).toBeLessThanOrEqual(MAX_TESTS_PER_DIR);
+  it(`1つのディレクトリに置くテストは ${String(MAX_TESTS_PER_DIR)} 本まで`, () => {
+    const over = testDirs.filter(
+      (dir) =>
+        readdirSync(join(root, dir)).filter((f) => f.endsWith('.test.ts')).length >
+        MAX_TESTS_PER_DIR,
+    );
+    expect(over).toEqual([]);
   });
 });
 
 // コードのディレクトリに置くファイルは、CSS なども含めて 10 まで。超えたら下にディレクトリを切って分ける
 // （#89、docs/decisions/0030）
 describe('コードの置き場所', () => {
-  it.each(codeDirs)(`%s に置くファイルは ${MAX_FILES_PER_DIR} まで`, (dir) => {
-    const files = readdirSync(join(root, dir), { withFileTypes: true }).filter((d) => d.isFile());
-    expect(files.length).toBeLessThanOrEqual(MAX_FILES_PER_DIR);
+  it(`1つのディレクトリに置くファイルは ${String(MAX_FILES_PER_DIR)} まで`, () => {
+    const over = codeDirs.filter(
+      (dir) =>
+        readdirSync(join(root, dir), { withFileTypes: true }).filter((d) => d.isFile()).length >
+        MAX_FILES_PER_DIR,
+    );
+    expect(over).toEqual([]);
   });
 });
