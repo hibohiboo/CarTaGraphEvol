@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { cardSchema, kindSchema } from './card.ts';
-import { read } from './read.ts';
+import { read } from '../read.ts';
 
 /**
  * 結果の出どころ。

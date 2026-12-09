@@ -1,5 +1,5 @@
 import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
-import { characterSchema } from '@cartagraph/schema/card.ts';
+import { characterSchema } from '@cartagraph/schema/game/card.ts';
 
 const KEY = 'cartagraph.character';
 

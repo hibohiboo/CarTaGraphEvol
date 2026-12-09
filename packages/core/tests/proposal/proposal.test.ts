@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { handOf } from '../../src/card/character.ts';
 import { playCard, startPlay } from '../../src/game/play.ts';
 import { draftProposal } from '../../src/proposal/draft.ts';
-import { proposalStatus, toProposalSummary } from '../../src/proposal/summary.ts';
+import { proposalStatus } from '../../src/proposal/summary.ts';
 import { book, card, character, scenario } from '@cartagraph/schema/tests/fixtures.ts';
 
 describe('提案', () => {
@@ -24,19 +24,5 @@ describe('提案', () => {
     expect(proposalStatus({ ...base, state: 'closed', state_reason: 'not_planned' })).toBe(
       '見送り',
     );
-  });
-
-  it('GitHub の返事から一覧の項目を取り出し、形が違うものは捨てる', () => {
-    expect(
-      toProposalSummary({
-        number: 3,
-        title: 't',
-        html_url: 'u',
-        state: 'closed',
-        state_reason: 'completed',
-        body: '…',
-      }),
-    ).toEqual({ number: 3, title: 't', html_url: 'u', state: 'closed', state_reason: 'completed' });
-    expect(toProposalSummary({ number: '3' })).toBeUndefined();
   });
 });

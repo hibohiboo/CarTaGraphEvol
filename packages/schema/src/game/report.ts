@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { characterSchema } from './card.ts';
-import { read } from './read.ts';
+import { read } from '../read.ts';
 
 const die = z.int().min(1).max(6);
 

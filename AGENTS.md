@@ -14,21 +14,21 @@
 
 ## どこが正か
 
-| 情報                           | 正（1か所）                                             | 見せ方                        |
-| ------------------------------ | ------------------------------------------------------- | ----------------------------- |
-| シナリオの中身・結果の出どころ | `scenarios/*.json`                                      | アプリの「遊ぶ」              |
-| 札・生まれ・得意               | `data/character.json`                                   | アプリの「遊ぶ」              |
-| シナリオと札の JSON の形       | `packages/schema/src/`                                  | エディタの補完（JSON Schema） |
-| 遊び方（ルールブック）         | `apps/web/src/features/rules/Rulebook.tsx`              | アプリの「ルール」            |
-| シナリオの書き方               | `apps/web/src/features/rules/WriterGuide.tsx`           | アプリの「ルール」            |
-| ルールの見出しと目次           | `apps/web/src/features/rules/contents.ts`               | アプリの「ルール」            |
-| 準備中のシナリオ               | `data/scenarios.json`                                   | アプリの「遊ぶ」              |
-| 提案・やりたいこと・注文       | GitHub Issues                                           | アプリの「提案」、GitHub      |
-| 守るルールと、そのきっかけ     | `packages/lint/`・`packages/core/src/scenario/check.ts` | アプリの「ルール」            |
-| 決めた理由と、採らなかった案   | `docs/decisions/`                                       | —                             |
-| 構想（縛りではないメモ）       | `docs/vision.md`                                        | —                             |
-| 進め方                         | `docs/process.md`                                       | —                             |
-| リポジトリの場所               | `packages/lint/src/repo.ts`                             | —                             |
+| 情報                           | 正（1か所）                                                                 | 見せ方                        |
+| ------------------------------ | --------------------------------------------------------------------------- | ----------------------------- |
+| シナリオの中身・結果の出どころ | `scenarios/*.json`                                                          | アプリの「遊ぶ」              |
+| 札・生まれ・得意               | `data/character.json`                                                       | アプリの「遊ぶ」              |
+| 外から読む JSON の形           | `packages/schema/src/`（シナリオと札は `game/`、GitHub の返事は `github/`） | エディタの補完（JSON Schema） |
+| 遊び方（ルールブック）         | `apps/web/src/features/rules/Rulebook.tsx`                                  | アプリの「ルール」            |
+| シナリオの書き方               | `apps/web/src/features/rules/WriterGuide.tsx`                               | アプリの「ルール」            |
+| ルールの見出しと目次           | `apps/web/src/features/rules/contents.ts`                                   | アプリの「ルール」            |
+| 準備中のシナリオ               | `data/scenarios.json`                                                       | アプリの「遊ぶ」              |
+| 提案・やりたいこと・注文       | GitHub Issues                                                               | アプリの「提案」、GitHub      |
+| 守るルールと、そのきっかけ     | `packages/lint/`・`packages/core/src/scenario/check.ts`                     | アプリの「ルール」            |
+| 決めた理由と、採らなかった案   | `docs/decisions/`                                                           | —                             |
+| 構想（縛りではないメモ）       | `docs/vision.md`                                                            | —                             |
+| 進め方                         | `docs/process.md`                                                           | —                             |
+| リポジトリの場所               | `packages/lint/src/repo.ts`                                                 | —                             |
 
 ## コマンド
 
@@ -43,7 +43,7 @@ npm run vrt          # 見た目の比べ合わせ。基準は CI が Playwright
 
 モノレポ（npm workspaces）。package の間の向きは `packages/lint/src/package-boundary.ts` が正（理由は `docs/decisions/0019`・`0020`）。
 
-- `packages/schema/` … シナリオと札の JSON の形（zod）と、その読み解き。エディタ用の JSON Schema（`json/`）もここから書き出す（`npm run schema:json`）
+- `packages/schema/` … 外から読む JSON の形（zod）と、その読み解き。シナリオと札（`game/`）と GitHub の返事（`github/`）に分ける。エディタ用の JSON Schema（`json/`）もここから書き出す（`npm run schema:json`）
 - `packages/core/` … ゲームの中核。シナリオのつじつまの検査と、遊びの進み方。動くときは外の package を読まず、形は schema から型だけを読む
 - `packages/lint/` … このプロジェクト専用のリントのルール（oxlint の JS プラグイン）と、共通の設定（`oxlintrc.json`。ルートの `.oxlintrc.json` が読む）、リポジトリの場所（`repo.ts`）。どの package も読まない、いちばん下の package
 - `apps/web/` … アプリ（Vite＋TypeScript＋React 19）。置き場所と読み込みの向きは `packages/lint/src/layer-direction.ts` が正（理由は `docs/decisions/0006`）。見た目の比べ合わせは `apps/web/vrt/`

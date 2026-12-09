@@ -2,7 +2,7 @@
 
 - 日付：2026-12-08
 - Issue：#70
-- 状態：採用
+- 状態：採用（#81 で、GitHub の返事の形も置くことにし、用途ごとのディレクトリに分けた。下の「書き足し」）
 
 ## 決めたこと
 
@@ -28,6 +28,14 @@
 - **JSON Schema を正にし、型と検査を生成する**：特定のライブラリや言語にしばられないが、生成の手順と、JSON Schema を手で書く手間がいまの規模では重い。
 - **core に zod を直に入れる**：いちばん単純だが、決まりに例外ができ、入れ替えにくい。
 - **valibot**：小さいが、JSON Schema の書き出しに別の package が要る。zod 4 は本体で書き出せる。
+
+## 書き足し（#81）
+
+- schema には、シナリオと札だけでなく、外から読む JSON の形を置く（人間の注文）。
+  - `game/`：シナリオ・札・気づきの状態（`card.ts`・`scenario.ts`・`report.ts`）。知らない項目はエラーにする（strictObject）。JSON Schema の書き出しはこれだけを見る。
+  - `github/`：GitHub の REST API の返事。使う項目だけを書き、ほかの項目は無視する（z.object）。GitHub が項目を足しても読めなくならないようにするため。
+  - `read.ts`（日本語の誤りの文・読み解き・一覧から形の合うものだけを取り出す `readEach`）は共通なので、ルートに置く。
+- 手で `typeof` を重ねて確かめていた GitHub の返事（アプリの `lib/github.ts`、`scripts/vrt-baseline*.ts`）は、この形で読む。core の `toProposalSummary` は消し、core は提案の一覧の型だけを読む。
 
 ## 見直すとき
 

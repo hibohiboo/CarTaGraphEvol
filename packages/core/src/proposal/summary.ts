@@ -1,32 +1,9 @@
-import { isObject } from '../shape.ts';
+/**
+ * 提案の一覧の1件。形の正は @cartagraph/schema の github/api.ts（GitHub の Issue の返事、#81）で、ここは型だけを読む。
+ */
+import type { IssueSummary } from '@cartagraph/schema/github/api.ts';
 
-export interface ProposalSummary {
-  number: number;
-  title: string;
-  html_url: string;
-  state: 'open' | 'closed';
-  state_reason: string | null;
-}
-
-/** GitHub の Issue の返事から、一覧に要るところだけを取り出す。形が違うものは捨てる */
-export function toProposalSummary(d: unknown): ProposalSummary | undefined {
-  if (
-    !isObject(d) ||
-    typeof d.number !== 'number' ||
-    typeof d.title !== 'string' ||
-    typeof d.html_url !== 'string' ||
-    (d.state !== 'open' && d.state !== 'closed')
-  ) {
-    return undefined;
-  }
-  return {
-    number: d.number,
-    title: d.title,
-    html_url: d.html_url,
-    state: d.state,
-    state_reason: typeof d.state_reason === 'string' ? d.state_reason : null,
-  };
-}
+export type ProposalSummary = IssueSummary;
 
 /** 一覧での状態の呼び方 */
 export function proposalStatus(p: ProposalSummary): string {
