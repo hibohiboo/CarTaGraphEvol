@@ -4,7 +4,7 @@ import { currentBeat, playCard, startPlay, type Dice } from '@cartagraph/core/ga
 import { checkScenario } from '@cartagraph/core/scenario/check.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
-import { book, character } from '@cartagraph/core/tests/fixtures.ts';
+import { book, character } from '@cartagraph/schema/tests/fixtures.ts';
 
 const sword: Card = { id: 'sword', name: '斬る', kind: '力', text: '' };
 const friend: Card = { id: 'friend', name: '仲間の矢', kind: '力', text: '' };

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseCharacterBook } from '../src/card/parse.ts';
-import { parseScenario } from '../src/scenario/parse.ts';
+import { parseCharacterBook } from '../src/card.ts';
+import { parseScenario } from '../src/scenario.ts';
 import { book, scenario } from './fixtures.ts';
 
 describe('データの読み込み', () => {
@@ -18,7 +18,7 @@ describe('データの読み込み', () => {
         a: { ...s.beats.a, byCard: { talk: { text: [''], from: undefined } } },
       },
     };
-    expect(() => parseScenario(raw)).toThrow("シナリオ.beats.a.byCard.talk.from は 'seed' か");
+    expect(() => parseScenario(raw)).toThrow("シナリオ.beats.a.byCard.talk.from：'seed' か");
   });
   it('「それ以外」の応えは置かない（#40）', () => {
     const s = scenario();
@@ -26,7 +26,7 @@ describe('データの読み込み', () => {
       ...s,
       beats: { ...s.beats, a: { ...s.beats.a, otherwise: { text: [''], from: 'seed' } } },
     };
-    expect(() => parseScenario(raw)).toThrow('シナリオ.beats.a.otherwise は使わない');
+    expect(() => parseScenario(raw)).toThrow('シナリオ.beats.a：認識されていないキー: "otherwise"');
   });
   it('系統に無いものは止まる', () => {
     const raw = {
@@ -34,7 +34,7 @@ describe('データの読み込み', () => {
       cards: { ...book.cards, push: { id: 'push', name: '押す', kind: '魔法', text: '' } },
     };
     expect(() => parseCharacterBook(raw)).toThrow(
-      'キャラクター.cards.push.kind は 力・身軽・知恵・話術・観察 のどれか',
+      'キャラクター.cards.push.kind：力・身軽・知恵・話術・観察 のどれか',
     );
   });
 });
@@ -77,6 +77,6 @@ describe('判定・配られた札の読み込み（#42）', () => {
         },
       },
     };
-    expect(() => parseScenario(raw)).toThrow('group は 仲間・持ち物 のどれか');
+    expect(() => parseScenario(raw)).toThrow('deal[0].group：仲間・持ち物 のどれか');
   });
 });

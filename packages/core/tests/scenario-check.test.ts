@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { checkBook, checkScenario } from '../src/scenario/check.ts';
 import type { Scenario } from '../src/scenario/types.ts';
-import { book, scenario } from './fixtures.ts';
+import { book, scenario } from '@cartagraph/schema/tests/fixtures.ts';
 
 const rulesOf = (s: Scenario) => checkScenario(s, book).map((p) => p.rule);
 

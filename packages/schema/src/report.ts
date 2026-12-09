@@ -1,0 +1,26 @@
+import { z } from 'zod';
+import { characterSchema } from './card.ts';
+import { read } from './read.ts';
+
+const die = z.int().min(1).max(6);
+
+/** 1手：出した札の id と、判定の出目（#58） */
+export const stepSchema = z.strictObject({
+  card: z.string(),
+  dice: z.tuple([die, die]).optional(),
+});
+export type Step = z.output<typeof stepSchema>;
+
+/** 気づきから場面を作り直すための状態。Issue の本文の末尾に JSON で置く（#58） */
+export const reportStateSchema = z.strictObject({
+  scenario: z.string(),
+  character: characterSchema,
+  steps: z.array(stepSchema),
+  /** しぼりを外していたら false（#54） */
+  focused: z.boolean(),
+});
+export type ReportState = z.output<typeof reportStateSchema>;
+
+/** 気づきの状態を読む */
+export const parseReportState = (data: unknown, where = '気づき'): ReportState =>
+  read(reportStateSchema, data, where);

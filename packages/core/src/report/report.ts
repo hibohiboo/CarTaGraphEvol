@@ -1,29 +1,15 @@
 import { cardOf } from '../card/character.ts';
-import type { Card, Character, CharacterBook } from '../card/types.ts';
-import { currentBeat, playCard, startPlay, unfocus, type Dice, type Play } from '../game/play.ts';
+import type { Card, CharacterBook } from '../card/types.ts';
+import { currentBeat, playCard, startPlay, unfocus, type Play } from '../game/play.ts';
 import type { IssueDraft } from '../proposal/draft.ts';
 import type { Scenario } from '../scenario/types.ts';
-import { list, record, str } from '../shape.ts';
+import type { ReportState } from '@cartagraph/schema/report.ts';
 
 /**
  * 気づき（#58）：遊んでいる画面から、気づいたことを状態ごと Issue にする。
  * 状態の並び（steps）を、AI が replay で同じ場面に作り直して直す。
+ * 状態の形（ReportState）の正は @cartagraph/schema の report.ts。
  */
-
-/** 1手：出した札の id と、判定の出目 */
-export interface Step {
-  card: string;
-  dice?: Dice;
-}
-
-/** 作り直すための状態。Issue の本文の末尾に JSON で置く（cartagraph-report） */
-export interface ReportState {
-  scenario: string;
-  character: Character;
-  steps: Step[];
-  /** しぼりを外していたら false（#54） */
-  focused: boolean;
-}
 
 /** 送ったときの画面のこと */
 export interface ReportWhere {
@@ -114,34 +100,11 @@ export function draftReport(
 
 const MARK = /<!-- cartagraph-report (.*?) -->/;
 
-const dieOf = (v: unknown, where: string): number => {
-  if (typeof v !== 'number' || !Number.isInteger(v) || v < 1 || v > 6) {
-    throw new Error(`${where} は 1〜6 の整数`);
-  }
-  return v;
-};
-
-/** Issue の本文から、作り直すための状態を読む。無ければ undefined、形が違えば止まる */
-export function readReport(body: string): ReportState | undefined {
+/**
+ * Issue の本文から、作り直すための状態の JSON を取り出す。無ければ undefined。
+ * 形は確かめないので、@cartagraph/schema の parseReportState で読む（#70）
+ */
+export function reportJson(body: string): unknown {
   const json = MARK.exec(body)?.[1];
-  if (json === undefined) return undefined;
-  const o = record(JSON.parse(json), '気づき');
-  const ch = record(o.character, '気づき.character');
-  return {
-    scenario: str(o.scenario, '気づき.scenario'),
-    character: {
-      name: str(ch.name, '気づき.character.name'),
-      origin: str(ch.origin, '気づき.character.origin'),
-      forte: str(ch.forte, '気づき.character.forte'),
-    },
-    steps: list(o.steps, '気づき.steps').map((x, i) => {
-      const where = `気づき.steps[${String(i)}]`;
-      const step = record(x, where);
-      const card = str(step.card, `${where}.card`);
-      if (step.dice === undefined) return { card };
-      const d = list(step.dice, `${where}.dice`);
-      return { card, dice: [dieOf(d[0], `${where}.dice[0]`), dieOf(d[1], `${where}.dice[1]`)] };
-    }),
-    focused: o.focused === true,
-  };
+  return json === undefined ? undefined : JSON.parse(json);
 }

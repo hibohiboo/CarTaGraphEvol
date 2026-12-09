@@ -3,9 +3,15 @@ import bookJson from '../../../data/character.json';
 import caveJson from '../../../scenarios/cave.json';
 import { cardOf, handOf } from '../src/card/character.ts';
 import { currentBeat, playCard, startPlay, unfocus, type Play } from '../src/game/play.ts';
-import { draftReport, readReport, replay, reportState } from '../src/report/report.ts';
-import { parseCharacterBook } from '../src/card/parse.ts';
-import { parseScenario } from '../src/scenario/parse.ts';
+import { parseReportState } from '@cartagraph/schema/report.ts';
+import { draftReport, replay, reportJson, reportState } from '../src/report/report.ts';
+
+const readReport = (body: string) => {
+  const raw = reportJson(body);
+  return raw === undefined ? undefined : parseReportState(raw);
+};
+import { parseCharacterBook } from '@cartagraph/schema/card.ts';
+import { parseScenario } from '@cartagraph/schema/scenario.ts';
 
 const book = parseCharacterBook(bookJson);
 const cave = parseScenario(caveJson);
@@ -66,6 +72,6 @@ describe('気づきの本文を読む（#58）', () => {
       steps: [{ card: 'answer', dice: [7, 1] }],
       focused: false,
     })} -->`;
-    expect(() => readReport(bad)).toThrow('1〜6 の整数');
+    expect(() => readReport(bad)).toThrow('気づき.steps[0].dice[0]');
   });
 });

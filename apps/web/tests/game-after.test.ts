@@ -4,7 +4,7 @@ import { currentBeat, playCard, startPlay, unfocus } from '@cartagraph/core/game
 import { checkScenario } from '@cartagraph/core/scenario/check.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
-import { book, character, scenario } from '@cartagraph/core/tests/fixtures.ts';
+import { book, character, scenario } from '@cartagraph/schema/tests/fixtures.ts';
 
 const plan: Card = { id: 'plan', name: '作戦どおりに', kind: '知恵', text: '' };
 const talk = book.cards.talk;

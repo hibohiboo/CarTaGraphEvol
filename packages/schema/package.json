@@ -1,0 +1,21 @@
+{
+  "name": "@cartagraph/schema",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "シナリオと札の JSON の形（zod）。形のただ1つの正で、読み解きと JSON Schema の書き出しもここ（#70）",
+  "exports": {
+    "./tests/*": "./tests/*",
+    "./*": "./src/*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cartagraph/lint": "*"
+  }
+}

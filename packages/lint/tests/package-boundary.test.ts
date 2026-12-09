@@ -17,10 +17,46 @@ new RuleTester().run('package-boundary', rule, {
     at('packages/core/tests/report.test.ts', "import b from '../../../data/character.json';"),
     at(
       'scripts/check-scenarios.ts',
-      "import { parseScenario } from '@cartagraph/core/scenario/parse.ts';",
+      "import { parseScenario } from '@cartagraph/schema/scenario.ts';",
+    ),
+    at(
+      'packages/core/src/card/types.ts',
+      "export type { Card } from '@cartagraph/schema/card.ts';",
+    ),
+    at('packages/core/src/game/play.ts', "import type { Card } from '@cartagraph/schema/card.ts';"),
+    at('packages/core/src/game/play.ts', "import { type Card } from '@cartagraph/schema/card.ts';"),
+    at(
+      'packages/core/tests/x.test.ts',
+      "import { parseScenario } from '@cartagraph/schema/scenario.ts';",
+    ),
+    at(
+      'apps/web/src/app/data.ts',
+      "import { parseScenario } from '@cartagraph/schema/scenario.ts';",
     ),
   ],
   invalid: [
+    {
+      ...at(
+        'packages/core/src/game/play.ts',
+        "import { KINDS } from '@cartagraph/schema/card.ts';",
+      ),
+      errors: [{ messageId: 'coreTypeOnly' }],
+    },
+    {
+      ...at(
+        'packages/core/src/x.ts',
+        "export { parseScenario } from '@cartagraph/schema/scenario.ts';",
+      ),
+      errors: [{ messageId: 'coreTypeOnly' }],
+    },
+    {
+      ...at('packages/core/src/x.ts', "import { z } from 'zod';"),
+      errors: [{ messageId: 'corePackage' }],
+    },
+    {
+      ...at('packages/schema/src/card.ts', "import { x } from '@cartagraph/core/game/play.ts';"),
+      errors: [{ messageId: 'upward' }],
+    },
     {
       ...at('packages/core/src/game/play.ts', "import { useState } from 'react';"),
       errors: [{ messageId: 'corePackage' }],

@@ -4,7 +4,7 @@ import { Heading } from './Heading.tsx';
 
 /**
  * シナリオを書く人へ（#62）。シナリオの書き方の文はここが正。
- * 書き方の形は @cartagraph/core の scenario/types.ts、守る決まりは scenario/check.ts が正で、ここは決まりを写さずに読む
+ * 書き方の形は @cartagraph/schema の scenario.ts、守る決まりは @cartagraph/core の scenario/check.ts が正で、ここは決まりを写さずに読む
  */
 export function WriterGuide() {
   return (
