@@ -24,6 +24,11 @@
   font-size: 0.85rem;
   color: var(--muted);
 }
+/* 能力値（#72）：系統ごとの札の枚数 */
+.license-abilities {
+  font-size: 0.85rem;
+  margin: 0.2rem 0 0.6rem;
+}
 .license .card {
   min-height: 0;
 }

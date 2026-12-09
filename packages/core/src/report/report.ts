@@ -1,4 +1,4 @@
-import { cardOf } from '../card/character.ts';
+import { abilitiesOf, cardOf } from '../card/character.ts';
 import type { Card, CharacterBook } from '../card/types.ts';
 import { currentBeat, playCard, startPlay, unfocus, type Play } from '../game/play.ts';
 import type { IssueDraft } from '../proposal/draft.ts';
@@ -40,7 +40,7 @@ function cardIn(play: Play, book: CharacterBook, id: string): Card {
 
 /** 状態の並びをなぞって、送ったときの場面を作り直す */
 export function replay(scenario: Scenario, book: CharacterBook, state: ReportState): Play {
-  let play = startPlay(scenario, state.character);
+  let play = startPlay(scenario, state.character, abilitiesOf(book, state.character));
   for (const s of state.steps) {
     const card = cardIn(play, book, s.card);
     const dice = s.dice;

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { handItems } from '../../components/hand.tsx';
 import { HandScroll } from '../../components/HandScroll.tsx';
-import { handOf } from '@cartagraph/core/card/character.ts';
+import { abilitiesOf, handOf } from '@cartagraph/core/card/character.ts';
 import type { Card, Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import { currentBeat, fillText, playCard, startPlay, unfocus } from '@cartagraph/core/game/play.ts';
 import { entered, messagesOf, type Message } from '@cartagraph/core/game/messages.ts';
@@ -26,7 +26,9 @@ interface Props {
 
 /** シナリオを、手札を1枚ずつ出して進める。手札は画面の下に持ち、上で物語を読む（#11） */
 export function Play({ book, character, scenario, onBack }: Props) {
-  const [play, setPlay] = useState(() => startPlay(scenario, character));
+  const [play, setPlay] = useState(() =>
+    startPlay(scenario, character, abilitiesOf(book, character)),
+  );
   const hand = handOf(book, character);
   const beat = currentBeat(play);
   const fill = (t: string) => fillText(t, book, character);
@@ -169,7 +171,7 @@ export function Play({ book, character, scenario, onBack }: Props) {
         <End
           play={play}
           onAgain={() => {
-            setPlay(startPlay(scenario, character));
+            setPlay(startPlay(scenario, character, abilitiesOf(book, character)));
             read();
           }}
           onBack={onBack}

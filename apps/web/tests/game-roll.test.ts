@@ -56,7 +56,7 @@ describe('判定・傷・配られた札（#42）', () => {
   it('2d6 が目標以上なら成功の応え', () => {
     const next = playCard(startPlay(battle(), character), sword, fixed([4, 4]));
     expect(next.beatId).toBe('b');
-    expect(next.last?.roll).toEqual({ dice: [4, 4], target: 8, ok: true });
+    expect(next.last?.roll).toEqual({ dice: [4, 4], bonus: 0, target: 8, ok: true });
     expect(next.last?.at).toEqual(['beats', 'a', 'sceneCards', 0, 'outcome']);
   });
   it('目標に届かなければ失敗の応えになり、傷を負う', () => {
