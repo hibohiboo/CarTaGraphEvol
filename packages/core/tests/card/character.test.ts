@@ -13,7 +13,7 @@ describe('キャラクター', () => {
     expect(normalizeName('👨‍👩‍👧'.repeat(10))).toBe('👨‍👩‍👧'.repeat(10));
     expect(normalizeName('あ'.repeat(11))).toBeUndefined();
   });
-  it('名前だけで作ると、生まれと得意はくじで決まる（#52）', () => {
+  it('名前だけで作ると、生まれと得意はランダムに決まる（#52）', () => {
     expect(drawCharacter(book, 'リオ', () => 0)).toEqual(character);
   });
   it('おまかせの名前は、候補から選ぶ（#52）', () => {

@@ -31,7 +31,7 @@ export function handOf(book: CharacterBook, ch: Character): Card[] {
   return ids.map((id) => cardOf(book, id));
 }
 
-/** 並びから、くじで1つ選ぶ（rnd はテストでくじの目を決めるため） */
+/** 並びから、ランダムに1つ選ぶ（rnd はテストで選ばれるものを決めるため） */
 function draw<T>(list: readonly T[], rnd: () => number, what: string): T {
   const x = list[Math.floor(rnd() * list.length)];
   if (x === undefined) throw new Error(`${what}の候補がありません`);
@@ -43,7 +43,7 @@ export const randomName = (book: CharacterBook, rnd: () => number = Math.random)
   draw(book.names, rnd, '名前');
 
 /**
- * 名前だけで冒険者を作る（#52）。生まれと得意は、くじで決める。
+ * 名前だけで冒険者を作る（#52）。生まれと得意は、ランダムに決める。
  * キャラメイクを作るときに、選べるように戻す。
  */
 export const drawCharacter = (
