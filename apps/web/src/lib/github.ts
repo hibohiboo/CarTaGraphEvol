@@ -104,7 +104,7 @@ async function call<T>(
     throw new Error(`${what}でしくじりました（${String(res.status)}）。${await reason(res)}`);
   }
   const data = schema.safeParse(await res.json());
-  if (!data.success) throw new Error(`${what}の返事が読めませんでした`);
+  if (!data.success) throw new Error(`${what}で、GitHub の返事が思っていた形と違いました`);
   return data.data;
 }
 
