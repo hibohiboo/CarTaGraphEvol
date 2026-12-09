@@ -24,7 +24,7 @@
 | ルールの見出しと目次           | `apps/web/src/features/rules/contents.ts`                                   | アプリの「ルール」            |
 | 準備中のシナリオ               | `data/scenarios.json`                                                       | アプリの「遊ぶ」              |
 | 提案・やりたいこと・注文       | GitHub Issues                                                               | アプリの「提案」、GitHub      |
-| 守るルールと、そのきっかけ     | `packages/lint/`・`packages/core/src/scenario/check.ts`                     | アプリの「ルール」            |
+| 守るルールと、そのきっかけ     | `packages/lint/`・`packages/core/src/scenario/check.ts`・`.jscpd.json`      | アプリの「ルール」            |
 | 決めた理由と、採らなかった案   | `docs/decisions/`                                                           | —                             |
 | 構想（縛りではないメモ）       | `docs/vision.md`                                                            | —                             |
 | 進め方                         | `docs/process.md`                                                           | —                             |
@@ -35,7 +35,7 @@
 ```sh
 npm install          # git フック（.githooks）も設定される
 npm run dev          # 手元で遊ぶ
-npm run check        # lint・整形・textlint・型・テスト・シナリオの検査（CI と同じ）
+npm run check        # lint・整形・textlint・型・テスト・シナリオの検査・書き写しの検査（CI と同じ）
 npm run vrt          # 見た目の比べ合わせ。基準は CI が Playwright のコンテナで撮る（docs/process.md）
 ```
 
