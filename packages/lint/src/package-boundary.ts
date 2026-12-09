@@ -12,8 +12,8 @@ import { dirOf, fromRoot, normalize } from './path.ts';
  * - packages/core/src は、動くときに外の package を読み込まない（React にも Node にも zod にも触れず、どこからでも使える）。
  *   形は schema から型だけを読む（import type、#70）
  * - package の中から、相対パスで package の外へ出ない。package は名前（@cartagraph/…）で読む。
- *   ただし、根のデータ（data/・scenarios/）は読める
- * - 根（scripts/・tests/）は、名前で core・schema・lint を読む
+ *   ただし、ルートのデータ（data/・scenarios/）は読める
+ * - ルート（scripts/・tests/）は、名前で core・schema・lint を読む
  *
  * アプリの「ルール」にも同梱されるので、node:path は使わない。
  */
@@ -31,12 +31,12 @@ const PACKAGES: Pkg[] = [
   { name: 'core', dir: 'packages/core', uses: ['lint', 'schema'] },
   { name: 'web', dir: 'apps/web', uses: ['core', 'schema', 'lint'] },
 ];
-const ROOT: Pkg = { name: '根', dir: '', uses: ['core', 'schema', 'lint'] };
+const ROOT: Pkg = { name: 'ルート', dir: '', uses: ['core', 'schema', 'lint'] };
 
 /** 中核のコードが、型だけを読める package */
 const CORE_TYPES = `@cartagraph/schema/`;
 
-/** 相対パスで読んでよい、根のデータ */
+/** 相対パスで読んでよい、ルートのデータ */
 const SHARED = ['data/', 'scenarios/'];
 
 const SCOPE = '@cartagraph/';

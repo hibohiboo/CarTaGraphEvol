@@ -13,7 +13,7 @@ export function normalize(path: string): string {
   return out.join('/');
 }
 
-/** リポジトリの根からの相対パス */
+/** リポジトリのルートからの相対パス */
 export function fromRoot(filename: string, cwd: string): string {
   const f = filename.replaceAll('\\', '/');
   const c = cwd.replaceAll('\\', '/').replace(/\/$/, '');

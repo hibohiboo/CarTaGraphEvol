@@ -5,7 +5,7 @@ import { isObject } from '../shape.ts';
  * 直した結果は、シナリオの JSON を書き換えて PR にする。
  */
 
-/** 文の場所：シナリオの JSON の根からの道のり（例 ['beats', 'desk', 'text', 0]） */
+/** 文の場所：シナリオの JSON のルートからの道のり（例 ['beats', 'desk', 'text', 0]） */
 export type TextPath = (string | number)[];
 
 /** 1か所の直し。before は直す前の文で、main で変わっていないかを確かめるのに使う */
