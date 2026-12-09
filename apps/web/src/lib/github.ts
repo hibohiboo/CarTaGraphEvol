@@ -34,6 +34,16 @@ export function newIssueUrl(draft: IssueDraft, label: string = PROPOSAL_LABEL): 
 export const issueUrl = (n: number): string =>
   `https://github.com/${REPO.owner}/${REPO.name}/issues/${String(n)}`;
 
+/** トークン無しで読むとき（提案の一覧） */
+const ACCEPT = { Accept: 'application/vnd.github+json' };
+
+/** トークンを添えて読み書きするとき */
+const headers = (token: string) => ({
+  ...ACCEPT,
+  Authorization: `Bearer ${token}`,
+  'X-GitHub-Api-Version': '2022-11-28',
+});
+
 /** Issue を作る。ラベルの既定は提案（気づきは REPORT_LABEL、#58） */
 export async function postProposal(
   draft: IssueDraft,
@@ -42,11 +52,7 @@ export async function postProposal(
 ): Promise<Created> {
   const res = await fetch(`${API}/issues`, {
     method: 'POST',
-    headers: {
-      Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${token}`,
-      'X-GitHub-Api-Version': '2022-11-28',
-    },
+    headers: headers(token),
     body: JSON.stringify({ ...draft, labels: [label] }),
   });
   if (!res.ok) throw new Error(`送れませんでした（${String(res.status)}）`);
@@ -59,7 +65,7 @@ export async function postProposal(
 export async function listProposals(): Promise<ProposalSummary[]> {
   const q = new URLSearchParams({ labels: PROPOSAL_LABEL, state: 'all', per_page: '50' });
   const res = await fetch(`${API}/issues?${q.toString()}`, {
-    headers: { Accept: 'application/vnd.github+json' },
+    headers: ACCEPT,
   });
   if (!res.ok) throw new Error(`読めませんでした（${String(res.status)}）`);
   // 形の違う Issue は捨てる
@@ -67,12 +73,6 @@ export async function listProposals(): Promise<ProposalSummary[]> {
   if (!items) throw new Error('一覧が読めませんでした');
   return items;
 }
-
-const headers = (token: string) => ({
-  Accept: 'application/vnd.github+json',
-  Authorization: `Bearer ${token}`,
-  'X-GitHub-Api-Version': '2022-11-28',
-});
 
 /** しくじった理由：GitHub の返した文と、よくある原因（#31） */
 async function reason(res: Response): Promise<string> {

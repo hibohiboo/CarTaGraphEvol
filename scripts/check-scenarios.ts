@@ -11,12 +11,13 @@ import { readJson, root } from './repo-files.ts';
 const lines = (file: string, problems: Problem[]): string[] =>
   problems.map((p) => `${file}: [${p.rule}] ${p.message}`);
 
-const book = parseCharacterBook(readJson('data/character.json'), 'data/character.json');
+const BOOK = 'data/character.json';
+const book = parseCharacterBook(readJson(BOOK), BOOK);
 const scenarios = readdirSync(join(root, 'scenarios'))
   .filter((f) => f.endsWith('.json'))
   .map((f) => `scenarios/${f}`);
 const found = [
-  ...lines('data/character.json', checkBook(book)),
+  ...lines(BOOK, checkBook(book)),
   ...scenarios.flatMap((path) =>
     lines(path, checkScenario(parseScenario(readJson(path), path), book)),
   ),

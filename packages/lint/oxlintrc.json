@@ -35,9 +35,17 @@
       }
     ],
     "cartagraph/package-boundary": "error",
-    "cartagraph/no-load-in-effect": "error"
+    "cartagraph/no-load-in-effect": "error",
+    "cartagraph/no-identical-functions": "error",
+    "cartagraph/no-duplicate-string": "error"
   },
   "overrides": [
+    {
+      "files": ["**/tests/**"],
+      "rules": {
+        "cartagraph/no-duplicate-string": "off"
+      }
+    },
     {
       "files": ["packages/lint/src/repo.ts", "packages/lint/tests/no-repo-literal.test.ts"],
       "rules": {
