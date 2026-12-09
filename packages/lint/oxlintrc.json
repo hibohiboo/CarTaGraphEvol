@@ -37,7 +37,8 @@
     "cartagraph/package-boundary": "error",
     "cartagraph/no-load-in-effect": "error",
     "cartagraph/no-identical-functions": "error",
-    "cartagraph/no-duplicate-string": "error"
+    "cartagraph/no-duplicate-string": "error",
+    "complexity": ["error", { "max": 10 }]
   },
   "overrides": [
     {
