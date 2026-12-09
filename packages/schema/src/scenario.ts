@@ -22,6 +22,8 @@ export type DealtGroup = z.output<typeof dealtGroupSchema>;
 export const dealtSchema = z.strictObject({
   group: dealtGroupSchema,
   card: cardSchema,
+  /** 仲間の札のとき、だれの札か（シナリオの companions の id。#76） */
+  companion: z.string().optional(),
 });
 export type Dealt = z.output<typeof dealtSchema>;
 
@@ -92,6 +94,14 @@ export const beatSchema = z.strictObject({
 });
 export type Beat = z.output<typeof beatSchema>;
 
+/** 仲間（#76）。冒険者証に、人ごとに名前と紹介を出す */
+export const companionSchema = z.strictObject({
+  name: z.string(),
+  /** 紹介。どんな人か */
+  text: z.string(),
+});
+export type Companion = z.output<typeof companionSchema>;
+
 export const scenarioSchema = z.strictObject({
   id: z.string(),
   title: z.string(),
@@ -100,6 +110,8 @@ export const scenarioSchema = z.strictObject({
   beats: z.record(z.string(), beatSchema),
   /** 傷の限度（#42）。傷が hurt に達したら、to の場面へ行く */
   limit: z.strictObject({ hurt: count, to: z.string() }).optional(),
+  /** このシナリオで出会う仲間（#76）。仲間の札は companion で、ここの id を指す */
+  companions: z.record(z.string(), companionSchema).optional(),
 });
 export type Scenario = z.output<typeof scenarioSchema>;
 

@@ -3,7 +3,8 @@ import { handOf } from '@cartagraph/core/card/character.ts';
 import type { Card, Character } from '@cartagraph/core/card/types.ts';
 import { KINDS } from '@cartagraph/schema/card.ts';
 import { currentBeat, playCard, startPlay, type Play } from '@cartagraph/core/game/play.ts';
-import type { Dealt } from '@cartagraph/core/scenario/types.ts';
+import { metOf, type Met } from '@cartagraph/core/game/companions.ts';
+import { dealtIn } from '@cartagraph/core/scenario/dealt.ts';
 import { book, scenarios } from '../data.ts';
 
 /**
@@ -57,7 +58,15 @@ export const sampleItems: HandItem[] = handItems(
   sampleHand.slice(0, 1).map((c) => c.id),
 );
 
-/** 冒険者証の見本に持たせる仲間・持ち物：シナリオで配られる札から、1枚ずつ（#74） */
-export const heldSample: Dealt[] = scenarios
-  .flatMap((s) => Object.values(s.beats).flatMap((b) => b.deal ?? []))
-  .filter((d, i, all) => all.findIndex((x) => x.card.id === d.card.id) === i);
+/** 冒険者証の見本に持たせる仲間・持ち物：仲間のいるシナリオで、持ちうる札から1枚ずつ（#74・#76） */
+const withCompanions = first(
+  scenarios.filter((s) => s.companions),
+  '仲間のいるシナリオ',
+);
+const dealtSample = dealtIn(withCompanions).filter(
+  (d, i, all) => all.findIndex((x) => x.card.id === d.card.id) === i,
+);
+export const duringSample: { met: Met[]; items: Card[] } = {
+  met: metOf(withCompanions, dealtSample),
+  items: dealtSample.filter((d) => d.group === '持ち物').map((d) => d.card),
+};

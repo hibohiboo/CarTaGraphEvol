@@ -5,6 +5,7 @@ import { License } from '../../components/License.tsx';
 import { LicenseTab } from '../../components/LicenseTab.tsx';
 import { abilitiesOf, handOf } from '@cartagraph/core/card/character.ts';
 import type { Card, Character, CharacterBook } from '@cartagraph/core/card/types.ts';
+import { metOf } from '@cartagraph/core/game/companions.ts';
 import { currentBeat, fillText, playCard, startPlay, unfocus } from '@cartagraph/core/game/play.ts';
 import { entered, messagesOf, type Message } from '@cartagraph/core/game/messages.ts';
 import { pathKey, type TextEdit, type TextPath } from '@cartagraph/core/scenario/edit.ts';
@@ -115,7 +116,10 @@ export function Play({ book, character, scenario, onBack }: Props) {
           <License
             book={book}
             character={character}
-            held={play.held}
+            during={{
+              met: metOf(scenario, play.held),
+              items: play.held.filter((d) => d.group === '持ち物').map((d) => d.card),
+            }}
             {...(scenario.limit ? { wounds: { hurt: play.hurt, limit: scenario.limit.hurt } } : {})}
           />
         </div>

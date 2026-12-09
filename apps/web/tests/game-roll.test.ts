@@ -20,12 +20,13 @@ function battle(): Scenario {
     summary: '',
     start: 'a',
     limit: { hurt: 2, to: 'c' },
+    companions: { ally: { name: '射手', text: '' } },
     beats: {
       a: {
         title: 'はじめ',
         text: [],
         situation: ['戦いの場'],
-        deal: [{ group: '仲間', card: friend }],
+        deal: [{ group: '仲間', companion: 'ally', card: friend }],
         sceneCards: [
           {
             card: sword,
