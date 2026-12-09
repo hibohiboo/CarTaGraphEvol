@@ -53,9 +53,6 @@ export function NameStep({
         登録用紙を出す
       </button>
       <p className="status">{error}</p>
-      <p className="create-note">
-        生まれと得意は、受付がくじで決めてくれる。冒険者証で確かめられる。
-      </p>
     </section>
   );
 }

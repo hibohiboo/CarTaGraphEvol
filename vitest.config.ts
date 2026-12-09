@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 
-/** テストは根でまとめて流す。package ごとの設定は、それぞれの vitest.config.ts（#66） */
+/** テストはルートでまとめて流す。package ごとの設定は、それぞれの vitest.config.ts（#66） */
 export default defineConfig({
   test: {
     projects: [

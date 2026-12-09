@@ -1,14 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { entered, messagesOf } from '../src/game/messages.ts';
-import { playCard, startPlay } from '../src/game/play.ts';
-import { checkScenario } from '../src/scenario/check.ts';
-import { book, character, scenario } from '@cartagraph/schema/tests/fixtures.ts';
-
-const card = (id: string) => {
-  const c = book.cards[id];
-  if (!c) throw new Error(id);
-  return c;
-};
+import { entered, messagesOf } from '../../src/game/messages.ts';
+import { playCard, startPlay } from '../../src/game/play.ts';
+import { checkScenario } from '../../src/scenario/check.ts';
+import { book, card, character, scenario } from '@cartagraph/schema/tests/fixtures.ts';
 
 describe('メッセージの窓で読むもの（#50）', () => {
   it('始めたときは、窓で読むものは無い（場面の説明は画面に出す）', () => {

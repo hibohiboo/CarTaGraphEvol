@@ -4,6 +4,7 @@ import { ChoiceCard } from '../../components/ChoiceCard.tsx';
 import { HandScroll } from '../../components/HandScroll.tsx';
 import { License } from '../../components/License.tsx';
 import { LicenseTab } from '../../components/LicenseTab.tsx';
+import { SentStatus } from '../../components/SentStatus.tsx';
 import { cardOf } from '@cartagraph/core/card/character.ts';
 import { currentBeat, fillText } from '@cartagraph/core/game/play.ts';
 import { BlankCard } from '../../features/play/BlankCard.tsx';
@@ -60,6 +61,10 @@ export function Catalog() {
       <div className="hand">
         <BlankFace />
       </div>
+      <p className="lead">送っている途中・送れなかった・送ったとき（気づき・文の直しも同じ）：</p>
+      <SentStatus sent={{ at: 'idle' }} pending />
+      <SentStatus sent={{ at: 'error', message: 'したいことを書いてください' }} pending={false} />
+      <SentStatus sent={{ at: 'done', number: 42, url: '#/catalog' }} pending={false} />
 
       <h2>選ぶ札（生まれ・得意・シナリオ）</h2>
       <div className="hand">

@@ -1,46 +1,33 @@
-import { useState } from 'react';
+import { startTransition, useActionState, useState } from 'react';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
 import { draftProposal } from '@cartagraph/core/proposal/draft.ts';
+import { SentStatus, sentOf, type Sent } from '../../components/SentStatus.tsx';
 import { newIssueUrl, postProposal } from '../../lib/github.ts';
 import { loadToken } from '../../lib/token-store.ts';
-
-type Sent =
-  | { at: 'idle' | 'sending' }
-  | { at: 'done'; number: number; url: string }
-  | { at: 'error'; message: string };
 
 /** 白紙の札：手札に無いことを書いて出すと、提案になる。open なら開いた形で出す */
 export function BlankCard({ play, hand, open }: { play: Play; hand: Card[]; open?: boolean }) {
   const [wish, setWish] = useState('');
-  const [sent, setSent] = useState<Sent>({ at: 'idle' });
-
-  const send = () => {
-    if (!wish.trim()) {
-      setSent({ at: 'error', message: 'したいことを書いてください' });
-      return;
-    }
-    const draft = draftProposal(play, hand, wish);
-    const token = loadToken();
-    if (!token) {
-      window.open(newIssueUrl(draft), '_blank', 'noopener');
-      setSent({
-        at: 'error',
-        message:
-          'トークンが無いので、GitHub の画面で送ってください（「設定」で入れると、ここから送れます）',
-      });
-      return;
-    }
-    setSent({ at: 'sending' });
-    postProposal(draft, token)
-      .then((issue) => {
-        setWish('');
-        setSent({ at: 'done', number: issue.number, url: issue.html_url });
-      })
-      .catch((e: unknown) => {
-        setSent({ at: 'error', message: e instanceof Error ? e.message : '送れませんでした' });
-      });
-  };
+  const [sent, send, pending] = useActionState(
+    async (): Promise<Sent> => {
+      if (!wish.trim()) return { at: 'error', message: 'したいことを書いてください' };
+      const draft = draftProposal(play, hand, wish);
+      const token = loadToken();
+      if (!token) {
+        window.open(newIssueUrl(draft), '_blank', 'noopener');
+        return {
+          at: 'error',
+          message:
+            'トークンが無いので、GitHub の画面で送ってください（「設定」で入れると、ここから送れます）',
+        };
+      }
+      const result = await sentOf(postProposal(draft, token), '送れませんでした');
+      if (result.at === 'done') setWish('');
+      return result;
+    },
+    { at: 'idle' },
+  );
 
   return (
     <details className="card blank" open={open}>
@@ -62,21 +49,16 @@ export function BlankCard({ play, hand, open }: { play: Play; hand: Card[]; open
           setWish(e.target.value);
         }}
       />
-      <button type="button" onClick={send} disabled={sent.at === 'sending'}>
+      <button
+        type="button"
+        onClick={() => {
+          startTransition(send);
+        }}
+        disabled={pending}
+      >
         白紙の札を出す
       </button>
-      <p className="status">
-        {sent.at === 'sending' ? '送っています…' : null}
-        {sent.at === 'error' ? sent.message : null}
-        {sent.at === 'done' ? (
-          <>
-            送りました：
-            <a href={sent.url} target="_blank" rel="noopener noreferrer">
-              #{sent.number}
-            </a>
-          </>
-        ) : null}
-      </p>
+      <SentStatus sent={sent} pending={pending} />
     </details>
   );
 }

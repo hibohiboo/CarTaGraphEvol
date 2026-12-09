@@ -1,4 +1,4 @@
-import { isSwipeUp, liftOf, SWIPE_DISTANCE } from '../src/components/swipe.ts';
+import { isSwipeUp, liftOf, SWIPE_DISTANCE } from '../../src/components/swipe.ts';
 
 // 札を上へはじいて出す（#11）。横に送る動きでは出さない
 describe('上へはじく', () => {

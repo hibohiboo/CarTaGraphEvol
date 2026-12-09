@@ -8,10 +8,10 @@
 
 - npm workspaces のモノレポにする。
   - `packages/core`：ゲームの中核（札とシナリオの形・読み解き・検査、遊びの進み方）。lint の検査を受ける（devDependencies）が、コードは外の package を読まない。
-  - `packages/lint`：専用の lint のルールと、oxlint の共通の設定（`oxlintrc.json`）、リポジトリの場所（`repo.ts`）。どの package も読まない、いちばん下の package。根の `.oxlintrc.json` がこの設定を読み、リポジトリ全体を同じ決まりで一度に検査する。
+  - `packages/lint`：専用の lint のルールと、oxlint の共通の設定（`oxlintrc.json`）、リポジトリの場所（`repo.ts`）。どの package も読まない、いちばん下の package。ルートの `.oxlintrc.json` がこの設定を読み、リポジトリ全体を同じ決まりで一度に検査する。
   - `apps/web`：React のアプリ。
-  - `scenarios/`・`data/`・`docs/`・`scripts/`・リポジトリ全体のテスト（`tests/`）は根に置く。prettier・textlint・vitest も根でまとめて流す。
-- package の間の向きは lint ← core、lint ← web、core ← web（矢印の先を読む）とし、lint のルール `package-boundary` で見張る。package の外へは相対パスで出ず、`@cartagraph/…` の名前で読む（根のデータは相対パスで読める）。
+  - `scenarios/`・`data/`・`docs/`・`scripts/`・リポジトリ全体のテスト（`tests/`）はルートに置く。prettier・textlint・vitest もルートでまとめて流す。
+- package の間の向きは lint ← core、lint ← web、core ← web（矢印の先を読む）とし、lint のルール `package-boundary` で見張る。package の外へは相対パスで出ず、`@cartagraph/…` の名前で読む（ルートのデータは相対パスで読める）。
 - 中核の型には、DOM と Node を入れない（`packages/core/tsconfig.json`）。
 - この後、読み解きをスキーマに置き換える（A、別の Issue）。スキーマの置き場所は、0020 で `packages/schema` に決め直した。
 
