@@ -68,29 +68,37 @@ const rule = {
     const here = pkgOf(self);
     const dir = dirOf(self);
 
-    const check = (node: Ranged, source: string, typeOnly: boolean) => {
-      if (!source.startsWith('.')) {
-        if (self.startsWith(CORE_SRC)) {
-          if (!source.startsWith(CORE_TYPES)) {
-            context.report({ node, messageId: 'corePackage', data: { name: source } });
-          } else if (!typeOnly) {
-            context.report({ node, messageId: 'coreTypeOnly', data: { name: source } });
-          }
-          return;
-        }
-        if (!source.startsWith(SCOPE)) return;
-        const to = source.slice(SCOPE.length).split('/')[0] ?? '';
-        if (!here.uses.includes(to)) {
-          const uses = here.uses.length > 0 ? here.uses.join('・') : 'なし';
-          context.report({ node, messageId: 'upward', data: { from: here.name, to, uses } });
-        }
-        return;
+    /** 中核（packages/core/src）のコードは、schema から型だけを読める */
+    const checkCore = (node: Ranged, source: string, typeOnly: boolean) => {
+      if (!source.startsWith(CORE_TYPES)) {
+        context.report({ node, messageId: 'corePackage', data: { name: source } });
+      } else if (!typeOnly) {
+        context.report({ node, messageId: 'coreTypeOnly', data: { name: source } });
       }
+    };
+
+    /** このモノレポの package は、決まった向きにだけ読む */
+    const checkPackage = (node: Ranged, source: string) => {
+      if (!source.startsWith(SCOPE)) return;
+      const to = source.slice(SCOPE.length).split('/')[0] ?? '';
+      if (here.uses.includes(to)) return;
+      const uses = here.uses.length > 0 ? here.uses.join('・') : 'なし';
+      context.report({ node, messageId: 'upward', data: { from: here.name, to, uses } });
+    };
+
+    /** 相対パスで package の外へ出ない（ルートのデータは読める） */
+    const checkRelative = (node: Ranged, source: string) => {
       const target = normalize(`${dir}/${source}`);
       if (SHARED.some((s) => target.startsWith(s))) return;
       if (pkgOf(target) !== here) {
         context.report({ node, messageId: 'escape', data: { from: here.name, to: target } });
       }
+    };
+
+    const check = (node: Ranged, source: string, typeOnly: boolean) => {
+      if (source.startsWith('.')) checkRelative(node, source);
+      else if (self.startsWith(CORE_SRC)) checkCore(node, source, typeOnly);
+      else checkPackage(node, source);
     };
 
     return {
