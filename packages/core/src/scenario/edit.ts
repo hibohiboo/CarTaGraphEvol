@@ -35,10 +35,13 @@ export function applyTextEdits(data: unknown, edits: TextEdit[]): unknown {
   for (const e of edits) {
     if (!isTextPath(e.path)) throw new Error(`${pathKey(e.path)} は、直せる文の場所ではありません`);
     if (!e.after.trim()) throw new Error(`空の文にはできません（${pathKey(e.path)}）`);
-    let at: unknown = root;
-    for (const k of e.path.slice(0, -1)) {
-      at = Array.isArray(at) ? at[Number(k)] : isObject(at) ? at[String(k)] : undefined;
-    }
+    const at = e.path
+      .slice(0, -1)
+      .reduce<unknown>(
+        (cur, k) =>
+          Array.isArray(cur) ? cur[Number(k)] : isObject(cur) ? cur[String(k)] : undefined,
+        root,
+      );
     const last = Number(e.path.at(-1));
     if (!Array.isArray(at) || at[last] !== e.before) {
       throw new Error(`「${e.before}」は、main で変わっています。読み込み直してから直してください`);

@@ -10,21 +10,21 @@ import { parseScenario } from '@cartagraph/schema/scenario.ts';
 const root = join(import.meta.dirname, '..');
 const read = (path: string): unknown => JSON.parse(readFileSync(join(root, path), 'utf8'));
 
-let failed = 0;
-const report = (file: string, problems: Problem[]) => {
-  for (const p of problems) process.stderr.write(`${file}: [${p.rule}] ${p.message}\n`);
-  failed += problems.length;
-};
+const lines = (file: string, problems: Problem[]): string[] =>
+  problems.map((p) => `${file}: [${p.rule}] ${p.message}`);
 
 const book = parseCharacterBook(read('data/character.json'), 'data/character.json');
-report('data/character.json', checkBook(book));
-for (const file of readdirSync(join(root, 'scenarios')).filter((f) => f.endsWith('.json'))) {
-  const path = `scenarios/${file}`;
-  report(path, checkScenario(parseScenario(read(path), path), book));
-}
+const scenarios = readdirSync(join(root, 'scenarios'))
+  .filter((f) => f.endsWith('.json'))
+  .map((f) => `scenarios/${f}`);
+const found = [
+  ...lines('data/character.json', checkBook(book)),
+  ...scenarios.flatMap((path) => lines(path, checkScenario(parseScenario(read(path), path), book))),
+];
 
-if (failed > 0) {
-  process.stderr.write(`シナリオの問題：${String(failed)} 件\n`);
+if (found.length > 0) {
+  for (const line of found) process.stderr.write(`${line}\n`);
+  process.stderr.write(`シナリオの問題：${String(found.length)} 件\n`);
   process.exit(1);
 }
 process.stdout.write('シナリオの検査：問題なし\n');

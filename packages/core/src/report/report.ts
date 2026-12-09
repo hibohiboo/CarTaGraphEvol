@@ -40,12 +40,11 @@ function cardIn(play: Play, book: CharacterBook, id: string): Card {
 
 /** 状態の並びをなぞって、送ったときの場面を作り直す */
 export function replay(scenario: Scenario, book: CharacterBook, state: ReportState): Play {
-  let play = startPlay(scenario, state.character, abilitiesOf(book, state.character));
-  for (const s of state.steps) {
-    const card = cardIn(play, book, s.card);
-    const dice = s.dice;
-    play = dice ? playCard(play, card, () => dice) : playCard(play, card);
-  }
+  const start = startPlay(scenario, state.character, abilitiesOf(book, state.character));
+  const play = state.steps.reduce(
+    (p, { card, dice }) => playCard(p, cardIn(p, book, card), dice && (() => dice)),
+    start,
+  );
   return state.focused ? play : unfocus(play);
 }
 

@@ -10,17 +10,17 @@ type Load =
 export function Proposals() {
   const [load, setLoad] = useState<Load>({ at: 'loading' });
   useEffect(() => {
-    let alive = true;
-    listProposals()
+    const ac = new AbortController();
+    listProposals(ac.signal)
       .then((items) => {
-        if (alive) setLoad({ at: 'done', items });
+        setLoad({ at: 'done', items });
       })
       .catch((e: unknown) => {
-        if (alive)
-          setLoad({ at: 'error', message: e instanceof Error ? e.message : '読めませんでした' });
+        if (ac.signal.aborted) return;
+        setLoad({ at: 'error', message: e instanceof Error ? e.message : '読めませんでした' });
       });
     return () => {
-      alive = false;
+      ac.abort();
     };
   }, []);
 
