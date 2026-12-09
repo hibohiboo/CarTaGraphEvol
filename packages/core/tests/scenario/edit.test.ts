@@ -1,4 +1,4 @@
-import { applyTextEdits, draftTextPr } from '../src/scenario/edit.ts';
+import { applyTextEdits, draftTextPr } from '../../src/scenario/edit.ts';
 
 const data = {
   beats: {

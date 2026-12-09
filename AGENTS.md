@@ -50,5 +50,5 @@ npm run vrt          # 見た目の比べ合わせ。基準は CI が Playwright
 - `scenarios/` … シナリオのデータ
 - `data/` … キャラクターを作るための札・生まれ・得意と、準備中のシナリオ
 - `scripts/` … 検査などの小さなスクリプト
-- `tests/` … リポジトリ全体のテスト（package のテストは、それぞれの `tests/`）
+- `tests/` … リポジトリ全体のテスト（package のテストは、それぞれの `tests/` に `src/` と同じ形で置く。`docs/decisions/0023`）
 - `docs/` … 構想・進め方・決定の記録

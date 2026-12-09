@@ -14,6 +14,13 @@ export const book: CharacterBook = {
   names: ['リオ', 'テラス'],
 };
 
+/** book の札を id で取り出す。無ければ投げる */
+export function card(id: string): CharacterBook['cards'][string] {
+  const c = book.cards[id];
+  if (!c) throw new Error(id);
+  return c;
+}
+
 export const character = { name: 'リオ', origin: 'o', forte: 'f' };
 
 /** テスト用の小さなシナリオ：a で力を出すか、場面の札で b へ。b は結末 */
