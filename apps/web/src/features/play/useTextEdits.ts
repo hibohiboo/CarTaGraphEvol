@@ -29,3 +29,6 @@ export function useTextEdits() {
     },
   };
 }
+
+/** 文の直しの状態と操作（部品に渡すとき） */
+export type TextEdits = ReturnType<typeof useTextEdits>;

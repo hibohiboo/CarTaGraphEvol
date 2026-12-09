@@ -14,29 +14,29 @@ type Node = ESTree.Node;
 const MIN_LENGTH = 10;
 const THRESHOLD = 3;
 
+/** 中の文字列を数えない構文 */
+const SKIP_PARENTS = new Set([
+  'ImportDeclaration',
+  'ImportExpression',
+  'ExportNamedDeclaration',
+  'ExportAllDeclaration',
+  'JSXAttribute',
+  'TSLiteralType',
+  'TSExternalModuleReference',
+  'SwitchCase',
+]);
+
+/** 比べる演算子（構文の種類や状態の名前を比べるので、数えない） */
+const COMPARE = new Set(['===', '!==', '==', '!=']);
+
 /** 数えない場所の文字列か */
 function skipped(node: Node): boolean {
   const parent = node.parent;
   if (!parent) return false;
-  switch (parent.type) {
-    case 'ImportDeclaration':
-    case 'ImportExpression':
-    case 'ExportNamedDeclaration':
-    case 'ExportAllDeclaration':
-    case 'JSXAttribute':
-    case 'TSLiteralType':
-    case 'TSExternalModuleReference':
-    case 'SwitchCase':
-      return true;
-    case 'BinaryExpression':
-      return ['===', '!==', '==', '!='].includes(parent.operator);
-    case 'Property':
-      return parent.key === node && !parent.computed;
-    case 'ExpressionStatement':
-      return 'directive' in parent;
-    default:
-      return false;
-  }
+  if (SKIP_PARENTS.has(parent.type)) return true;
+  if (parent.type === 'BinaryExpression') return COMPARE.has(parent.operator);
+  if (parent.type === 'Property') return parent.key === node && !parent.computed;
+  return parent.type === 'ExpressionStatement' && 'directive' in parent;
 }
 
 const rule = {
