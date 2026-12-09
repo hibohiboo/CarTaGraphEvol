@@ -188,39 +188,61 @@ function judge(outcome: Outcome, at: Last['at'], bonus: number, dice: () => Dice
     : { outcome: failure, at: at && [...at, 'roll', 'failure'], roll };
 }
 
-/**
- * 札を出す。判定のある応えなら判定し（judge。dice はテストで出目を決めるため）、失敗なら失敗の応えになる。
- * 傷を負い、限度に達したら、シナリオの決めた場面へ行く（#42）。
- */
-export function playCard(play: Play, card: Card, dice: () => Dice = rollDice): Play {
+/** 場面がどう応えるかを選び（応えが無ければ何も変わらない）、判定のある応えなら判定する */
+function respondTo(play: Play, card: Card, dice: () => Dice): Judged {
   const r = responder(currentBeat(play), card, isHeld(play, card), play.tried, havingOf(play.held));
-  const bonus = play.abilities[card.kind] ?? 0;
-  const { outcome, at, roll } = judge(
-    r?.outcome ?? STAY,
-    r && ['beats', play.beatId, ...r.at],
-    bonus,
-    dice,
-  );
-  const hurt = play.hurt + (outcome.hurt ?? 0);
+  const at = r && ['beats', play.beatId, ...r.at];
+  return judge(r?.outcome ?? STAY, at, play.abilities[card.kind] ?? 0, dice);
+}
+
+/** 傷を負う（#42）。限度に達したら倒れ（fell）、行き先はシナリオの決めた場面になる */
+function wound(play: Play, outcome: Outcome): { hurt: number; fell: boolean; to?: string } {
+  const taken = outcome.hurt ?? 0;
+  const hurt = play.hurt + taken;
   const limit = play.scenario.limit;
-  const fell = limit !== undefined && (outcome.hurt ?? 0) > 0 && hurt >= limit.hurt;
-  const to = fell ? limit.to : outcome.to;
-  const step: Footprint = { beatId: play.beatId, card, ...(roll ? { dice: roll.dice } : {}) };
-  const last: Last = {
+  const fell = limit !== undefined && taken > 0 && hurt >= limit.hurt;
+  return { hurt, fell, to: fell ? limit.to : outcome.to };
+}
+
+/** 直前に出した札の結果。値の無い項目は作らない */
+function lastOf(card: Card, { outcome, at, roll }: Judged, fell: boolean): Last {
+  return {
     card,
     outcome,
     ...(at ? { at } : {}),
     ...(roll ? { roll } : {}),
     ...(fell ? { fell } : {}),
   };
-  const held = exchange(play.held, outcome);
-  const next: Play = { ...play, footprints: [...play.footprints, step], last, hurt, held };
-  if (to === undefined || to === play.beatId) {
-    const focus = focusAfter(play, card);
-    const stay = { ...unfocus(next), tried: [...play.tried, card.id] };
-    return focus === undefined ? stay : { ...stay, focus };
-  }
-  return enter(next, to);
+}
+
+/** 行き先が無いか今の場面なら、とどまって出した札を覚える（しぼりも決め直す、#54）。ほかの場面なら移る */
+function land(play: Play, next: Play, card: Card, to: string | undefined): Play {
+  if (to !== undefined && to !== play.beatId) return enter(next, to);
+  const focus = focusAfter(play, card);
+  const stay = { ...unfocus(next), tried: [...play.tried, card.id] };
+  return focus === undefined ? stay : { ...stay, focus };
+}
+
+/**
+ * 札を出す。判定のある応えなら判定し（judge。dice はテストで出目を決めるため）、失敗なら失敗の応えになる。
+ * 傷を負い、限度に達したら、シナリオの決めた場面へ行く（#42）。
+ */
+export function playCard(play: Play, card: Card, dice: () => Dice = rollDice): Play {
+  const judged = respondTo(play, card, dice);
+  const { hurt, fell, to } = wound(play, judged.outcome);
+  const step: Footprint = {
+    beatId: play.beatId,
+    card,
+    ...(judged.roll ? { dice: judged.roll.dice } : {}),
+  };
+  const next: Play = {
+    ...play,
+    footprints: [...play.footprints, step],
+    last: lastOf(card, judged, fell),
+    hurt,
+    held: exchange(play.held, judged.outcome),
+  };
+  return land(play, next, card, to);
 }
 
 /** 文の中の {名前}・{生まれ}・{得意} を、キャラクターのものに置き換える */
