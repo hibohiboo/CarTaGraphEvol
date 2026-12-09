@@ -64,7 +64,12 @@ export type Abilities = Partial<Record<Kind, number>>;
  * 判定では、出した場面の札の系統の能力値を 2d6 に足す。データには書かず、手札から数える。
  */
 export function abilitiesOf(book: CharacterBook, ch: Character): Abilities {
+  return kindsOf(handOf(book, ch));
+}
+
+/** 札を系統ごとに数える。仲間の冒険者証では、その仲間の札から数える（#76） */
+export function kindsOf(cards: Card[]): Abilities {
   const out: Abilities = {};
-  for (const c of handOf(book, ch)) out[c.kind] = (out[c.kind] ?? 0) + 1;
+  for (const c of cards) out[c.kind] = (out[c.kind] ?? 0) + 1;
   return out;
 }

@@ -67,3 +67,11 @@
 .license-panel {
   margin: 0.4rem 0 1rem;
 }
+/* 仲間の冒険者証（#76）：自分の冒険者証の中に、ひとまわり小さく入れる */
+.license-companion {
+  margin-top: 0.4rem;
+  box-shadow: none;
+}
+.license-companion .license-name {
+  font-size: 1.15rem;
+}

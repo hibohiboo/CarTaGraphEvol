@@ -7,6 +7,12 @@
     "hurt": 3,
     "to": "rescued"
   },
+  "companions": {
+    "mina": {
+      "name": "ミナ",
+      "text": "杖を抱えた小柄な娘。光の術が、少しだけ使える。足は遅いが、目はいい。"
+    }
+  },
   "beats": {
     "desk": {
       "title": "受付",
@@ -178,6 +184,7 @@
       "deal": [
         {
           "group": "仲間",
+          "companion": "mina",
           "card": {
             "id": "light-arrow",
             "name": "ミナの光の矢",
@@ -187,6 +194,7 @@
         },
         {
           "group": "仲間",
+          "companion": "mina",
           "card": {
             "id": "ask-mina",
             "name": "ミナと相談する",

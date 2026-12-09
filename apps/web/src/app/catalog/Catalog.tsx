@@ -1,6 +1,7 @@
 import { BlankFace } from '../../components/BlankFace.tsx';
 import { CardView } from '../../components/CardView.tsx';
 import { ChoiceCard } from '../../components/ChoiceCard.tsx';
+import { CompanionLicense } from '../../components/CompanionLicense.tsx';
 import { HandScroll } from '../../components/HandScroll.tsx';
 import { License } from '../../components/License.tsx';
 import { LicenseTab } from '../../components/LicenseTab.tsx';
@@ -17,7 +18,7 @@ import {
   cardsByKind,
   finishedPlay,
   firstStep,
-  heldSample,
+  duringSample,
   sampleCharacter,
   sampleHand,
   sampleScenario,
@@ -96,9 +97,12 @@ export function Catalog() {
       <License
         book={book}
         character={sampleCharacter}
-        held={heldSample}
+        during={duringSample}
         wounds={{ hurt: 1, limit: 3 }}
       />
+
+      <p className="lead">仲間の冒険者証だけ：</p>
+      {duringSample.met[0] ? <CompanionLicense met={duringSample.met[0]} /> : null}
 
       <h2>場面の文と、札を出した結果</h2>
       {firstStep.last ? (

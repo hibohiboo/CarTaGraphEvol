@@ -1,26 +1,26 @@
 import { abilitiesOf, handOf, traitOf } from '@cartagraph/core/card/character.ts';
 import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
-import type { Dealt, DealtGroup } from '@cartagraph/core/scenario/types.ts';
+import type { Card } from '@cartagraph/core/card/types.ts';
+import type { Met } from '@cartagraph/core/game/companions.ts';
 import { KINDS } from '@cartagraph/schema/card.ts';
 import { CardView } from './CardView.tsx';
+import { CompanionLicense } from './CompanionLicense.tsx';
 import './license.css';
 
 interface Props {
   book: CharacterBook;
   character: Character;
-  /** 遊んでいる途中なら、いま持っている仲間・持ち物の札（#74） */
-  held?: Dealt[];
+  /** 遊んでいる途中なら、いっしょにいる仲間（#74・#76）と、持ち物の札（#74） */
+  during?: { met: Met[]; items: Card[] };
   /** 遊んでいる途中で、シナリオに傷の限度があれば、いまの傷と限度（#74） */
   wounds?: { hurt: number; limit: number };
 }
 
-const HELD_GROUPS: DealtGroup[] = ['仲間', '持ち物'];
-
 /**
  * 冒険者証（キャラクターシート）：名前・生まれ・得意と、能力値（#72）・手札。
- * 遊んでいる途中では、仲間・持ち物と傷も見せる（#74）
+ * 遊んでいる途中では、仲間（人ごとの冒険者証。#76）・持ち物と傷も見せる（#74）
  */
-export function License({ book, character: ch, held, wounds }: Props) {
+export function License({ book, character: ch, during, wounds }: Props) {
   const abilities = abilitiesOf(book, ch);
   return (
     <div className="license">
@@ -44,24 +44,26 @@ export function License({ book, character: ch, held, wounds }: Props) {
           <CardView key={c.id} card={c} />
         ))}
       </div>
-      {held
-        ? HELD_GROUPS.map((g) => (
-            <div key={g}>
-              <p className="lbl">{g}</p>
-              {held.some((d) => d.group === g) ? (
-                <div className="hand">
-                  {held
-                    .filter((d) => d.group === g)
-                    .map((d) => (
-                      <CardView key={d.card.id} card={d.card} />
-                    ))}
-                </div>
-              ) : (
-                <p className="license-none">まだ無い</p>
-              )}
+      {during ? (
+        <>
+          <p className="lbl">仲間</p>
+          {during.met.length > 0 ? (
+            during.met.map((m) => <CompanionLicense key={m.id} met={m} />)
+          ) : (
+            <p className="license-none">まだ無い</p>
+          )}
+          <p className="lbl">持ち物</p>
+          {during.items.length > 0 ? (
+            <div className="hand">
+              {during.items.map((c) => (
+                <CardView key={c.id} card={c} />
+              ))}
             </div>
-          ))
-        : null}
+          ) : (
+            <p className="license-none">まだ無い</p>
+          )}
+        </>
+      ) : null}
     </div>
   );
 }

@@ -4,6 +4,7 @@
 export type {
   Beat,
   ComingScenario,
+  Companion,
   Dealt,
   DealtGroup,
   Outcome,

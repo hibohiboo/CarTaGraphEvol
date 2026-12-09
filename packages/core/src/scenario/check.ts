@@ -235,6 +235,24 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
     },
   },
   {
+    id: 'companion-cards',
+    description:
+      '仲間の札は companion で、シナリオの companions にいる仲間を指す。持ち物の札には companion を書かない',
+    origin: 76,
+    check: ({ scenario: s }) =>
+      dealtIn(s).flatMap(({ group, card, companion }) => {
+        if (group === '持ち物') {
+          return companion === undefined
+            ? []
+            : [`持ち物の札「${card.name}」に companion "${companion}" があります`];
+        }
+        if (companion === undefined) return [`仲間の札「${card.name}」に companion がありません`];
+        return s.companions?.[companion]
+          ? []
+          : [`仲間の札「${card.name}」の companion "${companion}" は、companions にいません`];
+      }),
+  },
+  {
     id: 'limit-needs-hurt',
     description:
       '傷の限度を決めたシナリオには、傷を負う応えがある。傷を負う応えがあれば、限度も決める',

@@ -143,6 +143,9 @@
                               "text"
                             ],
                             "additionalProperties": false
+                          },
+                          "companion": {
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -236,6 +239,9 @@
                                       "text"
                                     ],
                                     "additionalProperties": false
+                                  },
+                                  "companion": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
@@ -376,6 +382,9 @@
                           "text"
                         ],
                         "additionalProperties": false
+                      },
+                      "companion": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -469,6 +478,9 @@
                                   "text"
                                 ],
                                 "additionalProperties": false
+                              },
+                              "companion": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -588,6 +600,9 @@
                           "text"
                         ],
                         "additionalProperties": false
+                      },
+                      "companion": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -681,6 +696,9 @@
                                   "text"
                                 ],
                                 "additionalProperties": false
+                              },
+                              "companion": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -763,6 +781,9 @@
                     "text"
                   ],
                   "additionalProperties": false
+                },
+                "companion": {
+                  "type": "string"
                 }
               },
               "required": [
@@ -800,6 +821,28 @@
         "to"
       ],
       "additionalProperties": false
+    },
+    "companions": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "text"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [

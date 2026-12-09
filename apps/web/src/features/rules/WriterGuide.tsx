@@ -82,6 +82,11 @@ export function WriterGuide() {
         byCard で応えるときだけ出せる。前の場面で得た札があれば開く道（例：試験官の覚え）も、byCard
         で書く。
       </p>
+      <p>
+        仲間の札には companion に仲間の id を書き、その仲間をシナリオの companions
+        に名前（name）と紹介（text）で書く。遊ぶ人は、冒険者証で仲間ごとの冒険者証（名前・紹介・その仲間の札と、札から数えた能力値）を見られる。持ち物の札には
+        companion を書かない。
+      </p>
 
       <Heading id="w-when" level={3} />
       <p>
