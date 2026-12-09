@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { ChoiceCard } from '../../components/ChoiceCard.tsx';
+import { License } from '../../components/License.tsx';
+import { LicenseTab } from '../../components/LicenseTab.tsx';
 import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import type { ComingScenario, Scenario } from '@cartagraph/core/scenario/types.ts';
 import './home.css';
-import { License } from './License.tsx';
 
 /**
  * シナリオを選ぶところ。冒険者証（キャラカード）は、ふだん閉じておき、右上の印から開く（#22）
@@ -28,20 +29,13 @@ export function Home({
     <section className="home">
       <div className="home-head">
         <h1>シナリオを選ぶ</h1>
-        <button
-          type="button"
-          className="license-tab"
-          aria-expanded={open}
-          aria-label={open ? '冒険者証を閉じる' : '冒険者証を開く'}
-          onClick={() => {
+        <LicenseTab
+          name={ch.name}
+          open={open}
+          onToggle={() => {
             setOpen(!open);
           }}
-        >
-          <span className="license-icon" aria-hidden>
-            証
-          </span>
-          {ch.name}
-        </button>
+        />
       </div>
       {open ? (
         <div className="license-panel">

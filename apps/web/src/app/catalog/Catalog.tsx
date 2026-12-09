@@ -2,9 +2,10 @@ import { BlankFace } from '../../components/BlankFace.tsx';
 import { CardView } from '../../components/CardView.tsx';
 import { ChoiceCard } from '../../components/ChoiceCard.tsx';
 import { HandScroll } from '../../components/HandScroll.tsx';
+import { License } from '../../components/License.tsx';
+import { LicenseTab } from '../../components/LicenseTab.tsx';
 import { cardOf } from '@cartagraph/core/card/character.ts';
 import { currentBeat, fillText } from '@cartagraph/core/game/play.ts';
-import { License } from '../../features/home/License.tsx';
 import { BlankCard } from '../../features/play/BlankCard.tsx';
 import { End } from '../../features/play/End.tsx';
 import { Outcome } from '../../features/play/Outcome.tsx';
@@ -15,6 +16,7 @@ import {
   cardsByKind,
   finishedPlay,
   firstStep,
+  heldSample,
   sampleCharacter,
   sampleHand,
   sampleScenario,
@@ -31,7 +33,6 @@ const noop = () => undefined;
  */
 export function Catalog() {
   const scene = currentBeat(startedPlay).sceneCards[0];
-  const tried = sampleHand[0];
   const origin = book.origins[0];
   return (
     <section className="catalog">
@@ -45,14 +46,11 @@ export function Catalog() {
         ))}
       </div>
 
-      <h2>出せる札・場面の札・もう出した札</h2>
+      <h2>出せる札・場面の札</h2>
       <div className="hand">
         {sampleHand[1] ? <CardView card={sampleHand[1]} onPlay={noop} /> : null}
         {scene ? (
           <CardView card={scene.card} label={`場面の札・${scene.card.kind}`} onPlay={noop} />
-        ) : null}
-        {tried ? (
-          <CardView card={tried} disabled note="この場面では、もう出した" onPlay={noop} />
         ) : null}
       </div>
 
@@ -86,7 +84,16 @@ export function Catalog() {
       </div>
 
       <h2>冒険者証</h2>
+      <p className="lead">開け閉めする印：</p>
+      <LicenseTab name={sampleCharacter.name} open={false} onToggle={noop} />
       <License book={book} character={sampleCharacter} />
+      <p className="lead">遊んでいる途中に開いたとき（仲間・持ち物と傷も見せる）：</p>
+      <License
+        book={book}
+        character={sampleCharacter}
+        held={heldSample}
+        wounds={{ hurt: 1, limit: 3 }}
+      />
 
       <h2>場面の文と、札を出した結果</h2>
       {firstStep.last ? (

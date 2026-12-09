@@ -72,17 +72,14 @@ describe('判定・傷・配られた札（#42）', () => {
     expect(next.last?.fell).toBe(true);
     expect(next.beatId).toBe('c');
   });
-  it('配られた札には、系統では応えない。札そのものへの応えだけ', () => {
+  it('配られた札には、系統では応えない。応えない札は並ばない（#74）', () => {
     const s = battle();
     if (s.beats.a) s.beats.a.byCard = {};
     const play = startPlay(s, character);
     const items = handItems(currentBeat(play), [push], [], play.held);
-    expect(
-      items.map((x) => (x.type === 'card' ? [x.card.id, x.group, x.disabled] : 'blank')),
-    ).toEqual([
-      ['sword', 'この場面の札', undefined],
-      ['friend', '仲間', true],
-      ['push', '手札', undefined],
+    expect(items.map((x) => (x.type === 'card' ? [x.card.id, x.group] : 'blank'))).toEqual([
+      ['sword', 'この場面の札'],
+      ['push', '手札'],
       'blank',
     ]);
   });

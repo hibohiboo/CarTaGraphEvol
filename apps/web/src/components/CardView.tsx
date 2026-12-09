@@ -9,12 +9,11 @@ interface Props {
   onPlay?: () => void;
   /** 札の上の見出し。省くと系統 */
   label?: string;
-  disabled?: boolean;
   note?: string;
 }
 
 /** 手札・場面の札 */
-export function CardView({ card, onPlay, label, disabled, note }: Props) {
+export function CardView({ card, onPlay, label, note }: Props) {
   const body = (
     <>
       <span className="card-top">
@@ -28,7 +27,7 @@ export function CardView({ card, onPlay, label, disabled, note }: Props) {
   );
   const className = `card k-${card.kind}`;
   return onPlay ? (
-    <button type="button" className={className} onClick={onPlay} disabled={disabled}>
+    <button type="button" className={className} onClick={onPlay}>
       {body}
     </button>
   ) : (

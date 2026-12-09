@@ -16,7 +16,6 @@ export type HandItem =
       /** まとまり（#37・#42）。まとまりごとに分けて並べる。省くと「手札」 */
       group?: HandGroup;
       label?: string;
-      disabled?: boolean;
       note?: string;
       /** この場面で新しく出てきた札（#44）。手札を開いたとき、真ん中に見せる */
       fresh?: boolean;
@@ -37,7 +36,7 @@ export interface HandProps {
 
 /**
  * 場面で持つ手札：この場面の札・仲間・持ち物・自分の札・白紙の札（#37・#42）。
- * 場面の札のほかは、この場面でもう出した札と、場面が応えない札は出せない（灰色にする）。
+ * この場面で使えない札（もう出した札・場面が応えない札）は、並べない（#74）。
  */
 export const handItems = (
   beat: Beat,
@@ -46,35 +45,18 @@ export const handItems = (
   held: Dealt[] = [],
   focus?: string,
 ): HandItem[] => {
-  const mine = (card: Card, group: HandGroup, isHeld: boolean): HandItem => {
-    if (tried.includes(card.id)) {
-      return { type: 'card', card, group, disabled: true, note: 'この場面では、もう出した' };
-    }
-    if (!answers(beat, card, isHeld)) {
-      return { type: 'card', card, group, disabled: true, note: 'この場面では出せない' };
-    }
-    return { type: 'card', card, group };
-  };
+  const usable = (card: Card, isHeld: boolean) =>
+    !tried.includes(card.id) && answers(beat, card, isHeld);
   // 出てきていない場面の札は、まだ見せない。出てきた札には、そう書き添える（#44）。
-  // 一度出してとどまった場面の札は、もう出せない（#54）
+  // 一度出してとどまった場面の札は、もう出せないので並べない（#54・#74）
   const scene = beat.sceneCards
-    .filter((c) => isOpen(c, tried, havingOf(held)))
-    .map((c): HandItem =>
-      tried.includes(c.card.id)
-        ? {
-            type: 'card',
-            card: c.card,
-            group: 'この場面の札',
-            disabled: true,
-            note: 'この場面では、もう出した',
-          }
-        : {
-            type: 'card',
-            card: c.card,
-            group: 'この場面の札',
-            ...(c.after === undefined ? {} : { note: '新しく出てきた', fresh: true }),
-          },
-    );
+    .filter((c) => isOpen(c, tried, havingOf(held)) && !tried.includes(c.card.id))
+    .map((c): HandItem => ({
+      type: 'card',
+      card: c.card,
+      group: 'この場面の札',
+      ...(c.after === undefined ? {} : { note: '新しく出てきた', fresh: true }),
+    }));
   // しぼっているときは、その札から出てきた札と白紙の札だけ（#54）
   if (focus !== undefined) {
     const opened = beat.sceneCards.filter((c) => c.after === focus).map((c) => c.card.id);
@@ -85,8 +67,12 @@ export const handItems = (
   }
   return [
     ...scene,
-    ...held.map((d) => mine(d.card, d.group, true)),
-    ...hand.map((card) => mine(card, '手札', false)),
+    ...held
+      .filter((d) => usable(d.card, true))
+      .map((d): HandItem => ({ type: 'card', card: d.card, group: d.group })),
+    ...hand
+      .filter((card) => usable(card, false))
+      .map((card): HandItem => ({ type: 'card', card, group: '手札' })),
     { type: 'blank' },
   ];
 };
@@ -104,7 +90,6 @@ export function face(item: HandItem, onSelect: () => void) {
       card={item.card}
       onPlay={onSelect}
       {...(item.label === undefined ? {} : { label: item.label })}
-      {...(item.disabled === undefined ? {} : { disabled: item.disabled })}
       {...(item.note === undefined ? {} : { note: item.note })}
     />
   );

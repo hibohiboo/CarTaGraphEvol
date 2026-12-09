@@ -49,7 +49,6 @@ export function HandScroll({ items, onPlay }: HandProps) {
   };
 
   const gesture = (it: HandItem, k: string) => {
-    if (it.type === 'card' && it.disabled) return {};
     const end = (e: PointerEvent<HTMLDivElement>, cancel: boolean) => {
       if (drag?.id !== e.pointerId) return;
       setDrag(undefined);
