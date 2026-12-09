@@ -64,6 +64,10 @@ test('冒険者試験を通しで遊ぶ', async ({ page }) => {
   await shot(page, 'exam-2-message.png');
   await skip(page);
   await shot(page, 'exam-3-cart.png');
+  // 遊んでいる途中でも、冒険者証を開ける（#74）
+  await page.getByRole('button', { name: '冒険者証を開く' }).click();
+  await shot(page, 'exam-3-license.png');
+  await page.getByRole('button', { name: '冒険者証を閉じる' }).click();
   await put(page, '縄さばき');
   await shot(page, 'exam-4-search.png');
   await put(page, '足跡読み');

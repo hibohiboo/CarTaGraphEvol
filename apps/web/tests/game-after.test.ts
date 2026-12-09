@@ -82,7 +82,7 @@ const looking = (): Scenario => {
 };
 const ids = (play: ReturnType<typeof startPlay>) =>
   handItems(currentBeat(play), [talk], play.tried, play.held, play.focus).map((x) =>
-    x.type === 'card' ? `${x.card.id}${x.disabled ? '×' : ''}` : '白紙',
+    x.type === 'card' ? x.card.id : '白紙',
   );
 
 describe('見る札を出したら、出てきた札にしぼる（#54）', () => {
@@ -94,14 +94,14 @@ describe('見る札を出したら、出てきた札にしぼる（#54）', () =
     expect(play.focus).toBe('look-here');
     expect(ids(play)).toEqual(['thing-a', 'thing-b', '白紙']);
   });
-  it('しぼった中の札でとどまると、しぼったまま。出した札はもう出せない', () => {
+  it('しぼった中の札でとどまると、しぼったまま。出した札は並ばない（#74）', () => {
     const play = playCard(playCard(startPlay(looking(), character), look), a);
     expect(play.focus).toBe('look-here');
-    expect(ids(play)).toEqual(['thing-a×', 'thing-b', '白紙']);
+    expect(ids(play)).toEqual(['thing-b', '白紙']);
   });
-  it('ほかの札に戻ると、いつもの手札。見る札はもう出せない', () => {
+  it('ほかの札に戻ると、いつもの手札。出した見る札は並ばない', () => {
     const play = unfocus(playCard(startPlay(looking(), character), look));
-    expect(ids(play)).toEqual(['go', 'look-here×', 'thing-a', 'thing-b', 'talk', '白紙']);
+    expect(ids(play)).toEqual(['go', 'thing-a', 'thing-b', 'talk', '白紙']);
   });
   it('場面を移ると、しぼりは外れる', () => {
     const play = playCard(playCard(startPlay(looking(), character), look), b);

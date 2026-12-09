@@ -3,6 +3,7 @@ import { handOf } from '@cartagraph/core/card/character.ts';
 import type { Card, Character } from '@cartagraph/core/card/types.ts';
 import { KINDS } from '@cartagraph/schema/card.ts';
 import { currentBeat, playCard, startPlay, type Play } from '@cartagraph/core/game/play.ts';
+import type { Dealt } from '@cartagraph/core/scenario/types.ts';
 import { book, scenarios } from '../data.ts';
 
 /**
@@ -49,9 +50,14 @@ export const firstStep: Play = playCard(
   first(currentBeat(startedPlay).sceneCards, '場面の札').card,
 );
 
-/** 手札の試しに持たせる札（1枚はもう出した） */
+/** 手札の試しに持たせる札（1枚はもう出したので並ばない） */
 export const sampleItems: HandItem[] = handItems(
   currentBeat(startedPlay),
   sampleHand,
   sampleHand.slice(0, 1).map((c) => c.id),
 );
+
+/** 冒険者証の見本に持たせる仲間・持ち物：シナリオで配られる札から、1枚ずつ（#74） */
+export const heldSample: Dealt[] = scenarios
+  .flatMap((s) => Object.values(s.beats).flatMap((b) => b.deal ?? []))
+  .filter((d, i, all) => all.findIndex((x) => x.card.id === d.card.id) === i);
