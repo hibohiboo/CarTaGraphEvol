@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contents, titleOf, type Section } from '../src/features/rules/contents.ts';
+import { contents, titleOf, type Section } from '../../../src/features/rules/contents.ts';
 
 const ids = (list: Section[]): string[] => list.flatMap((s) => [s.id, ...ids(s.children ?? [])]);
 

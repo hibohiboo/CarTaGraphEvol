@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import bookJson from '../../../data/character.json';
-import caveJson from '../../../scenarios/cave.json';
-import { cardOf, handOf } from '../src/card/character.ts';
-import { currentBeat, playCard, startPlay, unfocus, type Play } from '../src/game/play.ts';
+import bookJson from '../../../../data/character.json';
+import caveJson from '../../../../scenarios/cave.json';
+import { cardOf, handOf } from '../../src/card/character.ts';
+import { currentBeat, playCard, startPlay, unfocus, type Play } from '../../src/game/play.ts';
 import { parseReportState } from '@cartagraph/schema/report.ts';
-import { draftReport, replay, reportJson, reportState } from '../src/report/report.ts';
+import { draftReport, replay, reportJson, reportState } from '../../src/report/report.ts';
 
 const readReport = (body: string) => {
   const raw = reportJson(body);

@@ -34,7 +34,8 @@
         "allow": ["**/*.css"]
       }
     ],
-    "cartagraph/package-boundary": "error"
+    "cartagraph/package-boundary": "error",
+    "cartagraph/no-load-in-effect": "error"
   },
   "overrides": [
     {

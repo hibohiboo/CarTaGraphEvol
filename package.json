@@ -15,7 +15,7 @@
     "check:scenarios": "tsx scripts/check-scenarios.ts",
     "schema:json": "tsx scripts/json-schema.ts",
     "check": "npm run lint && npm run format:check && npm run textlint && npm run typecheck && npm run test && npm run check:scenarios",
-    "prepare": "git rev-parse --git-dir > /dev/null 2>&1 && git config --local core.hooksPath .githooks || true",
+    "prepare": "node -e \"try { require('node:child_process').execSync('git config --local core.hooksPath .githooks', { stdio: 'ignore' }) } catch {}\"",
     "vrt": "npm run vrt -w @cartagraph/web"
   },
   "devDependencies": {

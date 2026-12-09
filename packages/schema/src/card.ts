@@ -15,7 +15,7 @@ export const cardSchema = z.strictObject({
 });
 export type Card = z.output<typeof cardSchema>;
 
-/** 生まれ・得意。その札が手札に入る（いまは登録するときにくじで決める、#52） */
+/** 生まれ・得意。その札が手札に入る（いまは登録するとき、ランダムに決める。#52） */
 export const traitSchema = z.strictObject({
   id: z.string(),
   name: z.string(),

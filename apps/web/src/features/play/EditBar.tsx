@@ -1,12 +1,8 @@
-import { useState } from 'react';
+import { startTransition, useActionState } from 'react';
 import type { TextEdit } from '@cartagraph/core/scenario/edit.ts';
+import { SentStatus, sentOf, type Sent } from '../../components/SentStatus.tsx';
 import { openTextPr } from '../../lib/github.ts';
 import { loadToken } from '../../lib/token-store.ts';
-
-type Sent =
-  | { at: 'idle' | 'sending' }
-  | { at: 'done'; number: number; url: string }
-  | { at: 'error'; message: string };
 
 /** 文を直す切り替えと、直した文を PR にするボタン（#29） */
 export function EditBar({
@@ -22,23 +18,16 @@ export function EditBar({
   onToggle: () => void;
   onSent: () => void;
 }) {
-  const [sent, setSent] = useState<Sent>({ at: 'idle' });
-  const send = () => {
-    const token = loadToken();
-    if (!token) {
-      setSent({ at: 'error', message: '「設定」でトークンを入れると、PR を作れます' });
-      return;
-    }
-    setSent({ at: 'sending' });
-    openTextPr(scenario, edits, token)
-      .then((pr) => {
-        setSent({ at: 'done', number: pr.number, url: pr.html_url });
-        onSent();
-      })
-      .catch((e: unknown) => {
-        setSent({ at: 'error', message: e instanceof Error ? e.message : 'PR を作れませんでした' });
-      });
-  };
+  const [sent, send, pending] = useActionState(
+    async (): Promise<Sent> => {
+      const token = loadToken();
+      if (!token) return { at: 'error', message: '「設定」でトークンを入れると、PR を作れます' };
+      const result = await sentOf(openTextPr(scenario, edits, token), 'PR を作れませんでした');
+      if (result.at === 'done') onSent();
+      return result;
+    },
+    { at: 'idle' },
+  );
   return (
     <div className="edit-bar">
       <div className="row">
@@ -46,7 +35,13 @@ export function EditBar({
           {editing ? '直すのをやめる' : '文を直す'}
         </button>
         {edits.length > 0 ? (
-          <button type="button" onClick={send} disabled={sent.at === 'sending'}>
+          <button
+            type="button"
+            onClick={() => {
+              startTransition(send);
+            }}
+            disabled={pending}
+          >
             {edits.length}か所を PR にする
           </button>
         ) : null}
@@ -56,18 +51,12 @@ export function EditBar({
           場面の文と応えの文を、その場で書き換えられる。PR がマージされると、遊ぶ画面に出る。
         </p>
       ) : null}
-      <p className="status">
-        {sent.at === 'sending' ? 'PR を作っています…' : null}
-        {sent.at === 'error' ? sent.message : null}
-        {sent.at === 'done' ? (
-          <>
-            PR を作りました：
-            <a href={sent.url} target="_blank" rel="noopener noreferrer">
-              #{sent.number}
-            </a>
-          </>
-        ) : null}
-      </p>
+      <SentStatus
+        sent={sent}
+        pending={pending}
+        sending="PR を作っています…"
+        done="PR を作りました"
+      />
     </div>
   );
 }
