@@ -1,9 +1,9 @@
 import { useState, type ComponentType } from 'react';
-import { BlankFace } from '../../components/BlankFace.tsx';
-import { CardView } from '../../components/CardView.tsx';
-import type { HandItem, HandProps } from '../../components/hand.tsx';
+import { BlankFace } from '../../components/card/BlankFace.tsx';
+import { CardView } from '../../components/card/CardView.tsx';
+import type { HandItem, HandProps } from '../../components/hand/hand.tsx';
 import { currentBeat, fillText } from '@cartagraph/core/game/play.ts';
-import { Prose } from '../../features/play/Prose.tsx';
+import { Prose } from '../../features/play/scene/Prose.tsx';
 import { book } from '../data.ts';
 import { sampleCharacter, sampleItems, startedPlay } from './sample.ts';
 import './catalog.css';

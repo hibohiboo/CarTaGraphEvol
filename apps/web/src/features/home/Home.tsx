@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { ChoiceCard } from '../../components/ChoiceCard.tsx';
-import { License } from '../../components/License.tsx';
-import { LicenseTab } from '../../components/LicenseTab.tsx';
+import { ChoiceCard } from '../../components/card/ChoiceCard.tsx';
+import { License } from '../../components/license/License.tsx';
+import { LicenseTab } from '../../components/license/LicenseTab.tsx';
 import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import type { ComingScenario, Scenario } from '@cartagraph/core/scenario/types.ts';
 import './home.css';

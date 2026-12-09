@@ -9,7 +9,7 @@
 - テストは、これまでどおり package の `tests/` に置く。その中を `src/` と同じ形のディレクトリに分ける（例：`packages/core/src/scenario/check.ts` のテストは `packages/core/tests/scenario/check.test.ts`）。
 - 1つの置き場所のコードを見るテストは、`src/` と同じパスに置く。いくつもの置き場所にまたがるテスト（例：中核と手札をあわせて見るもの）は、`tests/` の直下に置く。
 - リポジトリ全体のテスト（ルートの `tests/`）は、対応する `src/` が無いので、そのまま置く。
-- 1つのディレクトリに置くテストは10本まで。`tests/test-layout.test.ts` が、この形と本数を見張る。
+- 1つのディレクトリに置くテストは10本まで。`tests/layout.test.ts` が、この形と本数を見張る。
 
 ## 理由
 

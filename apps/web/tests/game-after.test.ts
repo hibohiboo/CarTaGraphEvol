@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { handItems } from '../src/components/hand.tsx';
+import { handItems } from '../src/components/hand/hand.tsx';
 import { currentBeat, playCard, startPlay, unfocus } from '@cartagraph/core/game/play.ts';
 import { checkScenario } from '@cartagraph/core/scenario/check.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';

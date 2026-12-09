@@ -41,12 +41,12 @@ npm run vrt          # 見た目の比べ合わせ。基準は CI が Playwright
 
 ## ディレクトリ
 
-モノレポ（npm workspaces）。package の間の向きは `packages/lint/src/package-boundary.ts` が正（理由は `docs/decisions/0019`・`0020`）。
+モノレポ（npm workspaces）。package の間の向きは `packages/lint/src/rules/package-boundary.ts` が正（理由は `docs/decisions/0019`・`0020`）。
 
 - `packages/schema/` … 外から読む JSON の形（zod）と、その読み解き。シナリオと札（`game/`）と GitHub の返事（`github/`）に分ける。エディタ用の JSON Schema（`json/`）もここから書き出す（`npm run schema:json`）
 - `packages/core/` … ゲームの中核。シナリオのつじつまの検査と、遊びの進み方。動くときは外の package を読まず、形は schema から型だけを読む
-- `packages/lint/` … このプロジェクト専用のリントのルール（oxlint の JS プラグイン）と、共通の設定（`oxlintrc.json`。ルートの `.oxlintrc.json` が読む）、リポジトリの場所（`repo.ts`）。どの package も読まない、いちばん下の package
-- `apps/web/` … アプリ（Vite＋TypeScript＋React 19）。置き場所と読み込みの向きは `packages/lint/src/layer-direction.ts` が正（理由は `docs/decisions/0006`）。見た目の比べ合わせは `apps/web/vrt/`
+- `packages/lint/` … このプロジェクト専用のリントのルール（oxlint の JS プラグイン）と、共通の設定（`oxlintrc.json`。ルートの `.oxlintrc.json` が読む）、リポジトリの場所（`repo.ts`）。どの package も読まない、いちばん下の package。ルールは `src/rules/` に置く
+- `apps/web/` … アプリ（Vite＋TypeScript＋React 19）。置き場所と読み込みの向きは `packages/lint/src/rules/layer-direction.ts` が正（理由は `docs/decisions/0006`）。見た目の比べ合わせは `apps/web/vrt/`
 - `scenarios/` … シナリオのデータ
 - `data/` … キャラクターを作るための札・生まれ・得意と、準備中のシナリオ
 - `scripts/` … 検査などの小さなスクリプト

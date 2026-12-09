@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import bookJson from '../../../data/character.json';
 import villageJson from '../../../scenarios/village.json';
-import { handItems } from '../src/components/hand.tsx';
+import { handItems } from '../src/components/hand/hand.tsx';
 import { parseCharacterBook } from '@cartagraph/schema/game/card.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import { messagesOf } from '@cartagraph/core/game/messages.ts';

@@ -1,4 +1,4 @@
-import { handItems, type HandItem } from '../../components/hand.tsx';
+import { handItems, type HandItem } from '../../components/hand/hand.tsx';
 import { handOf } from '@cartagraph/core/card/character.ts';
 import type { Card, Character } from '@cartagraph/core/card/types.ts';
 import { KINDS } from '@cartagraph/schema/game/card.ts';

@@ -3,17 +3,17 @@ import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import { fillText } from '@cartagraph/core/game/play.ts';
 import type { Message } from '@cartagraph/core/game/messages.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
-import { EditBar } from './EditBar.tsx';
-import { EditScene } from './EditScene.tsx';
-import { End } from './End.tsx';
-import { HandDock } from './HandDock.tsx';
-import { ListenScene } from './ListenScene.tsx';
+import { EditBar } from './edit/EditBar.tsx';
+import { EditScene } from './scene/EditScene.tsx';
+import { End } from './scene/End.tsx';
+import { HandDock } from './hand/HandDock.tsx';
+import { ListenScene } from './scene/ListenScene.tsx';
 import './play.css';
-import { PlayHead } from './PlayHead.tsx';
-import { PlayLicense } from './PlayLicense.tsx';
-import { StoryScene } from './StoryScene.tsx';
+import { PlayHead } from './head/PlayHead.tsx';
+import { PlayLicense } from './head/PlayLicense.tsx';
+import { StoryScene } from './scene/StoryScene.tsx';
 import { usePlay } from './usePlay.ts';
-import { useTextEdits } from './useTextEdits.ts';
+import { useTextEdits } from './edit/useTextEdits.ts';
 
 interface Props {
   book: CharacterBook;
