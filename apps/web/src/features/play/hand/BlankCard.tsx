@@ -1,0 +1,64 @@
+import { startTransition, useActionState, useState } from 'react';
+import type { Card } from '@cartagraph/core/card/types.ts';
+import type { Play } from '@cartagraph/core/game/play.ts';
+import { draftProposal } from '@cartagraph/core/proposal/draft.ts';
+import { SentStatus, sentOf, type Sent } from '../../../components/SentStatus.tsx';
+import { newIssueUrl, postProposal } from '../../../lib/github.ts';
+import { loadToken } from '../../../lib/token-store.ts';
+
+/** 白紙の札：手札に無いことを書いて出すと、提案になる。open なら開いた形で出す */
+export function BlankCard({ play, hand, open }: { play: Play; hand: Card[]; open?: boolean }) {
+  const [wish, setWish] = useState('');
+  const [sent, send, pending] = useActionState(
+    async (): Promise<Sent> => {
+      if (!wish.trim()) return { at: 'error', message: 'したいことを書いてください' };
+      const draft = draftProposal(play, hand, wish);
+      const token = loadToken();
+      if (!token) {
+        window.open(newIssueUrl(draft), '_blank', 'noopener');
+        return {
+          at: 'error',
+          message:
+            'トークンが無いので、GitHub の画面で送ってください（「設定」で入れると、ここから送れます）',
+        };
+      }
+      const result = await sentOf(postProposal(draft, token), '送れませんでした');
+      if (result.at === 'done') setWish('');
+      return result;
+    },
+    { at: 'idle' },
+  );
+
+  return (
+    <details className="card blank" open={open}>
+      <summary>
+        <span className="card-top">
+          <i>白</i>白紙の札
+        </span>
+        <span className="card-name">手札に無いことをする</span>
+        <span className="card-text">
+          書いて出すと、作者への提案になる。取り込まれたら、次からこの場面で出せる札になる。
+        </span>
+      </summary>
+      <textarea
+        rows={3}
+        placeholder="どうしたい？（1文でよい）"
+        aria-label="したいこと"
+        value={wish}
+        onChange={(e) => {
+          setWish(e.target.value);
+        }}
+      />
+      <button
+        type="button"
+        onClick={() => {
+          startTransition(send);
+        }}
+        disabled={pending}
+      >
+        白紙の札を出す
+      </button>
+      <SentStatus sent={sent} pending={pending} />
+    </details>
+  );
+}

@@ -1,10 +1,10 @@
 import type { Plugin } from '@oxlint/plugins';
-import layerDirection from './layer-direction.ts';
-import noDuplicateString from './no-duplicate-string.ts';
-import noIdenticalFunctions from './no-identical-functions.ts';
-import noLoadInEffect from './no-load-in-effect.ts';
-import noRepoLiteral from './no-repo-literal.ts';
-import packageBoundary from './package-boundary.ts';
+import layerDirection from './rules/layer-direction.ts';
+import noDuplicateString from './rules/no-duplicate-string.ts';
+import noIdenticalFunctions from './rules/no-identical-functions.ts';
+import noLoadInEffect from './rules/no-load-in-effect.ts';
+import noRepoLiteral from './rules/no-repo-literal.ts';
+import packageBoundary from './rules/package-boundary.ts';
 
 /**
  * このプロジェクト専用のリントのルール（oxlint の JS プラグイン。書き方は ESLint と同じ）。

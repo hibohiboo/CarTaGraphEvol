@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { handItems } from '../../components/hand.tsx';
+import { handItems } from '../../components/hand/hand.tsx';
 import { abilitiesOf, handOf } from '@cartagraph/core/card/character.ts';
 import type { Card, Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import { currentBeat, playCard, startPlay, unfocus } from '@cartagraph/core/game/play.ts';

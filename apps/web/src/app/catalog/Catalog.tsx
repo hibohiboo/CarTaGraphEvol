@@ -1,17 +1,17 @@
-import { BlankFace } from '../../components/BlankFace.tsx';
-import { CardView } from '../../components/CardView.tsx';
-import { ChoiceCard } from '../../components/ChoiceCard.tsx';
-import { CompanionLicense } from '../../components/CompanionLicense.tsx';
-import { HandScroll } from '../../components/HandScroll.tsx';
-import { License } from '../../components/License.tsx';
-import { LicenseTab } from '../../components/LicenseTab.tsx';
+import { BlankFace } from '../../components/card/BlankFace.tsx';
+import { CardView } from '../../components/card/CardView.tsx';
+import { ChoiceCard } from '../../components/card/ChoiceCard.tsx';
+import { CompanionLicense } from '../../components/license/CompanionLicense.tsx';
+import { HandScroll } from '../../components/hand/HandScroll.tsx';
+import { License } from '../../components/license/License.tsx';
+import { LicenseTab } from '../../components/license/LicenseTab.tsx';
 import { SentStatus } from '../../components/SentStatus.tsx';
 import { cardOf } from '@cartagraph/core/card/character.ts';
 import { currentBeat, fillText } from '@cartagraph/core/game/play.ts';
-import { BlankCard } from '../../features/play/BlankCard.tsx';
-import { End } from '../../features/play/End.tsx';
-import { Outcome } from '../../features/play/Outcome.tsx';
-import { Prose } from '../../features/play/Prose.tsx';
+import { BlankCard } from '../../features/play/hand/BlankCard.tsx';
+import { End } from '../../features/play/scene/End.tsx';
+import { Outcome } from '../../features/play/scene/Outcome.tsx';
+import { Prose } from '../../features/play/scene/Prose.tsx';
 import { book, coming } from '../data.ts';
 import { HandDemo } from './HandDemo.tsx';
 import {

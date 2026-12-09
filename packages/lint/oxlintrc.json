@@ -48,7 +48,7 @@
       }
     },
     {
-      "files": ["packages/lint/src/repo.ts", "packages/lint/tests/no-repo-literal.test.ts"],
+      "files": ["packages/lint/src/repo.ts", "packages/lint/tests/rules/no-repo-literal.test.ts"],
       "rules": {
         "cartagraph/no-repo-literal": "off"
       }
