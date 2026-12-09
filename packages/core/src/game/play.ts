@@ -166,36 +166,53 @@ const rollDice = (): Dice => [d6(), d6()];
 
 const STAY: Outcome = { text: ['それでは、何も変わらなかった。'], from: 'seed' };
 
+/** 判定を済ませた応え。at は応えの文のシナリオの中の場所（無ければ undefined） */
+interface Judged {
+  outcome: Outcome;
+  at: Last['at'];
+  roll?: Last['roll'];
+}
+
 /**
- * 札を出す。判定のある応えなら 2d6 を振って、出した札の系統の能力値を足し（#72。dice はテストで出目を決めるため）、
- * 失敗なら失敗の応えになる。傷を負い、限度に達したら、シナリオの決めた場面へ行く（#42）。
+ * 判定（#42）：判定のある応えなら 2d6 を振って、出した札の系統の能力値（bonus、#72）を足す。
+ * 目標に届かなければ、失敗の応えと、その場所になる。判定の無い応えは、そのまま返す。
+ */
+function judge(outcome: Outcome, at: Last['at'], bonus: number, dice: () => Dice): Judged {
+  if (!outcome.roll) return { outcome, at };
+  const d = dice();
+  const { target, failure } = outcome.roll;
+  const ok = d[0] + d[1] + bonus >= target;
+  const roll = { dice: d, bonus, target, ok };
+  return ok
+    ? { outcome, at, roll }
+    : { outcome: failure, at: at && [...at, 'roll', 'failure'], roll };
+}
+
+/**
+ * 札を出す。判定のある応えなら判定し（judge。dice はテストで出目を決めるため）、失敗なら失敗の応えになる。
+ * 傷を負い、限度に達したら、シナリオの決めた場面へ行く（#42）。
  */
 export function playCard(play: Play, card: Card, dice: () => Dice = rollDice): Play {
   const r = responder(currentBeat(play), card, isHeld(play, card), play.tried, havingOf(play.held));
-  const step: Footprint = { beatId: play.beatId, card };
-  let outcome = r?.outcome ?? STAY;
-  let at = r ? ['beats', play.beatId, ...r.at] : undefined;
-  const last: Last = { card, outcome };
-  if (outcome.roll) {
-    const d = dice();
-    step.dice = d;
-    const bonus = play.abilities[card.kind] ?? 0;
-    const ok = d[0] + d[1] + bonus >= outcome.roll.target;
-    last.roll = { dice: d, bonus, target: outcome.roll.target, ok };
-    if (!ok) {
-      at = at ? [...at, 'roll', 'failure'] : undefined;
-      outcome = outcome.roll.failure;
-    }
-  }
-  last.outcome = outcome;
-  if (at) last.at = at;
+  const bonus = play.abilities[card.kind] ?? 0;
+  const { outcome, at, roll } = judge(
+    r?.outcome ?? STAY,
+    r && ['beats', play.beatId, ...r.at],
+    bonus,
+    dice,
+  );
   const hurt = play.hurt + (outcome.hurt ?? 0);
   const limit = play.scenario.limit;
-  let to = outcome.to;
-  if (limit && (outcome.hurt ?? 0) > 0 && hurt >= limit.hurt) {
-    to = limit.to;
-    last.fell = true;
-  }
+  const fell = limit !== undefined && (outcome.hurt ?? 0) > 0 && hurt >= limit.hurt;
+  const to = fell ? limit.to : outcome.to;
+  const step: Footprint = { beatId: play.beatId, card, ...(roll ? { dice: roll.dice } : {}) };
+  const last: Last = {
+    card,
+    outcome,
+    ...(at ? { at } : {}),
+    ...(roll ? { roll } : {}),
+    ...(fell ? { fell } : {}),
+  };
   const held = exchange(play.held, outcome);
   const next: Play = { ...play, footprints: [...play.footprints, step], last, hurt, held };
   if (to === undefined || to === play.beatId) {
