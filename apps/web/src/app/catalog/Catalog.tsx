@@ -2,6 +2,9 @@ import { BlankFace } from '../../components/card/BlankFace.tsx';
 import { CardView } from '../../components/card/CardView.tsx';
 import { ChoiceCard } from '../../components/card/ChoiceCard.tsx';
 import { CompanionLicense } from '../../components/license/CompanionLicense.tsx';
+import { EquipCard } from '../../components/card/EquipCard.tsx';
+import { GearList } from '../../components/license/GearList.tsx';
+import { startingGear } from '@cartagraph/core/game/gear.ts';
 import { HandScroll } from '../../components/hand/HandScroll.tsx';
 import { License } from '../../components/license/License.tsx';
 import { LicenseTab } from '../../components/license/LicenseTab.tsx';
@@ -100,6 +103,15 @@ export function Catalog() {
         during={duringSample}
         now={{ hp: 1, mp: 0 }}
       />
+
+      <p className="lead">装備の札（#111）：</p>
+      <div className="hand">
+        {startingGear(book, sampleCharacter).map((g) => (
+          <EquipCard key={g.id} equip={g} />
+        ))}
+      </div>
+      <p className="lead">装備と袋。遊んでいる途中は、ここで付け外しする：</p>
+      <GearList gear={startingGear(book, sampleCharacter)} control={{ onToggle: noop }} />
 
       <p className="lead">仲間の冒険者証だけ：</p>
       {duringSample.met[0] ? <CompanionLicense met={duringSample.met[0]} /> : null}

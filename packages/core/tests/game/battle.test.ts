@@ -191,7 +191,7 @@ describe('戦闘（#102）', () => {
     expect(next.hp).toBe(3);
     const again = replay(s, book, reportState(next));
     expect(again.battle).toEqual(next.battle);
-    const fight = trailOf(next, book.acts).find((x) => x.battle);
+    const fight = trailOf(next, book).find((x) => x.battle);
     expect(fight?.battle?.rounds.flatMap((r) => r.lines)).toContain('ギルのかばう！');
   });
   it('気づきの状態から、戦闘の手も作り直せる', () => {

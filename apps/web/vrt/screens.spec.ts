@@ -129,3 +129,14 @@ test('森の狼退治で、仲間に指示する', async ({ page }) => {
   await put(page, 'かばう');
   await shot(page, 'wolves-2-guard.png');
 });
+
+test('冒険者証で装備を付け替える', async ({ page }) => {
+  await makeCharacter(page);
+  await start(page, '森の狼退治');
+  // 村長から鎖かたびらをもらう（袋に入る、#111）
+  await put(page, '引き受ける');
+  await page.getByRole('button', { name: '冒険者証を開く' }).click();
+  await page.locator('.gear-item', { hasText: '戦斧' }).getByRole('button').click();
+  await page.locator('.gear-item', { hasText: '木の盾' }).getByRole('button').click();
+  await shot(page, 'gear-license.png');
+});

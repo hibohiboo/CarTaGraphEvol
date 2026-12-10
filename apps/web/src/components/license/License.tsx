@@ -5,6 +5,8 @@ import type { Met } from '@cartagraph/core/game/companions.ts';
 import { KINDS } from '@cartagraph/schema/game/card.ts';
 import { CardView } from '../card/CardView.tsx';
 import { CompanionLicense } from './CompanionLicense.tsx';
+import { GearList, type GearControl } from './GearList.tsx';
+import { bonusOf, startingGear, type Equip } from '@cartagraph/core/game/gear.ts';
 import './license.css';
 
 interface Props {
@@ -14,19 +16,28 @@ interface Props {
   during?: { met: Met[]; items: Card[] };
   /** 遊んでいる途中なら、いまの HP・MP（#100）。無ければ最大だけを見せる */
   now?: { hp: number; mp: number };
+  /** 遊んでいる途中なら、持っている装備と、付け外しの手立て（#111）。無ければ職業の初めの装備を見せる */
+  gear?: { items: Equip[]; control?: GearControl };
 }
 
 /** 遊んでいる途中ならいまの値と最大、そうでなければ最大だけ */
 const gauge = (cur: number | undefined, max: number) =>
   cur === undefined ? String(max) : `${String(cur)}／${String(max)}`;
 
+/** HP・MP の行。最大は装備を入れたもの（#111）。MP の無い職業は HP だけ */
+const vitals = (now: Props['now'], max: { hp: number; mp: number }) =>
+  `HP ${gauge(now?.hp, max.hp)}${max.mp > 0 ? `　MP ${gauge(now?.mp, max.mp)}` : ''}`;
+
 /**
- * 冒険者証（キャラクターシート）：名前・生まれ・職業と、HP・MP（#100）・能力値（#72）・手札。
+ * 冒険者証（キャラクターシート）：名前・生まれ・職業と、HP・MP（#100）・能力値（#72）・手札・装備と袋（#111）。
  * 遊んでいる途中では、仲間（人ごとの冒険者証。#76）・持ち物と、いまの HP・MP も見せる（#74）
  */
-export function License({ book, character: ch, during, now }: Props) {
+export function License({ book, character: ch, during, now, gear }: Props) {
   const abilities = abilitiesOf(book, ch);
   const job = jobOf(book, ch);
+  const items = gear?.items ?? startingGear(book, ch);
+  const bonus = bonusOf(items);
+  const max = { hp: job.hp + bonus.hp, mp: job.mp + bonus.mp };
   return (
     <div className="license">
       <p className="license-top">冒険者証</p>
@@ -37,16 +48,14 @@ export function License({ book, character: ch, during, now }: Props) {
       <p className="license-abilities">
         {KINDS.map((k) => `${k} ${String(abilities[k] ?? 0)}`).join('　')}
       </p>
-      <p className="license-vitals">
-        HP {gauge(now?.hp, job.hp)}
-        {job.mp > 0 ? `　MP ${gauge(now?.mp, job.mp)}` : null}
-      </p>
+      <p className="license-vitals">{vitals(now, max)}</p>
       <p className="lbl">手札</p>
       <div className="hand">
         {handOf(book, ch).map((c) => (
           <CardView key={c.id} card={c} />
         ))}
       </div>
+      <GearList gear={items} {...(gear?.control ? { control: gear.control } : {})} />
       {during ? (
         <>
           <p className="lbl">仲間</p>

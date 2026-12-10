@@ -95,6 +95,12 @@ export function WriterGuide() {
         を書くと、持っているその札を手放す。依頼の礼を受け取る、礼状を品と替える、などに使う。
       </p>
       <p>
+        <b>装備を手に入れる（equip）</b>
+        ：応えに equip を書くと、その装備の札が袋に入る。札には
+        id・名前（name）・文（text）と、部位のタグ（tags
+        に「片手」「両手」「頭」「体」のどれか1つ）、変わる値（hp・mp・guard・power・speed）を書く。
+      </p>
+      <p>
         <b>出てくる条件（when）</b>
         ：場面の札の when に、has（持っているとき）と lacks（持っていないとき）を札の id で書く。has
         の札をすべて持ち、lacks

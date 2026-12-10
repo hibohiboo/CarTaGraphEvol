@@ -59,7 +59,17 @@ export function Play({ book, character, scenario, onBack }: Props) {
       />
       {/* 冒険者証を開いているあいだは、物語と手札の代わりに冒険者証を見せる（#74） */}
       {sheet ? (
-        <PlayLicense book={book} character={character} play={play} trail={p.trail} />
+        <PlayLicense
+          book={book}
+          character={character}
+          play={play}
+          trail={p.trail}
+          onEquip={(id, on) => {
+            p.equip(id, on);
+            // 戦闘の中で付け替えたら、手番が進むので、冒険者証を閉じて知らせを読む
+            if (play.battle) setSheet(false);
+          }}
+        />
       ) : (
         <>
           <EditBar

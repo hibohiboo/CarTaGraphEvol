@@ -11,6 +11,8 @@ const die = z.int().min(1).max(6);
 export const stepSchema = z.strictObject({
   card: z.string(),
   by: z.string().optional(),
+  /** 装備の付け外し（#111）なら、付けたか（on）外したか（off）。card は装備の id */
+  equip: z.enum(['on', 'off']).optional(),
   dice: z.tuple([die, die]).optional(),
   target: z.string().optional(),
 });

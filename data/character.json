@@ -155,6 +155,58 @@
       "sure": true
     }
   },
+  "equips": {
+    "long-sword": {
+      "id": "long-sword",
+      "name": "長剣",
+      "text": "手になじんだ、まっすぐな剣。",
+      "tags": ["片手"],
+      "power": 1
+    },
+    "buckler": {
+      "id": "buckler",
+      "name": "木の盾",
+      "text": "腕にくくりつける、小さな丸盾。",
+      "tags": ["片手"],
+      "guard": 1
+    },
+    "axe": {
+      "id": "axe",
+      "name": "戦斧",
+      "text": "重い両手斧。振りは遅いが、よく効く。",
+      "tags": ["両手"],
+      "power": 1,
+      "speed": -1
+    },
+    "oak-staff": {
+      "id": "oak-staff",
+      "name": "樫の杖",
+      "text": "魔力をためる、節くれだった杖。",
+      "tags": ["両手"],
+      "mp": 1
+    },
+    "leather": {
+      "id": "leather",
+      "name": "革の鎧",
+      "text": "動きやすい、なめし革の鎧。",
+      "tags": ["体"],
+      "hp": 1
+    },
+    "robe": {
+      "id": "robe",
+      "name": "旅のローブ",
+      "text": "護りの糸で縫った、魔法使いの外套。",
+      "tags": ["体"],
+      "mp": 1
+    },
+    "iron-helm": {
+      "id": "iron-helm",
+      "name": "鉄の兜",
+      "text": "頭を守る、簡素な兜。",
+      "tags": ["頭"],
+      "hp": 1
+    }
+  },
   "origins": [
     {
       "id": "harbor",
@@ -190,7 +242,8 @@
       "mp": 0,
       "speed": 7,
       "acts": ["slash", "all-in", "swallow"],
-      "cards": ["strike", "parry"]
+      "cards": ["strike", "parry"],
+      "equips": ["long-sword", "leather"]
     },
     {
       "id": "mage",
@@ -200,7 +253,8 @@
       "mp": 4,
       "speed": 6,
       "acts": ["staff", "fire-arrow", "flame"],
-      "cards": ["salve", "spark"]
+      "cards": ["salve", "spark"],
+      "equips": ["oak-staff", "robe"]
     },
     {
       "id": "warrior",
@@ -210,7 +264,8 @@
       "mp": 0,
       "speed": 6,
       "acts": ["bash"],
-      "cards": ["mend", "rope"]
+      "cards": ["mend", "rope"],
+      "equips": ["axe", "buckler", "iron-helm"]
     }
   ],
   "common": ["look"],

@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { handItems } from '../../components/hand/hand.tsx';
-import { handOf, jobOf, statsOf } from '@cartagraph/core/card/character.ts';
+import { handOf, jobOf } from '@cartagraph/core/card/character.ts';
 import { canUse, pcOf, turnOf } from '@cartagraph/core/game/battle.ts';
 import type { Act, Card, Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import {
   currentBeat,
   playAct,
   playCard,
+  playEquip,
   playMove,
-  startPlay,
+  beginPlay,
   unfocus,
   type Play,
 } from '@cartagraph/core/game/play.ts';
@@ -21,7 +22,7 @@ import type { Scenario } from '@cartagraph/core/scenario/types.ts';
  * 規則は @cartagraph/core にあり、ここは画面が持つ状態とつなぐだけ。
  */
 export function usePlay(book: CharacterBook, character: Character, scenario: Scenario) {
-  const start = () => startPlay(scenario, character, statsOf(book, character));
+  const start = () => beginPlay(scenario, book, character);
   const [play, setPlay] = useState(start);
   // 応えと場面の説明は、メッセージの窓で読む（#50）。読み終えると、いまの状況と手札に戻る
   const [reading, setReading] = useState(true);
@@ -44,7 +45,7 @@ export function usePlay(book: CharacterBook, character: Character, scenario: Sce
     items: handItems(beat, hand, play.tried, play.held, play.focus),
     messages: messagesOf(play),
     // 足跡を場面ごとにまとめたもの（#106）。結末・冒険者証・提案と気づきの本文で使う
-    trail: trailOf(play, book.acts),
+    trail: trailOf(play, book),
     reading,
     readKey,
     read,
@@ -64,6 +65,11 @@ export function usePlay(book: CharacterBook, character: Character, scenario: Sce
     },
     // 戦闘で、いま手番の者（#109）。指示する仲間なら、行動を選ばせる
     turn: play.battle && turnOf(play.battle),
+    // 装備の付け外し（#111）。戦闘の中では手番を使う
+    equip: (id: string, on: boolean) => {
+      setPlay((p) => playEquip(p, id, on));
+      read();
+    },
     move: (by: string, name: string) => {
       setPlay((p) => playMove(p, by, name, target));
       read();

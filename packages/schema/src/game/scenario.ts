@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { equipSchema } from './equip.ts';
 import { cardSchema, kindSchema } from './card.ts';
 import { read } from '../read.ts';
 
@@ -39,6 +40,8 @@ const plainOutcomeSchema = z.strictObject({
   gain: z.array(dealtSchema).optional(),
   /** 手放す札の id（#63）。持っている仲間・持ち物の札から除く */
   lose: z.array(z.string()).optional(),
+  /** 手に入れる装備の札（#111）。袋に入る */
+  equip: z.array(equipSchema).optional(),
 });
 
 /** 判定（#42）。2d6 が target 以上なら成功でもとの応え、下回れば failure の応えになる */

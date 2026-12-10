@@ -1,4 +1,5 @@
 import { normalizeName } from '../card/character.ts';
+import { partProblems } from '../game/gear.ts';
 import type { CharacterBook } from '../card/types.ts';
 import { battleRules, battleTargets } from './battle-check.ts';
 import { dealtIn } from './dealt.ts';
@@ -72,6 +73,16 @@ const stays = (o: Outcome | undefined, here: string): boolean =>
  * 一覧はアプリの「ルール」に出る（ここが正）。
  */
 export const scenarioRules: Rule<ScenarioWithBook>[] = [
+  {
+    id: 'scenario-equip-has-part',
+    description:
+      'シナリオで手に入る装備の札には、部位のタグ（片手・両手・頭・体）がちょうど1つある',
+    origin: 111,
+    check: ({ scenario: s }) =>
+      outcomesOf(s).flatMap((f) =>
+        (f.outcome.equip ?? []).flatMap((g) => partProblems(g, `場面 "${f.beat}" の${f.label}`)),
+      ),
+  },
   {
     id: 'start-exists',
     description: '始まりの場面が、場面の中にある',
@@ -302,6 +313,20 @@ export const bookRules: Rule<CharacterBook>[] = [
       [...Object.entries(book.cards), ...Object.entries(book.acts)]
         .filter(([key, c]) => key !== c.id)
         .map(([key, c]) => `札 "${key}" の id が "${c.id}" になっています`),
+  },
+  {
+    id: 'equip-has-part',
+    description:
+      '装備の札には、部位のタグ（片手・両手・頭・体）がちょうど1つある。職業の初めの装備は、装備の一覧にある',
+    origin: 111,
+    check: (book) => [
+      ...Object.values(book.equips ?? {}).flatMap((g) => partProblems(g, '装備の一覧')),
+      ...book.jobs.flatMap((j) =>
+        (j.equips ?? [])
+          .filter((id) => !book.equips?.[id])
+          .map((id) => `職業「${j.name}」の装備 "${id}" が、装備の一覧にありません`),
+      ),
+    ],
   },
   {
     id: 'job-acts-exist',

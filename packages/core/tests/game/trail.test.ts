@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { playAct, startPlay, type Play } from '../../src/game/play.ts';
+import { beginPlay, playAct, type Play } from '../../src/game/play.ts';
 import { trailOf, trailText } from '../../src/game/trail.ts';
 import { book, cave, character, put } from '../cave.ts';
 
 /** 受付から広間の戦いまで行き、殴り続けて勝つ */
 function fought(): Play {
-  let play = startPlay(cave, character);
+  let play = beginPlay(cave, book, character);
   for (const id of ['look-mina', 'team-up', 'answer', 'go-cave', 'sneak', 'climb', 'charge']) {
     play = put(play, id, [6, 6]);
   }
@@ -19,7 +19,7 @@ describe('足跡を場面ごとにまとめる（#106）', () => {
   it('場面ごとに出した札が並び、戦闘はラウンドに分かれて勝敗がつく', () => {
     const play = fought();
     expect(play.beatId).toBe('fought');
-    const trail = trailOf(play, book.acts);
+    const trail = trailOf(play, book);
     expect(trail.map((s) => s.title)).toEqual([
       '受付',
       '面接',
@@ -42,11 +42,11 @@ describe('足跡を場面ごとにまとめる（#106）', () => {
     expect(trail.at(-1)?.end).toBe(true);
   });
   it('Issue の本文では、戦闘を「題（Nラウンド・勝ち）」にまとめる', () => {
-    const trail = trailOf(fought(), book.acts);
+    const trail = trailOf(fought(), book);
     const rounds = String(trail[6]?.battle?.rounds.length);
     expect(trailText(trail)).toContain(
       `洞窟の奥（頭目に斬りかかる） → 広間の戦い（${rounds}ラウンド・勝ち） → 二人で合格`,
     );
-    expect(trailText(trailOf(startPlay(cave, character), book.acts))).toBe('受付');
+    expect(trailText(trailOf(beginPlay(cave, book, character), book))).toBe('受付');
   });
 });

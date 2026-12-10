@@ -1,4 +1,4 @@
-import type { Act, Card } from '../card/types.ts';
+import type { Card, CharacterBook } from '../card/types.ts';
 import { roundLine, type BattleEnd } from './battle.ts';
 import { outcomeNotes } from './messages.ts';
 import type { Beat } from '../scenario/types.ts';
@@ -8,8 +8,9 @@ import {
   END_LINE,
   playAct,
   playCard,
+  playEquip,
   playMove,
-  startPlay,
+  beginPlay,
   type Footprint,
   type Last,
   type Play,
@@ -48,19 +49,17 @@ export interface TrailScene {
   end?: boolean;
 }
 
-/** 戦闘の技を id から引くもの（CharacterBook の acts） */
-export type Acts = Record<string, Act | undefined>;
-
 /**
- * 足跡の1手をなぞる。戦闘の最中なら技（逃げるも）か、指示した仲間の行動（#109）、
+ * 足跡の1手をなぞる。装備の付け外し（#111）、戦闘の最中なら技（逃げるも）か、指示した仲間の行動（#109）、
  * そうでなければ札を出す
  */
-function stepOn(p: Play, f: Footprint, acts: Acts): Play {
+function stepOn(p: Play, f: Footprint, book: CharacterBook): Play {
   const { dice } = f;
   const fixed = dice && (() => dice);
+  if (f.equip) return playEquip(p, f.card.id, f.equip === 'on');
   if (!p.battle) return playCard(p, f.card, fixed);
   if (f.by !== undefined) return playMove(p, f.by, f.card.id, f.target);
-  const act = f.card.id === 'flee' ? 'flee' : acts[f.card.id];
+  const act = f.card.id === 'flee' ? 'flee' : book.acts[f.card.id];
   if (!act) throw new Error(`技 "${f.card.id}" がありません`);
   return playAct(p, act, f.target, fixed);
 }
@@ -122,22 +121,23 @@ function cardOf(p: Play, last: Last): TrailCard {
  * 1手を、いまの場面に書き足す。場面を移ったら、次の場面を返す。
  * 移った先で戦闘が始まったら、始まりの知らせからあとは次の場面のもの
  */
-function record(scene: TrailScene, p: Play, next: Play): TrailScene | undefined {
+function record(scene: TrailScene, p: Play, next: Play, f: Footprint): TrailScene | undefined {
   const moved = next.beatId !== p.beatId;
   const at = moved ? next.lines.indexOf(BATTLE_START) : -1;
   if (p.battle) addLines(scene, at < 0 ? next.lines : next.lines.slice(0, at));
+  else if (f.equip) scene.cards.push({ card: f.card, notes: next.lines });
   else if (next.last) scene.cards.push(cardOf(next, next.last));
   return moved ? sceneOf(next, p, at < 0 ? [] : next.lines.slice(at)) : undefined;
 }
 
-/** 足跡を、場面ごとにまとめる。acts は戦闘の技を引くのに使う */
-export function trailOf(play: Play, acts: Acts): TrailScene[] {
-  let p = startPlay(play.scenario, play.character, play.stats);
+/** 足跡を、場面ごとにまとめる。book は戦闘の技と、初めの装備（#111）を引くのに使う */
+export function trailOf(play: Play, book: CharacterBook): TrailScene[] {
+  let p = beginPlay(play.scenario, book, play.character);
   const scenes = [sceneOf(p, undefined, p.lines)];
   for (const f of play.footprints) {
-    const next = stepOn(p, f, acts);
+    const next = stepOn(p, f, book);
     const scene = scenes.at(-1);
-    const fresh = scene && record(scene, p, next);
+    const fresh = scene && record(scene, p, next, f);
     if (fresh) scenes.push(fresh);
     p = next;
   }

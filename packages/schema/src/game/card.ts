@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { read } from '../read.ts';
+import { equipSchema } from './equip.ts';
 
 /** 札の系統。場面は、出された札の系統か札そのものに応える */
 export const KINDS = ['力', '身軽', '知恵', '話術', '観察'] as const;
@@ -53,6 +54,8 @@ export const jobSchema = traitSchema.extend({
   mp: z.int().min(0),
   speed: z.int().min(1),
   acts: z.array(z.string()).min(1),
+  /** 初めから装備している札（#111）。書いた順に、部位が空いていれば装備し、空いていなければ袋に入れる */
+  equips: z.array(z.string()).optional(),
 });
 export type Job = z.output<typeof jobSchema>;
 
@@ -61,6 +64,8 @@ export const characterBookSchema = z.strictObject({
   cards: z.record(z.string(), cardSchema),
   /** 戦闘の札（技、#102） */
   acts: z.record(z.string(), actSchema),
+  /** 装備の札（#111） */
+  equips: z.record(z.string(), equipSchema).optional(),
   origins: z.array(traitSchema),
   jobs: z.array(jobSchema),
   /** だれでも持つ札 */

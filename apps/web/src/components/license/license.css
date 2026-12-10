@@ -75,3 +75,9 @@
 .license-companion .license-name {
   font-size: 1.15rem;
 }
+/* 装備と袋（#111） */
+.gear-item {
+  display: grid;
+  gap: 0.3rem;
+  justify-items: stretch;
+}
