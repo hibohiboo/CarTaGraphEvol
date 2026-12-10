@@ -1,5 +1,6 @@
 import { normalizeName } from '../card/character.ts';
 import type { CharacterBook } from '../card/types.ts';
+import { battleRules, battleTargets } from './battle-check.ts';
 import { dealtIn } from './dealt.ts';
 import type { Outcome, Scenario } from './types.ts';
 
@@ -44,7 +45,7 @@ function outcomesOf(s: Scenario): Found[] {
   );
 }
 
-/** 場面から行ける場面：応えの行き先と、傷を負う応えがあれば傷の限度の行き先（#42） */
+/** 場面から行ける場面：応えの行き先と、ダメージを受ける応えがあれば倒れたときの行き先（#42）、戦闘の勝敗の行き先（#102） */
 function edgesOf(s: Scenario): Map<string, string[]> {
   const next = new Map<string, string[]>();
   const add = (from: string, to: string) => next.set(from, [...(next.get(from) ?? []), to]);
@@ -52,6 +53,7 @@ function edgesOf(s: Scenario): Map<string, string[]> {
     if (o.outcome.to !== undefined) add(o.beat, o.outcome.to);
     if (s.limit && (o.outcome.hurt ?? 0) > 0) add(o.beat, s.limit.to);
   }
+  for (const { beat, to } of battleTargets(s)) add(beat, to);
   return next;
 }
 
@@ -85,7 +87,12 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
       ...outcomesOf(s)
         .filter((o) => o.outcome.to !== undefined && !s.beats[o.outcome.to])
         .map((o) => `場面 "${o.beat}" の${o.label}の行き先 "${String(o.outcome.to)}" がありません`),
-      ...(s.limit && !s.beats[s.limit.to] ? [`傷の限度の行き先 "${s.limit.to}" がありません`] : []),
+      ...(s.limit && !s.beats[s.limit.to]
+        ? [`倒れたときの行き先 "${s.limit.to}" がありません`]
+        : []),
+      ...battleTargets(s)
+        .filter(({ to }) => !s.beats[to])
+        .map(({ beat, end, to }) => `場面 "${beat}" の戦闘の${end}の行き先 "${to}" がありません`),
     ],
   },
   {
@@ -109,13 +116,14 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'can-advance',
     description:
-      '結末でない場面には、だれでも出せて先へ進める場面の札がある（行き詰まらない）。after や when の付いた札は数えない',
+      '結末でない場面には、だれでも出せて先へ進める場面の札がある（行き詰まらない）。after や when の付いた札は数えない。戦闘の場面は、勝敗で先へ進む',
     origin: 7,
     check: ({ scenario: s }) =>
       Object.entries(s.beats)
         .filter(
           ([id, b]) =>
             !b.end &&
+            !b.battle &&
             !b.sceneCards.some(
               (c) => c.after === undefined && c.when === undefined && advances(c.outcome, id),
             ),
@@ -281,18 +289,30 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
             `場面 "${o.beat}" の${o.label}の出どころ ${String(o.outcome.from)} が、Issue 番号になっていません`,
         ),
   },
+  ...battleRules,
 ];
 
 /** キャラクターの元データの検査 */
 export const bookRules: Rule<CharacterBook>[] = [
   {
     id: 'card-id-matches',
-    description: '札の id は、置き場所のキーと同じ',
+    description: '札と技の id は、置き場所のキーと同じ',
     origin: 7,
     check: (book) =>
-      Object.entries(book.cards)
+      [...Object.entries(book.cards), ...Object.entries(book.acts)]
         .filter(([key, c]) => key !== c.id)
         .map(([key, c]) => `札 "${key}" の id が "${c.id}" になっています`),
+  },
+  {
+    id: 'job-acts-exist',
+    description: '職業の技は、技の一覧（acts）にある',
+    origin: 102,
+    check: (book) =>
+      book.jobs.flatMap((j) =>
+        j.acts
+          .filter((a) => !book.acts[a])
+          .map((a) => `職業「${j.name}」の技 "${a}" が、技の一覧にありません`),
+      ),
   },
   {
     id: 'trait-cards-exist',

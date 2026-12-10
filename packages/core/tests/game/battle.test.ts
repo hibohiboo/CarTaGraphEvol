@@ -1,0 +1,167 @@
+import { describe, expect, it } from 'vitest';
+import type { Foe, Scenario } from '@cartagraph/schema/game/scenario.ts';
+import { beat, book, character, ending } from '@cartagraph/schema/tests/fixtures.ts';
+import type { Act } from '@cartagraph/schema/game/card.ts';
+import { foesOf, pcOf } from '../../src/game/battle.ts';
+import { currentBeat, playAct, playCard, startPlay, type Dice } from '../../src/game/play.ts';
+import { replay, reportState } from '../../src/report/report.ts';
+import { checkScenario } from '../../src/scenario/check.ts';
+
+const fixed = (d: Dice) => (): Dice => d;
+const act = (id: string): Act => {
+  const a = book.acts[id];
+  if (!a) throw new Error(id);
+  return a;
+};
+const goblin = (over: Partial<Foe> = {}): Foe => ({
+  id: 'gob',
+  name: 'ゴブリン',
+  hp: 4,
+  speed: 5,
+  evade: 7,
+  moves: [{ name: '棍棒', count: 3, damage: 1 }],
+  ...over,
+});
+
+/** a から「進む」で戦闘の場面へ。勝てば w、負ければ l、逃げれば f */
+function arena(foes: Foe[] = [goblin()], flee = true): Scenario {
+  const go = { id: 'go', name: '進む', kind: '身軽' as const, text: '' };
+  return {
+    id: 'arena',
+    title: '戦い',
+    summary: '',
+    start: 'a',
+    companions: {
+      mina: {
+        name: 'ミナ',
+        text: '',
+        battle: { hp: 5, speed: 4, moves: [{ name: '光の矢', count: 4, damage: 2 }] },
+      },
+    },
+    beats: {
+      a: beat({
+        title: 'はじめ',
+        situation: ['入口'],
+        sceneCards: [{ card: go, outcome: { text: ['進んだ'], to: 'fight', from: 'seed' } }],
+      }),
+      fight: beat({
+        title: '戦闘',
+        situation: ['ゴブリンがいる'],
+        battle: { foes, win: 'w', lose: 'l', ...(flee ? { flee: 'f' } : {}) },
+      }),
+      w: ending(),
+      l: ending(),
+      f: ending(),
+    },
+  };
+}
+const stats = { abilities: { 力: 1 }, hp: 3, mp: 2, speed: 6 };
+const toFight = (s = arena(), st = stats) => {
+  const start = startPlay(s, character, st);
+  const go = currentBeat(start).sceneCards[0]?.card;
+  if (!go) throw new Error('go');
+  return playCard(start, go);
+};
+
+describe('戦闘（#102）', () => {
+  it('戦闘の場面に入ると戦闘が始まり、速い冒険者の手番から', () => {
+    const play = toFight();
+    expect(play.beatId).toBe('fight');
+    expect(play.battle?.round).toBe(1);
+    expect(play.lines[0]).toBe('戦闘が始まった');
+  });
+  it('2d6＋能力値が回避以上なら当たる。カウントの大きい敵が、次に打ち返す', () => {
+    const play = playAct(toFight(), act('hit'), undefined, fixed([3, 3]));
+    const b = play.battle;
+    if (!b) throw new Error('battle');
+    expect(foesOf(b)[0]?.hp).toBe(2);
+    expect(play.hp).toBe(2);
+    expect(pcOf(b).count).toBe(3);
+    expect(play.footprints.at(-1)).toMatchObject({ card: { id: 'hit' }, dice: [3, 3] });
+  });
+  it('回避に届かなければ外れる', () => {
+    const play = playAct(toFight(), act('hit'), undefined, fixed([1, 1]));
+    expect(play.battle && foesOf(play.battle)[0]?.hp).toBe(4);
+  });
+  it('敵がみな倒れたら勝ちの行き先へ', () => {
+    const play = playAct(toFight(arena([goblin({ hp: 2 })])), act('hit'), undefined, fixed([6, 6]));
+    expect(play.beatId).toBe('w');
+    expect(play.battle).toBeUndefined();
+    expect(play.lines.at(-1)).toBe('戦いに勝った');
+  });
+  it('冒険者が倒れたら負けの行き先へ', () => {
+    const play = playAct(
+      toFight(arena(), { ...stats, hp: 1 }),
+      act('hit'),
+      undefined,
+      fixed([1, 1]),
+    );
+    expect(play.beatId).toBe('l');
+    expect(play.hp).toBe(0);
+  });
+  it('速い敵は、冒険者より先に手番を取る', () => {
+    const play = toFight(arena([goblin({ speed: 9 })]));
+    expect(play.hp).toBe(2);
+  });
+  it('魔法は MP を払う。足りなければ出せない', () => {
+    const fired = playAct(toFight(), act('fire'), undefined, fixed([6, 6]));
+    expect(fired.mp).toBe(1);
+    const none = toFight(arena(), { ...stats, mp: 0 });
+    expect(playAct(none, act('fire'), undefined, fixed([6, 6]))).toBe(none);
+  });
+  it('全体の魔法は、振らずに敵の全員に当たる', () => {
+    const two = [goblin({ hp: 5 }), goblin({ id: 'gob2', hp: 5 })];
+    const play = playAct(toFight(arena(two), { ...stats, hp: 9 }), act('storm'));
+    expect(play.battle && foesOf(play.battle).map((f) => f.hp)).toEqual([2, 2]);
+    expect(play.mp).toBe(0);
+  });
+  it('技は HP を払う。払うと倒れるなら出せない', () => {
+    const play = playAct(toFight(), act('smash'), undefined, fixed([6, 6]));
+    expect(play.beatId).toBe('w');
+    expect(play.hp).toBe(2);
+    const weak = toFight(arena(), { ...stats, hp: 1 });
+    expect(playAct(weak, act('smash'), undefined, fixed([6, 6]))).toBe(weak);
+  });
+  it('逃げた行き先があれば逃げられる。無ければ逃げられない', () => {
+    expect(playAct(toFight(), 'flee').beatId).toBe('f');
+    const stuck = toFight(arena([goblin()], false));
+    expect(playAct(stuck, 'flee')).toBe(stuck);
+  });
+  it('戦う仲間は自分で動き、いちばん HP の少ない敵を狙う。敵は、いちばん HP の多い相手を狙う', () => {
+    const s = arena([goblin({ hp: 6 }), goblin({ id: 'gob2', hp: 3 })]);
+    if (s.beats.a) {
+      s.beats.a.deal = [
+        {
+          group: '仲間',
+          companion: 'mina',
+          card: { id: 'm', name: 'ミナ', kind: '知恵', text: '' },
+        },
+      ];
+    }
+    const play = playAct(toFight(s), act('hit'), 'foe:0', fixed([1, 1]));
+    const b = play.battle;
+    if (!b) throw new Error('battle');
+    expect(b.fighters.map((f) => [f.key, f.hp])).toEqual([
+      ['pc', 3],
+      ['ally:mina', 3],
+      ['foe:0', 6],
+      ['foe:1', 1],
+    ]);
+  });
+  it('気づきの状態から、戦闘の手も作り直せる', () => {
+    const play = playAct(toFight(), act('hit'), undefined, fixed([3, 3]));
+    const again = replay(arena(), book, reportState(play));
+    expect(again.battle?.fighters.map((f) => f.hp)).toEqual(play.battle?.fighters.map((f) => f.hp));
+  });
+  it('整ったシナリオは問題なし。勝敗の行き先が無い、戦闘の場面に札がある、は止まる', () => {
+    expect(checkScenario(arena(), book)).toEqual([]);
+    const s = arena();
+    const fight = s.beats.fight;
+    if (!fight?.battle) throw new Error('fight');
+    fight.battle.win = 'nowhere';
+    fight.byKind.力 = { text: [''], from: 'seed' };
+    expect(checkScenario(s, book).map((p) => p.rule)).toEqual(
+      expect.arrayContaining(['target-exists', 'battle-has-no-cards']),
+    );
+  });
+});

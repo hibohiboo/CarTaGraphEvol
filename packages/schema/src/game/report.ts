@@ -4,10 +4,11 @@ import { read } from '../read.ts';
 
 const die = z.int().min(1).max(6);
 
-/** 1手：出した札の id と、判定の出目（#58） */
+/** 1手：出した札（戦闘では技）の id と、判定の出目（#58）、戦闘で狙った敵（#102） */
 export const stepSchema = z.strictObject({
   card: z.string(),
   dice: z.tuple([die, die]).optional(),
+  target: z.string().optional(),
 });
 export type Step = z.output<typeof stepSchema>;
 
