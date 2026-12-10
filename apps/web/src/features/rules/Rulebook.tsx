@@ -1,6 +1,7 @@
 import { cardOf, NAME_MAX } from '@cartagraph/core/card/character.ts';
 import type { CharacterBook, Job, Trait } from '@cartagraph/core/card/types.ts';
 import { KINDS } from '@cartagraph/schema/game/card.ts';
+import { BattleRules } from './BattleRules.tsx';
 import { Heading } from './Heading.tsx';
 
 /** 職業なら、HP・MP も添える（#100） */
@@ -115,6 +116,8 @@ export function Rulebook({ book }: { book: CharacterBook }) {
         MP）は、遊ぶ画面の上の帯に出る。HP
         が0になると倒れ、その先へは進めず、シナリオの決めた場面へ行く。
       </p>
+
+      <BattleRules book={book} />
 
       <Heading id="blank" level={3} />
       <p>

@@ -76,6 +76,43 @@ export const sceneCardSchema = z.strictObject({
 });
 export type SceneCard = z.output<typeof sceneCardSchema>;
 
+/** 敵と仲間の行動（#102）。振らずに当たる。once なら1戦闘に1回だけ */
+export const moveSchema = z.strictObject({
+  name: z.string(),
+  count: count,
+  damage: z.int().min(0),
+  once: z.boolean().optional(),
+});
+export type Move = z.output<typeof moveSchema>;
+
+/**
+ * 戦う力（#102）。行動は上から見て、出せる最初の1つをする（once を使い終えたものは飛ばす）。
+ * 敵は、いちばん HP の多い相手（同じなら冒険者）を、仲間は、いちばん HP の少ない敵を狙う
+ */
+export const fighterSchema = z.strictObject({
+  hp: count,
+  speed: count,
+  moves: z.array(moveSchema).min(1),
+});
+export type FighterSpec = z.output<typeof fighterSchema>;
+
+/** 敵（#102）。回避（evade）は、冒険者の攻撃が当たるのに要る 2d6＋能力値 */
+export const foeSchema = fighterSchema.extend({
+  id: z.string(),
+  name: z.string(),
+  evade: z.int().min(2).max(13),
+});
+export type Foe = z.output<typeof foeSchema>;
+
+/** 戦闘（#102）。勝ち（win）・負け（lose）・逃げた（flee）の行き先。flee が無ければ逃げられない */
+export const battleSchema = z.strictObject({
+  foes: z.array(foeSchema).min(1),
+  win: z.string(),
+  lose: z.string(),
+  flee: z.string().optional(),
+});
+export type Battle = z.output<typeof battleSchema>;
+
 /** 場面。応えの無い札は出せないので、「それ以外」の応え（otherwise）は置かない（#40） */
 export const beatSchema = z.strictObject({
   title: z.string(),
@@ -91,14 +128,17 @@ export const beatSchema = z.strictObject({
   end: z.boolean().optional(),
   /** この場面に入ったときに配られる札（#42） */
   deal: z.array(dealtSchema).optional(),
+  /** この場面に入ると始まる戦闘（#102）。終わると、勝敗の行き先へ移る */
+  battle: battleSchema.optional(),
 });
 export type Beat = z.output<typeof beatSchema>;
 
-/** 仲間（#76）。冒険者証に、人ごとに名前と紹介を出す */
+/** 仲間（#76）。冒険者証に、人ごとに名前と紹介を出す。battle があれば戦闘で自分で戦う（#102） */
 export const companionSchema = z.strictObject({
   name: z.string(),
   /** 紹介。どんな人か */
   text: z.string(),
+  battle: fighterSchema.optional(),
 });
 export type Companion = z.output<typeof companionSchema>;
 

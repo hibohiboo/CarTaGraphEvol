@@ -39,7 +39,7 @@ export function StoryScene({
           <SceneText base={[...base, 'situation']} lines={beat.situation} fill={fill} ed={ed} />
         </div>
       )}
-      {play.last ? (
+      {play.last || play.lines.length > 0 ? (
         <button type="button" className="secondary reread" onClick={onReread}>
           読み返す
         </button>

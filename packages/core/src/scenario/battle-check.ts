@@ -1,0 +1,43 @@
+import type { Rule, ScenarioWithBook } from './check.ts';
+import type { Scenario } from './types.ts';
+
+/** 戦闘の勝敗の行き先（#102） */
+export function battleTargets(s: Scenario): { beat: string; end: string; to: string }[] {
+  return Object.entries(s.beats).flatMap(([beat, b]) => {
+    if (!b.battle) return [];
+    const { win, lose, flee } = b.battle;
+    return [
+      { beat, end: '勝ち', to: win },
+      { beat, end: '負け', to: lose },
+      ...(flee === undefined ? [] : [{ beat, end: '逃げた', to: flee }]),
+    ];
+  });
+}
+
+/** 戦闘の場面の検査（#102）。シナリオの検査（check.ts の scenarioRules）に並ぶ */
+export const battleRules: Rule<ScenarioWithBook>[] = [
+  {
+    id: 'battle-has-no-cards',
+    description: '戦闘の場面には、場面の札も応えも置かない。戦闘の中では技を出し、勝敗で先へ進む',
+    origin: 102,
+    check: ({ scenario: s }) =>
+      Object.entries(s.beats)
+        .filter(
+          ([, b]) =>
+            b.battle !== undefined &&
+            (b.sceneCards.length > 0 ||
+              Object.keys(b.byCard).length > 0 ||
+              Object.keys(b.byKind).length > 0),
+        )
+        .map(([id]) => `戦闘の場面 "${id}" に、場面の札か応えがあります`),
+  },
+  {
+    id: 'battle-not-end',
+    description: '結末の場面では、戦闘をしない',
+    origin: 102,
+    check: ({ scenario: s }) =>
+      Object.entries(s.beats)
+        .filter(([, b]) => b.battle !== undefined && b.end === true)
+        .map(([id]) => `結末の場面 "${id}" に、戦闘があります`),
+  },
+];

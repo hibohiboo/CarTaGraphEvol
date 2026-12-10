@@ -91,6 +91,70 @@
       "text": "結ぶ、引く、吊るす。縄があれば、たいていは何とかなる。"
     }
   },
+  "acts": {
+    "bash": {
+      "id": "bash",
+      "name": "殴る",
+      "kind": "力",
+      "text": "ただ、力いっぱい殴る。",
+      "count": 3,
+      "damage": 3
+    },
+    "slash": {
+      "id": "slash",
+      "name": "斬る",
+      "kind": "力",
+      "text": "剣で斬りつける。",
+      "count": 2,
+      "damage": 2
+    },
+    "all-in": {
+      "id": "all-in",
+      "name": "渾身の一撃",
+      "kind": "力",
+      "text": "身を削って、すべてを一太刀にこめる。",
+      "count": 4,
+      "damage": 6,
+      "hp": 1
+    },
+    "swallow": {
+      "id": "swallow",
+      "name": "燕返し",
+      "kind": "身軽",
+      "text": "振り抜いた剣を、すぐさま返す。",
+      "count": 2,
+      "damage": 3,
+      "hp": 1
+    },
+    "staff": {
+      "id": "staff",
+      "name": "杖で打つ",
+      "kind": "力",
+      "text": "杖で叩く。術ほどには効かない。",
+      "count": 3,
+      "damage": 1
+    },
+    "fire-arrow": {
+      "id": "fire-arrow",
+      "name": "火の矢",
+      "kind": "知恵",
+      "text": "火の矢を放つ。",
+      "count": 3,
+      "damage": 4,
+      "mp": 1
+    },
+    "flame": {
+      "id": "flame",
+      "name": "炎の渦",
+      "kind": "知恵",
+      "text": "炎の渦で、敵をまとめて包む。",
+      "count": 5,
+      "damage": 2,
+      "mp": 2,
+      "all": true,
+      "sure": true
+    }
+  },
   "origins": [
     {
       "id": "harbor",
@@ -124,6 +188,8 @@
       "text": "村の自警団で、剣を握ってきた。いざとなれば、身を削って技を出す。",
       "hp": 5,
       "mp": 0,
+      "speed": 7,
+      "acts": ["slash", "all-in", "swallow"],
       "cards": ["strike", "parry"]
     },
     {
@@ -132,6 +198,8 @@
       "text": "薬師のもとで、術と草を学んだ。術は強いが、体は弱い。",
       "hp": 3,
       "mp": 4,
+      "speed": 6,
+      "acts": ["staff", "fire-arrow", "flame"],
       "cards": ["salve", "spark"]
     },
     {
@@ -140,6 +208,8 @@
       "text": "力仕事で鍛えた体。技は無いが、倒れにくい。",
       "hp": 6,
       "mp": 0,
+      "speed": 6,
+      "acts": ["bash"],
       "cards": ["mend", "rope"]
     }
   ],
