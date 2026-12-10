@@ -1,6 +1,22 @@
 import { jobOf, traitOf, type Stats } from '../card/character.ts';
-import type { Card, Character, CharacterBook } from '../card/types.ts';
+import type { Act, Card, Character, CharacterBook } from '../card/types.ts';
 import type { Beat, Dealt, Outcome, Scenario, SceneCard } from '../scenario/types.ts';
+import {
+  advance,
+  canUse,
+  endOf,
+  FLEE_COUNT,
+  openBattle,
+  pcOf,
+  pcTurn,
+  spend,
+  type BattleEnd,
+  type BattleState,
+} from './battle.ts';
+import { metOf } from './companions.ts';
+import { rollDice, type Dice } from './dice.ts';
+
+export type { Dice } from './dice.ts';
 
 /** 足跡：出した札と、そのときの場面 */
 export interface Footprint {
@@ -8,6 +24,8 @@ export interface Footprint {
   card: Card;
   /** 判定の出目（#58）。気づきから同じ場面を作り直すのに使う */
   dice?: Dice;
+  /** 戦闘で狙った敵（#102） */
+  target?: string;
 }
 
 /** 1回の遊びの状態 */
@@ -33,10 +51,11 @@ export interface Play {
    * 「見る」札や相談の札を出したときに付き、場面を移るか、ほかの札に戻ると外れる
    */
   focus?: string;
+  /** 戦闘の最中なら、その状態（#102） */
+  battle?: BattleState;
+  /** 直前の手から起きた戦闘の知らせ（#102）。メッセージの窓で読む */
+  lines: string[];
 }
-
-/** 2d6 の出目 */
-export type Dice = [number, number];
 
 /** 直前に出した札の結果 */
 export interface Last {
@@ -62,7 +81,46 @@ function exchange(held: Dealt[], outcome: Outcome): Dealt[] {
 function enter(play: Play, beatId: string): Play {
   const deal = play.scenario.beats[beatId]?.deal ?? [];
   const fresh = deal.filter((d) => !play.held.some((h) => h.card.id === d.card.id));
-  return { ...unfocus(play), beatId, tried: [], held: [...play.held, ...fresh] };
+  return fight({ ...unfocus(play), beatId, tried: [], held: [...play.held, ...fresh] });
+}
+
+/** 戦闘が終わったときの知らせ（#102） */
+const END_LINE: Record<BattleEnd, string> = {
+  win: '戦いに勝った',
+  lose: '戦いに敗れた……',
+  flee: '逃げ出した',
+};
+
+/** 戦闘の場面に入ったら、戦闘を始める（#102）。冒険者の手番が来るまで進める */
+function fight(play: Play): Play {
+  const spec = currentBeat(play).battle;
+  if (!spec) return play;
+  const allies = metOf(play.scenario, play.held).flatMap((m) =>
+    m.companion.battle ? [{ id: m.id, name: m.companion.name, battle: m.companion.battle }] : [],
+  );
+  const hero = {
+    name: play.character.name,
+    hp: play.hp,
+    maxHp: play.stats.hp,
+    speed: play.stats.speed,
+  };
+  const { b, lines } = advance(openBattle(spec, hero, allies));
+  return settle(play, b, ['戦闘が始まった', ...lines]);
+}
+
+/** 戦闘の手のあと：HP を写し、勝敗がついていれば行き先へ移る（#102） */
+function settle(play: Play, b: BattleState, lines: string[]): Play {
+  const next = { ...play, hp: pcOf(b).hp, lines: [...play.lines, ...lines] };
+  const end = endOf(b);
+  return end ? finish(next, end) : { ...next, battle: b };
+}
+
+/** 戦闘を終えて、勝敗の行き先へ移る（#102） */
+function finish(play: Play, end: BattleEnd): Play {
+  const spec = currentBeat(play).battle;
+  const { battle: _, ...rest } = play;
+  const to = spec?.[end] ?? play.beatId;
+  return enter({ ...rest, lines: [...rest.lines, END_LINE[end]] }, to);
 }
 
 /** しぼりを外して、いつもの手札に戻る（#54） */
@@ -83,7 +141,7 @@ function focusAfter(play: Play, card: Card): string | undefined {
 }
 
 /** 基本の値を渡さないとき（テストなど）の値 */
-const PLAIN: Stats = { abilities: {}, hp: 3, mp: 0 };
+const PLAIN: Stats = { abilities: {}, hp: 3, mp: 0, speed: 6 };
 
 /**
  * 遊びを始める。stats は冒険者の基本の値（card/character.ts の statsOf）。
@@ -100,6 +158,7 @@ export function startPlay(scenario: Scenario, character: Character, stats: Stats
     stats,
     hp: stats.hp,
     mp: stats.mp,
+    lines: [],
   };
   return enter(play, scenario.start);
 }
@@ -166,9 +225,6 @@ export function responder(
 export const answers = (beat: Beat, card: Card, held = false): boolean =>
   responder(beat, card, held) !== undefined;
 
-const d6 = (): number => Math.floor(Math.random() * 6) + 1;
-const rollDice = (): Dice => [d6(), d6()];
-
 const STAY: Outcome = { text: ['それでは、何も変わらなかった。'], from: 'seed' };
 
 /** 判定を済ませた応え。at は応えの文のシナリオの中の場所（無ければ undefined） */
@@ -233,6 +289,7 @@ function land(play: Play, next: Play, card: Card, to: string | undefined): Play 
  * ダメージを受け、HP が0になったら、シナリオの決めた場面へ行く（#42・#100）。
  */
 export function playCard(play: Play, card: Card, dice: () => Dice = rollDice): Play {
+  if (play.battle) return play;
   const judged = respondTo(play, card, dice);
   const { hp, fell, to } = wound(play, judged.outcome);
   const step: Footprint = {
@@ -245,9 +302,56 @@ export function playCard(play: Play, card: Card, dice: () => Dice = rollDice): P
     footprints: [...play.footprints, step],
     last: lastOf(card, judged, fell),
     hp,
+    lines: [],
     held: exchange(play.held, judged.outcome),
   };
   return land(play, next, card, to);
+}
+
+/** 逃げる（#102）。戦闘に逃げた行き先（flee）があるときだけ */
+const FLEE: Card = { id: 'flee', name: '逃げる', kind: '身軽', text: '戦いから逃げ出す。' };
+
+/** いまの戦闘から逃げられるか（#102） */
+export const canFlee = (play: Play): boolean =>
+  play.battle !== undefined && currentBeat(play).battle?.flee !== undefined;
+
+/** 戦闘の1手を足跡に残す（#102） */
+const stepOf = (play: Play, card: Card, dice?: Dice, target?: string): Footprint => ({
+  beatId: play.beatId,
+  card: { id: card.id, name: card.name, kind: card.kind, text: card.text },
+  ...(dice ? { dice } : {}),
+  ...(target === undefined ? {} : { target }),
+});
+
+/**
+ * 戦闘で、冒険者の手番に技を出す（#102）。act が 'flee' なら逃げる。
+ * 出せない技（MP が足りない・払う HP で倒れる）は、何も変わらない。
+ * そのあと、勝敗がつくか、また冒険者の手番が来るまで、敵と仲間の手番を進める
+ */
+export function playAct(
+  play: Play,
+  act: Act | 'flee',
+  target?: string,
+  dice: () => Dice = rollDice,
+): Play {
+  const b = play.battle;
+  if (!b) return play;
+  const { last: _, ...base } = play;
+  if (act === 'flee') {
+    if (!canFlee(play)) return play;
+    const fled = { ...base, footprints: [...play.footprints, stepOf(play, FLEE)], lines: [] };
+    return finish({ ...fled, battle: spend(b, 'pc', FLEE_COUNT) }, 'flee');
+  }
+  if (!canUse(act, play.mp, pcOf(b).hp)) return play;
+  const turn = pcTurn(b, act, play.stats.abilities[act.kind] ?? 0, dice, target);
+  const after = advance(turn.b);
+  const next: Play = {
+    ...base,
+    footprints: [...play.footprints, stepOf(play, act, turn.dice, target)],
+    mp: play.mp - (act.mp ?? 0),
+    lines: [],
+  };
+  return settle(next, after.b, [...turn.lines, ...after.lines]);
 }
 
 /** 文の中の {名前}・{生まれ}・{職業} を、キャラクターのものに置き換える */

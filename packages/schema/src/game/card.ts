@@ -25,18 +25,42 @@ export const traitSchema = z.strictObject({
 export type Trait = z.output<typeof traitSchema>;
 
 /**
+ * 戦闘の札（技、#102）。手番にカウント（count）を払って出す。
+ * 当てるのは 2d6＋系統（kind）の能力値 ≥ 敵の回避。sure なら振らずに当たる。
+ * mp・hp は、出すときに払う MP・HP（魔法使いの魔法、剣士の技）。all なら敵の全員に当たる
+ */
+export const actSchema = z.strictObject({
+  id: z.string(),
+  name: z.string(),
+  kind: kindSchema,
+  text: z.string(),
+  count: z.int().min(1),
+  damage: z.int().min(0),
+  mp: z.int().min(1).optional(),
+  hp: z.int().min(1).optional(),
+  all: z.boolean().optional(),
+  sure: z.boolean().optional(),
+});
+export type Act = z.output<typeof actSchema>;
+
+/**
  * 職業（#100）。生まれと同じく札が手札に入り、HP と MP の基本の値を持つ。
- * HP が0になると倒れる。MP は魔法に払う（#99）
+ * HP が0になると倒れる。MP は魔法に払う（#99）。
+ * 戦闘では、速さ（speed）がラウンドの初めのカウントになり、技（acts）を出す（#102）
  */
 export const jobSchema = traitSchema.extend({
   hp: z.int().min(1),
   mp: z.int().min(0),
+  speed: z.int().min(1),
+  acts: z.array(z.string()).min(1),
 });
 export type Job = z.output<typeof jobSchema>;
 
 /** キャラクターを作るための元データ（data/character.json） */
 export const characterBookSchema = z.strictObject({
   cards: z.record(z.string(), cardSchema),
+  /** 戦闘の札（技、#102） */
+  acts: z.record(z.string(), actSchema),
   origins: z.array(traitSchema),
   jobs: z.array(jobSchema),
   /** だれでも持つ札 */

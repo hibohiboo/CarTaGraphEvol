@@ -8,8 +8,26 @@ export const book: CharacterBook = {
     peek: { id: 'peek', name: 'のぞく', kind: '観察', text: '' },
     talk: { id: 'talk', name: '話す', kind: '話術', text: '' },
   },
+  acts: {
+    hit: { id: 'hit', name: '殴る', kind: '力', text: '', count: 3, damage: 2 },
+    fire: { id: 'fire', name: '火の矢', kind: '知恵', text: '', count: 3, damage: 4, mp: 1 },
+    storm: {
+      id: 'storm',
+      name: '炎の渦',
+      kind: '知恵',
+      text: '',
+      count: 5,
+      damage: 3,
+      mp: 2,
+      all: true,
+      sure: true,
+    },
+    smash: { id: 'smash', name: '渾身の一撃', kind: '力', text: '', count: 4, damage: 5, hp: 1 },
+  },
   origins: [{ id: 'o', name: '村', text: '', cards: ['push'] }],
-  jobs: [{ id: 'f', name: '剣士', text: '', hp: 3, mp: 0, cards: ['talk'] }],
+  jobs: [
+    { id: 'f', name: '剣士', text: '', hp: 3, mp: 0, speed: 6, acts: ['hit'], cards: ['talk'] },
+  ],
   common: ['peek'],
   names: ['リオ', 'テラス'],
 };

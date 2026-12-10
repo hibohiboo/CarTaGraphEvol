@@ -1,6 +1,7 @@
 import { cardOf, statsOf } from '../card/character.ts';
 import type { Card, CharacterBook } from '../card/types.ts';
-import { currentBeat, playCard, startPlay, unfocus, type Play } from '../game/play.ts';
+import { currentBeat, playAct, playCard, startPlay, unfocus, type Play } from '../game/play.ts';
+import type { Step } from '@cartagraph/schema/game/report.ts';
 import type { IssueDraft } from '../proposal/draft.ts';
 import type { Scenario } from '../scenario/types.ts';
 import type { ReportState } from '@cartagraph/schema/game/report.ts';
@@ -23,9 +24,11 @@ export interface ReportWhere {
 export const reportState = (play: Play): ReportState => ({
   scenario: play.scenario.id,
   character: play.character,
-  steps: play.footprints.map((f) =>
-    f.dice ? { card: f.card.id, dice: f.dice } : { card: f.card.id },
-  ),
+  steps: play.footprints.map((f) => ({
+    card: f.card.id,
+    ...(f.dice ? { dice: f.dice } : {}),
+    ...(f.target === undefined ? {} : { target: f.target }),
+  })),
   focused: play.focus !== undefined,
 });
 
@@ -38,13 +41,19 @@ function cardIn(play: Play, book: CharacterBook, id: string): Card {
   return cardOf(book, id);
 }
 
+/** 1手をなぞる。戦闘の最中なら技を出し（#102）、そうでなければ札を出す */
+function replayStep(p: Play, book: CharacterBook, { card, dice, target }: Step): Play {
+  const fixed = dice && (() => dice);
+  if (!p.battle) return playCard(p, cardIn(p, book, card), fixed);
+  const act = card === 'flee' ? 'flee' : book.acts[card];
+  if (!act) throw new Error(`技 "${card}" がありません`);
+  return playAct(p, act, target, fixed);
+}
+
 /** 状態の並びをなぞって、送ったときの場面を作り直す */
 export function replay(scenario: Scenario, book: CharacterBook, state: ReportState): Play {
   const start = startPlay(scenario, state.character, statsOf(book, state.character));
-  const play = state.steps.reduce(
-    (p, { card, dice }) => playCard(p, cardIn(p, book, card), dice && (() => dice)),
-    start,
-  );
+  const play = state.steps.reduce((p, step) => replayStep(p, book, step), start);
   return state.focused ? play : unfocus(play);
 }
 

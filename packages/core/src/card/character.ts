@@ -73,15 +73,16 @@ export function kindsOf(cards: Card[]): Abilities {
   return out;
 }
 
-/** 冒険者の基本の値（#100）：能力値と、HP・MP の最大 */
+/** 冒険者の基本の値（#100）：能力値と、HP・MP の最大、戦闘の速さ（#102） */
 export interface Stats {
   abilities: Abilities;
   hp: number;
   mp: number;
+  speed: number;
 }
 
 /** 冒険者の基本の値。HP・MP は職業から、能力値は手札から（#72・#100） */
 export function statsOf(book: CharacterBook, ch: Character): Stats {
-  const { hp, mp } = jobOf(book, ch);
-  return { abilities: abilitiesOf(book, ch), hp, mp };
+  const { hp, mp, speed } = jobOf(book, ch);
+  return { abilities: abilitiesOf(book, ch), hp, mp, speed };
 }

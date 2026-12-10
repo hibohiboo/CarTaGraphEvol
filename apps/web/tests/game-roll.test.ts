@@ -14,7 +14,7 @@ const fixed = (d: Dice) => (): Dice => d;
 
 /** 判定・ダメージ・配られた札を試す小さなシナリオ（#42）：a で仲間を受け取り、斬れば b へ。HP が0で c へ */
 /** HP 2 の冒険者（#100） */
-const hp2 = { abilities: {}, hp: 2, mp: 0 };
+const hp2 = { abilities: {}, hp: 2, mp: 0, speed: 6 };
 
 function battle(): Scenario {
   return {

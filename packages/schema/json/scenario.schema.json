@@ -792,6 +792,96 @@
               ],
               "additionalProperties": false
             }
+          },
+          "battle": {
+            "type": "object",
+            "properties": {
+              "foes": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "hp": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "speed": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "moves": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "count": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "damage": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "once": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "count",
+                          "damage"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "evade": {
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 13
+                    }
+                  },
+                  "required": [
+                    "hp",
+                    "speed",
+                    "moves",
+                    "id",
+                    "name",
+                    "evade"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "win": {
+                "type": "string"
+              },
+              "lose": {
+                "type": "string"
+              },
+              "flee": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "foes",
+              "win",
+              "lose"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -829,6 +919,58 @@
           },
           "text": {
             "type": "string"
+          },
+          "battle": {
+            "type": "object",
+            "properties": {
+              "hp": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "speed": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "moves": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "damage": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "once": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "count",
+                    "damage"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "hp",
+              "speed",
+              "moves"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
