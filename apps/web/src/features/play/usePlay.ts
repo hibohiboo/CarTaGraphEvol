@@ -1,8 +1,16 @@
 import { useState } from 'react';
 import { handItems } from '../../components/hand/hand.tsx';
-import { handOf, statsOf } from '@cartagraph/core/card/character.ts';
-import type { Card, Character, CharacterBook } from '@cartagraph/core/card/types.ts';
-import { currentBeat, playCard, startPlay, unfocus } from '@cartagraph/core/game/play.ts';
+import { handOf, jobOf, statsOf } from '@cartagraph/core/card/character.ts';
+import { canUse, pcOf } from '@cartagraph/core/game/battle.ts';
+import type { Act, Card, Character, CharacterBook } from '@cartagraph/core/card/types.ts';
+import {
+  currentBeat,
+  playAct,
+  playCard,
+  startPlay,
+  unfocus,
+  type Play,
+} from '@cartagraph/core/game/play.ts';
 import { messagesOf } from '@cartagraph/core/game/messages.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 
@@ -24,6 +32,8 @@ export function usePlay(book: CharacterBook, character: Character, scenario: Sce
   };
   const beat = currentBeat(play);
   const hand = handOf(book, character);
+  // 戦闘で狙う敵（#104）。倒れた敵を選んでいたら、core が残りの前の敵を狙う
+  const [target, setTarget] = useState<string>();
 
   return {
     play,
@@ -41,6 +51,13 @@ export function usePlay(book: CharacterBook, character: Character, scenario: Sce
       setPlay((p) => playCard(p, card));
       read();
     },
+    acts: usableActs(book, character, play),
+    target,
+    setTarget,
+    act: (a: Act | 'flee') => {
+      setPlay((p) => playAct(p, a, target));
+      read();
+    },
     again: () => {
       setPlay(start());
       read();
@@ -49,4 +66,13 @@ export function usePlay(book: CharacterBook, character: Character, scenario: Sce
       setPlay(unfocus);
     },
   };
+}
+
+/** 戦闘で、いま出せる技（#104）。MP が足りない技・払う HP で倒れる技は並べない（#74 と同じ） */
+function usableActs(book: CharacterBook, character: Character, play: Play): Act[] {
+  if (!play.battle) return [];
+  const hp = pcOf(play.battle).hp;
+  return jobOf(book, character)
+    .acts.flatMap((id) => book.acts[id] ?? [])
+    .filter((a) => canUse(a, play.mp, hp));
 }

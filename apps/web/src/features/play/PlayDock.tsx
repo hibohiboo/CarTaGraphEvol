@@ -1,0 +1,33 @@
+import { canFlee } from '@cartagraph/core/game/play.ts';
+import { BattleDock } from './battle/BattleDock.tsx';
+import { HandDock } from './hand/HandDock.tsx';
+import { End } from './scene/End.tsx';
+import type { usePlay } from './usePlay.ts';
+
+/** 画面の下：結末なら足跡と終わり方、戦闘なら技の札（#104）、ほかは手札（#11） */
+export function PlayDock({
+  p,
+  writing,
+  onWriting,
+  onBack,
+}: {
+  p: ReturnType<typeof usePlay>;
+  writing: boolean;
+  onWriting: (writing: boolean) => void;
+  onBack: () => void;
+}) {
+  const { play, beat } = p;
+  if (beat.end) return <End play={play} onAgain={p.again} onBack={onBack} />;
+  if (play.battle) return <BattleDock acts={p.acts} canFlee={canFlee(play)} onAct={p.act} />;
+  return (
+    <HandDock
+      play={play}
+      hand={p.hand}
+      items={p.items}
+      writing={writing}
+      onWriting={onWriting}
+      onPut={p.put}
+      onUnfocus={p.unfocus}
+    />
+  );
+}

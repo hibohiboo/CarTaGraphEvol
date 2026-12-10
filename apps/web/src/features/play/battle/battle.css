@@ -1,0 +1,68 @@
+/* 戦闘の盤（#104） */
+.battle {
+  margin: 0.8rem 0;
+}
+.battle .round {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0 0 0.4rem;
+}
+.battle .side {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.6rem;
+  display: grid;
+  gap: 0.3rem;
+}
+.battle .fighter {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 0.6rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
+  font: inherit;
+  text-align: left;
+}
+.battle .fighter .who {
+  grid-row: span 2;
+  font-weight: bold;
+}
+.battle .fighter .nums {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.battle button.fighter {
+  cursor: pointer;
+}
+.battle button.fighter[aria-pressed='true'] {
+  border-color: #b3261e;
+  box-shadow: 0 0 0 1px #b3261e;
+}
+.battle .fighter.is-down {
+  opacity: 0.4;
+}
+.battle .hint {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin: 0;
+}
+.hp-bar {
+  display: block;
+  height: 0.4rem;
+  border-radius: 0.2rem;
+  background: var(--line);
+  overflow: hidden;
+}
+.hp-bar > span {
+  display: block;
+  height: 100%;
+  background: #b3261e;
+}
+.ours .hp-bar > span {
+  background: var(--accent);
+}

@@ -3,12 +3,12 @@ import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import { fillText } from '@cartagraph/core/game/play.ts';
 import type { Message } from '@cartagraph/core/game/messages.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
+import { BattleBoard } from './battle/BattleBoard.tsx';
 import { EditBar } from './edit/EditBar.tsx';
 import { EditScene } from './scene/EditScene.tsx';
-import { End } from './scene/End.tsx';
-import { HandDock } from './hand/HandDock.tsx';
 import { ListenScene } from './scene/ListenScene.tsx';
 import './play.css';
+import { PlayDock } from './PlayDock.tsx';
 import { PlayHead } from './head/PlayHead.tsx';
 import { PlayLicense } from './head/PlayLicense.tsx';
 import { StoryScene } from './scene/StoryScene.tsx';
@@ -29,7 +29,7 @@ interface Props {
 export function Play({ book, character, scenario, onBack }: Props) {
   const p = usePlay(book, character, scenario);
   const ed = useTextEdits();
-  const { play, beat } = p;
+  const { play } = p;
   // 白紙の札を書いているか。冒険者証を開け閉めしても、書く欄に戻れるように、ここに持つ
   const [writing, setWriting] = useState(false);
   // 冒険者証は、遊んでいる途中でも上の帯から開ける（#74）
@@ -79,20 +79,16 @@ export function Play({ book, character, scenario, onBack }: Props) {
             />
           ) : null}
           {ed.editing || listening ? null : (
-            <StoryScene play={play} fill={fill} ed={ed} onReread={p.read} />
+            <>
+              <StoryScene play={play} fill={fill} ed={ed} onReread={p.read} />
+              {/* 戦闘の最中は、盤を出す（#104） */}
+              {play.battle ? (
+                <BattleBoard battle={play.battle} target={p.target} onTarget={p.setTarget} />
+              ) : null}
+            </>
           )}
-          {listening ? null : beat.end ? (
-            <End play={play} onAgain={p.again} onBack={onBack} />
-          ) : (
-            <HandDock
-              play={play}
-              hand={p.hand}
-              items={p.items}
-              writing={writing}
-              onWriting={setWriting}
-              onPut={p.put}
-              onUnfocus={p.unfocus}
-            />
+          {listening ? null : (
+            <PlayDock p={p} writing={writing} onWriting={setWriting} onBack={onBack} />
           )}
         </>
       )}
