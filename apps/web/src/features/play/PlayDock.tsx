@@ -17,11 +17,12 @@ export function PlayDock({
   onBack: () => void;
 }) {
   const { play, beat } = p;
-  if (beat.end) return <End play={play} onAgain={p.again} onBack={onBack} />;
+  if (beat.end) return <End trail={p.trail} onAgain={p.again} onBack={onBack} />;
   if (play.battle) return <BattleDock acts={p.acts} canFlee={canFlee(play)} onAct={p.act} />;
   return (
     <HandDock
       play={play}
+      trail={p.trail}
       hand={p.hand}
       items={p.items}
       writing={writing}

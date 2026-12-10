@@ -12,6 +12,7 @@ import {
   type Play,
 } from '@cartagraph/core/game/play.ts';
 import { messagesOf } from '@cartagraph/core/game/messages.ts';
+import { trailOf } from '@cartagraph/core/game/trail.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 
 /**
@@ -41,6 +42,8 @@ export function usePlay(book: CharacterBook, character: Character, scenario: Sce
     hand,
     items: handItems(beat, hand, play.tried, play.held, play.focus),
     messages: messagesOf(play),
+    // 足跡を場面ごとにまとめたもの（#106）。結末・冒険者証・提案と気づきの本文で使う
+    trail: trailOf(play, book.acts),
     reading,
     readKey,
     read,

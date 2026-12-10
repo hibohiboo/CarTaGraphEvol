@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import bookJson from '../../../../data/character.json';
-import caveJson from '../../../../scenarios/cave.json';
-import { cardOf, handOf } from '../../src/card/character.ts';
-import { currentBeat, playCard, startPlay, unfocus, type Play } from '../../src/game/play.ts';
+import { handOf } from '../../src/card/character.ts';
+import { startPlay, unfocus } from '../../src/game/play.ts';
+import { book, cave, character, put } from '../cave.ts';
+import { trailOf } from '../../src/game/trail.ts';
 import { parseReportState } from '@cartagraph/schema/game/report.ts';
 import { draftReport, replay, reportJson, reportState } from '../../src/report/report.ts';
 
@@ -10,22 +10,6 @@ const readReport = (body: string) => {
   const raw = reportJson(body);
   return raw === undefined ? undefined : parseReportState(raw);
 };
-import { parseCharacterBook } from '@cartagraph/schema/game/card.ts';
-import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
-
-const book = parseCharacterBook(bookJson);
-const cave = parseScenario(caveJson);
-const character = { name: 'リオ', origin: 'mountain', job: 'warrior' };
-
-/** その場面の場面の札・配られた札から、id で札を出す */
-const put = (play: Play, id: string, dice?: [number, number]): Play => {
-  const card =
-    currentBeat(play).sceneCards.find((c) => c.card.id === id)?.card ??
-    play.held.find((h) => h.card.id === id)?.card ??
-    cardOf(book, id);
-  return dice ? playCard(play, card, () => dice) : playCard(play, card);
-};
-
 const where = { url: 'https://example.test/', commit: 'abc1234', reading: false };
 
 describe('気づき（#58）', () => {
@@ -50,7 +34,13 @@ describe('気づき（#58）', () => {
   });
   it('Issue の本文の末尾に、作り直すための状態を JSON で置く', () => {
     const play = put(startPlay(cave, character), 'look-mina');
-    const draft = draftReport(play, handOf(book, character), '鞄の文が長い\n二行目', where);
+    const draft = draftReport(
+      play,
+      handOf(book, character),
+      '鞄の文が長い\n二行目',
+      where,
+      trailOf(play, book.acts),
+    );
     expect(draft.title).toBe('気づき：洞窟の実地試験／受付：鞄の文が長い');
     const json = /<!-- cartagraph-report (.*) -->/.exec(draft.body)?.[1] ?? '';
     expect(JSON.parse(json)).toEqual(reportState(play));
@@ -61,7 +51,7 @@ describe('気づき（#58）', () => {
 describe('気づきの本文を読む（#58）', () => {
   it('本文の末尾の状態を読み戻す', () => {
     const play = put(put(startPlay(cave, character), 'team-up'), 'answer', [6, 5]);
-    const draft = draftReport(play, handOf(book, character), 'x', where);
+    const draft = draftReport(play, handOf(book, character), 'x', where, []);
     expect(readReport(draft.body)).toEqual(reportState(play));
   });
   it('状態が無ければ undefined、出目が 1〜6 でなければ止まる', () => {
