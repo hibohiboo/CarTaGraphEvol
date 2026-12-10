@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { handItems } from '../../components/hand/hand.tsx';
 import { handOf, jobOf, statsOf } from '@cartagraph/core/card/character.ts';
-import { canUse, pcOf } from '@cartagraph/core/game/battle.ts';
+import { canUse, pcOf, turnOf } from '@cartagraph/core/game/battle.ts';
 import type { Act, Card, Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import {
   currentBeat,
   playAct,
   playCard,
+  playMove,
   startPlay,
   unfocus,
   type Play,
@@ -59,6 +60,12 @@ export function usePlay(book: CharacterBook, character: Character, scenario: Sce
     setTarget,
     act: (a: Act | 'flee') => {
       setPlay((p) => playAct(p, a, target));
+      read();
+    },
+    // 戦闘で、いま手番の者（#109）。指示する仲間なら、行動を選ばせる
+    turn: play.battle && turnOf(play.battle),
+    move: (by: string, name: string) => {
+      setPlay((p) => playMove(p, by, name, target));
       read();
     },
     again: () => {

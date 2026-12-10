@@ -40,4 +40,13 @@ export const battleRules: Rule<ScenarioWithBook>[] = [
         .filter(([, b]) => b.battle !== undefined && b.end === true)
         .map(([id]) => `結末の場面 "${id}" に、戦闘があります`),
   },
+  {
+    id: 'command-needs-battle',
+    description: '指示する仲間（command）には、戦う力（battle）を書く',
+    origin: 109,
+    check: ({ scenario: s }) =>
+      Object.entries(s.companions ?? {})
+        .filter(([, c]) => c.command === true && c.battle === undefined)
+        .map(([id]) => `仲間 "${id}" は指示できるのに、戦う力（battle）がありません`),
+  },
 ];

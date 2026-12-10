@@ -8,6 +8,7 @@ import {
   END_LINE,
   playAct,
   playCard,
+  playMove,
   startPlay,
   type Footprint,
   type Last,
@@ -50,11 +51,15 @@ export interface TrailScene {
 /** 戦闘の技を id から引くもの（CharacterBook の acts） */
 export type Acts = Record<string, Act | undefined>;
 
-/** 足跡の1手をなぞる。戦闘の最中なら技（無ければ逃げる）、そうでなければ札を出す */
+/**
+ * 足跡の1手をなぞる。戦闘の最中なら技（逃げるも）か、指示した仲間の行動（#109）、
+ * そうでなければ札を出す
+ */
 function stepOn(p: Play, f: Footprint, acts: Acts): Play {
   const { dice } = f;
   const fixed = dice && (() => dice);
   if (!p.battle) return playCard(p, f.card, fixed);
+  if (f.by !== undefined) return playMove(p, f.by, f.card.id, f.target);
   const act = f.card.id === 'flee' ? 'flee' : acts[f.card.id];
   if (!act) throw new Error(`技 "${f.card.id}" がありません`);
   return playAct(p, act, f.target, fixed);

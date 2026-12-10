@@ -1,10 +1,11 @@
 import { canFlee } from '@cartagraph/core/game/play.ts';
+import { AllyDock } from './battle/AllyDock.tsx';
 import { BattleDock } from './battle/BattleDock.tsx';
 import { HandDock } from './hand/HandDock.tsx';
 import { End } from './scene/End.tsx';
 import type { usePlay } from './usePlay.ts';
 
-/** 画面の下：結末なら足跡と終わり方、戦闘なら技の札（#104）、ほかは手札（#11） */
+/** 画面の下：結末なら足跡と終わり方、戦闘なら技の札（#104）か指示する仲間の行動（#109）、ほかは手札（#11） */
 export function PlayDock({
   p,
   writing,
@@ -18,6 +19,18 @@ export function PlayDock({
 }) {
   const { play, beat } = p;
   if (beat.end) return <End trail={p.trail} onAgain={p.again} onBack={onBack} />;
+  const { turn } = p;
+  if (turn?.command) {
+    const by = turn.key.replace(/^ally:/, '');
+    return (
+      <AllyDock
+        ally={turn}
+        onMove={(name) => {
+          p.move(by, name);
+        }}
+      />
+    );
+  }
   if (play.battle) return <BattleDock acts={p.acts} canFlee={canFlee(play)} onAct={p.act} />;
   return (
     <HandDock

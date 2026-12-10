@@ -2,8 +2,16 @@ import { describe, expect, it } from 'vitest';
 import type { Foe, Scenario } from '@cartagraph/schema/game/scenario.ts';
 import { beat, book, character, ending } from '@cartagraph/schema/tests/fixtures.ts';
 import type { Act } from '@cartagraph/schema/game/card.ts';
-import { foesOf, pcOf } from '../../src/game/battle.ts';
-import { currentBeat, playAct, playCard, startPlay, type Dice } from '../../src/game/play.ts';
+import { foesOf, pcOf, turnOf } from '../../src/game/battle.ts';
+import {
+  currentBeat,
+  playAct,
+  playCard,
+  playMove,
+  startPlay,
+  type Dice,
+} from '../../src/game/play.ts';
+import { trailOf } from '../../src/game/trail.ts';
 import { replay, reportState } from '../../src/report/report.ts';
 import { checkScenario } from '../../src/scenario/check.ts';
 
@@ -147,6 +155,44 @@ describe('戦闘（#102）', () => {
       ['foe:0', 6],
       ['foe:1', 1],
     ]);
+  });
+  it('指示する仲間は、手番が来たら行動と狙いを選ぶ。かばうと、敵はその仲間を狙う（#109）', () => {
+    const s = arena([goblin({ hp: 9, speed: 3 })]);
+    s.companions = {
+      gil: {
+        name: 'ギル',
+        text: '',
+        command: true,
+        battle: {
+          hp: 6,
+          speed: 5,
+          moves: [
+            { name: 'かばう', count: 4, damage: 0, guard: true },
+            { name: '打つ', count: 3, damage: 2 },
+          ],
+        },
+      },
+    };
+    if (s.beats.a) {
+      s.beats.a.deal = [
+        { group: '仲間', companion: 'gil', card: { id: 'g', name: 'ギル', kind: '力', text: '' } },
+      ];
+    }
+    const hit = playAct(toFight(s), act('hit'), undefined, fixed([1, 1]));
+    const b = hit.battle;
+    if (!b) throw new Error('battle');
+    expect(turnOf(b)?.key).toBe('ally:gil');
+    expect(playAct(hit, act('hit'), undefined, fixed([6, 6]))).toBe(hit);
+    const guarded = playMove(hit, 'gil', 'かばう');
+    expect(guarded.lines).toContain('ギルは仲間をかばっている');
+    expect(guarded.footprints.at(-1)).toMatchObject({ by: 'gil', card: { id: 'かばう' } });
+    const next = playAct(guarded, act('hit'), undefined, fixed([1, 1]));
+    expect(next.lines).toContain('ギルに1のダメージ');
+    expect(next.hp).toBe(3);
+    const again = replay(s, book, reportState(next));
+    expect(again.battle).toEqual(next.battle);
+    const fight = trailOf(next, book.acts).find((x) => x.battle);
+    expect(fight?.battle?.rounds.flatMap((r) => r.lines)).toContain('ギルのかばう！');
   });
   it('気づきの状態から、戦闘の手も作り直せる', () => {
     const play = playAct(toFight(), act('hit'), undefined, fixed([3, 3]));

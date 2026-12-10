@@ -3,6 +3,7 @@ import type { Act, Card, Character, CharacterBook } from '../card/types.ts';
 import type { Beat, Dealt, Outcome, Scenario, SceneCard } from '../scenario/types.ts';
 import {
   advance,
+  allyTurn,
   canUse,
   endOf,
   FLEE_COUNT,
@@ -10,6 +11,7 @@ import {
   pcOf,
   pcTurn,
   spend,
+  turnOf,
   type BattleEnd,
   type BattleState,
 } from './battle.ts';
@@ -26,6 +28,8 @@ export interface Footprint {
   dice?: Dice;
   /** 戦闘で狙った敵（#102） */
   target?: string;
+  /** 指示する仲間の手（#109）なら、その仲間の id。card は行動を札の形にしたもの */
+  by?: string;
 }
 
 /** 1回の遊びの状態 */
@@ -99,7 +103,16 @@ function fight(play: Play): Play {
   const spec = currentBeat(play).battle;
   if (!spec) return play;
   const allies = metOf(play.scenario, play.held).flatMap((m) =>
-    m.companion.battle ? [{ id: m.id, name: m.companion.name, battle: m.companion.battle }] : [],
+    m.companion.battle
+      ? [
+          {
+            id: m.id,
+            name: m.companion.name,
+            battle: m.companion.battle,
+            ...(m.companion.command ? { command: true } : {}),
+          },
+        ]
+      : [],
   );
   const hero = {
     name: play.character.name,
@@ -338,7 +351,7 @@ export function playAct(
   dice: () => Dice = rollDice,
 ): Play {
   const b = play.battle;
-  if (!b) return play;
+  if (!b || turnOf(b)?.side !== 'pc') return play;
   const { last: _, ...base } = play;
   if (act === 'flee') {
     if (!canFlee(play)) return play;
@@ -354,6 +367,25 @@ export function playAct(
     mp: play.mp - (act.mp ?? 0),
     lines: [],
   };
+  return settle(next, after.b, [...turn.lines, ...after.lines]);
+}
+
+/**
+ * 戦闘で、指示する仲間（#109）の手番に、行動を選ぶ。by は仲間の id、name は行動の名前。
+ * 手番でない・出せない行動なら、何も変わらない。そのあとは playAct と同じく進める
+ */
+export function playMove(play: Play, by: string, name: string, target?: string): Play {
+  const b = play.battle;
+  const turn = b && allyTurn(b, `ally:${by}`, name, target);
+  if (!turn) return play;
+  const after = advance(turn.b);
+  const { last: _, ...base } = play;
+  const card: Card = { id: name, name, kind: '力', text: '' };
+  const step: Footprint = {
+    ...stepOf(play, card, undefined, target),
+    by,
+  };
+  const next: Play = { ...base, footprints: [...play.footprints, step], lines: [] };
   return settle(next, after.b, [...turn.lines, ...after.lines]);
 }
 
