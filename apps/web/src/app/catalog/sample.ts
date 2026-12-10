@@ -1,8 +1,16 @@
 import { handItems, type HandItem } from '../../components/hand/hand.tsx';
-import { handOf } from '@cartagraph/core/card/character.ts';
+import { handOf, jobOf } from '@cartagraph/core/card/character.ts';
 import type { Card, Character } from '@cartagraph/core/card/types.ts';
 import { KINDS } from '@cartagraph/schema/game/card.ts';
-import { currentBeat, playCard, startPlay, type Play } from '@cartagraph/core/game/play.ts';
+import {
+  currentBeat,
+  playAct,
+  playCard,
+  startPlay,
+  type Dice,
+  type Play,
+} from '@cartagraph/core/game/play.ts';
+import { trailOf, type TrailScene } from '@cartagraph/core/game/trail.ts';
 import { metOf, type Met } from '@cartagraph/core/game/companions.ts';
 import { dealtIn } from '@cartagraph/core/scenario/dealt.ts';
 import { book, scenarios } from '../data.ts';
@@ -36,14 +44,28 @@ export const cardsByKind: Card[] = KINDS.flatMap((k) => {
 /** 始まりの場面で、場面の札を1枚出したところ */
 export const startedPlay: Play = startPlay(sampleScenario, sampleCharacter);
 
-/** 場面の札だけを出して、結末まで進めたところ */
-export const finishedPlay: Play = (() => {
-  let play = startedPlay;
+/** 見本では出目を決めておく（見た目の比べ合わせで変わらないように） */
+const six = (): Dice => [6, 6];
+
+/** 戦闘のあるシナリオで、場面の札だけを出し、戦闘では職業の最初の技を出して（#106）、結末まで進めたところ */
+const finishedPlay: Play = (() => {
+  const act = book.acts[first(jobOf(book, sampleCharacter).acts, '技')];
+  const withBattle = first(
+    scenarios.filter((s) => Object.values(s.beats).some((b) => b.battle)),
+    '戦闘のあるシナリオ',
+  );
+  let play = startPlay(withBattle, sampleCharacter);
   for (let i = 0; i < 50 && !currentBeat(play).end; i++) {
-    play = playCard(play, first(currentBeat(play).sceneCards, '場面の札').card);
+    play =
+      play.battle && act
+        ? playAct(play, act, undefined, six)
+        : playCard(play, first(currentBeat(play).sceneCards, '場面の札').card, six);
   }
   return play;
 })();
+
+/** 結末まで進めた足跡（#106） */
+export const finishedTrail: TrailScene[] = trailOf(finishedPlay, book.acts);
 
 /** 1手目を出したあと（結果が見える） */
 export const firstStep: Play = playCard(

@@ -172,6 +172,9 @@ function npcTurn(b: BattleState, f: Fighter): { b: BattleState; lines: string[] 
   return { b: hit.b, lines: [`${f.name}の${move.name}！`, ...hit.lines] };
 }
 
+/** ラウンドの変わり目の知らせ。足跡でラウンドに分けるのにも使う（#106） */
+export const roundLine = (n: number): string => `ラウンド${String(n)}`;
+
 /** 勝敗がつくか、冒険者の手番が来るまで、敵と仲間の手番を進める */
 export function advance(start: BattleState): { b: BattleState; lines: string[] } {
   let b = start;
@@ -181,7 +184,7 @@ export function advance(start: BattleState): { b: BattleState; lines: string[] }
     if (t?.side === 'pc') break;
     if (t === undefined) {
       b = newRound(b);
-      lines.push(`ラウンド${String(b.round)}`);
+      lines.push(roundLine(b.round));
       continue;
     }
     const turn = npcTurn(b, t);

@@ -16,7 +16,7 @@ import { book, coming } from '../data.ts';
 import { HandDemo } from './HandDemo.tsx';
 import {
   cardsByKind,
-  finishedPlay,
+  finishedTrail,
   firstStep,
   duringSample,
   sampleCharacter,
@@ -57,7 +57,7 @@ export function Catalog() {
       </div>
 
       <h2>白紙の札</h2>
-      <BlankCard play={startedPlay} hand={sampleHand} />
+      <BlankCard play={startedPlay} trail={[]} hand={sampleHand} />
       <p className="lead">手札の端に持つときの面：</p>
       <div className="hand">
         <BlankFace />
@@ -115,7 +115,7 @@ export function Catalog() {
       </div>
 
       <h2>結末と足跡</h2>
-      <End play={finishedPlay} onAgain={noop} onBack={noop} />
+      <End trail={finishedTrail} onAgain={noop} onBack={noop} />
 
       <h2>手札</h2>
       <p className="lead">

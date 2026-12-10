@@ -1,18 +1,29 @@
 import { startTransition, useActionState, useState } from 'react';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
+import type { TrailScene } from '@cartagraph/core/game/trail.ts';
 import { draftProposal } from '@cartagraph/core/proposal/draft.ts';
 import { SentStatus, sentOf, type Sent } from '../../../components/SentStatus.tsx';
 import { newIssueUrl, postProposal } from '../../../lib/github.ts';
 import { loadToken } from '../../../lib/token-store.ts';
 
 /** 白紙の札：手札に無いことを書いて出すと、提案になる。open なら開いた形で出す */
-export function BlankCard({ play, hand, open }: { play: Play; hand: Card[]; open?: boolean }) {
+export function BlankCard({
+  play,
+  trail,
+  hand,
+  open,
+}: {
+  play: Play;
+  trail: TrailScene[];
+  hand: Card[];
+  open?: boolean;
+}) {
   const [wish, setWish] = useState('');
   const [sent, send, pending] = useActionState(
     async (): Promise<Sent> => {
       if (!wish.trim()) return { at: 'error', message: 'したいことを書いてください' };
-      const draft = draftProposal(play, hand, wish);
+      const draft = draftProposal(play, hand, wish, trail);
       const token = loadToken();
       if (!token) {
         window.open(newIssueUrl(draft), '_blank', 'noopener');

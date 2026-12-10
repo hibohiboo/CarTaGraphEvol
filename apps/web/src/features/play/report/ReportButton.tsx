@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
+import type { TrailScene } from '@cartagraph/core/game/trail.ts';
 import { ReportForm } from './ReportForm.tsx';
 
 /**
@@ -10,10 +11,12 @@ import { ReportForm } from './ReportForm.tsx';
  */
 export function ReportButton({
   play,
+  trail,
   hand,
   reading,
 }: {
   play: Play;
+  trail: TrailScene[];
   hand: Card[];
   reading: boolean;
 }) {
@@ -36,6 +39,7 @@ export function ReportButton({
   return (
     <ReportForm
       play={play}
+      trail={trail}
       hand={hand}
       reading={reading}
       note={note}
