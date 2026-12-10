@@ -47,6 +47,7 @@ export function Play({ book, character, scenario, onBack }: Props) {
     <section className="play">
       <PlayHead
         play={play}
+        trail={p.trail}
         hand={p.hand}
         name={character.name}
         sheet={sheet}
@@ -58,7 +59,7 @@ export function Play({ book, character, scenario, onBack }: Props) {
       />
       {/* 冒険者証を開いているあいだは、物語と手札の代わりに冒険者証を見せる（#74） */}
       {sheet ? (
-        <PlayLicense book={book} character={character} play={play} />
+        <PlayLicense book={book} character={character} play={play} trail={p.trail} />
       ) : (
         <>
           <EditBar

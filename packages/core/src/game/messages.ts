@@ -1,6 +1,6 @@
 import type { TextPath } from '../scenario/edit.ts';
 import { dealtIn } from '../scenario/dealt.ts';
-import type { Play } from './play.ts';
+import type { Last, Play } from './play.ts';
 
 /**
  * メッセージの窓で、一文ずつ読ませるもの（#50）。
@@ -23,6 +23,17 @@ export const damageNote = (n: number): string => `${String(n)}のダメージを
 /** HP が0になって倒れたときの知らせ（#100） */
 export const FELL_NOTE = 'HP が0になり、倒れた……';
 
+/** 出した札の結果の知らせ：札の出入り（#63）・ダメージ・倒れた（#100）。足跡でも使う（#106） */
+export function outcomeNotes(play: Play, last: Last): string[] {
+  const { outcome } = last;
+  return [
+    ...(outcome.gain ?? []).map((g) => `「${g.card.name}」を手に入れた`),
+    ...(outcome.lose ?? []).map((id) => `「${lostName(play, id)}」を手放した`),
+    ...(outcome.hurt ? [damageNote(outcome.hurt)] : []),
+    ...(last.fell ? [FELL_NOTE] : []),
+  ];
+}
+
 /** 場面を移ったか（始めたばかりも、移ったことにする） */
 export const entered = (play: Play): boolean =>
   play.footprints.length === 0 || play.footprints.at(-1)?.beatId !== play.beatId;
@@ -40,14 +51,7 @@ export function messagesOf(play: Play): Message[] {
     last.outcome.text.forEach((text, i) => {
       out.push({ kind: 'line', text, ...(at ? { path: [...at, 'text', i] } : {}) });
     });
-    for (const g of last.outcome.gain ?? []) {
-      out.push({ kind: 'note', text: `「${g.card.name}」を手に入れた` });
-    }
-    for (const id of last.outcome.lose ?? []) {
-      out.push({ kind: 'note', text: `「${lostName(play, id)}」を手放した` });
-    }
-    if (last.outcome.hurt) out.push({ kind: 'note', text: damageNote(last.outcome.hurt) });
-    if (last.fell) out.push({ kind: 'note', text: FELL_NOTE });
+    for (const text of outcomeNotes(play, last)) out.push({ kind: 'note', text });
   }
   // 戦闘の知らせ（#104）：だれが何をして、何のダメージか
   for (const text of play.lines) out.push({ kind: 'note', text });

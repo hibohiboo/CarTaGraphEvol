@@ -9,6 +9,7 @@ import {
   unfocus,
   type Play,
 } from '../game/play.ts';
+import { trailText, type TrailScene } from '../game/trail.ts';
 import type { Step } from '@cartagraph/schema/game/report.ts';
 import type { IssueDraft } from '../proposal/draft.ts';
 import type { Scenario } from '../scenario/types.ts';
@@ -67,23 +68,18 @@ export function replay(scenario: Scenario, book: CharacterBook, state: ReportSta
   return state.focused ? play : unfocus(play);
 }
 
-/** 気づきの Issue の中身 */
+/** 気づきの Issue の中身。足跡は場面ごとにまとめて書く（#106） */
 export function draftReport(
   play: Play,
   hand: Card[],
   note: string,
   where: ReportWhere,
+  trail: TrailScene[],
 ): IssueDraft {
   const trimmed = note.trim();
   const head = trimmed.split('\n')[0] ?? '';
   const short = head.length > 30 ? `${head.slice(0, 30)}…` : head;
   const beat = currentBeat(play);
-  const steps = play.footprints
-    .map((f) => {
-      const roll = f.dice ? `（出目 ${String(f.dice[0])}＋${String(f.dice[1])}）` : '';
-      return `${f.beatId}:${f.card.name}${roll}`;
-    })
-    .join(' → ');
   const shown = where.reading ? '札の応えを、窓で読んでいるところ' : '札を選んでいるところ';
   return {
     title: `気づき：${play.scenario.title}／${beat.title}：${short}`,
@@ -103,7 +99,7 @@ export function draftReport(
         ? [`- 仲間・持ち物：${play.held.map((h) => h.card.name).join('、')}`]
         : []),
       `- HP：${String(play.hp)}／${String(play.stats.hp)}${play.stats.mp > 0 ? `・MP：${String(play.mp)}／${String(play.stats.mp)}` : ''}`,
-      `- 足跡：${steps || 'まだ札を出していない'}`,
+      `- 足跡：${trailText(trail)}`,
       `- 画面：${where.url}`,
       `- アプリの版：${where.commit || '（分からない）'}`,
       '',

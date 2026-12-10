@@ -1,25 +1,20 @@
-import type { Play } from '@cartagraph/core/game/play.ts';
+import type { TrailScene } from '@cartagraph/core/game/trail.ts';
+import { Trail } from '../trail/Trail.tsx';
 
-/** 結末：足跡を見せ、もう一度かシナリオ選びへ */
+/** 結末：場面ごとの足跡（#106）を見せ、もう一度かシナリオ選びへ */
 export function End({
-  play,
+  trail,
   onAgain,
   onBack,
 }: {
-  play: Play;
+  trail: TrailScene[];
   onAgain: () => void;
   onBack: () => void;
 }) {
   return (
     <div className="end">
       <h2>足跡</h2>
-      <ol className="footprints">
-        {play.footprints.map((f, i) => (
-          <li key={`${String(i)}:${f.card.id}`}>
-            {play.scenario.beats[f.beatId]?.title ?? f.beatId}：「{f.card.name}」（{f.card.kind}）
-          </li>
-        ))}
-      </ol>
+      <Trail trail={trail} />
       <div className="row">
         <button type="button" onClick={onAgain}>
           もう一度

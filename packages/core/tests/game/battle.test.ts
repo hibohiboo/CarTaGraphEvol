@@ -11,6 +11,7 @@ import {
   startPlay,
   type Dice,
 } from '../../src/game/play.ts';
+import { trailOf } from '../../src/game/trail.ts';
 import { replay, reportState } from '../../src/report/report.ts';
 import { checkScenario } from '../../src/scenario/check.ts';
 
@@ -190,6 +191,8 @@ describe('戦闘（#102）', () => {
     expect(next.hp).toBe(3);
     const again = replay(s, book, reportState(next));
     expect(again.battle).toEqual(next.battle);
+    const fight = trailOf(next, book.acts).find((x) => x.battle);
+    expect(fight?.battle?.rounds.flatMap((r) => r.lines)).toContain('ギルのかばう！');
   });
   it('気づきの状態から、戦闘の手も作り直せる', () => {
     const play = playAct(toFight(), act('hit'), undefined, fixed([3, 3]));

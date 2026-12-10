@@ -224,6 +224,9 @@ export function allyTurn(
   return doMove(b, f, move, foes.find((x) => x.key === target) ?? foes[0]);
 }
 
+/** ラウンドの変わり目の知らせ。足跡でラウンドに分けるのにも使う（#106） */
+export const roundLine = (n: number): string => `ラウンド${String(n)}`;
+
 /** 勝敗がつくか、冒険者か指示する仲間（#109）の手番が来るまで、敵と仲間の手番を進める */
 export function advance(start: BattleState): { b: BattleState; lines: string[] } {
   let b = start;
@@ -233,7 +236,7 @@ export function advance(start: BattleState): { b: BattleState; lines: string[] }
     if (t && isChosen(t)) break;
     if (t === undefined) {
       b = newRound(b);
-      lines.push(`ラウンド${String(b.round)}`);
+      lines.push(roundLine(b.round));
       continue;
     }
     const turn = npcTurn(b, t);

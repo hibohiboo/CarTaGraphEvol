@@ -88,8 +88,11 @@ function enter(play: Play, beatId: string): Play {
   return fight({ ...unfocus(play), beatId, tried: [], held: [...play.held, ...fresh] });
 }
 
+/** 戦闘が始まったときの知らせ（#102）。足跡で場面を分けるのにも使う（#106） */
+export const BATTLE_START = '戦闘が始まった';
+
 /** 戦闘が終わったときの知らせ（#102） */
-const END_LINE: Record<BattleEnd, string> = {
+export const END_LINE: Record<BattleEnd, string> = {
   win: '戦いに勝った',
   lose: '戦いに敗れた……',
   flee: '逃げ出した',
@@ -118,7 +121,7 @@ function fight(play: Play): Play {
     speed: play.stats.speed,
   };
   const { b, lines } = advance(openBattle(spec, hero, allies));
-  return settle(play, b, ['戦闘が始まった', ...lines]);
+  return settle(play, b, [BATTLE_START, ...lines]);
 }
 
 /** 戦闘の手のあと：HP を写し、勝敗がついていれば行き先へ移る（#102） */

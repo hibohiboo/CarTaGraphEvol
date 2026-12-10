@@ -2,6 +2,7 @@ import { startTransition, useActionState } from 'react';
 import { COMMIT, REPORT_LABEL } from '../../../config.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
+import type { TrailScene } from '@cartagraph/core/game/trail.ts';
 import { draftReport } from '@cartagraph/core/report/report.ts';
 import { SentStatus, sentOf, type Sent } from '../../../components/SentStatus.tsx';
 import { newIssueUrl, postProposal } from '../../../lib/github.ts';
@@ -10,6 +11,7 @@ import { loadToken } from '../../../lib/token-store.ts';
 /** 気づきを書いて送るところ（#58） */
 export function ReportForm({
   play,
+  trail,
   hand,
   reading,
   note,
@@ -17,6 +19,7 @@ export function ReportForm({
   onClose,
 }: {
   play: Play;
+  trail: TrailScene[];
   hand: Card[];
   reading: boolean;
   note: string;
@@ -26,11 +29,17 @@ export function ReportForm({
   const [sent, send, pending] = useActionState(
     async (): Promise<Sent> => {
       if (!note.trim()) return { at: 'error', message: '気づいたことを書いてください' };
-      const draft = draftReport(play, hand, note, {
-        url: window.location.href,
-        commit: COMMIT,
-        reading,
-      });
+      const draft = draftReport(
+        play,
+        hand,
+        note,
+        {
+          url: window.location.href,
+          commit: COMMIT,
+          reading,
+        },
+        trail,
+      );
       const token = loadToken();
       if (!token) {
         window.open(newIssueUrl(draft, REPORT_LABEL), '_blank', 'noopener');
