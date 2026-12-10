@@ -7,6 +7,7 @@ import type { Dice } from './dice.ts';
  * ラウンドの初めに、戦う者はみな速さの分のカウントを持つ。カウントのいちばん大きい者が手番を取り、
  * 行動のカウントを払う（残りより多いカウントの行動もしてよい）。全員が0以下になったらラウンドが終わる。
  * 冒険者の攻撃だけ 2d6＋能力値 ≥ 敵の回避で当てる。敵と仲間の攻撃は振らずに当たる。盤面（マス目）は無い。
+ * 指示する仲間（command、#109）は、手番が来たら遊ぶ人が行動と狙いを選ぶ。
  */
 
 export type Side = 'pc' | 'ally' | 'foe';
@@ -27,6 +28,10 @@ export interface Fighter {
   used: string[];
   /** 敵の回避 */
   evade?: number;
+  /** 遊ぶ人が行動を選ぶ仲間（#109） */
+  command?: boolean;
+  /** かばっている（#109）。次の自分の手番まで、敵はこの者を狙う */
+  guarding?: boolean;
 }
 
 export interface BattleState {
@@ -50,6 +55,8 @@ export interface Ally {
   id: string;
   name: string;
   battle: FighterSpec;
+  /** 遊ぶ人が行動を選ぶか（#109） */
+  command?: boolean;
 }
 
 /** 逃げるのに払うカウント（仮） */
@@ -83,7 +90,10 @@ export function openBattle(spec: Battle, hero: Hero, allies: Ally[]): BattleStat
     round: 1,
     fighters: [
       pc,
-      ...allies.map((a) => fighter(`ally:${a.id}`, 'ally', a.name, a.battle)),
+      ...allies.map((a) => ({
+        ...fighter(`ally:${a.id}`, 'ally', a.name, a.battle),
+        ...(a.command ? { command: true } : {}),
+      })),
       ...spec.foes.map((f, i) => fighter(`foe:${String(i)}`, 'foe', f.name, f, f.evade)),
     ],
   };
@@ -143,42 +153,84 @@ function newRound(b: BattleState): BattleState {
   };
 }
 
-/** 敵と仲間が出す行動：上から見て、使い終えていない最初の1つ */
-const moveOf = (f: Fighter): Move | undefined =>
-  f.moves.find((m) => !(m.once && f.used.includes(m.name)));
+/** その行動をまだ出せるか：「1戦闘1回」を使い終えていない */
+export const canMove = (f: Fighter, m: Move): boolean => !(m.once && f.used.includes(m.name));
 
-/** 狙う相手。敵は、いちばん HP の多い冒険者側（同じなら冒険者）。仲間は、いちばん HP の少ない敵 */
+/** 敵と仲間が出す行動：上から見て、使い終えていない最初の1つ */
+const moveOf = (f: Fighter): Move | undefined => f.moves.find((m) => canMove(f, m));
+
+/**
+ * 狙う相手。敵は、かばっている者がいればその者、いなければいちばん HP の多い冒険者側（同じなら冒険者）。
+ * 仲間は、いちばん HP の少ない敵
+ */
 function targetOf(b: BattleState, f: Fighter): Fighter | undefined {
   const pick = (list: Fighter[], better: (a: Fighter, c: Fighter) => boolean) =>
     list.reduce<Fighter | undefined>((best, c) => (best && !better(c, best) ? best : c), undefined);
   if (f.side === 'foe') {
     const side = b.fighters.filter((x) => x.side !== 'foe' && alive(x));
+    const guard = side.find((x) => x.guarding);
+    if (guard) return guard;
     return pick(side, (a, c) => a.hp > c.hp || (a.hp === c.hp && ORDER[a.side] < ORDER[c.side]));
   }
   return pick(foesOf(b), (a, c) => a.hp < c.hp);
 }
 
-/** 敵か仲間の手番：行動を1つして、カウントを払う */
-function npcTurn(b: BattleState, f: Fighter): { b: BattleState; lines: string[] } {
-  const move = moveOf(f);
-  const target = targetOf(b, f);
-  if (!move || !target) {
-    return { b: spend(b, f.key, f.count), lines: [`${f.name}は様子をうかがっている`] };
-  }
-  const paid = update(spend(b, f.key, move.count), f.key, (x) =>
-    move.once ? { ...x, used: [...x.used, move.name] } : x,
-  );
+type Turn = { b: BattleState; lines: string[] };
+
+/**
+ * 行動を1つする：カウントを払い、かばう構えを決め直し（#109）、狙った相手にダメージを与える。
+ * かばう行動は、相手を狙わなくてよい
+ */
+function doMove(b: BattleState, f: Fighter, move: Move, target: Fighter | undefined): Turn {
+  const paid = update(spend(b, f.key, move.count), f.key, (x) => ({
+    ...x,
+    used: move.once ? [...x.used, move.name] : x.used,
+    guarding: move.guard === true,
+  }));
+  const lines = [`${f.name}の${move.name}！`];
+  if (move.guard) lines.push(`${f.name}は仲間をかばっている`);
+  if (!target || move.damage === 0) return { b: paid, lines };
   const hit = damage(paid, target.key, move.damage);
-  return { b: hit.b, lines: [`${f.name}の${move.name}！`, ...hit.lines] };
+  return { b: hit.b, lines: [...lines, ...hit.lines] };
 }
 
-/** 勝敗がつくか、冒険者の手番が来るまで、敵と仲間の手番を進める */
+/** 敵か、自分で動く仲間の手番：行動を1つして、カウントを払う */
+function npcTurn(b: BattleState, f: Fighter): Turn {
+  const move = moveOf(f);
+  const target = targetOf(b, f);
+  if (!move || (!target && !move.guard)) {
+    return { b: spend(b, f.key, f.count), lines: [`${f.name}は様子をうかがっている`] };
+  }
+  return doMove(b, f, move, target);
+}
+
+/** 遊ぶ人が選んで動くか：冒険者と、指示する仲間（#109） */
+export const isChosen = (f: Fighter): boolean => f.side === 'pc' || f.command === true;
+
+/**
+ * 指示する仲間の手番（#109）：選んだ行動をする。target は狙う敵の key（省いたときは前の敵から）。
+ * 手番でない・出せない行動なら undefined
+ */
+export function allyTurn(
+  b: BattleState,
+  key: string,
+  name: string,
+  target?: string,
+): Turn | undefined {
+  const f = turnOf(b);
+  const move = f?.moves.find((m) => m.name === name);
+  if (f?.key !== key || !f.command || !move || !canMove(f, move)) return undefined;
+  const foes = foesOf(b);
+  return doMove(b, f, move, foes.find((x) => x.key === target) ?? foes[0]);
+}
+
+/** 勝敗がつくか、冒険者か指示する仲間（#109）の手番が来るまで、敵と仲間の手番を進める */
 export function advance(start: BattleState): { b: BattleState; lines: string[] } {
   let b = start;
   const lines: string[] = [];
   for (let guard = 0; guard < 1000 && endOf(b) === undefined; guard++) {
     const t = turnOf(b);
-    if (t?.side === 'pc') break;
+    if (t && isChosen(t)) break;
     if (t === undefined) {
       b = newRound(b);
       lines.push(`ラウンド${String(b.round)}`);

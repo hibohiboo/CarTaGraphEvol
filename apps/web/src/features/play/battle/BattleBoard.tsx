@@ -1,4 +1,4 @@
-import type { BattleState } from '@cartagraph/core/game/battle.ts';
+import { turnOf, type BattleState } from '@cartagraph/core/game/battle.ts';
 import { FighterRow } from './FighterRow.tsx';
 import './battle.css';
 
@@ -17,10 +17,14 @@ export function BattleBoard({
 }) {
   const ours = battle.fighters.filter((f) => f.side !== 'foe');
   const foes = battle.fighters.filter((f) => f.side === 'foe');
+  const turn = turnOf(battle);
+  const whose = !turn || turn.side === 'pc' ? 'あなた' : turn.name;
   const aimed = foes.find((f) => f.key === target && f.hp > 0) ?? foes.find((f) => f.hp > 0);
   return (
     <div className="battle">
-      <p className="round">ラウンド {battle.round}　あなたの手番</p>
+      <p className="round">
+        ラウンド {battle.round}　{whose}の手番
+      </p>
       <ul className="side foes">
         {foes.map((f) => (
           <li key={f.key}>

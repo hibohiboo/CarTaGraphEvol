@@ -1,6 +1,14 @@
 import { cardOf, statsOf } from '../card/character.ts';
 import type { Card, CharacterBook } from '../card/types.ts';
-import { currentBeat, playAct, playCard, startPlay, unfocus, type Play } from '../game/play.ts';
+import {
+  currentBeat,
+  playAct,
+  playCard,
+  playMove,
+  startPlay,
+  unfocus,
+  type Play,
+} from '../game/play.ts';
 import type { Step } from '@cartagraph/schema/game/report.ts';
 import type { IssueDraft } from '../proposal/draft.ts';
 import type { Scenario } from '../scenario/types.ts';
@@ -28,6 +36,7 @@ export const reportState = (play: Play): ReportState => ({
     card: f.card.id,
     ...(f.dice ? { dice: f.dice } : {}),
     ...(f.target === undefined ? {} : { target: f.target }),
+    ...(f.by === undefined ? {} : { by: f.by }),
   })),
   focused: play.focus !== undefined,
 });
@@ -41,10 +50,11 @@ function cardIn(play: Play, book: CharacterBook, id: string): Card {
   return cardOf(book, id);
 }
 
-/** 1手をなぞる。戦闘の最中なら技を出し（#102）、そうでなければ札を出す */
-function replayStep(p: Play, book: CharacterBook, { card, dice, target }: Step): Play {
+/** 1手をなぞる。戦闘の最中なら技か、指示した仲間の行動（#109）を出し（#102）、そうでなければ札を出す */
+function replayStep(p: Play, book: CharacterBook, { card, dice, target, by }: Step): Play {
   const fixed = dice && (() => dice);
   if (!p.battle) return playCard(p, cardIn(p, book, card), fixed);
+  if (by !== undefined) return playMove(p, by, card, target);
   const act = card === 'flee' ? 'flee' : book.acts[card];
   if (!act) throw new Error(`技 "${card}" がありません`);
   return playAct(p, act, target, fixed);

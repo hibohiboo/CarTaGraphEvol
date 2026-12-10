@@ -82,6 +82,8 @@ export const moveSchema = z.strictObject({
   count: count,
   damage: z.int().min(0),
   once: z.boolean().optional(),
+  /** かばう（#109）：次の自分の手番まで、敵の攻撃を引き受ける */
+  guard: z.boolean().optional(),
 });
 export type Move = z.output<typeof moveSchema>;
 
@@ -139,6 +141,8 @@ export const companionSchema = z.strictObject({
   /** 紹介。どんな人か */
   text: z.string(),
   battle: fighterSchema.optional(),
+  /** 戦闘で、遊ぶ人が行動と狙いを選ぶ仲間か（#109）。無ければ、決まりで自分で動く */
+  command: z.boolean().optional(),
 });
 export type Companion = z.output<typeof companionSchema>;
 

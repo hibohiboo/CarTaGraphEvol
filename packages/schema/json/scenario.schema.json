@@ -833,6 +833,9 @@
                           },
                           "once": {
                             "type": "boolean"
+                          },
+                          "guard": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -954,6 +957,9 @@
                     },
                     "once": {
                       "type": "boolean"
+                    },
+                    "guard": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -971,6 +977,9 @@
               "moves"
             ],
             "additionalProperties": false
+          },
+          "command": {
+            "type": "boolean"
           }
         },
         "required": [

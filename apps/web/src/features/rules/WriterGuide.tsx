@@ -129,7 +129,9 @@ export function WriterGuide() {
         敵には
         id・名前（name）・HP（hp）・速さ（speed）・回避（evade）・行動（moves）を書く。行動は名前・カウント（count）・ダメージ（damage）で、上から見て使える最初の1つをする。once
         を付けた行動は1戦闘に1回だけ。仲間を戦わせるときは、companions のその仲間に
-        battle（hp・speed・moves）を書く。
+        battle（hp・speed・moves）を書く。command: true
+        も書くと、遊ぶ人がその仲間の行動と狙いを選ぶ（書かなければ、決まりで自分で動く）。行動に
+        guard: true を付けると「かばう」になり、次の自分の手番まで、敵はその仲間を狙う。
       </p>
       <p>
         目安（仮）：速さは、よく使う行動のカウントの1〜2倍（1ラウンドに1〜2回動く）。冒険者の HP は
