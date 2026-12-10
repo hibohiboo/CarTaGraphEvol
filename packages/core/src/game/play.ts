@@ -1,4 +1,4 @@
-import { traitOf, type Abilities } from '../card/character.ts';
+import { jobOf, traitOf, type Stats } from '../card/character.ts';
 import type { Card, Character, CharacterBook } from '../card/types.ts';
 import type { Beat, Dealt, Outcome, Scenario, SceneCard } from '../scenario/types.ts';
 
@@ -22,10 +22,12 @@ export interface Play {
   tried: string[];
   /** 配られて持っている仲間・持ち物の札（#42）。シナリオの終わりまで持つ */
   held: Dealt[];
-  /** 負った傷の数（#42） */
-  hurt: number;
-  /** 冒険者の能力値（#72）。判定で、出した場面の札の系統の値を足す */
-  abilities: Abilities;
+  /** 冒険者の基本の値（#72・#100）。判定で、出した場面の札の系統の能力値を足す */
+  stats: Stats;
+  /** いまの HP（#100）。受けたダメージだけ減り、0で倒れる */
+  hp: number;
+  /** いまの MP（#100）。魔法に払う */
+  mp: number;
   /**
    * しぼり（#54）：新しい場面の札を出した札の id。その札から出てきた札と白紙の札だけを選ばせる。
    * 「見る」札や相談の札を出したときに付き、場面を移るか、ほかの札に戻ると外れる
@@ -44,7 +46,7 @@ export interface Last {
   at?: (string | number)[];
   /** 判定をしたとき（#42）。bonus は足した能力値（#72） */
   roll?: { dice: Dice; bonus: number; target: number; ok: boolean };
-  /** 傷が限度に達して、行き先が変わったとき（#42） */
+  /** HP が0になって倒れ、行き先が変わったとき（#42・#100） */
   fell?: boolean;
 }
 
@@ -80,12 +82,14 @@ function focusAfter(play: Play, card: Card): string | undefined {
   return play.focus !== undefined && inFocus ? play.focus : undefined;
 }
 
-/** 遊びを始める。abilities は冒険者の能力値（#72、card/character.ts の abilitiesOf） */
-export function startPlay(
-  scenario: Scenario,
-  character: Character,
-  abilities: Abilities = {},
-): Play {
+/** 基本の値を渡さないとき（テストなど）の値 */
+const PLAIN: Stats = { abilities: {}, hp: 3, mp: 0 };
+
+/**
+ * 遊びを始める。stats は冒険者の基本の値（card/character.ts の statsOf）。
+ * HP・MP は満タンで始める（#100）
+ */
+export function startPlay(scenario: Scenario, character: Character, stats: Stats = PLAIN): Play {
   const play: Play = {
     scenario,
     character,
@@ -93,8 +97,9 @@ export function startPlay(
     footprints: [],
     tried: [],
     held: [],
-    hurt: 0,
-    abilities,
+    stats,
+    hp: stats.hp,
+    mp: stats.mp,
   };
   return enter(play, scenario.start);
 }
@@ -192,16 +197,16 @@ function judge(outcome: Outcome, at: Last['at'], bonus: number, dice: () => Dice
 function respondTo(play: Play, card: Card, dice: () => Dice): Judged {
   const r = responder(currentBeat(play), card, isHeld(play, card), play.tried, havingOf(play.held));
   const at = r && ['beats', play.beatId, ...r.at];
-  return judge(r?.outcome ?? STAY, at, play.abilities[card.kind] ?? 0, dice);
+  return judge(r?.outcome ?? STAY, at, play.stats.abilities[card.kind] ?? 0, dice);
 }
 
-/** 傷を負う（#42）。限度に達したら倒れ（fell）、行き先はシナリオの決めた場面になる */
-function wound(play: Play, outcome: Outcome): { hurt: number; fell: boolean; to?: string } {
+/** ダメージを受ける（#42・#100）。HP が0になったら倒れ（fell）、行き先はシナリオの決めた場面になる */
+function wound(play: Play, outcome: Outcome): { hp: number; fell: boolean; to?: string } {
   const taken = outcome.hurt ?? 0;
-  const hurt = play.hurt + taken;
+  const hp = Math.max(play.hp - taken, 0);
   const limit = play.scenario.limit;
-  const fell = limit !== undefined && taken > 0 && hurt >= limit.hurt;
-  return { hurt, fell, to: fell ? limit.to : outcome.to };
+  const fell = limit !== undefined && taken > 0 && hp === 0;
+  return { hp, fell, to: fell ? limit.to : outcome.to };
 }
 
 /** 直前に出した札の結果。値の無い項目は作らない */
@@ -225,11 +230,11 @@ function land(play: Play, next: Play, card: Card, to: string | undefined): Play 
 
 /**
  * 札を出す。判定のある応えなら判定し（judge。dice はテストで出目を決めるため）、失敗なら失敗の応えになる。
- * 傷を負い、限度に達したら、シナリオの決めた場面へ行く（#42）。
+ * ダメージを受け、HP が0になったら、シナリオの決めた場面へ行く（#42・#100）。
  */
 export function playCard(play: Play, card: Card, dice: () => Dice = rollDice): Play {
   const judged = respondTo(play, card, dice);
-  const { hurt, fell, to } = wound(play, judged.outcome);
+  const { hp, fell, to } = wound(play, judged.outcome);
   const step: Footprint = {
     beatId: play.beatId,
     card,
@@ -239,16 +244,16 @@ export function playCard(play: Play, card: Card, dice: () => Dice = rollDice): P
     ...play,
     footprints: [...play.footprints, step],
     last: lastOf(card, judged, fell),
-    hurt,
+    hp,
     held: exchange(play.held, judged.outcome),
   };
   return land(play, next, card, to);
 }
 
-/** 文の中の {名前}・{生まれ}・{得意} を、キャラクターのものに置き換える */
+/** 文の中の {名前}・{生まれ}・{職業} を、キャラクターのものに置き換える */
 export function fillText(text: string, book: CharacterBook, ch: Character): string {
   return text
     .replaceAll('{名前}', ch.name)
     .replaceAll('{生まれ}', traitOf(book.origins, ch.origin).name)
-    .replaceAll('{得意}', traitOf(book.fortes, ch.forte).name);
+    .replaceAll('{職業}', jobOf(book, ch).name);
 }

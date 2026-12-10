@@ -807,17 +807,11 @@
     "limit": {
       "type": "object",
       "properties": {
-        "hurt": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        },
         "to": {
           "type": "string"
         }
       },
       "required": [
-        "hurt",
         "to"
       ],
       "additionalProperties": false

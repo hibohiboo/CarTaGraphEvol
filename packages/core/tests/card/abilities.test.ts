@@ -42,13 +42,13 @@ describe('能力値（#72）', () => {
     expect(abilitiesOf(book, character)).toEqual({ 力: 1, 話術: 1, 観察: 1 });
   });
   it('判定では、出した場面の札の系統の能力値を 2d6 に足す', () => {
-    const play = startPlay(search(), character, { 観察: 2 });
+    const play = startPlay(search(), character, { abilities: { 観察: 2 }, hp: 3, mp: 0 });
     const done = playCard(play, searchCard, fixed([3, 3]));
     expect(done.last?.roll).toEqual({ dice: [3, 3], bonus: 2, target: 8, ok: true });
     expect(done.beatId).toBe('b');
   });
   it('その系統の能力値が無ければ、足さない', () => {
-    const play = startPlay(search(), character, { 力: 3 });
+    const play = startPlay(search(), character, { abilities: { 力: 3 }, hp: 3, mp: 0 });
     const done = playCard(play, searchCard, fixed([3, 3]));
     expect(done.last?.roll).toEqual({ dice: [3, 3], bonus: 0, target: 8, ok: false });
     expect(done.beatId).toBe('a');

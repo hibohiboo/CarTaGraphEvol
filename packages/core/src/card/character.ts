@@ -1,4 +1,4 @@
-import type { Card, Character, CharacterBook, Kind, Trait } from './types.ts';
+import type { Card, Character, CharacterBook, Job, Kind, Trait } from './types.ts';
 
 export const NAME_MAX = 10;
 
@@ -9,11 +9,14 @@ export function normalizeName(raw: string): string | undefined {
   return length >= 1 && length <= NAME_MAX ? name : undefined;
 }
 
-export function traitOf(list: Trait[], id: string): Trait {
+export function traitOf<T extends Trait>(list: T[], id: string): T {
   const t = list.find((x) => x.id === id);
   if (!t) throw new Error(`"${id}" がありません`);
   return t;
 }
+
+/** 冒険者の職業（#100） */
+export const jobOf = (book: CharacterBook, ch: Character): Job => traitOf(book.jobs, ch.job);
 
 export function cardOf(book: CharacterBook, id: string): Card {
   const c = book.cards[id];
@@ -23,11 +26,7 @@ export function cardOf(book: CharacterBook, id: string): Card {
 
 /** キャラクターの手札：生まれ・得意・共通の札 */
 export function handOf(book: CharacterBook, ch: Character): Card[] {
-  const ids = [
-    ...traitOf(book.origins, ch.origin).cards,
-    ...traitOf(book.fortes, ch.forte).cards,
-    ...book.common,
-  ];
+  const ids = [...traitOf(book.origins, ch.origin).cards, ...jobOf(book, ch).cards, ...book.common];
   return ids.map((id) => cardOf(book, id));
 }
 
@@ -43,7 +42,7 @@ export const randomName = (book: CharacterBook, rnd: () => number = Math.random)
   draw(book.names, rnd, '名前');
 
 /**
- * 名前だけで冒険者を作る（#52）。生まれと得意は、ランダムに決める。
+ * 名前だけで冒険者を作る（#52）。生まれと職業は、ランダムに決める。
  * キャラメイクを作るときに、選べるように戻す。
  */
 export const drawCharacter = (
@@ -53,14 +52,14 @@ export const drawCharacter = (
 ): Character => ({
   name,
   origin: draw(book.origins, rnd, '生まれ').id,
-  forte: draw(book.fortes, rnd, '得意').id,
+  job: draw(book.jobs, rnd, '職業').id,
 });
 
 /** 系統ごとの能力値（#72）。書いていない系統は 0 */
 export type Abilities = Partial<Record<Kind, number>>;
 
 /**
- * 能力値（#72）：手札（生まれ・得意・共通の札）にある、その系統の札の枚数。
+ * 能力値（#72）：手札（生まれ・職業・共通の札）にある、その系統の札の枚数。
  * 判定では、出した場面の札の系統の能力値を 2d6 に足す。データには書かず、手札から数える。
  */
 export function abilitiesOf(book: CharacterBook, ch: Character): Abilities {
@@ -72,4 +71,17 @@ export function kindsOf(cards: Card[]): Abilities {
   const out: Abilities = {};
   for (const c of cards) out[c.kind] = (out[c.kind] ?? 0) + 1;
   return out;
+}
+
+/** 冒険者の基本の値（#100）：能力値と、HP・MP の最大 */
+export interface Stats {
+  abilities: Abilities;
+  hp: number;
+  mp: number;
+}
+
+/** 冒険者の基本の値。HP・MP は職業から、能力値は手札から（#72・#100） */
+export function statsOf(book: CharacterBook, ch: Character): Stats {
+  const { hp, mp } = jobOf(book, ch);
+  return { abilities: abilitiesOf(book, ch), hp, mp };
 }

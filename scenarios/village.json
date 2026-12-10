@@ -518,7 +518,6 @@
     }
   },
   "limit": {
-    "hurt": 3,
     "to": "alone"
   }
 }

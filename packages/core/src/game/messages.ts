@@ -4,7 +4,7 @@ import type { Play } from './play.ts';
 
 /**
  * メッセージの窓で、一文ずつ読ませるもの（#50）。
- * line は応えの文、note は札の出入り（#63）と傷の知らせ。
+ * line は応えの文、note は札の出入り（#63）とダメージの知らせ（#100）。
  * path は文の場所（文を直したものを当てるのに使う、#29）。
  */
 export interface Message {
@@ -17,12 +17,18 @@ export interface Message {
 const lostName = (play: Play, id: string): string =>
   dealtIn(play.scenario).find((d) => d.card.id === id)?.card.name ?? id;
 
+/** ダメージの知らせ（#100）。応えの文を窓で読まないとき（文を直すとき）も、画面に同じ文で出す */
+export const damageNote = (n: number): string => `${String(n)}のダメージを受けた`;
+
+/** HP が0になって倒れたときの知らせ（#100） */
+export const FELL_NOTE = 'HP が0になり、倒れた……';
+
 /** 場面を移ったか（始めたばかりも、移ったことにする） */
 export const entered = (play: Play): boolean =>
   play.footprints.length === 0 || play.footprints.at(-1)?.beatId !== play.beatId;
 
 /**
- * 窓で読ませるもの：直前に出した札の応えと、傷の知らせ。
+ * 窓で読ませるもの：直前に出した札の応えと、ダメージの知らせ。
  * 場面の説明は窓に出さず、場面に入ったときに画面へまとめて出す（テンポを落とさない）。
  * とどまったあとは、場面の説明の代わりに、いまの状況を出す。
  */
@@ -40,9 +46,8 @@ export function messagesOf(play: Play): Message[] {
     for (const id of last.outcome.lose ?? []) {
       out.push({ kind: 'note', text: `「${lostName(play, id)}」を手放した` });
     }
-    if (last.outcome.hurt)
-      out.push({ kind: 'note', text: `傷を${String(last.outcome.hurt)}つ負った` });
-    if (last.fell) out.push({ kind: 'note', text: '傷が重なり、もう進めない……' });
+    if (last.outcome.hurt) out.push({ kind: 'note', text: damageNote(last.outcome.hurt) });
+    if (last.fell) out.push({ kind: 'note', text: FELL_NOTE });
   }
   return out;
 }

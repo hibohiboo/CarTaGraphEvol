@@ -72,23 +72,11 @@
       "kind": "知恵",
       "text": "傷や痛みに合った草と巻き方を知っている。"
     },
-    "gather": {
-      "id": "gather",
-      "name": "草さがし",
-      "kind": "観察",
-      "text": "茂みの中から、目当ての葉を見つけ出す。"
-    },
-    "sing": {
-      "id": "sing",
-      "name": "歌う",
-      "kind": "話術",
-      "text": "歌えば、たいていの相手は耳を傾ける。"
-    },
-    "listen": {
-      "id": "listen",
-      "name": "耳をすます",
-      "kind": "観察",
-      "text": "かすかな音も聞きのがさない。"
+    "spark": {
+      "id": "spark",
+      "name": "小さな火",
+      "kind": "知恵",
+      "text": "指先に、小さな火をともす。灯りにも、火口にもなる。"
     },
     "mend": {
       "id": "mend",
@@ -129,29 +117,29 @@
       "cards": ["lore", "stars"]
     }
   ],
-  "fortes": [
+  "jobs": [
     {
-      "id": "sword",
-      "name": "剣",
-      "text": "村の自警団で、木剣を握ってきた。",
+      "id": "swordsman",
+      "name": "剣士",
+      "text": "村の自警団で、剣を握ってきた。いざとなれば、身を削って技を出す。",
+      "hp": 5,
+      "mp": 0,
       "cards": ["strike", "parry"]
     },
     {
-      "id": "herb",
-      "name": "薬草",
-      "text": "薬師の手伝いで、野山の草を覚えた。",
-      "cards": ["salve", "gather"]
+      "id": "mage",
+      "name": "魔法使い",
+      "text": "薬師のもとで、術と草を学んだ。術は強いが、体は弱い。",
+      "hp": 3,
+      "mp": 4,
+      "cards": ["salve", "spark"]
     },
     {
-      "id": "song",
-      "name": "歌",
-      "text": "祭りのたびに、人前で歌ってきた。",
-      "cards": ["sing", "listen"]
-    },
-    {
-      "id": "craft",
-      "name": "手仕事",
-      "text": "家の仕事で、道具を直し、縄をなってきた。",
+      "id": "warrior",
+      "name": "戦士",
+      "text": "力仕事で鍛えた体。技は無いが、倒れにくい。",
+      "hp": 6,
+      "mp": 0,
       "cards": ["mend", "rope"]
     }
   ],

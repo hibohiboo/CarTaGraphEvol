@@ -15,7 +15,7 @@ export const cardSchema = z.strictObject({
 });
 export type Card = z.output<typeof cardSchema>;
 
-/** 生まれ・得意。その札が手札に入る（いまは登録するとき、ランダムに決める。#52） */
+/** 生まれ・職業。その札が手札に入る（いまは登録するとき、ランダムに決める。#52） */
 export const traitSchema = z.strictObject({
   id: z.string(),
   name: z.string(),
@@ -24,11 +24,21 @@ export const traitSchema = z.strictObject({
 });
 export type Trait = z.output<typeof traitSchema>;
 
+/**
+ * 職業（#100）。生まれと同じく札が手札に入り、HP と MP の基本の値を持つ。
+ * HP が0になると倒れる。MP は魔法に払う（#99）
+ */
+export const jobSchema = traitSchema.extend({
+  hp: z.int().min(1),
+  mp: z.int().min(0),
+});
+export type Job = z.output<typeof jobSchema>;
+
 /** キャラクターを作るための元データ（data/character.json） */
 export const characterBookSchema = z.strictObject({
   cards: z.record(z.string(), cardSchema),
   origins: z.array(traitSchema),
-  fortes: z.array(traitSchema),
+  jobs: z.array(jobSchema),
   /** だれでも持つ札 */
   common: z.array(z.string()),
   /** 「おまかせ」で選ぶ名前の候補（#52） */
@@ -36,11 +46,11 @@ export const characterBookSchema = z.strictObject({
 });
 export type CharacterBook = z.output<typeof characterBookSchema>;
 
-/** 冒険者。生まれと得意は、その id */
+/** 冒険者。生まれと職業は、その id */
 export const characterSchema = z.strictObject({
   name: z.string(),
   origin: z.string(),
-  forte: z.string(),
+  job: z.string(),
 });
 export type Character = z.output<typeof characterSchema>;
 

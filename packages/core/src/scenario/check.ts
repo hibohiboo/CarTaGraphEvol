@@ -255,12 +255,14 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'limit-needs-hurt',
     description:
-      '傷の限度を決めたシナリオには、傷を負う応えがある。傷を負う応えがあれば、限度も決める',
+      '倒れたときの行き先（limit）を決めたシナリオには、ダメージを受ける応えがある。ダメージを受ける応えがあれば、倒れたときの行き先も決める',
     origin: 42,
     check: ({ scenario: s }) => {
       const hurts = outcomesOf(s).some((o) => (o.outcome.hurt ?? 0) > 0);
-      if (s.limit && !hurts) return ['傷の限度があるのに、傷を負う応えがありません'];
-      if (!s.limit && hurts) return ['傷を負う応えがあるのに、傷の限度がありません'];
+      if (s.limit && !hurts)
+        return ['倒れたときの行き先があるのに、ダメージを受ける応えがありません'];
+      if (!s.limit && hurts)
+        return ['ダメージを受ける応えがあるのに、倒れたときの行き先がありません'];
       return [];
     },
   },
@@ -294,12 +296,12 @@ export const bookRules: Rule<CharacterBook>[] = [
   },
   {
     id: 'trait-cards-exist',
-    description: '生まれ・得意・共通の札は、札の一覧にある',
+    description: '生まれ・職業・共通の札は、札の一覧にある',
     origin: 7,
     check: (book) =>
       [
         ...book.origins.flatMap((t) => t.cards.map((c) => ({ where: `生まれ「${t.name}」`, c }))),
-        ...book.fortes.flatMap((t) => t.cards.map((c) => ({ where: `得意「${t.name}」`, c }))),
+        ...book.jobs.flatMap((t) => t.cards.map((c) => ({ where: `職業「${t.name}」`, c }))),
         ...book.common.map((c) => ({ where: '共通', c })),
       ]
         .filter(({ c }) => !book.cards[c])

@@ -33,7 +33,7 @@ const plainOutcomeSchema = z.strictObject({
   /** 行き先の場面。無ければ、同じ場面にとどまる */
   to: z.string().optional(),
   from: sourceSchema,
-  /** 負う傷の数（#42） */
+  /** 受けるダメージ（#42）。HP をこの数だけ減らす（#100） */
   hurt: count.optional(),
   /** 手に入れる札（#63）。仲間・持ち物として、シナリオの終わりまで持つ */
   gain: z.array(dealtSchema).optional(),
@@ -108,8 +108,8 @@ export const scenarioSchema = z.strictObject({
   summary: z.string(),
   start: z.string(),
   beats: z.record(z.string(), beatSchema),
-  /** 傷の限度（#42）。傷が hurt に達したら、to の場面へ行く */
-  limit: z.strictObject({ hurt: count, to: z.string() }).optional(),
+  /** 倒れたとき（#42・#100）。HP が0になったら、to の場面へ行く */
+  limit: z.strictObject({ to: z.string() }).optional(),
   /** このシナリオで出会う仲間（#76）。仲間の札は companion で、ここの id を指す */
   companions: z.record(z.string(), companionSchema).optional(),
 });

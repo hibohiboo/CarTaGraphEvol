@@ -1,10 +1,11 @@
 import { CardView } from '../../../components/card/CardView.tsx';
 import type { ReactNode } from 'react';
+import { damageNote, FELL_NOTE } from '@cartagraph/core/game/messages.ts';
 import type { Last } from '@cartagraph/core/game/play.ts';
 import '../play.css';
 
 /**
- * 場に置いた札と、場面の応え（children に文を渡す）。判定の出目と足した能力値（#72）・傷も見せる（#42）。
+ * 場に置いた札と、場面の応え（children に文を渡す）。判定の出目と足した能力値（#72）・ダメージも見せる（#42・#100）。
  * 提案から足された応えなら、その Issue 番号も見せる
  */
 export function Outcome({ last, children }: { last: Last; children?: ReactNode }) {
@@ -23,9 +24,9 @@ export function Outcome({ last, children }: { last: Last; children?: ReactNode }
         </p>
       ) : null}
       {children}
-      {/* 文を渡さないとき（メッセージの窓で読むとき、#50）は、傷の知らせも窓に出す */}
-      {children && outcome.hurt ? <p className="hurt">傷を{outcome.hurt}つ負った</p> : null}
-      {children && last.fell ? <p className="hurt">傷が重なり、もう進めない……</p> : null}
+      {/* 文を渡さないとき（メッセージの窓で読むとき、#50）は、ダメージの知らせも窓に出す */}
+      {children && outcome.hurt ? <p className="hurt">{damageNote(outcome.hurt)}</p> : null}
+      {children && last.fell ? <p className="hurt">{FELL_NOTE}</p> : null}
       {typeof outcome.from === 'number' ? (
         <p className="origin">#{outcome.from} の提案から</p>
       ) : null}

@@ -9,7 +9,7 @@ export const book: CharacterBook = {
     talk: { id: 'talk', name: '話す', kind: '話術', text: '' },
   },
   origins: [{ id: 'o', name: '村', text: '', cards: ['push'] }],
-  fortes: [{ id: 'f', name: '歌', text: '', cards: ['talk'] }],
+  jobs: [{ id: 'f', name: '剣士', text: '', hp: 3, mp: 0, cards: ['talk'] }],
   common: ['peek'],
   names: ['リオ', 'テラス'],
 };
@@ -21,7 +21,7 @@ export function card(id: string): CharacterBook['cards'][string] {
   return c;
 }
 
-export const character = { name: 'リオ', origin: 'o', forte: 'f' };
+export const character = { name: 'リオ', origin: 'o', job: 'f' };
 
 /** 場面。応えも文も無い形から、ほしい所だけを書く */
 export const beat = (b: Partial<Beat> & Pick<Beat, 'title'>): Beat => ({
