@@ -1,4 +1,4 @@
-import { jobOf, traitOf, type Stats } from '../card/character.ts';
+import { jobOf, statsOf, traitOf, type Stats } from '../card/character.ts';
 import type { Act, Card, Character, CharacterBook } from '../card/types.ts';
 import type { Beat, Dealt, Outcome, Scenario, SceneCard } from '../scenario/types.ts';
 import {
@@ -10,12 +10,14 @@ import {
   openBattle,
   pcOf,
   pcTurn,
+  refit,
   spend,
   turnOf,
   type BattleEnd,
   type BattleState,
 } from './battle.ts';
 import { metOf } from './companions.ts';
+import { bonusOf, EQUIP_COUNT, startingGear, toggle, type Equip } from './gear.ts';
 import { rollDice, type Dice } from './dice.ts';
 
 export type { Dice } from './dice.ts';
@@ -30,6 +32,8 @@ export interface Footprint {
   target?: string;
   /** 指示する仲間の手（#109）なら、その仲間の id。card は行動を札の形にしたもの */
   by?: string;
+  /** 装備の付け外し（#111）なら、付けたか外したか。card は装備を札の形にしたもの */
+  equip?: 'on' | 'off';
 }
 
 /** 1回の遊びの状態 */
@@ -50,6 +54,8 @@ export interface Play {
   hp: number;
   /** いまの MP（#100）。魔法に払う */
   mp: number;
+  /** 持っている装備の札（#111）。タグ「装備中」の札を装備していて、ほかは袋に入っている */
+  gear: Equip[];
   /**
    * しぼり（#54）：新しい場面の札を出した札の id。その札から出てきた札と白紙の札だけを選ばせる。
    * 「見る」札や相談の札を出したときに付き、場面を移るか、ほかの札に戻ると外れる
@@ -80,6 +86,12 @@ function exchange(held: Dealt[], outcome: Outcome): Dealt[] {
   const fresh = (outcome.gain ?? []).filter((g) => !kept.some((h) => h.card.id === g.card.id));
   return [...kept, ...fresh];
 }
+
+/** 装備の札を手に入れる（#111）。袋に入る。もう持っている札は重ねない */
+const obtain = (gear: Equip[], got: Equip[]): Equip[] => [
+  ...gear,
+  ...got.filter((g) => !gear.some((x) => x.id === g.id)),
+];
 
 /** 場面に入る：その場面で配られる札を持つ（#42） */
 function enter(play: Play, beatId: string): Play {
@@ -114,14 +126,26 @@ function fight(play: Play): Play {
         ]
       : [],
   );
-  const hero = {
-    name: play.character.name,
-    hp: play.hp,
-    maxHp: play.stats.hp,
-    speed: play.stats.speed,
-  };
+  const hero = { name: play.character.name, hp: play.hp, ...fighting(play) };
   const { b, lines } = advance(openBattle(spec, hero, allies));
   return settle(play, b, [BATTLE_START, ...lines]);
+}
+
+/** 装備を入れた、HP・MP の最大（#111） */
+export function maxOf(play: Play): { hp: number; mp: number } {
+  const bonus = bonusOf(play.gear);
+  return { hp: play.stats.hp + bonus.hp, mp: play.stats.mp + bonus.mp };
+}
+
+/** 戦闘での冒険者の値（#111）：装備を入れた HP の最大・速さ・守り・力 */
+function fighting(play: Play): { maxHp: number; speed: number; guard: number; power: number } {
+  const bonus = bonusOf(play.gear);
+  return {
+    maxHp: maxOf(play).hp,
+    speed: Math.max(play.stats.speed + bonus.speed, 1),
+    guard: bonus.guard,
+    power: bonus.power,
+  };
 }
 
 /** 戦闘の手のあと：HP を写し、勝敗がついていれば行き先へ移る（#102） */
@@ -160,10 +184,15 @@ function focusAfter(play: Play, card: Card): string | undefined {
 const PLAIN: Stats = { abilities: {}, hp: 3, mp: 0, speed: 6 };
 
 /**
- * 遊びを始める。stats は冒険者の基本の値（card/character.ts の statsOf）。
- * HP・MP は満タンで始める（#100）
+ * 遊びを始める。stats は冒険者の基本の値（card/character.ts の statsOf）、
+ * gear は初めの装備（game/gear.ts の startingGear、#111）。HP・MP は装備を入れて満タンで始める（#100）
  */
-export function startPlay(scenario: Scenario, character: Character, stats: Stats = PLAIN): Play {
+export function startPlay(
+  scenario: Scenario,
+  character: Character,
+  stats: Stats = PLAIN,
+  gear: Equip[] = [],
+): Play {
   const play: Play = {
     scenario,
     character,
@@ -172,12 +201,18 @@ export function startPlay(scenario: Scenario, character: Character, stats: Stats
     tried: [],
     held: [],
     stats,
-    hp: stats.hp,
-    mp: stats.mp,
+    hp: 0,
+    mp: 0,
+    gear,
     lines: [],
   };
-  return enter(play, scenario.start);
+  const max = maxOf(play);
+  return enter({ ...play, hp: max.hp, mp: max.mp }, scenario.start);
 }
+
+/** 冒険者の基本の値と初めの装備で、遊びを始める（アプリ・気づきの作り直し・足跡で同じ始め方にする） */
+export const beginPlay = (scenario: Scenario, book: CharacterBook, ch: Character): Play =>
+  startPlay(scenario, ch, statsOf(book, ch), startingGear(book, ch));
 
 /** 配られて持っている札か（仲間・持ち物） */
 export const isHeld = (play: Play, card: Card): boolean =>
@@ -320,6 +355,7 @@ export function playCard(play: Play, card: Card, dice: () => Dice = rollDice): P
     hp,
     lines: [],
     held: exchange(play.held, judged.outcome),
+    gear: obtain(play.gear, judged.outcome.equip ?? []),
   };
   return land(play, next, card, to);
 }
@@ -387,6 +423,31 @@ export function playMove(play: Play, by: string, name: string, target?: string):
   };
   const next: Play = { ...base, footprints: [...play.footprints, step], lines: [] };
   return settle(next, after.b, [...turn.lines, ...after.lines]);
+}
+
+/** 装備の付け外しの知らせ（#111） */
+const equipLine = (g: Equip, on: boolean): string =>
+  on ? `「${g.name}」を装備した` : `「${g.name}」を袋にしまった`;
+
+/**
+ * 装備を付ける（on）か、外して袋へ入れる（off、#111）。付けられない・外せないなら、何も変わらない。
+ * 戦闘の外ならいつでもでき、手番は使わない。戦闘の中では、冒険者の手番にカウントを払い（EQUIP_COUNT）、
+ * そのあとは playAct と同じく進める。HP・MP は、新しい最大を超えない
+ */
+export function playEquip(play: Play, id: string, on: boolean): Play {
+  const gear = toggle(play.gear, id, on);
+  const g = play.gear.find((x) => x.id === id);
+  const b = play.battle;
+  if (!gear || !g || (b && turnOf(b)?.side !== 'pc')) return play;
+  const { last: _, ...base } = play;
+  const card: Card = { id: g.id, name: g.name, kind: '力', text: g.text };
+  const step: Footprint = { ...stepOf(play, card), equip: on ? 'on' : 'off' };
+  const worn: Play = { ...base, gear, footprints: [...play.footprints, step], lines: [] };
+  const max = maxOf(worn);
+  const next = { ...worn, hp: Math.min(play.hp, max.hp), mp: Math.min(play.mp, max.mp) };
+  if (!b) return { ...next, lines: [equipLine(g, on)] };
+  const after = advance(refit(spend(b, 'pc', EQUIP_COUNT), fighting(next)));
+  return settle(next, after.b, [equipLine(g, on), ...after.lines]);
 }
 
 /** 文の中の {名前}・{生まれ}・{職業} を、キャラクターのものに置き換える */

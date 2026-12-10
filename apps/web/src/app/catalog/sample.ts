@@ -6,7 +6,7 @@ import {
   currentBeat,
   playAct,
   playCard,
-  startPlay,
+  beginPlay,
   type Dice,
   type Play,
 } from '@cartagraph/core/game/play.ts';
@@ -42,7 +42,7 @@ export const cardsByKind: Card[] = KINDS.flatMap((k) => {
 });
 
 /** 始まりの場面で、場面の札を1枚出したところ */
-export const startedPlay: Play = startPlay(sampleScenario, sampleCharacter);
+export const startedPlay: Play = beginPlay(sampleScenario, book, sampleCharacter);
 
 /** 見本では出目を決めておく（見た目の比べ合わせで変わらないように） */
 const six = (): Dice => [6, 6];
@@ -54,7 +54,7 @@ const finishedPlay: Play = (() => {
     scenarios.filter((s) => Object.values(s.beats).some((b) => b.battle)),
     '戦闘のあるシナリオ',
   );
-  let play = startPlay(withBattle, sampleCharacter);
+  let play = beginPlay(withBattle, book, sampleCharacter);
   for (let i = 0; i < 50 && !currentBeat(play).end; i++) {
     play =
       play.battle && act
@@ -65,7 +65,7 @@ const finishedPlay: Play = (() => {
 })();
 
 /** 結末まで進めた足跡（#106） */
-export const finishedTrail: TrailScene[] = trailOf(finishedPlay, book.acts);
+export const finishedTrail: TrailScene[] = trailOf(finishedPlay, book);
 
 /** 1手目を出したあと（結果が見える） */
 export const firstStep: Play = playCard(

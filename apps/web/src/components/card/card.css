@@ -78,3 +78,7 @@ button.card:disabled {
 .card.k-blank {
   border-style: dashed;
 }
+/* 装備の札（#111） */
+.card.equip {
+  border-top-color: var(--muted);
+}

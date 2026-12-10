@@ -13,7 +13,7 @@ describe('提案', () => {
       play,
       handOf(book, character),
       '  扉をたたく\n詳しく  ',
-      trailOf(play, book.acts),
+      trailOf(play, book),
     );
     expect(draft.title).toBe('提案：テスト／はじめ：扉をたたく');
     expect(draft.body).toContain('- 手札：押す（力）、話す（話術）、のぞく（観察）');

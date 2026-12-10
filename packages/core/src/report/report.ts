@@ -1,11 +1,13 @@
-import { cardOf, statsOf } from '../card/character.ts';
+import { cardOf } from '../card/character.ts';
 import type { Card, CharacterBook } from '../card/types.ts';
 import {
   currentBeat,
+  maxOf,
   playAct,
   playCard,
+  playEquip,
   playMove,
-  startPlay,
+  beginPlay,
   unfocus,
   type Play,
 } from '../game/play.ts';
@@ -38,6 +40,7 @@ export const reportState = (play: Play): ReportState => ({
     ...(f.dice ? { dice: f.dice } : {}),
     ...(f.target === undefined ? {} : { target: f.target }),
     ...(f.by === undefined ? {} : { by: f.by }),
+    ...(f.equip ? { equip: f.equip } : {}),
   })),
   focused: play.focus !== undefined,
 });
@@ -52,8 +55,9 @@ function cardIn(play: Play, book: CharacterBook, id: string): Card {
 }
 
 /** 1手をなぞる。戦闘の最中なら技か、指示した仲間の行動（#109）を出し（#102）、そうでなければ札を出す */
-function replayStep(p: Play, book: CharacterBook, { card, dice, target, by }: Step): Play {
+function replayStep(p: Play, book: CharacterBook, { card, dice, target, by, equip }: Step): Play {
   const fixed = dice && (() => dice);
+  if (equip) return playEquip(p, card, equip === 'on');
   if (!p.battle) return playCard(p, cardIn(p, book, card), fixed);
   if (by !== undefined) return playMove(p, by, card, target);
   const act = card === 'flee' ? 'flee' : book.acts[card];
@@ -63,7 +67,7 @@ function replayStep(p: Play, book: CharacterBook, { card, dice, target, by }: St
 
 /** 状態の並びをなぞって、送ったときの場面を作り直す */
 export function replay(scenario: Scenario, book: CharacterBook, state: ReportState): Play {
-  const start = startPlay(scenario, state.character, statsOf(book, state.character));
+  const start = beginPlay(scenario, book, state.character);
   const play = state.steps.reduce((p, step) => replayStep(p, book, step), start);
   return state.focused ? play : unfocus(play);
 }
@@ -80,6 +84,7 @@ export function draftReport(
   const head = trimmed.split('\n')[0] ?? '';
   const short = head.length > 30 ? `${head.slice(0, 30)}…` : head;
   const beat = currentBeat(play);
+  const max = maxOf(play);
   const shown = where.reading ? '札の応えを、窓で読んでいるところ' : '札を選んでいるところ';
   return {
     title: `気づき：${play.scenario.title}／${beat.title}：${short}`,
@@ -98,7 +103,7 @@ export function draftReport(
       ...(play.held.length > 0
         ? [`- 仲間・持ち物：${play.held.map((h) => h.card.name).join('、')}`]
         : []),
-      `- HP：${String(play.hp)}／${String(play.stats.hp)}${play.stats.mp > 0 ? `・MP：${String(play.mp)}／${String(play.stats.mp)}` : ''}`,
+      `- HP：${String(play.hp)}／${String(max.hp)}${max.mp > 0 ? `・MP：${String(play.mp)}／${String(max.mp)}` : ''}`,
       `- 足跡：${trailText(trail)}`,
       `- 画面：${where.url}`,
       `- アプリの版：${where.commit || '（分からない）'}`,

@@ -28,6 +28,7 @@ export function outcomeNotes(play: Play, last: Last): string[] {
   const { outcome } = last;
   return [
     ...(outcome.gain ?? []).map((g) => `「${g.card.name}」を手に入れた`),
+    ...(outcome.equip ?? []).map((g) => `「${g.name}」を手に入れた（袋に入れた）`),
     ...(outcome.lose ?? []).map((id) => `「${lostName(play, id)}」を手放した`),
     ...(outcome.hurt ? [damageNote(outcome.hurt)] : []),
     ...(last.fell ? [FELL_NOTE] : []),

@@ -39,7 +39,7 @@ describe('気づき（#58）', () => {
       handOf(book, character),
       '鞄の文が長い\n二行目',
       where,
-      trailOf(play, book.acts),
+      trailOf(play, book),
     );
     expect(draft.title).toBe('気づき：洞窟の実地試験／受付：鞄の文が長い');
     const json = /<!-- cartagraph-report (.*) -->/.exec(draft.body)?.[1] ?? '';

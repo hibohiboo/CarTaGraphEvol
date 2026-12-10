@@ -32,6 +32,10 @@ export interface Fighter {
   command?: boolean;
   /** かばっている（#109）。次の自分の手番まで、敵はこの者を狙う */
   guarding?: boolean;
+  /** 守り（#111、装備）：受けるダメージを減らす。最低1は受ける */
+  guard?: number;
+  /** 力（#111、装備）：技のダメージに足す */
+  power?: number;
 }
 
 export interface BattleState {
@@ -48,6 +52,9 @@ export interface Hero {
   hp: number;
   maxHp: number;
   speed: number;
+  /** 装備の守りと力（#111） */
+  guard?: number;
+  power?: number;
 }
 
 /** 戦う仲間 */
@@ -137,8 +144,16 @@ const update = (b: BattleState, key: string, change: (f: Fighter) => Fighter): B
 export const spend = (b: BattleState, key: string, count: number): BattleState =>
   update(b, key, (f) => ({ ...f, count: f.count - count }));
 
+/** 守り（#111）で減らしたダメージ。守りがあっても、最低1は受ける */
+const guarded = (f: Fighter | undefined, n: number): number =>
+  f?.guard ? Math.max(n - f.guard, 1) : n;
+
 /** ダメージを与える。倒れたら、その知らせも返す */
-function damage(b: BattleState, key: string, n: number): { b: BattleState; lines: string[] } {
+function damage(b: BattleState, key: string, raw: number): { b: BattleState; lines: string[] } {
+  const n = guarded(
+    b.fighters.find((f) => f.key === key),
+    raw,
+  );
   const next = update(b, key, (f) => ({ ...f, hp: Math.max(f.hp - n, 0) }));
   const t = next.fighters.find((f) => f.key === key);
   const lines = [`${t?.name ?? key}に${String(n)}のダメージ`];
@@ -224,6 +239,13 @@ export function allyTurn(
   return doMove(b, f, move, foes.find((x) => x.key === target) ?? foes[0]);
 }
 
+/**
+ * 装備を付け外ししたあとの冒険者（#111）。HP の最大・守り・力・速さを替える。
+ * 速さは、次のラウンドのカウントから効く。HP は新しい最大を超えない
+ */
+export const refit = (b: BattleState, hero: Omit<Hero, 'name' | 'hp'>): BattleState =>
+  update(b, 'pc', (p) => ({ ...p, ...hero, hp: Math.min(p.hp, hero.maxHp) }));
+
 /** ラウンドの変わり目の知らせ。足跡でラウンドに分けるのにも使う（#106） */
 export const roundLine = (n: number): string => `ラウンド${String(n)}`;
 
@@ -264,6 +286,9 @@ function aim(
   return { ok, text };
 }
 
+/** 冒険者の力（#111、装備）。技のダメージに足す */
+const powerOf = (b: BattleState): number => pcOf(b).power ?? 0;
+
 /** 冒険者が技を出した結果 */
 export interface PcTurn {
   b: BattleState;
@@ -287,13 +312,14 @@ export function pcTurn(
   const chosen = foes.find((f) => f.key === target) ?? foes[0];
   const targets = act.all ? foes : chosen ? [chosen] : [];
   const d = act.sure ? undefined : dice();
+  const power = powerOf(b);
   let next = update(spend(b, 'pc', act.count), 'pc', (p) => ({ ...p, hp: p.hp - (act.hp ?? 0) }));
   const lines = [`${act.name}！`];
   for (const t of targets) {
     const roll = aim(act, bonus, d, t.evade ?? 0);
     if (roll.text) lines.push(`${t.name}へ ${roll.text}`);
     if (!roll.ok) continue;
-    const hit = damage(next, t.key, act.damage);
+    const hit = damage(next, t.key, act.damage + power);
     next = hit.b;
     lines.push(...hit.lines);
   }
