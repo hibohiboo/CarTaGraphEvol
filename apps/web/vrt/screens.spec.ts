@@ -96,3 +96,20 @@ test('見本帳', async ({ page }) => {
   await page.goto('./#/catalog');
   await shot(page, 'catalog.png');
 });
+
+test('洞窟の実地試験の戦闘', async ({ page }) => {
+  await makeCharacter(page);
+  await start(page, '洞窟の実地試験');
+  await put(page, 'ミナと組む');
+  await put(page, '繕う');
+  await put(page, '洞窟へ向かう');
+  await put(page, '正面の通路を行く');
+  await put(page, '繕う');
+  await put(page, '頭目に斬りかかる');
+  // 戦闘の盤と技の札（#104）。くじのあとは出目が 1 なので、殴っても外れる
+  await shot(page, 'cave-1-battle.png');
+  await card(page, '頭目').click();
+  await card(page, '殴る').click();
+  await page.getByRole('button', { name: /を出す$/ }).click();
+  await shot(page, 'cave-2-battle-message.png');
+});

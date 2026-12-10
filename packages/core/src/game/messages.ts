@@ -4,7 +4,7 @@ import type { Play } from './play.ts';
 
 /**
  * メッセージの窓で、一文ずつ読ませるもの（#50）。
- * line は応えの文、note は札の出入り（#63）とダメージの知らせ（#100）。
+ * line は応えの文、note は札の出入り（#63）とダメージの知らせ（#100）、戦闘の知らせ（#104）。
  * path は文の場所（文を直したものを当てるのに使う、#29）。
  */
 export interface Message {
@@ -49,5 +49,7 @@ export function messagesOf(play: Play): Message[] {
     if (last.outcome.hurt) out.push({ kind: 'note', text: damageNote(last.outcome.hurt) });
     if (last.fell) out.push({ kind: 'note', text: FELL_NOTE });
   }
+  // 戦闘の知らせ（#104）：だれが何をして、何のダメージか
+  for (const text of play.lines) out.push({ kind: 'note', text });
   return out;
 }
