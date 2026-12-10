@@ -25,7 +25,7 @@ export function draftProposal(play: Play, hand: Card[], wish: string): IssueDraf
       '',
       `- シナリオ：${play.scenario.title}（${play.scenario.id}）`,
       `- 場面：${beat.title}（${play.beatId}）`,
-      `- キャラクター：${play.character.name}（生まれ ${play.character.origin}・得意 ${play.character.forte}）`,
+      `- キャラクター：${play.character.name}（生まれ ${play.character.origin}・職業 ${play.character.job}）`,
       `- 手札：${hand.map((c) => `${c.name}（${c.kind}）`).join('、')}`,
       `- 足跡：${steps || 'まだ札を出していない'}`,
       '',

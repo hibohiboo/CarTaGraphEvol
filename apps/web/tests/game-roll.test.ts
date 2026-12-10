@@ -12,14 +12,17 @@ const push = book.cards.push;
 if (!push) throw new Error('push');
 const fixed = (d: Dice) => (): Dice => d;
 
-/** 判定・傷・配られた札を試す小さなシナリオ（#42）：a で仲間を受け取り、斬れば b へ。傷が2つで c へ */
+/** 判定・ダメージ・配られた札を試す小さなシナリオ（#42）：a で仲間を受け取り、斬れば b へ。HP が0で c へ */
+/** HP 2 の冒険者（#100） */
+const hp2 = { abilities: {}, hp: 2, mp: 0 };
+
 function battle(): Scenario {
   return {
     id: 'battle',
     title: '戦い',
     summary: '',
     start: 'a',
-    limit: { hurt: 2, to: 'c' },
+    limit: { to: 'c' },
     companions: { ally: { name: '射手', text: '' } },
     beats: {
       a: {
@@ -47,7 +50,7 @@ function battle(): Scenario {
   };
 }
 
-describe('判定・傷・配られた札（#42）', () => {
+describe('判定・ダメージ・配られた札（#42）', () => {
   it('整ったシナリオは問題なし', () => {
     expect(checkScenario(battle(), book)).toEqual([]);
   });
@@ -60,16 +63,16 @@ describe('判定・傷・配られた札（#42）', () => {
     expect(next.last?.roll).toEqual({ dice: [4, 4], bonus: 0, target: 8, ok: true });
     expect(next.last?.at).toEqual(['beats', 'a', 'sceneCards', 0, 'outcome']);
   });
-  it('目標に届かなければ失敗の応えになり、傷を負う', () => {
-    const next = playCard(startPlay(battle(), character), sword, fixed([3, 4]));
+  it('目標に届かなければ失敗の応えになり、ダメージを受ける', () => {
+    const next = playCard(startPlay(battle(), character, hp2), sword, fixed([3, 4]));
     expect(next.beatId).toBe('a');
     expect(next.last?.outcome.text).toEqual(['打たれた']);
     expect(next.last?.at).toEqual(['beats', 'a', 'sceneCards', 0, 'outcome', 'roll', 'failure']);
-    expect(next.hurt).toBe(1);
+    expect(next.hp).toBe(1);
   });
-  it('傷が限度に達したら、限度の行き先へ行く', () => {
-    const next = playCard(startPlay(battle(), character), push);
-    expect(next.hurt).toBe(2);
+  it('HP が0になったら倒れ、倒れたときの行き先へ行く（#100）', () => {
+    const next = playCard(startPlay(battle(), character, hp2), push);
+    expect(next.hp).toBe(0);
     expect(next.last?.fell).toBe(true);
     expect(next.beatId).toBe('c');
   });
@@ -84,13 +87,13 @@ describe('判定・傷・配られた札（#42）', () => {
       'blank',
     ]);
   });
-  it('傷を負う応えがあるのに限度が無い、限度の行き先が無い', () => {
+  it('ダメージを受ける応えがあるのに倒れたときの行き先が無い、その行き先の場面が無い', () => {
     const { limit: _, ...noLimit } = battle();
     expect(checkScenario(noLimit, book).map((p) => p.rule)).toContain('limit-needs-hurt');
-    const s = { ...battle(), limit: { hurt: 2, to: 'x' } };
+    const s = { ...battle(), limit: { to: 'x' } };
     expect(checkScenario(s, book).map((p) => p.rule)).toContain('target-exists');
   });
-  it('判定の失敗が先へ進まず傷も負わなければ、進める札にならない', () => {
+  it('判定の失敗が先へ進まずダメージも受けなければ、進める札にならない', () => {
     const s = battle();
     const o = s.beats.a?.sceneCards[0]?.outcome.roll;
     if (o) o.failure = { text: [''], from: 'seed' };

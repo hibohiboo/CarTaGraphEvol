@@ -22,7 +22,7 @@ export const sampleScenario = first(scenarios, 'シナリオ');
 export const sampleCharacter: Character = {
   name: '見本',
   origin: first(book.origins, '生まれ').id,
-  forte: first(book.fortes, '得意').id,
+  job: first(book.jobs, '職業').id,
 };
 
 export const sampleHand: Card[] = handOf(book, sampleCharacter);

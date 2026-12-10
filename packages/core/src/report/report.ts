@@ -1,4 +1,4 @@
-import { abilitiesOf, cardOf } from '../card/character.ts';
+import { cardOf, statsOf } from '../card/character.ts';
 import type { Card, CharacterBook } from '../card/types.ts';
 import { currentBeat, playCard, startPlay, unfocus, type Play } from '../game/play.ts';
 import type { IssueDraft } from '../proposal/draft.ts';
@@ -40,7 +40,7 @@ function cardIn(play: Play, book: CharacterBook, id: string): Card {
 
 /** 状態の並びをなぞって、送ったときの場面を作り直す */
 export function replay(scenario: Scenario, book: CharacterBook, state: ReportState): Play {
-  const start = startPlay(scenario, state.character, abilitiesOf(book, state.character));
+  const start = startPlay(scenario, state.character, statsOf(book, state.character));
   const play = state.steps.reduce(
     (p, { card, dice }) => playCard(p, cardIn(p, book, card), dice && (() => dice)),
     start,
@@ -78,14 +78,12 @@ export function draftReport(
       `- シナリオ：${play.scenario.title}（${play.scenario.id}）`,
       `- 場面：${beat.title}（${play.beatId}）・${shown}`,
       ...(play.last ? [`- 直前に出した札：${play.last.card.name}`] : []),
-      `- キャラクター：${play.character.name}（生まれ ${play.character.origin}・得意 ${play.character.forte}）`,
+      `- キャラクター：${play.character.name}（生まれ ${play.character.origin}・職業 ${play.character.job}）`,
       `- 手札：${hand.map((c) => `${c.name}（${c.kind}）`).join('、')}`,
       ...(play.held.length > 0
         ? [`- 仲間・持ち物：${play.held.map((h) => h.card.name).join('、')}`]
         : []),
-      ...(play.scenario.limit
-        ? [`- 傷：${String(play.hurt)}／${String(play.scenario.limit.hurt)}`]
-        : []),
+      `- HP：${String(play.hp)}／${String(play.stats.hp)}${play.stats.mp > 0 ? `・MP：${String(play.mp)}／${String(play.stats.mp)}` : ''}`,
       `- 足跡：${steps || 'まだ札を出していない'}`,
       `- 画面：${where.url}`,
       `- アプリの版：${where.commit || '（分からない）'}`,

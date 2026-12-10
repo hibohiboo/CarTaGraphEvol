@@ -1,22 +1,28 @@
 import { cardOf, NAME_MAX } from '@cartagraph/core/card/character.ts';
-import type { CharacterBook, Trait } from '@cartagraph/core/card/types.ts';
+import type { CharacterBook, Job, Trait } from '@cartagraph/core/card/types.ts';
 import { KINDS } from '@cartagraph/schema/game/card.ts';
 import { Heading } from './Heading.tsx';
 
+/** 職業なら、HP・MP も添える（#100） */
+const vitals = (t: Trait | Job) =>
+  'hp' in t ? `HP ${String(t.hp)}${t.mp > 0 ? `・MP ${String(t.mp)}` : ''}・` : '';
+
 /**
  * ルールブック：遊ぶ人へ（#23・#62）。遊び方の文はここが正。
- * 生まれ・得意・札の中身は data/character.json が正なので、写さずに読んで並べる。
+ * 生まれ・職業・札の中身は data/character.json が正なので、写さずに読んで並べる。
  */
 export function Rulebook({ book }: { book: CharacterBook }) {
   const names = (ids: string[]) =>
     ids.map((id) => `${cardOf(book, id).name}（${cardOf(book, id).kind}）`).join('・');
-  const traits = (list: Trait[]) => (
+  const traits = (list: (Trait | Job)[]) => (
     <ul className="list">
       {list.map((t) => (
         <li key={t.id}>
           <b>{t.name}</b>：{t.text}
           <br />
-          <small>札：{names(t.cards)}</small>
+          <small>
+            {vitals(t)}札：{names(t.cards)}
+          </small>
         </li>
       ))}
     </ul>
@@ -35,18 +41,23 @@ export function Rulebook({ book }: { book: CharacterBook }) {
           <b>名前</b>をつける（1〜{NAME_MAX}文字）。「おまかせ」を押すと、候補から1つ入る。
         </li>
         <li>
-          <b>生まれ</b>と<b>得意</b>
+          <b>生まれ</b>と<b>職業</b>
           は、登録するとき、ランダムに1つずつ決まる。その札が、手札に入る（いまは選べない。選べるようにするのは、キャラメイクを作るとき）。
         </li>
       </ol>
       <p>
-        手札は、生まれの札・得意の札と、だれでも持つ札（{names(book.common)}
+        手札は、生まれの札・職業の札と、だれでも持つ札（{names(book.common)}
         ）。名前と手札は冒険者証に書かれ、このブラウザに残る。作り直すと、冒険者証は破いて最初からになる。
       </p>
       <Heading id="origins" level={4} />
       {traits(book.origins)}
-      <Heading id="fortes" level={4} />
-      {traits(book.fortes)}
+      <Heading id="jobs" level={4} />
+      {traits(book.jobs)}
+      <p>
+        <b>HP</b>
+        は、職業で決まる。ダメージを受けると減り、0になると倒れる（死にはしない）。<b>MP</b>
+        は魔法使いだけが持ち、魔法に払う。どちらも、シナリオの初めは満タン。
+      </p>
 
       <p>
         <b>能力値</b>
@@ -100,7 +111,9 @@ export function Rulebook({ book }: { book: CharacterBook }) {
 
       <Heading id="hurt" level={3} />
       <p>
-        失敗すると、傷を負うことがある。傷の限度があるシナリオでは、遊ぶ画面の上に傷の数（●が負った傷）が出る。傷が限度に達すると、その先へは進めず、シナリオの決めた場面へ行く。
+        失敗すると、ダメージを受けることがある。受けた分だけ HP が減る。いまの HP（と
+        MP）は、遊ぶ画面の上の帯に出る。HP
+        が0になると倒れ、その先へは進めず、シナリオの決めた場面へ行く。
       </p>
 
       <Heading id="blank" level={3} />

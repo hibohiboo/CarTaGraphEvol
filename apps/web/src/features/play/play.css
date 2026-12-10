@@ -141,10 +141,15 @@ main:has(.play) {
 .outcome .hurt {
   color: #b3261e;
 }
-.wounds {
-  margin-left: 0.6rem;
-  color: #b3261e;
-  letter-spacing: 0.1em;
+.vitals {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.8rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.vitals > span {
+  white-space: nowrap;
 }
 .dealt {
   font-size: 0.85rem;
@@ -240,5 +245,6 @@ main:has(.play) {
   box-sizing: border-box;
 }
 .play-head .prog {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 6rem;
 }

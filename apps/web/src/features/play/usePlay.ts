@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { handItems } from '../../components/hand/hand.tsx';
-import { abilitiesOf, handOf } from '@cartagraph/core/card/character.ts';
+import { handOf, statsOf } from '@cartagraph/core/card/character.ts';
 import type { Card, Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import { currentBeat, playCard, startPlay, unfocus } from '@cartagraph/core/game/play.ts';
 import { messagesOf } from '@cartagraph/core/game/messages.ts';
@@ -11,7 +11,7 @@ import type { Scenario } from '@cartagraph/core/scenario/types.ts';
  * 規則は @cartagraph/core にあり、ここは画面が持つ状態とつなぐだけ。
  */
 export function usePlay(book: CharacterBook, character: Character, scenario: Scenario) {
-  const start = () => startPlay(scenario, character, abilitiesOf(book, character));
+  const start = () => startPlay(scenario, character, statsOf(book, character));
   const [play, setPlay] = useState(start);
   // 応えと場面の説明は、メッセージの窓で読む（#50）。読み終えると、いまの状況と手札に戻る
   const [reading, setReading] = useState(true);

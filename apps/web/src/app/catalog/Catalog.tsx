@@ -98,7 +98,7 @@ export function Catalog() {
         book={book}
         character={sampleCharacter}
         during={duringSample}
-        wounds={{ hurt: 1, limit: 3 }}
+        now={{ hp: 1, mp: 0 }}
       />
 
       <p className="lead">仲間の冒険者証だけ：</p>

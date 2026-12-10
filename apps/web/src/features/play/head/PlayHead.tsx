@@ -2,9 +2,9 @@ import { LicenseTab } from '../../../components/license/LicenseTab.tsx';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
 import { ReportButton } from '../report/ReportButton.tsx';
-import { Wounds } from './Wounds.tsx';
+import { Vitals } from './Vitals.tsx';
 
-/** 遊ぶ画面の上の帯：シナリオ名と傷・冒険者証の開け閉め（#74）・やめる・気づき（#58） */
+/** 遊ぶ画面の上の帯：シナリオ名と HP・MP（#100）・冒険者証の開け閉め（#74）・やめる・気づき（#58） */
 export function PlayHead({
   play,
   hand,
@@ -22,12 +22,12 @@ export function PlayHead({
   onSheet: () => void;
   onQuit: () => void;
 }) {
-  const { title, limit } = play.scenario;
+  const { title } = play.scenario;
   return (
     <div className="play-head">
       <p className="prog">
         {title}
-        {limit ? <Wounds hurt={play.hurt} limit={limit.hurt} /> : null}
+        <Vitals play={play} />
       </p>
       <LicenseTab name={name} open={sheet} onToggle={onSheet} />
       <button type="button" className="secondary" onClick={onQuit}>

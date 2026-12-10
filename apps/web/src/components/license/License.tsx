@@ -1,4 +1,4 @@
-import { abilitiesOf, handOf, traitOf } from '@cartagraph/core/card/character.ts';
+import { abilitiesOf, handOf, jobOf, traitOf } from '@cartagraph/core/card/character.ts';
 import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Met } from '@cartagraph/core/game/companions.ts';
@@ -12,32 +12,35 @@ interface Props {
   character: Character;
   /** 遊んでいる途中なら、いっしょにいる仲間（#74・#76）と、持ち物の札（#74） */
   during?: { met: Met[]; items: Card[] };
-  /** 遊んでいる途中で、シナリオに傷の限度があれば、いまの傷と限度（#74） */
-  wounds?: { hurt: number; limit: number };
+  /** 遊んでいる途中なら、いまの HP・MP（#100）。無ければ最大だけを見せる */
+  now?: { hp: number; mp: number };
 }
 
+/** 遊んでいる途中ならいまの値と最大、そうでなければ最大だけ */
+const gauge = (cur: number | undefined, max: number) =>
+  cur === undefined ? String(max) : `${String(cur)}／${String(max)}`;
+
 /**
- * 冒険者証（キャラクターシート）：名前・生まれ・得意と、能力値（#72）・手札。
- * 遊んでいる途中では、仲間（人ごとの冒険者証。#76）・持ち物と傷も見せる（#74）
+ * 冒険者証（キャラクターシート）：名前・生まれ・職業と、HP・MP（#100）・能力値（#72）・手札。
+ * 遊んでいる途中では、仲間（人ごとの冒険者証。#76）・持ち物と、いまの HP・MP も見せる（#74）
  */
-export function License({ book, character: ch, during, wounds }: Props) {
+export function License({ book, character: ch, during, now }: Props) {
   const abilities = abilitiesOf(book, ch);
+  const job = jobOf(book, ch);
   return (
     <div className="license">
       <p className="license-top">冒険者証</p>
       <p className="license-name">{ch.name}</p>
       <p className="license-meta">
-        生まれ：{traitOf(book.origins, ch.origin).name}　得意：
-        {traitOf(book.fortes, ch.forte).name}
+        生まれ：{traitOf(book.origins, ch.origin).name}　職業：{job.name}
       </p>
       <p className="license-abilities">
         {KINDS.map((k) => `${k} ${String(abilities[k] ?? 0)}`).join('　')}
       </p>
-      {wounds ? (
-        <p className="license-wounds">
-          傷 {String(wounds.hurt)}／{String(wounds.limit)}
-        </p>
-      ) : null}
+      <p className="license-vitals">
+        HP {gauge(now?.hp, job.hp)}
+        {job.mp > 0 ? `　MP ${gauge(now?.mp, job.mp)}` : null}
+      </p>
       <p className="lbl">手札</p>
       <div className="hand">
         {handOf(book, ch).map((c) => (

@@ -15,7 +15,7 @@ import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 
 const book = parseCharacterBook(bookJson);
 const cave = parseScenario(caveJson);
-const character = { name: 'リオ', origin: 'mountain', forte: 'craft' };
+const character = { name: 'リオ', origin: 'mountain', job: 'warrior' };
 
 /** その場面の場面の札・配られた札から、id で札を出す */
 const put = (play: Play, id: string, dice?: [number, number]): Play => {

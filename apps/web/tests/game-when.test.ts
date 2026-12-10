@@ -12,7 +12,7 @@ import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 
 const book = parseCharacterBook(bookJson);
 const village = () => parseScenario(villageJson);
-const character = { name: 'リオ', origin: 'harbor', forte: 'sword' };
+const character = { name: 'リオ', origin: 'harbor', job: 'swordsman' };
 
 /** いまの場面で出てくる場面の札の id */
 const sceneIds = (play: Play) =>
@@ -58,7 +58,7 @@ describe('持っている札で、出てくる場面の札が変わる（#63）'
   it('判定に失敗したときは、手に入らない', () => {
     const failed = put(put(atSquare(), 'to-mill'), 'push-axle', [1, 1]);
     expect(held(failed)).toEqual([]);
-    expect(failed.hurt).toBe(1);
+    expect(failed.hp).toBe(2);
   });
 });
 
