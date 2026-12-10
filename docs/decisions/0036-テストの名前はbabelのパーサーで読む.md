@@ -8,7 +8,7 @@
 
 - PR に足した・変えたテストの名前を書くとき（`scripts/test-titles.ts`）、テストのファイルは `@babel/parser`（8 系）で構文だけ読む。
 - 開発用の依存（`devDependencies`）に足す。textlint の下には 7 系が残る（textlint のルールが 7 系を求めるため）。
-- 初めは textlint の下と同じ 7 系にしたが、Dependabot がメジャー版も上げてくるので、その PR に混ざる前に 8 系へ上げた（人間が推奨を採った）。
+- 初めは textlint の下と同じ 7 系にしたが、Dependabot がメジャー版も上げてくるので、その PR へ混ざる前に 8 系へ上げた（人間が推奨を採った）。
 
 ## 確かめたこと
 
