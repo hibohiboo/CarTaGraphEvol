@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canEquip, isEquipped, startingGear, toggle, type Equip } from '../../src/game/gear.ts';
+import { isEquipped, startingGear, toggle, type Equip } from '../../src/game/gear.ts';
 import { beginPlay, maxOf, playAct, playEquip } from '../../src/game/play.ts';
 import { replay, reportState } from '../../src/report/report.ts';
 import { trailOf } from '../../src/game/trail.ts';
@@ -17,16 +17,22 @@ const on = (gear: Equip[], id: string) => toggle(gear, id, true) ?? gear;
 const warrior = { name: 'リオ', origin: 'mountain', job: 'warrior' };
 
 describe('装備（#111）', () => {
-  it('片手は2つまで。両手を付けると片手は付けられない。頭・体は1つずつ', () => {
-    let gear = [g('a', '片手'), g('b', '片手'), g('c', '片手'), g('t', '両手'), g('h', '頭')];
-    gear = on(on(gear, 'a'), 'b');
+  it('片手は2つまで付けられ、3つ目は付けられない', () => {
+    const gear = on(on([g('a', '片手'), g('b', '片手'), g('c', '片手')], 'a'), 'b');
     expect(ids(gear)).toEqual(['a', 'b']);
     expect(toggle(gear, 'c', true)).toBeUndefined();
+  });
+  it('片手を1つ付けていると、両手は付けられない（外せば付けられる）', () => {
+    const gear = on([g('a', '片手'), g('t', '両手')], 'a');
     expect(toggle(gear, 't', true)).toBeUndefined();
-    gear = on(toggle(toggle(gear, 'a', false) ?? [], 'b', false) ?? [], 't');
-    expect(ids(gear)).toEqual(['t']);
-    expect(canEquip(gear, g('x', '片手'))).toBe(false);
-    expect(ids(on(gear, 'h'))).toEqual(['t', 'h']);
+    expect(ids(on(toggle(gear, 'a', false) ?? [], 't'))).toEqual(['t']);
+  });
+  it('両手を付けていると、片手は付けられない。頭・体は手とは別に1つずつ', () => {
+    const gear = on([g('t', '両手'), g('a', '片手'), g('h', '頭'), g('h2', '頭')], 't');
+    expect(toggle(gear, 'a', true)).toBeUndefined();
+    const helm = on(gear, 'h');
+    expect(ids(helm)).toEqual(['t', 'h']);
+    expect(toggle(helm, 'h2', true)).toBeUndefined();
   });
   it('職業の初めの装備は、部位が空いていれば付け、空いていなければ袋に入れる', () => {
     const gear = startingGear(book, warrior);
