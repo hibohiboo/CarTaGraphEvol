@@ -164,6 +164,43 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" > /dev/null
           fi
 
+  # PR で足した・変えた・消したテストの名前を、PR のコメントに書く（#113）。push のたびに書き換える
+  tests-note:
+    if: github.event_name == 'pull_request' && github.event.action != 'labeled' && github.event.action != 'unlabeled'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    concurrency:
+      group: tests-note-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # main との分かれ目を探すので、履歴も取る
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: テストの増減を PR に書く（前のコメントがあれば書き換える）
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE: origin/${{ github.base_ref }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          body=$(npx tsx scripts/test-titles-run.ts)
+          echo "$body" >> "$GITHUB_STEP_SUMMARY"
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
+            --jq '[.[] | select(.body | startswith("<!-- cartagraph-tests -->"))][0].id // empty')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" > /dev/null
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" > /dev/null
+          fi
+
   # main に入ったら GitHub Pages に出す（Settings → Pages の Source を「GitHub Actions」にしておく）
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
