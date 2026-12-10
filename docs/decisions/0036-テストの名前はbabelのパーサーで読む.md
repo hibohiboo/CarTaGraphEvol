@@ -7,7 +7,7 @@
 ## 決めたこと
 
 - PR に足した・変えたテストの名前を書くとき（`scripts/test-titles.ts`）、テストのファイルは `@babel/parser`（8 系）で構文だけ読む。
-- 開発用の依存（`devDependencies`）に足す。textlint の下には 7 系が残る（textlint のルールが 7 系を求めるため）。
+- 開発用の依存（`devDependencies`）に足す。textlint の下には 7 系が残り、2つの版が入る。`textlint-rule-prh`（いちばん新しい 6.1.1 も）が `^7` を求めるため。npm は使う側ごとに版を置くのでぶつからず、大きさも小さいので、そのままにする（人間の判断）。
 - 初めは textlint の下と同じ 7 系にしたが、Dependabot がメジャー版も上げてくるので、その PR へ混ざる前に 8 系へ上げた（人間が推奨を採った）。
 
 ## 確かめたこと
@@ -36,5 +36,6 @@
 - **oxc-parser**：速く、oxlint と同じ系統だが、ネイティブの依存が増える。テストのファイルが何百本にもなって遅くなったら、替える。
 - **TypeScript 5.x を別名で入れる（`typescript5@npm:typescript@5`）・ts-morph**：慣れた Compiler API が使えるが、TypeScript が2つ入る。型の情報までは要らない。
 - **TypeScript 7 の unstable の API**：不安定版。安定したら見直す。
-- **7 系に留める（Dependabot でメジャー版を除く）**：textlint の下とそろうが、除いたことを覚えておく手間が残る。
+- **7 系に留める（Dependabot でメジャー版を除く）**：版は1つになるが、除いたことを覚えておく手間が残る。
+- **npm の overrides で textlint の下も 8 系にそろえる**：版は1つになる。ただ、7 系を前提にした textlint のルールの壊れるおそれがある。
 - **正規表現で読む**：`${}` の入った名前や入れ子の describe で崩れやすい。
