@@ -1,7 +1,7 @@
 import type { Fighter } from '@cartagraph/core/game/battle.ts';
 
 /** 印の字：名前の頭の字。名前が「狼A」のように英字・数字で終わるなら、それも添える */
-const iconOf = (f: Fighter): string => {
+export const iconOf = (f: Fighter): string => {
   const tail = /[A-Za-zＡ-Ｚ0-9０-９]$/.exec(f.name)?.[0] ?? '';
   return f.name.slice(0, 1) + tail;
 };

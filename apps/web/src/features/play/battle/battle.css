@@ -10,39 +10,71 @@
   color: var(--muted);
   margin: 0 0 0.4rem;
 }
+/* 盤：左に縦の帯、右にカード。開いた欄は、その下にまたがる */
+.battle-field {
+  display: grid;
+  grid-template-columns: 4.2rem 1fr;
+  column-gap: 0.5rem;
+  margin: 0 0 0.6rem;
+}
+.battle-field .cards {
+  grid-column: 2;
+  grid-row: 1;
+}
 .battle .side {
   list-style: none;
   padding: 0;
-  margin: 0 0 0.6rem;
+  margin: 0 0 0.5rem;
   display: grid;
-  gap: 0.3rem;
+  grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr));
+  gap: 0.4rem;
 }
+.battle .ours {
+  margin: 0;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--line);
+}
+/* カード：白銀比（1:√2）の縦長 */
 .battle .fighter {
-  display: grid;
-  grid-template-columns: 4.5rem 1fr;
-  column-gap: 0.6rem;
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
+  gap: 0.25rem;
   width: 100%;
-  padding: 0.35rem 0.6rem;
+  aspect-ratio: 1 / 1.414;
+  padding: 0.4rem 0.2rem;
   border: 1px solid var(--line);
-  border-radius: 0.5rem;
+  border-radius: 0.4rem;
   background: var(--card);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
   font: inherit;
-  text-align: left;
+  text-align: center;
 }
 .battle .fighter .who {
+  font-size: 0.75rem;
   font-weight: bold;
+  line-height: 1.2;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .battle .fighter .nums {
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   color: var(--muted);
+}
+.battle .fighter .guarding {
+  font-size: 0.6rem;
+  padding: 0 0.3rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
 }
 .battle button.fighter {
   cursor: pointer;
 }
 .battle button.fighter[aria-pressed='true'] {
   border-color: #b3261e;
-  box-shadow: 0 0 0 1px #b3261e;
+  box-shadow: 0 0 0 2px #b3261e;
 }
 .battle .fighter.is-down {
   opacity: 0.4;
@@ -54,9 +86,8 @@
 }
 /* 敵の様子（#115）：数字は見せず、残りの HP で色と言葉が変わる */
 .foe-state {
-  justify-self: start;
-  font-size: 0.75rem;
-  padding: 0.05rem 0.5rem;
+  font-size: 0.65rem;
+  padding: 0.05rem 0.4rem;
   border-radius: 999px;
   color: #fff;
 }
@@ -75,32 +106,32 @@
 .tone-down {
   background: var(--muted);
 }
-/* カウントの帯（#115）：1本の帯に印を置く。左がいちばん大きい。0 より右は、このラウンドはもう動かない */
-.count-track {
-  margin: 0 0 0.6rem;
-}
+/* カウントの帯（#115）：縦の帯に印を置く。上がいちばん大きい。0 より下は、このラウンドはもう動かない */
 .count-lane {
+  grid-column: 1;
+  grid-row: 1;
   position: relative;
-  height: 5.4rem;
-  margin: 0 0.9rem;
-  background: linear-gradient(var(--line), var(--line)) 0 2.2rem / 100% 2px no-repeat;
+  min-height: 15rem;
+  margin: 0.9rem 0;
+  background: linear-gradient(var(--line), var(--line)) 1.9rem 0 / 2px 100% no-repeat;
 }
 .count-done {
   position: absolute;
-  top: 0.4rem;
+  left: 1rem;
   right: 0;
-  bottom: 1.2rem;
-  padding: 0 0.2rem;
-  border-left: 2px solid #b3261e;
+  bottom: 0;
+  border-top: 2px solid #b3261e;
   background: color-mix(in srgb, var(--muted) 12%, transparent);
-  font-size: 0.6rem;
+  font-size: 0.55rem;
   color: var(--muted);
   text-align: right;
+  padding: 0.1rem;
+  /* 位置は top で決まるので、bottom: 0 と合わせて、0 から下を塗る */
 }
 .count-tick {
   position: absolute;
-  bottom: 0;
-  transform: translateX(-50%);
+  left: 0;
+  transform: translateY(-50%);
   font-size: 0.65rem;
   color: var(--muted);
 }
@@ -110,13 +141,16 @@
 }
 .count-spot {
   position: absolute;
-  top: 0.6rem;
-  transform: translateX(-50%);
+  left: 1.9rem;
+  transform: translate(-50%, -50%);
+  z-index: 1;
 }
-.count-spot.is-low {
-  top: 2.25rem;
+.count-spot.is-right {
+  left: 3.3rem;
 }
 .count-icon {
+  display: inline-grid;
+  place-items: center;
   min-width: 1.6rem;
   height: 1.6rem;
   padding: 0 0.25rem;
@@ -151,6 +185,8 @@
   border-color: var(--fg);
 }
 .count-detail {
+  grid-column: 1 / -1;
+  grid-row: 2;
   display: flex;
   padding: 0 0.3rem;
   flex-wrap: wrap;
@@ -161,4 +197,8 @@
 }
 .battle .fighter.is-turn {
   background: color-mix(in srgb, var(--accent) 12%, var(--card));
+}
+/* カードの印は、帯の印と同じ見た目で、押せない */
+span.count-icon {
+  cursor: inherit;
 }

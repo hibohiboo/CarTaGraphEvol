@@ -1,4 +1,5 @@
 import type { Fighter } from '@cartagraph/core/game/battle.ts';
+import { iconOf } from './CountIcon.tsx';
 
 /**
  * 敵の HP の見え方（#115）：数字は見せず、残りが半分・四分の一を切ったら色と言葉が変わる。
@@ -14,17 +15,17 @@ function foeState(f: Fighter): { label: string; tone: string } {
 }
 
 /**
- * 戦う者の1行（#104）：名前と HP。敵は様子の言葉と色だけ（#115）、冒険者側は数字。
- * かばっていれば、そう書く（#109）。カウントは帯（CountTrack）で見せる
+ * 戦う者のカード（#104・#115）：白銀比の縦長の札に、帯と同じ印・名前・HP を書く。
+ * 敵の HP は様子の言葉と色だけ、冒険者側は数字。かばっていれば、そう書く（#109）
  */
-export function FighterRow({ f }: { f: Fighter }) {
+export function FighterCard({ f }: { f: Fighter }) {
   const s = f.side === 'foe' ? foeState(f) : undefined;
   return (
     <>
-      <span className="who">
-        {f.name}
-        {f.guarding ? '（かばう）' : null}
+      <span className={`count-icon side-${f.side}`} aria-hidden>
+        {iconOf(f)}
       </span>
+      <span className="who">{f.name}</span>
       {s ? (
         <span className={`foe-state tone-${s.tone}`}>{s.label}</span>
       ) : (
@@ -32,6 +33,7 @@ export function FighterRow({ f }: { f: Fighter }) {
           HP {f.hp}／{f.maxHp}
         </span>
       )}
+      {f.guarding ? <span className="guarding">かばう</span> : null}
     </>
   );
 }
