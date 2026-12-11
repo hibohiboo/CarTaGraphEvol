@@ -3,42 +3,35 @@ import { turnOf, type BattleState, type Fighter } from '@cartagraph/core/game/ba
 import { CountDetail } from './CountDetail.tsx';
 import { CountIcon } from './CountIcon.tsx';
 
-/** 帯の下端のカウント。上端は 10（速さが 10 を超える者がいれば、その速さ） */
-const LOW = -5;
+/** マスの上端は 10（速さが 10 を超える者がいれば、その速さ） */
 const HIGH = 10;
 
-/** 帯の上端：いちばん大きいカウント */
+/** いちばん上のマスのカウント */
 const highOf = (b: BattleState): number => Math.max(HIGH, ...b.fighters.map((f) => f.speed));
 
-/** カウントの、帯の上での位置（上から何 %）。上が大きく、下が小さい */
-const placeOf = (n: number, high: number): number =>
-  ((high - Math.min(Math.max(n, LOW), high)) / (high - LOW)) * 100;
+/** 入るマス：1 以上はそのカウントのマス、0 以下はまとめて「動き終わり」のマス（0） */
+const cellOf = (count: number): number => Math.max(count, 0);
 
-/** 同じカウントの者をまとめる。カウントの大きい順 */
-const groupsOf = (b: BattleState): { count: number; fighters: Fighter[] }[] => {
+/** マスごとに、そこにいる者をまとめる。上（大きいカウント）から、動き終わりのマス（0）まで */
+const cellsOf = (b: BattleState): { count: number; fighters: Fighter[] }[] => {
   const alive = b.fighters.filter((f) => f.hp > 0);
-  if (alive.length === 0) return [];
-  // 上から下へ、帯の上の順に並べる（並べ替えずに、大きいカウントから拾う）
-  const top = Math.max(...alive.map((f) => f.count));
-  const bottom = Math.min(...alive.map((f) => f.count));
-  const counts = Array.from({ length: top - bottom + 1 }, (_, i) => top - i).filter((n) =>
-    alive.some((f) => f.count === n),
-  );
-  return counts.map((count) => ({ count, fighters: alive.filter((f) => f.count === count) }));
+  return Array.from({ length: highOf(b) + 1 }, (_, i) => highOf(b) - i).map((count) => ({
+    count,
+    fighters: alive.filter((f) => cellOf(f.count) === count),
+  }));
 };
 
 /**
- * カウントの帯（#115）：上が10、下が−5の縦の帯に、戦う者の印を置く。0 より下は、このラウンドはもう動かない。
- * 同じカウントの者は1つの印にまとめ、押すと開く。開いた印をさらに押すと、名前が見える。
- * 帯と、開いた欄の2つを返す。盤（.battle-field）が、帯をカードの左に、欄をその下に置く
+ * カウントのマス（#115）：上が10、下に向かって1まで、1カウント1マスで縦に並べ、いちばん下に「動き終わり」（0以下）のマスを置く。
+ * 戦う者の印を、いまのカウントのマスに置く。同じマスの者は1つの印にまとめ、押すと開く。開いた印をさらに押すと、名前が見える。
+ * マスの列と、開いた欄の2つを返す。盤（.battle-field）が、マスをカードの左に、欄をその下に置く
  */
 export function CountTrack({ battle }: { battle: BattleState }) {
   const [open, setOpen] = useState<number | undefined>();
   const [named, setNamed] = useState<string | undefined>();
-  const high = highOf(battle);
   const next = turnOf(battle);
-  const groups = groupsOf(battle);
-  const opened = groups.find((g) => g.count === open)?.fighters ?? [];
+  const cells = cellsOf(battle);
+  const opened = cells.find((g) => g.count === open)?.fighters ?? [];
   const press = (g: { count: number; fighters: Fighter[] }) => {
     const single = g.fighters.length === 1 ? g.fighters[0]?.key : undefined;
     setOpen(open === g.count ? undefined : g.count);
@@ -46,36 +39,23 @@ export function CountTrack({ battle }: { battle: BattleState }) {
   };
   return (
     <>
-      <div className="count-lane">
-        <span className="count-done" style={{ top: `${String(placeOf(0, high))}%` }}>
-          動き終わり
-        </span>
-        {[high, 5, 0, LOW].map((t) => (
-          <span
-            key={t}
-            className={t === 0 ? 'count-tick is-zero' : 'count-tick'}
-            style={{ top: `${String(placeOf(t, high))}%` }}
-          >
-            {t}
-          </span>
+      <ol className="count-lane">
+        {cells.map((g) => (
+          <li key={g.count} className={g.count > 0 ? 'count-cell' : 'count-cell is-done'}>
+            <span className="count-num">{g.count > 0 ? g.count : '終'}</span>
+            {g.fighters.length > 0 ? (
+              <CountIcon
+                fighters={g.fighters}
+                next={next !== undefined && g.fighters.includes(next)}
+                pressed={open === g.count}
+                onPress={() => {
+                  press(g);
+                }}
+              />
+            ) : null}
+          </li>
         ))}
-        {groups.map((g, i) => (
-          <span
-            key={g.count}
-            className={i % 2 ? 'count-spot is-right' : 'count-spot'}
-            style={{ top: `${String(placeOf(g.count, high))}%` }}
-          >
-            <CountIcon
-              fighters={g.fighters}
-              next={next !== undefined && g.fighters.includes(next)}
-              pressed={open === g.count}
-              onPress={() => {
-                press(g);
-              }}
-            />
-          </span>
-        ))}
-      </div>
+      </ol>
       <CountDetail
         open={opened}
         named={battle.fighters.find((f) => f.key === named)}

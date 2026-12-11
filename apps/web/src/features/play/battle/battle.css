@@ -10,7 +10,7 @@
   color: var(--muted);
   margin: 0 0 0.4rem;
 }
-/* 盤：左に縦の帯、右にカード。開いた欄は、その下にまたがる */
+/* 盤：左に縦のカウントのマス、右にカード。開いた欄は、その下にまたがる */
 .battle-field {
   display: grid;
   grid-template-columns: 4.2rem 1fr;
@@ -106,47 +106,49 @@
 .tone-down {
   background: var(--muted);
 }
-/* カウントの帯（#115）：縦の帯に印を置く。上がいちばん大きい。0 より下は、このラウンドはもう動かない */
+/* カウントのマス（#115）：上が10、1カウント1マス。いちばん下は「動き終わり」（0以下）のマス */
 .count-lane {
   grid-column: 1;
   grid-row: 1;
-  position: relative;
-  min-height: 15rem;
-  margin: 0.9rem 0;
-  background: linear-gradient(var(--line), var(--line)) 1.9rem 0 / 2px 100% no-repeat;
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  overflow: hidden;
 }
-.count-done {
-  position: absolute;
-  left: 1rem;
-  right: 0;
-  bottom: 0;
+.count-cell {
+  flex: 1 0 1.7rem;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0 0.2rem;
+  border-top: 1px solid var(--line);
+  background: var(--card);
+}
+.count-cell:first-child {
+  border-top: 0;
+}
+.count-cell:nth-child(5n + 1) {
+  /* 10・5 の区切りを見つけやすく */
+  border-top-color: var(--muted);
+}
+.count-cell.is-done {
+  flex-basis: 2rem;
   border-top: 2px solid #b3261e;
-  background: color-mix(in srgb, var(--muted) 12%, transparent);
-  font-size: 0.55rem;
-  color: var(--muted);
-  text-align: right;
-  padding: 0.1rem;
-  /* 位置は top で決まるので、bottom: 0 と合わせて、0 から下を塗る */
+  background: color-mix(in srgb, var(--muted) 15%, var(--card));
 }
-.count-tick {
-  position: absolute;
-  left: 0;
-  transform: translateY(-50%);
+.count-num {
+  width: 1.1rem;
   font-size: 0.65rem;
   color: var(--muted);
+  text-align: right;
 }
-.count-tick.is-zero {
-  font-weight: bold;
+.count-cell.is-done .count-num {
   color: #b3261e;
-}
-.count-spot {
-  position: absolute;
-  left: 1.9rem;
-  transform: translate(-50%, -50%);
-  z-index: 1;
-}
-.count-spot.is-right {
-  left: 3.3rem;
+  font-weight: bold;
 }
 .count-icon {
   display: inline-grid;
@@ -174,8 +176,7 @@
   background: var(--side-foe);
 }
 .count-icon.is-many {
-  min-width: 2rem;
-  height: 2rem;
+  font-size: 0.75rem;
 }
 /* 次に動く者：金の輪。押して開いた印：濃い縁 */
 .count-icon.is-next {
@@ -198,7 +199,7 @@
 .battle .fighter.is-turn {
   background: color-mix(in srgb, var(--accent) 12%, var(--card));
 }
-/* カードの印は、帯の印と同じ見た目で、押せない */
+/* カードの印は、マスの印と同じ見た目で、押せない */
 span.count-icon {
   cursor: inherit;
 }
@@ -238,4 +239,10 @@ dialog.battle-modal {
 /* 窓の中の知らせは短いので、盤が隠れすぎないよう低くする */
 .battle-modal .message {
   min-height: 5rem;
+}
+/* マスの中の印は、マスに収まるよう少し小さく */
+.count-cell .count-icon {
+  min-width: 1.35rem;
+  height: 1.35rem;
+  font-size: 0.6rem;
 }

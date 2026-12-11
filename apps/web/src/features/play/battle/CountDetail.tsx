@@ -16,7 +16,9 @@ export function CountDetail({
   if (open.length < 2 && !named) return null;
   return (
     <div className="count-detail">
-      {open[0] && open.length > 1 ? <span>カウント {open[0].count}：</span> : null}
+      {open[0] && open.length > 1 ? (
+        <span>{open[0].count > 0 ? `カウント ${String(open[0].count)}` : '動き終わり'}：</span>
+      ) : null}
       {open.length > 1
         ? open.map((f) => (
             <CountIcon

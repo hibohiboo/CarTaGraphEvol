@@ -15,7 +15,7 @@ function foeState(f: Fighter): { label: string; tone: string } {
 }
 
 /**
- * 戦う者のカード（#104・#115）：白銀比の縦長の札に、帯と同じ印・名前・HP を書く。
+ * 戦う者のカード（#104・#115）：白銀比の縦長の札に、マスと同じ印・名前・HP を書く。
  * 敵の HP は様子の言葉と色だけ、冒険者側は数字。かばっていれば、そう書く（#109）
  */
 export function FighterCard({ f }: { f: Fighter }) {
