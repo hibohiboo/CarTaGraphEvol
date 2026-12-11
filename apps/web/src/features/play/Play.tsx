@@ -3,7 +3,7 @@ import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import { fillText } from '@cartagraph/core/game/play.ts';
 import type { Message } from '@cartagraph/core/game/messages.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
-import { BattleBoard } from './battle/BattleBoard.tsx';
+import { BattleScene } from './battle/BattleScene.tsx';
 import { EditBar } from './edit/EditBar.tsx';
 import { EditScene } from './scene/EditScene.tsx';
 import { ListenScene } from './scene/ListenScene.tsx';
@@ -90,12 +90,18 @@ export function Play({ book, character, scenario, onBack }: Props) {
             />
           ) : null}
           {ed.editing || listening ? null : (
+            // 戦闘の最中は、場面の文の代わりに盤を出す（#104・#115）
             <>
-              <StoryScene play={play} fill={fill} ed={ed} onReread={p.read} />
-              {/* 戦闘の最中は、盤を出す（#104） */}
               {play.battle ? (
-                <BattleBoard battle={play.battle} target={p.target} onTarget={p.setTarget} />
-              ) : null}
+                <BattleScene
+                  play={play}
+                  target={p.target}
+                  onTarget={p.setTarget}
+                  onReread={p.read}
+                />
+              ) : (
+                <StoryScene play={play} fill={fill} ed={ed} onReread={p.read} />
+              )}
             </>
           )}
           {listening ? null : (

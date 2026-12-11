@@ -51,18 +51,61 @@
   color: var(--muted);
   margin: 0;
 }
-.hp-bar {
-  display: block;
-  height: 0.4rem;
-  border-radius: 0.2rem;
-  background: var(--line);
-  overflow: hidden;
+/* 敵の様子（#115）：数字は見せず、残りの HP で色と言葉が変わる */
+.foe-state {
+  justify-self: start;
+  font-size: 0.75rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  color: #fff;
 }
-.hp-bar > span {
-  display: block;
-  height: 100%;
+.tone-full {
+  background: #4a7c59;
+}
+.tone-high {
+  background: #8a9a3b;
+}
+.tone-mid {
+  background: #c98a1b;
+}
+.tone-low {
   background: #b3261e;
 }
-.ours .hp-bar > span {
+.tone-down {
+  background: var(--muted);
+}
+/* カウントの帯（#115）：行ごとの帯に点を打つ。左がいちばん大きい。0 より右は、このラウンドはもう動かない */
+.count-axis,
+.lane {
+  position: relative;
+  display: block;
+  height: 0.9rem;
+}
+.count-axis {
+  /* 行の左（名前の幅＋すき間＋内側の余白）にそろえる */
+  margin: 0 calc(0.6rem + 1px) 0.2rem calc(4.5rem + 1.2rem + 1px);
+}
+.count-tick {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 0.6rem;
+  color: var(--muted);
+}
+.lane {
+  background: linear-gradient(var(--line), var(--line)) center / 100% 2px no-repeat;
+}
+.lane .dot {
+  position: absolute;
+  top: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
   background: var(--accent);
+}
+.foes .lane .dot {
+  background: #b3261e;
+}
+.battle .fighter.is-turn {
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
 }
