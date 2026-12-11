@@ -1,30 +1,88 @@
-import type { BattleState } from '@cartagraph/core/game/battle.ts';
+import { useState } from 'react';
+import { turnOf, type BattleState, type Fighter } from '@cartagraph/core/game/battle.ts';
+import { CountDetail } from './CountDetail.tsx';
+import { CountIcon } from './CountIcon.tsx';
 
 /** 帯の右端のカウント。左端は 10（速さが 10 を超える者がいれば、その速さ） */
 const LOW = -5;
 const HIGH = 10;
 
 /** 帯の左端：いちばん大きいカウント */
-export const highOf = (b: BattleState): number => Math.max(HIGH, ...b.fighters.map((f) => f.speed));
+const highOf = (b: BattleState): number => Math.max(HIGH, ...b.fighters.map((f) => f.speed));
 
 /** カウントの、帯の上での位置（左から何 %）。左が大きく、右が小さい */
-export const placeOf = (n: number, high: number): number =>
+const placeOf = (n: number, high: number): number =>
   ((high - Math.min(Math.max(n, LOW), high)) / (high - LOW)) * 100;
 
+/** 同じカウントの者をまとめる。カウントの大きい順 */
+const groupsOf = (b: BattleState): { count: number; fighters: Fighter[] }[] => {
+  const alive = b.fighters.filter((f) => f.hp > 0);
+  if (alive.length === 0) return [];
+  // 左から右へ、帯の上の順に並べる（並べ替えずに、大きいカウントから拾う）
+  const top = Math.max(...alive.map((f) => f.count));
+  const bottom = Math.min(...alive.map((f) => f.count));
+  const counts = Array.from({ length: top - bottom + 1 }, (_, i) => top - i).filter((n) =>
+    alive.some((f) => f.count === n),
+  );
+  return counts.map((count) => ({ count, fighters: alive.filter((f) => f.count === count) }));
+};
+
 /**
- * カウントの帯の目盛り（#115）。行ごとの帯（FighterRow）と同じ幅で、上に置く。
- * 左がいちばん大きく、そこにいる者が次に動く。0 より右へ行った者は、このラウンドはもう動かない
+ * カウントの帯（#115）：左が10、右が−5の1本の帯に、戦う者の印を置く。0 より右は、このラウンドはもう動かない。
+ * 同じカウントの者は1つの印にまとめ、押すと開く。開いた印をさらに押すと、名前が見える
  */
 export function CountTrack({ battle }: { battle: BattleState }) {
+  const [open, setOpen] = useState<number | undefined>();
+  const [named, setNamed] = useState<string | undefined>();
   const high = highOf(battle);
-  const ticks = [high, 5, 0, LOW];
+  const next = turnOf(battle);
+  const groups = groupsOf(battle);
+  const opened = groups.find((g) => g.count === open)?.fighters ?? [];
+  const press = (g: { count: number; fighters: Fighter[] }) => {
+    const single = g.fighters.length === 1 ? g.fighters[0]?.key : undefined;
+    setOpen(open === g.count ? undefined : g.count);
+    setNamed(single && single !== named ? single : undefined);
+  };
   return (
-    <div className="count-axis" aria-hidden>
-      {ticks.map((t) => (
-        <span key={t} className="count-tick" style={{ left: `${String(placeOf(t, high))}%` }}>
-          {t}
+    <div className="count-track">
+      <div className="count-lane">
+        <span className="count-done" style={{ left: `${String(placeOf(0, high))}%` }}>
+          動き終わり
         </span>
-      ))}
+        {[high, 5, 0, LOW].map((t) => (
+          <span
+            key={t}
+            className={t === 0 ? 'count-tick is-zero' : 'count-tick'}
+            style={{ left: `${String(placeOf(t, high))}%` }}
+          >
+            {t}
+          </span>
+        ))}
+        {groups.map((g, i) => (
+          <span
+            key={g.count}
+            className={i % 2 ? 'count-spot is-low' : 'count-spot'}
+            style={{ left: `${String(placeOf(g.count, high))}%` }}
+          >
+            <CountIcon
+              fighters={g.fighters}
+              next={next !== undefined && g.fighters.includes(next)}
+              pressed={open === g.count}
+              onPress={() => {
+                press(g);
+              }}
+            />
+          </span>
+        ))}
+      </div>
+      <CountDetail
+        open={opened}
+        named={battle.fighters.find((f) => f.key === named)}
+        next={next}
+        onName={(key) => {
+          setNamed(key === named ? undefined : key);
+        }}
+      />
     </div>
   );
 }

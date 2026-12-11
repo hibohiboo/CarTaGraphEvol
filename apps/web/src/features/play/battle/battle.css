@@ -1,5 +1,8 @@
 /* 戦闘の盤（#104） */
 .battle {
+  --side-pc: var(--accent);
+  --side-ally: color-mix(in srgb, var(--accent) 60%, #fff);
+  --side-foe: #b3261e;
   margin: 0.8rem 0;
 }
 .battle .round {
@@ -17,7 +20,6 @@
 .battle .fighter {
   display: grid;
   grid-template-columns: 4.5rem 1fr;
-  grid-template-rows: auto auto;
   column-gap: 0.6rem;
   align-items: center;
   width: 100%;
@@ -29,7 +31,6 @@
   text-align: left;
 }
 .battle .fighter .who {
-  grid-row: span 2;
   font-weight: bold;
 }
 .battle .fighter .nums {
@@ -74,37 +75,89 @@
 .tone-down {
   background: var(--muted);
 }
-/* カウントの帯（#115）：行ごとの帯に点を打つ。左がいちばん大きい。0 より右は、このラウンドはもう動かない */
-.count-axis,
-.lane {
-  position: relative;
-  display: block;
-  height: 0.9rem;
+/* カウントの帯（#115）：1本の帯に印を置く。左がいちばん大きい。0 より右は、このラウンドはもう動かない */
+.count-track {
+  margin: 0 0 0.6rem;
 }
-.count-axis {
-  /* 行の左（名前の幅＋すき間＋内側の余白）にそろえる */
-  margin: 0 calc(0.6rem + 1px) 0.2rem calc(4.5rem + 1.2rem + 1px);
+.count-lane {
+  position: relative;
+  height: 5.4rem;
+  margin: 0 0.9rem;
+  background: linear-gradient(var(--line), var(--line)) 0 2.2rem / 100% 2px no-repeat;
+}
+.count-done {
+  position: absolute;
+  top: 0.4rem;
+  right: 0;
+  bottom: 1.2rem;
+  padding: 0 0.2rem;
+  border-left: 2px solid #b3261e;
+  background: color-mix(in srgb, var(--muted) 12%, transparent);
+  font-size: 0.6rem;
+  color: var(--muted);
+  text-align: right;
 }
 .count-tick {
   position: absolute;
+  bottom: 0;
   transform: translateX(-50%);
-  font-size: 0.6rem;
+  font-size: 0.65rem;
   color: var(--muted);
 }
-.lane {
-  background: linear-gradient(var(--line), var(--line)) center / 100% 2px no-repeat;
+.count-tick.is-zero {
+  font-weight: bold;
+  color: #b3261e;
 }
-.lane .dot {
+.count-spot {
   position: absolute;
-  top: 50%;
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  background: var(--accent);
+  top: 0.6rem;
+  transform: translateX(-50%);
 }
-.foes .lane .dot {
-  background: #b3261e;
+.count-spot.is-low {
+  top: 2.25rem;
+}
+.count-icon {
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.25rem;
+  border: 2px solid var(--card);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.65rem;
+  font-weight: bold;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 2px rgb(0 0 0 / 60%);
+  cursor: pointer;
+}
+.count-icon.side-pc {
+  background: var(--side-pc);
+}
+.count-icon.side-ally {
+  background: var(--side-ally);
+}
+.count-icon.side-foe {
+  background: var(--side-foe);
+}
+.count-icon.is-many {
+  min-width: 2rem;
+  height: 2rem;
+}
+/* 次に動く者：金の輪。押して開いた印：濃い縁 */
+.count-icon.is-next {
+  box-shadow: 0 0 0 3px #c98a1b;
+}
+.count-icon[aria-pressed='true'] {
+  border-color: var(--fg);
+}
+.count-detail {
+  display: flex;
+  padding: 0 0.3rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.3rem 0 0;
+  font-size: 0.8rem;
 }
 .battle .fighter.is-turn {
   background: color-mix(in srgb, var(--accent) 12%, var(--card));

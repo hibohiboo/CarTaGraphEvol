@@ -1,5 +1,4 @@
 import type { Fighter } from '@cartagraph/core/game/battle.ts';
-import { placeOf } from './CountTrack.tsx';
 
 /**
  * 敵の HP の見え方（#115）：数字は見せず、残りが半分・四分の一を切ったら色と言葉が変わる。
@@ -14,36 +13,25 @@ function foeState(f: Fighter): { label: string; tone: string } {
   return { label: '無傷', tone: 'full' };
 }
 
-/** HP：敵は様子の言葉と色だけ（#115）、冒険者側は棒と数字 */
-function life(f: Fighter) {
-  if (f.side === 'foe') {
-    const s = foeState(f);
-    return <span className={`foe-state tone-${s.tone}`}>{s.label}</span>;
-  }
-  return (
-    <span className="nums">
-      HP {f.hp}／{f.maxHp}
-    </span>
-  );
-}
-
 /**
- * 戦う者の1行（#104）：名前・HP・カウントの帯（#115）。かばっていれば、そう書く（#109）。
- * 帯の点が左にいるほどカウントが大きく、先に動く
+ * 戦う者の1行（#104）：名前と HP。敵は様子の言葉と色だけ（#115）、冒険者側は数字。
+ * かばっていれば、そう書く（#109）。カウントは帯（CountTrack）で見せる
  */
-export function FighterRow({ f, high }: { f: Fighter; high: number }) {
+export function FighterRow({ f }: { f: Fighter }) {
+  const s = f.side === 'foe' ? foeState(f) : undefined;
   return (
     <>
       <span className="who">
         {f.name}
         {f.guarding ? '（かばう）' : null}
       </span>
-      {life(f)}
-      <span className="lane" title={`カウント ${String(f.count)}`}>
-        {f.hp > 0 ? (
-          <span className="dot" style={{ left: `${String(placeOf(f.count, high))}%` }} />
-        ) : null}
-      </span>
+      {s ? (
+        <span className={`foe-state tone-${s.tone}`}>{s.label}</span>
+      ) : (
+        <span className="nums">
+          HP {f.hp}／{f.maxHp}
+        </span>
+      )}
     </>
   );
 }
