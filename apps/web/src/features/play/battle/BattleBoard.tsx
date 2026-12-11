@@ -26,7 +26,8 @@ export function BattleBoard({
   return (
     <div className="battle">
       <p className="round">
-        ラウンド {battle.round}　{whose}の手番
+        ラウンド {battle.round}
+        {turn ? `　カウント ${String(turn.count)}` : ''}　{whose}の手番
       </p>
       <div className="battle-field">
         <CountTrack battle={battle} />

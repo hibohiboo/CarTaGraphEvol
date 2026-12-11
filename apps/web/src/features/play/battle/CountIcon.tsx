@@ -8,7 +8,7 @@ export const iconOf = (f: Fighter): string => {
 
 const SIDES = ['pc', 'ally', 'foe'] as const;
 
-/** まとめた印の色：冒険者・仲間・敵の人数の割合で、丸を塗り分ける */
+/** まとめた印の色：冒険者・仲間・敵の数の割合で、丸を塗り分ける */
 const mixOf = (fighters: Fighter[]): string => {
   let from = 0;
   const parts = SIDES.flatMap((side) => {
@@ -24,7 +24,7 @@ const mixOf = (fighters: Fighter[]): string => {
 
 /**
  * カウントの帯の印（#115）：名前の頭の字（「狼A」なら「狼A」、「シオン」なら「シ」）を丸で出す。
- * 同じカウントに何人もいれば、先頭の者人数を出し、敵味方の割合で丸を塗り分ける。押すと、名前か、まとめた者たちが開く
+ * 同じカウントに何体もいれば、数だけを出し（敵は人とは限らないので「人」は付けない。#115）、敵味方の割合で丸を塗り分ける。押すと、名前か、まとめた者たちが開く
  */
 export function CountIcon({
   fighters,
@@ -53,7 +53,7 @@ export function CountIcon({
       style={many ? { background: mixOf(fighters) } : undefined}
       onClick={onPress}
     >
-      {many ? `${String(fighters.length)}人` : iconOf(head)}
+      {many ? String(fighters.length) : iconOf(head)}
     </button>
   );
 }
