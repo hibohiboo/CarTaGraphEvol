@@ -1,5 +1,8 @@
 /* 戦闘の盤（#104） */
 .battle {
+  --side-pc: var(--accent);
+  --side-ally: color-mix(in srgb, var(--accent) 60%, #fff);
+  --side-foe: #b3261e;
   margin: 0.8rem 0;
 }
 .battle .round {
@@ -7,41 +10,71 @@
   color: var(--muted);
   margin: 0 0 0.4rem;
 }
+/* 盤：左に縦のカウントのマス、右にカード。開いた欄は、その下にまたがる */
+.battle-field {
+  display: grid;
+  grid-template-columns: 4.2rem 1fr;
+  column-gap: 0.5rem;
+  margin: 0 0 0.6rem;
+}
+.battle-field .cards {
+  grid-column: 2;
+  grid-row: 1;
+}
 .battle .side {
   list-style: none;
   padding: 0;
-  margin: 0 0 0.6rem;
+  margin: 0 0 0.5rem;
   display: grid;
-  gap: 0.3rem;
+  grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr));
+  gap: 0.4rem;
 }
+.battle .ours {
+  margin: 0;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--line);
+}
+/* カード：白銀比（1:√2）の縦長 */
 .battle .fighter {
-  display: grid;
-  grid-template-columns: 4.5rem 1fr;
-  grid-template-rows: auto auto;
-  column-gap: 0.6rem;
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
+  gap: 0.25rem;
   width: 100%;
-  padding: 0.35rem 0.6rem;
+  aspect-ratio: 1 / 1.414;
+  padding: 0.4rem 0.2rem;
   border: 1px solid var(--line);
-  border-radius: 0.5rem;
+  border-radius: 0.4rem;
   background: var(--card);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
   font: inherit;
-  text-align: left;
+  text-align: center;
 }
 .battle .fighter .who {
-  grid-row: span 2;
+  font-size: 0.75rem;
   font-weight: bold;
+  line-height: 1.2;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .battle .fighter .nums {
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   color: var(--muted);
+}
+.battle .fighter .guarding {
+  font-size: 0.6rem;
+  padding: 0 0.3rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
 }
 .battle button.fighter {
   cursor: pointer;
 }
 .battle button.fighter[aria-pressed='true'] {
   border-color: #b3261e;
-  box-shadow: 0 0 0 1px #b3261e;
+  box-shadow: 0 0 0 2px #b3261e;
 }
 .battle .fighter.is-down {
   opacity: 0.4;
@@ -51,18 +84,192 @@
   color: var(--muted);
   margin: 0;
 }
-.hp-bar {
-  display: block;
-  height: 0.4rem;
-  border-radius: 0.2rem;
-  background: var(--line);
-  overflow: hidden;
+/* 敵の様子（#115）：数字は見せず、残りの HP で色と言葉が変わる */
+.foe-state {
+  font-size: 0.65rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  color: #fff;
 }
-.hp-bar > span {
-  display: block;
-  height: 100%;
+.tone-full {
+  background: #4a7c59;
+}
+.tone-high {
+  background: #8a9a3b;
+}
+.tone-mid {
+  background: #c98a1b;
+}
+.tone-low {
   background: #b3261e;
 }
-.ours .hp-bar > span {
-  background: var(--accent);
+.tone-down {
+  background: var(--muted);
+}
+/* カウントのマス（#115）：上が10、下が−5、1カウント1マス。0 以下は「動き終わり」 */
+.count-lane {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+}
+.count-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  height: 1.55rem;
+  padding: 0 0.2rem;
+  border-top: 1px solid var(--line);
+  background: var(--card);
+}
+.count-cell:first-child {
+  border-top: 0;
+  border-radius: 0.4rem 0.4rem 0 0;
+}
+.count-cell:last-child {
+  border-radius: 0 0 0.4rem 0.4rem;
+}
+.count-cell:nth-child(5n + 1) {
+  /* 10・5 の区切りを見つけやすく */
+  border-top-color: var(--muted);
+}
+.count-cell.is-done {
+  background: color-mix(in srgb, var(--muted) 15%, var(--card));
+}
+.count-cell.is-zero {
+  border-top: 2px solid #b3261e;
+}
+.count-num {
+  width: 1.1rem;
+  font-size: 0.65rem;
+  color: var(--muted);
+  text-align: right;
+}
+.count-cell.is-zero .count-num {
+  color: #b3261e;
+  font-weight: bold;
+}
+.count-icon {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.25rem;
+  border: 2px solid var(--card);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.65rem;
+  font-weight: bold;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 2px rgb(0 0 0 / 60%);
+  cursor: pointer;
+}
+.count-icon.side-pc {
+  background: var(--side-pc);
+}
+.count-icon.side-ally {
+  background: var(--side-ally);
+}
+.count-icon.side-foe {
+  background: var(--side-foe);
+}
+.count-icon.is-many {
+  font-size: 0.75rem;
+}
+/* 次に動く者：金の輪。押して開いた印：濃い縁 */
+.count-icon.is-next {
+  box-shadow: 0 0 0 3px #c98a1b;
+}
+.count-icon[aria-pressed='true'] {
+  border-color: var(--fg);
+}
+/* 吹き出し：マスの右に、カードの上へ重ねて出す */
+.count-detail {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 0.6rem);
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  width: max-content;
+  max-width: calc(100vw - 7rem);
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--muted);
+  border-radius: 0.5rem;
+  background: var(--card);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+  font-size: 0.8rem;
+  transform: translateY(-50%);
+}
+.count-detail::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -0.4rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-left: 1px solid var(--muted);
+  border-bottom: 1px solid var(--muted);
+  background: var(--card);
+  transform: translateY(-50%) rotate(45deg);
+}
+.battle .fighter.is-turn {
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
+}
+/* カードの印は、マスの印と同じ見た目で、押せない */
+span.count-icon {
+  cursor: inherit;
+}
+/* 戦闘の知らせの窓（#115）：盤の手前に重ね、盤を透かして見せる */
+.battle-scene {
+  display: contents;
+}
+.battle-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1rem 0.8rem env(safe-area-inset-bottom);
+  background: rgb(0 0 0 / 20%);
+  overflow-y: auto;
+}
+.battle-modal-panel {
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0.8rem 0.8rem 0;
+  border-radius: 0.8rem 0.8rem 0 0;
+  background: var(--bg);
+  box-shadow: 0 -4px 16px rgb(0 0 0 / 20%);
+}
+dialog.battle-modal {
+  width: auto;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  color: inherit;
+}
+/* 窓の中の知らせは短いので、盤が隠れすぎないよう低くする */
+.battle-modal .message {
+  min-height: 5rem;
+}
+/* マスの中の印は、マスに収まるよう少し小さく */
+.count-cell .count-icon {
+  min-width: 1.35rem;
+  height: 1.35rem;
+  font-size: 0.6rem;
 }

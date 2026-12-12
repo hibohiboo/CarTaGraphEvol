@@ -13,6 +13,7 @@ export function PlayHead({
   name,
   sheet,
   reading,
+  hp,
   onSheet,
   onQuit,
 }: {
@@ -22,6 +23,8 @@ export function PlayHead({
   name: string;
   sheet: boolean;
   reading: boolean;
+  /** 上の帯に出す HP（#115）。省くと、いまの HP */
+  hp?: number | undefined;
   onSheet: () => void;
   onQuit: () => void;
 }) {
@@ -30,7 +33,7 @@ export function PlayHead({
     <div className="play-head">
       <p className="prog">
         {title}
-        <Vitals play={play} />
+        <Vitals play={play} hp={hp} />
       </p>
       <LicenseTab name={name} open={sheet} onToggle={onSheet} />
       <button type="button" className="secondary" onClick={onQuit}>

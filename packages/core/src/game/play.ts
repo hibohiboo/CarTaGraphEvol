@@ -11,10 +11,12 @@ import {
   pcOf,
   pcTurn,
   refit,
+  shift,
   spend,
   turnOf,
   type BattleEnd,
   type BattleState,
+  type Frame,
 } from './battle.ts';
 import { metOf } from './companions.ts';
 import { bonusOf, EQUIP_COUNT, startingGear, toggle, type Equip } from './gear.ts';
@@ -65,6 +67,8 @@ export interface Play {
   battle?: BattleState;
   /** 直前の手から起きた戦闘の知らせ（#102）。メッセージの窓で読む */
   lines: string[];
+  /** 知らせを読み進めたときの盤の様子（#115）。upto は lines の何行目までか */
+  frames: Frame[];
 }
 
 /** 直前に出した札の結果 */
@@ -127,8 +131,10 @@ function fight(play: Play): Play {
       : [],
   );
   const hero = { name: play.character.name, hp: play.hp, ...fighting(play) };
-  const { b, lines } = advance(openBattle(spec, hero, allies));
-  return settle(play, b, [BATTLE_START, ...lines]);
+  const opened = openBattle(spec, hero, allies);
+  const { b, lines, frames } = advance(opened);
+  // 「戦闘が始まった」を読んでから、盤を出す
+  return settle(play, b, [BATTLE_START, ...lines], [{ upto: 1, b: opened }, ...shift(frames, 1)]);
 }
 
 /** 装備を入れた、HP・MP の最大（#111） */
@@ -148,9 +154,17 @@ function fighting(play: Play): { maxHp: number; speed: number; guard: number; po
   };
 }
 
-/** 戦闘の手のあと：HP を写し、勝敗がついていれば行き先へ移る（#102） */
-function settle(play: Play, b: BattleState, lines: string[]): Play {
-  const next = { ...play, hp: pcOf(b).hp, lines: [...play.lines, ...lines] };
+/**
+ * 戦闘の手のあと：HP を写し、勝敗がついていれば行き先へ移る（#102）。
+ * frames の行の数は lines の中で数え、これまでの知らせの後ろに付ける（#115）
+ */
+function settle(play: Play, b: BattleState, lines: string[], frames: Frame[]): Play {
+  const next = {
+    ...play,
+    hp: pcOf(b).hp,
+    lines: [...play.lines, ...lines],
+    frames: [...play.frames, ...shift(frames, play.lines.length)],
+  };
   const end = endOf(b);
   return end ? finish(next, end) : { ...next, battle: b };
 }
@@ -205,6 +219,7 @@ export function startPlay(
     mp: 0,
     gear,
     lines: [],
+    frames: [],
   };
   const max = maxOf(play);
   return enter({ ...play, hp: max.hp, mp: max.mp }, scenario.start);
@@ -354,11 +369,26 @@ export function playCard(play: Play, card: Card, dice: () => Dice = rollDice): P
     last: lastOf(card, judged, fell),
     hp,
     lines: [],
+    frames: [],
     held: exchange(play.held, judged.outcome),
     gear: obtain(play.gear, judged.outcome.equip ?? []),
   };
   return land(play, next, card, to);
 }
+
+/**
+ * 選んだ手の盤の様子（#115）：読み始めは手の前、手の知らせを読み終えたら手のあと、
+ * そのあとは敵と仲間の手番ごと
+ */
+const framesOf = (
+  before: BattleState,
+  turn: { b: BattleState; lines: string[] },
+  after: Frame[],
+) => [
+  { upto: 0, b: before },
+  { upto: turn.lines.length, b: turn.b },
+  ...shift(after, turn.lines.length),
+];
 
 /** 逃げる（#102）。戦闘に逃げた行き先（flee）があるときだけ */
 const FLEE: Card = { id: 'flee', name: '逃げる', kind: '身軽', text: '戦いから逃げ出す。' };
@@ -391,8 +421,14 @@ export function playAct(
   const { last: _, ...base } = play;
   if (act === 'flee') {
     if (!canFlee(play)) return play;
-    const fled = { ...base, footprints: [...play.footprints, stepOf(play, FLEE)], lines: [] };
-    return finish({ ...fled, battle: spend(b, 'pc', FLEE_COUNT) }, 'flee');
+    const away = spend(b, 'pc', FLEE_COUNT);
+    const fled = {
+      ...base,
+      footprints: [...play.footprints, stepOf(play, FLEE)],
+      lines: [],
+      frames: [{ upto: 0, b: away }],
+    };
+    return finish({ ...fled, battle: away }, 'flee');
   }
   if (!canUse(act, play.mp, pcOf(b).hp)) return play;
   const turn = pcTurn(b, act, play.stats.abilities[act.kind] ?? 0, dice, target);
@@ -402,8 +438,9 @@ export function playAct(
     footprints: [...play.footprints, stepOf(play, act, turn.dice, target)],
     mp: play.mp - (act.mp ?? 0),
     lines: [],
+    frames: [],
   };
-  return settle(next, after.b, [...turn.lines, ...after.lines]);
+  return settle(next, after.b, [...turn.lines, ...after.lines], framesOf(b, turn, after.frames));
 }
 
 /**
@@ -421,8 +458,8 @@ export function playMove(play: Play, by: string, name: string, target?: string):
     ...stepOf(play, card, undefined, target),
     by,
   };
-  const next: Play = { ...base, footprints: [...play.footprints, step], lines: [] };
-  return settle(next, after.b, [...turn.lines, ...after.lines]);
+  const next: Play = { ...base, footprints: [...play.footprints, step], lines: [], frames: [] };
+  return settle(next, after.b, [...turn.lines, ...after.lines], framesOf(b, turn, after.frames));
 }
 
 /** 装備の付け外しの知らせ（#111） */
@@ -442,12 +479,20 @@ export function playEquip(play: Play, id: string, on: boolean): Play {
   const { last: _, ...base } = play;
   const card: Card = { id: g.id, name: g.name, kind: '力', text: g.text };
   const step: Footprint = { ...stepOf(play, card), equip: on ? 'on' : 'off' };
-  const worn: Play = { ...base, gear, footprints: [...play.footprints, step], lines: [] };
+  const worn: Play = {
+    ...base,
+    gear,
+    footprints: [...play.footprints, step],
+    lines: [],
+    frames: [],
+  };
   const max = maxOf(worn);
   const next = { ...worn, hp: Math.min(play.hp, max.hp), mp: Math.min(play.mp, max.mp) };
   if (!b) return { ...next, lines: [equipLine(g, on)] };
-  const after = advance(refit(spend(b, 'pc', EQUIP_COUNT), fighting(next)));
-  return settle(next, after.b, [equipLine(g, on), ...after.lines]);
+  const fitted = refit(spend(b, 'pc', EQUIP_COUNT), fighting(next));
+  const after = advance(fitted);
+  const frames = framesOf(b, { b: fitted, lines: [equipLine(g, on)] }, after.frames);
+  return settle(next, after.b, [equipLine(g, on), ...after.lines], frames);
 }
 
 /** 文の中の {名前}・{生まれ}・{職業} を、キャラクターのものに置き換える */
