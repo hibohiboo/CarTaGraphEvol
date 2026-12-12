@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
+import { pcOf } from '@cartagraph/core/game/battle.ts';
 import { fillText } from '@cartagraph/core/game/play.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { EditBar } from './edit/EditBar.tsx';
@@ -47,6 +48,7 @@ export function Play({ book, character, scenario, onBack }: Props) {
         name={character.name}
         sheet={sheet}
         reading={listening}
+        hp={p.board && pcOf(p.board).hp}
         onSheet={() => {
           setSheet(!sheet);
         }}

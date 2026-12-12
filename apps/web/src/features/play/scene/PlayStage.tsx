@@ -8,7 +8,8 @@ import { StoryScene } from './StoryScene.tsx';
 
 /**
  * 物語の舞台：文を直す・知らせを読む・場面を見る、のどれかを出す。
- * 戦闘の最中は、場面の文の代わりに盤を出し（#104）、知らせは盤の手前の窓で読む（#115）
+ * 戦闘の最中は、場面の文の代わりに盤を出し（#104）、知らせは盤の手前の窓で読む（#115）。
+ * 盤は、知らせを読んだところまでの様子にする（#115）：「戦闘が始まった」を読んでから盤が出て、ダメージは文のあとに出る
  */
 export function PlayStage({
   p,
@@ -30,11 +31,19 @@ export function PlayStage({
       readKey={p.readKey}
       show={(m: Message) => fill(ed.edited(m.path) ?? m.text)}
       onDone={p.doneReading}
+      onAt={p.onAt}
     />
   ) : null;
-  if (play.battle) {
+  const board = listening ? p.board : play.battle;
+  if (board) {
     return (
-      <BattleScene play={play} target={p.target} onTarget={p.setTarget} onReread={p.read}>
+      <BattleScene
+        play={play}
+        battle={board}
+        target={p.target}
+        onTarget={p.setTarget}
+        onReread={p.read}
+      >
         {listen}
       </BattleScene>
     );
