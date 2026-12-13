@@ -1,6 +1,8 @@
 import { HandScroll } from '../../../components/hand/HandScroll.tsx';
 import type { HandItem } from '../../../components/hand/hand.tsx';
 import type { Act } from '@cartagraph/core/card/types.ts';
+import { FLEE_COUNT } from '@cartagraph/core/game/battle.ts';
+import { FLEE } from '@cartagraph/core/game/play.ts';
 
 /** 技の札の見出しと書き添え：カウント・ダメージ・払うもの（#104） */
 function itemOf(a: Act): HandItem {
@@ -18,7 +20,15 @@ function itemOf(a: Act): HandItem {
   };
 }
 
-/** 戦闘の手札（#104）：出せる技と、逃げる */
+/** 逃げるの札（#123）：逃げられる戦闘でだけ配る */
+const FLEE_ITEM: HandItem = {
+  type: 'card',
+  card: FLEE,
+  label: `${FLEE.kind}・${String(FLEE_COUNT)}カウント`,
+  note: 'シナリオの決めた場面へ逃げる',
+};
+
+/** 戦闘の手札（#104）：出せる技と、逃げられる戦闘なら逃げるの札（#123）。どれも札として出す */
 export function BattleDock({
   acts,
   canFlee,
@@ -30,22 +40,13 @@ export function BattleDock({
 }) {
   return (
     <div className="hand-dock">
-      {canFlee ? (
-        <button
-          type="button"
-          className="secondary back-to-hand"
-          onClick={() => {
-            if (window.confirm('戦いから逃げますか？')) onAct('flee');
-          }}
-        >
-          逃げる
-        </button>
-      ) : null}
       <HandScroll
-        items={acts.map(itemOf)}
+        items={[...acts.map(itemOf), ...(canFlee ? [FLEE_ITEM] : [])]}
         onPlay={(it) => {
-          const a = it.type === 'card' ? acts.find((x) => x.id === it.card.id) : undefined;
+          if (it.type !== 'card') return;
+          const a = acts.find((x) => x.id === it.card.id);
           if (a) onAct(a);
+          else if (it.card.id === FLEE.id) onAct('flee');
         }}
       />
     </div>
