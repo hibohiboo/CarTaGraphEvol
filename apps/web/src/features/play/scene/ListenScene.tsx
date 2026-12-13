@@ -3,26 +3,26 @@ import type { Play } from '@cartagraph/core/game/play.ts';
 import { MessageWindow } from './MessageWindow.tsx';
 import { Outcome } from './Outcome.tsx';
 
-/** 応えと場面の説明を、メッセージの窓で読んでいるところ（#50）。readKey が変わると、1通目から読み直す */
+/** 応えと場面の説明を、メッセージの窓で読んでいるところ（#50）。何通目かは at で受け取る（#125） */
 export function ListenScene({
   play,
   messages,
-  readKey,
+  at,
   show,
   onDone,
   onAt,
 }: {
   play: Play;
   messages: Message[];
-  readKey: number;
+  at: number;
   show: (m: Message) => string;
   onDone: () => void;
-  onAt?: (at: number) => void;
+  onAt: (at: number) => void;
 }) {
   return (
     <>
       {play.last ? <Outcome last={play.last} /> : null}
-      <MessageWindow key={readKey} messages={messages} show={show} onDone={onDone} onAt={onAt} />
+      <MessageWindow messages={messages} show={show} onDone={onDone} at={at} onAt={onAt} />
     </>
   );
 }
