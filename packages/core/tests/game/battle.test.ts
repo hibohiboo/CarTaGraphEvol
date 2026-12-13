@@ -11,6 +11,7 @@ import {
   startPlay,
   type Dice,
 } from '../../src/game/play.ts';
+import { boardAt, messagesOf } from '../../src/game/messages.ts';
 import { trailOf } from '../../src/game/trail.ts';
 import { replay, reportState } from '../../src/report/report.ts';
 import { checkScenario } from '../../src/scenario/check.ts';
@@ -209,5 +210,32 @@ describe('戦闘（#102）', () => {
     expect(checkScenario(s, book).map((p) => p.rule)).toEqual(
       expect.arrayContaining(['target-exists', 'battle-has-no-cards']),
     );
+  });
+});
+
+describe('知らせを読んだところまでの盤（#115）', () => {
+  it('戦闘に入ったときは、「戦闘が始まった」を読むまで盤を出さない', () => {
+    const play = toFight();
+    const start = messagesOf(play).length - play.lines.length;
+    expect(boardAt(play, start - 1)).toBeUndefined();
+    expect(boardAt(play, start)?.round).toBe(1);
+  });
+  it('ダメージは、その知らせを読むまで盤に出ない', () => {
+    const play = playAct(toFight(), act('hit'), undefined, fixed([3, 3]));
+    const hit = play.lines.findIndex((l) => l.startsWith('ゴブリンに'));
+    const hpAt = (at: number) => {
+      const b = boardAt(play, at);
+      return b && foesOf(b)[0]?.hp;
+    };
+    expect(hpAt(0)).toBe(4);
+    expect(hpAt(hit - 1)).toBe(4);
+    expect(hpAt(hit)).toBe(2);
+    expect(boardAt(play, play.lines.length - 1)).toEqual(play.battle);
+  });
+  it('勝って場面を移っても、知らせを読み終えるまで盤を出す', () => {
+    const play = playAct(toFight(arena([goblin({ hp: 2 })])), act('hit'), undefined, fixed([6, 6]));
+    const b = boardAt(play, play.lines.length - 1);
+    expect(play.battle).toBeUndefined();
+    expect(b?.fighters.find((f) => f.side === 'foe')?.hp).toBe(0);
   });
 });

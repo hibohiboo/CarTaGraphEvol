@@ -108,7 +108,7 @@ test('洞窟の実地試験の戦闘', async ({ page }) => {
   await put(page, '頭目に斬りかかる');
   // 戦闘の盤と技の札（#104）。くじのあとは出目が 1 なので、殴っても外れる
   await shot(page, 'cave-1-battle.png');
-  await card(page, '頭目').click();
+  await page.locator('.foes button', { hasText: '頭目' }).click();
   await card(page, '殴る').click();
   await page.getByRole('button', { name: /を出す$/ }).click();
   await shot(page, 'cave-2-battle-message.png');
@@ -125,7 +125,7 @@ test('森の狼退治で、仲間に指示する', async ({ page }) => {
   // 速いリサの手番が来て、手札がリサの行動に替わる（#109）
   await shot(page, 'wolves-1-ally.png');
   await put(page, '狙い撃ち');
-  // ギルの手番。かばうと、盤に「（かばう）」が付く
+  // ギルの手番。かばうと、カードに「かばう」が付く
   await put(page, 'かばう');
   await shot(page, 'wolves-2-guard.png');
 });

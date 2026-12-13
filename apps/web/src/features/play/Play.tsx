@@ -1,17 +1,14 @@
 import { useState } from 'react';
 import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
+import { pcOf } from '@cartagraph/core/game/battle.ts';
 import { fillText } from '@cartagraph/core/game/play.ts';
-import type { Message } from '@cartagraph/core/game/messages.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
-import { BattleBoard } from './battle/BattleBoard.tsx';
 import { EditBar } from './edit/EditBar.tsx';
-import { EditScene } from './scene/EditScene.tsx';
-import { ListenScene } from './scene/ListenScene.tsx';
 import './play.css';
 import { PlayDock } from './PlayDock.tsx';
 import { PlayHead } from './head/PlayHead.tsx';
 import { PlayLicense } from './head/PlayLicense.tsx';
-import { StoryScene } from './scene/StoryScene.tsx';
+import { PlayStage } from './scene/PlayStage.tsx';
 import { usePlay } from './usePlay.ts';
 import { useTextEdits } from './edit/useTextEdits.ts';
 
@@ -37,7 +34,6 @@ export function Play({ book, character, scenario, onBack }: Props) {
 
   const fill = (t: string) => fillText(t, book, character);
   const listening = p.reading && !ed.editing && p.messages.length > 0;
-  const show = (m: Message) => fill(ed.edited(m.path) ?? m.text);
   const back = () => {
     const lost = ed.list.length > 0 ? '直した文は PR にしていないので消えます。' : '';
     if (window.confirm(`ここでやめて、シナリオ選びに戻りますか？${lost}`)) onBack();
@@ -52,6 +48,7 @@ export function Play({ book, character, scenario, onBack }: Props) {
         name={character.name}
         sheet={sheet}
         reading={listening}
+        hp={p.board && pcOf(p.board).hp}
         onSheet={() => {
           setSheet(!sheet);
         }}
@@ -79,25 +76,7 @@ export function Play({ book, character, scenario, onBack }: Props) {
             onToggle={ed.toggle}
             onSent={ed.sent}
           />
-          {ed.editing ? <EditScene play={play} fill={fill} ed={ed} /> : null}
-          {listening ? (
-            <ListenScene
-              play={play}
-              messages={p.messages}
-              readKey={p.readKey}
-              show={show}
-              onDone={p.doneReading}
-            />
-          ) : null}
-          {ed.editing || listening ? null : (
-            <>
-              <StoryScene play={play} fill={fill} ed={ed} onReread={p.read} />
-              {/* 戦闘の最中は、盤を出す（#104） */}
-              {play.battle ? (
-                <BattleBoard battle={play.battle} target={p.target} onTarget={p.setTarget} />
-              ) : null}
-            </>
-          )}
+          <PlayStage p={p} ed={ed} listening={listening} fill={fill} />
           {listening ? null : (
             <PlayDock p={p} writing={writing} onWriting={setWriting} onBack={onBack} />
           )}

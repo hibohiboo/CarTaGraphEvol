@@ -13,7 +13,7 @@ import {
   unfocus,
   type Play,
 } from '@cartagraph/core/game/play.ts';
-import { messagesOf } from '@cartagraph/core/game/messages.ts';
+import { boardAt, messagesOf } from '@cartagraph/core/game/messages.ts';
 import { trailOf } from '@cartagraph/core/game/trail.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 
@@ -28,9 +28,12 @@ export function usePlay(book: CharacterBook, character: Character, scenario: Sce
   const [reading, setReading] = useState(true);
   // 読むたびに窓を作り直して、1通目から読ませる
   const [readKey, setReadKey] = useState(0);
+  // 窓で何通目を読んでいるか（#115）。戦闘の盤と HP を、読んだところに合わせる
+  const [at, setAt] = useState(0);
   const read = () => {
     setReading(true);
     setReadKey((k) => k + 1);
+    setAt(0);
     window.scrollTo(0, 0);
   };
   const beat = currentBeat(play);
@@ -38,12 +41,18 @@ export function usePlay(book: CharacterBook, character: Character, scenario: Sce
   // 戦闘で狙う敵（#104）。倒れた敵を選んでいたら、core が残りの前の敵を狙う
   const [target, setTarget] = useState<string>();
 
+  const messages = messagesOf(play);
+  const listening = reading && messages.length > 0;
+
   return {
     play,
     beat,
     hand,
     items: handItems(beat, hand, play.tried, play.held, play.focus),
-    messages: messagesOf(play),
+    messages,
+    // 見せる戦闘の盤（#115）：窓で読んでいるあいだは、読んだところまでの様子。戦闘でなければ undefined
+    board: listening ? boardAt(play, at) : play.battle,
+    onAt: setAt,
     // 足跡を場面ごとにまとめたもの（#106）。結末・冒険者証・提案と気づきの本文で使う
     trail: trailOf(play, book),
     reading,

@@ -193,6 +193,19 @@ function targetOf(b: BattleState, f: Fighter): Fighter | undefined {
 type Turn = { b: BattleState; lines: string[] };
 
 /**
+ * 盤の一コマ（#115）：知らせの upto 行目までを読んだら、盤はこの様子になる。
+ * 知らせを読み進めるのに合わせて盤を変えるのに使う（ダメージが、文より先に盤へ出ないように）
+ */
+export interface Frame {
+  upto: number;
+  b: BattleState;
+}
+
+/** 前に n 行の知らせが付くとき、一コマの行の数をずらす */
+export const shift = (frames: Frame[], n: number): Frame[] =>
+  frames.map((f) => ({ ...f, upto: f.upto + n }));
+
+/**
  * 行動を1つする：カウントを払い、かばう構えを決め直し（#109）、狙った相手にダメージを与える。
  * かばう行動は、相手を狙わなくてよい
  */
@@ -249,23 +262,29 @@ export const refit = (b: BattleState, hero: Omit<Hero, 'name' | 'hp'>): BattleSt
 /** ラウンドの変わり目の知らせ。足跡でラウンドに分けるのにも使う（#106） */
 export const roundLine = (n: number): string => `ラウンド${String(n)}`;
 
-/** 勝敗がつくか、冒険者か指示する仲間（#109）の手番が来るまで、敵と仲間の手番を進める */
-export function advance(start: BattleState): { b: BattleState; lines: string[] } {
+/**
+ * 勝敗がつくか、冒険者か指示する仲間（#109）の手番が来るまで、敵と仲間の手番を進める。
+ * frames は、ラウンドの変わり目と手番ごとの盤の様子（#115）
+ */
+export function advance(start: BattleState): { b: BattleState; lines: string[]; frames: Frame[] } {
   let b = start;
   const lines: string[] = [];
+  const frames: Frame[] = [];
   for (let guard = 0; guard < 1000 && endOf(b) === undefined; guard++) {
     const t = turnOf(b);
     if (t && isChosen(t)) break;
     if (t === undefined) {
       b = newRound(b);
       lines.push(roundLine(b.round));
+      frames.push({ upto: lines.length, b });
       continue;
     }
     const turn = npcTurn(b, t);
     b = turn.b;
     lines.push(...turn.lines);
+    frames.push({ upto: lines.length, b });
   }
-  return { b, lines };
+  return { b, lines, frames };
 }
 
 /** その技をいま出せるか：MP が足り、払う HP で倒れない */

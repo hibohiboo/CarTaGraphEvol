@@ -10,17 +10,19 @@ export function ListenScene({
   readKey,
   show,
   onDone,
+  onAt,
 }: {
   play: Play;
   messages: Message[];
   readKey: number;
   show: (m: Message) => string;
   onDone: () => void;
+  onAt?: (at: number) => void;
 }) {
   return (
     <>
       {play.last ? <Outcome last={play.last} /> : null}
-      <MessageWindow key={readKey} messages={messages} show={show} onDone={onDone} />
+      <MessageWindow key={readKey} messages={messages} show={show} onDone={onDone} onAt={onAt} />
     </>
   );
 }

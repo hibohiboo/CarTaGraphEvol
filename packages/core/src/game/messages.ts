@@ -1,5 +1,6 @@
 import type { TextPath } from '../scenario/edit.ts';
 import { dealtIn } from '../scenario/dealt.ts';
+import type { BattleState } from './battle.ts';
 import type { Last, Play } from './play.ts';
 
 /**
@@ -57,4 +58,13 @@ export function messagesOf(play: Play): Message[] {
   // 戦闘の知らせ（#104）：だれが何をして、何のダメージか
   for (const text of play.lines) out.push({ kind: 'note', text });
   return out;
+}
+
+/**
+ * at 通目（0 から）まで読んだときの、戦闘の盤の様子（#115）。盤を出さないとき（戦闘の前・外）は undefined。
+ * 戦闘の知らせは窓の後ろにまとまっているので、その前の通数を引いて、知らせの何行目まで読んだかに直す
+ */
+export function boardAt(play: Play, at: number): BattleState | undefined {
+  const read = at + 1 - (messagesOf(play).length - play.lines.length);
+  return play.frames.filter((f) => f.upto <= read).at(-1)?.b;
 }
