@@ -9,7 +9,7 @@ interface Props {
   onChoose?: () => void;
 }
 
-/** 生まれ・得意・シナリオなどを選ぶ札 */
+/** 生まれ・職業・シナリオなどを選ぶ札 */
 export function ChoiceCard({ top, name, text, note, onChoose }: Props) {
   return (
     <button type="button" className="card k-choice" onClick={onChoose} disabled={!onChoose}>

@@ -70,7 +70,7 @@ export function Catalog() {
       <SentStatus sent={{ at: 'error', message: 'したいことを書いてください' }} pending={false} />
       <SentStatus sent={{ at: 'done', number: 42, url: '#/catalog' }} pending={false} />
 
-      <h2>選ぶ札（生まれ・得意・シナリオ）</h2>
+      <h2>選ぶ札（生まれ・職業・シナリオ）</h2>
       <div className="hand">
         {origin ? (
           <ChoiceCard
