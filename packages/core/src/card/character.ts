@@ -24,7 +24,7 @@ export function cardOf(book: CharacterBook, id: string): Card {
   return c;
 }
 
-/** キャラクターの手札：生まれ・得意・共通の札 */
+/** キャラクターの手札：生まれ・職業・共通の札 */
 export function handOf(book: CharacterBook, ch: Character): Card[] {
   const ids = [...traitOf(book.origins, ch.origin).cards, ...jobOf(book, ch).cards, ...book.common];
   return ids.map((id) => cardOf(book, id));

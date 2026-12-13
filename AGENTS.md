@@ -17,7 +17,7 @@
 | 情報                           | 正（1か所）                                                                             | 見せ方                        |
 | ------------------------------ | --------------------------------------------------------------------------------------- | ----------------------------- |
 | シナリオの中身・結果の出どころ | `scenarios/*.json`                                                                      | アプリの「遊ぶ」              |
-| 札・生まれ・得意               | `data/character.json`                                                                   | アプリの「遊ぶ」              |
+| 札・生まれ・職業               | `data/character.json`                                                                   | アプリの「遊ぶ」              |
 | 外から読む JSON の形           | `packages/schema/src/`（シナリオと札は `game/`、GitHub の返事は `github/`）             | エディタの補完（JSON Schema） |
 | 遊び方（ルールブック）         | `apps/web/src/features/rules/Rulebook.tsx`                                              | アプリの「ルール」            |
 | シナリオの書き方               | `apps/web/src/features/rules/WriterGuide.tsx`                                           | アプリの「ルール」            |
@@ -48,7 +48,7 @@ npm run vrt          # 見た目の比べ合わせ。基準は CI が Playwright
 - `packages/lint/` … このプロジェクト専用のリントのルール（oxlint の JS プラグイン）と、共通の設定（`oxlintrc.json`。ルートの `.oxlintrc.json` が読む）、リポジトリの場所（`repo.ts`）。どの package も読まない、いちばん下の package。ルールは `src/rules/` に置く
 - `apps/web/` … アプリ（Vite＋TypeScript＋React 19）。置き場所と読み込みの向きは `packages/lint/src/rules/layer-direction.ts` が正（理由は `docs/decisions/0006`）。見た目の比べ合わせは `apps/web/vrt/`
 - `scenarios/` … シナリオのデータ
-- `data/` … キャラクターを作るための札・生まれ・得意と、準備中のシナリオ
+- `data/` … キャラクターを作るための札・生まれ・職業と、準備中のシナリオ
 - `scripts/` … 検査などの小さなスクリプト
 - `tests/` … リポジトリ全体のテスト（package のテストは、それぞれの `tests/` に `src/` と同じ形で置く。`docs/decisions/0023`）
 - `docs/` … 構想・進め方・決定の記録
