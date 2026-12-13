@@ -26,13 +26,11 @@ export function usePlay(book: CharacterBook, character: Character, scenario: Sce
   const [play, setPlay] = useState(start);
   // 応えと場面の説明は、メッセージの窓で読む（#50）。読み終えると、いまの状況と手札に戻る
   const [reading, setReading] = useState(true);
-  // 読むたびに窓を作り直して、1通目から読ませる
-  const [readKey, setReadKey] = useState(0);
-  // 窓で何通目を読んでいるか（#115）。戦闘の盤と HP を、読んだところに合わせる
+  // 窓で何通目を読んでいるか（#115）。戦闘の盤と HP を、読んだところに合わせる。
+  // 窓でなくここに持つので、窓が作り直されても読んだところを失わない（#125）。読むたびに1通目へ戻す
   const [at, setAt] = useState(0);
   const read = () => {
     setReading(true);
-    setReadKey((k) => k + 1);
     setAt(0);
     window.scrollTo(0, 0);
   };
@@ -56,7 +54,7 @@ export function usePlay(book: CharacterBook, character: Character, scenario: Sce
     // 足跡を場面ごとにまとめたもの（#106）。結末・冒険者証・提案と気づきの本文で使う
     trail: trailOf(play, book),
     reading,
-    readKey,
+    at,
     read,
     doneReading: () => {
       setReading(false);

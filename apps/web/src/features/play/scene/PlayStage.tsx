@@ -28,7 +28,7 @@ export function PlayStage({
     <ListenScene
       play={play}
       messages={p.messages}
-      readKey={p.readKey}
+      at={p.at}
       show={(m: Message) => fill(ed.edited(m.path) ?? m.text)}
       onDone={p.doneReading}
       onAt={p.onAt}

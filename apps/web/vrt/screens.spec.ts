@@ -20,6 +20,19 @@ async function put(page: Page, name: string) {
   await skip(page);
 }
 
+/**
+ * メッセージの窓を、1通ずつ押して読み終える。とばさずに送ると、戦闘に入るときに窓が1通目へ戻り続けた（#125）。
+ * 読み終えずに上限まで押したら落とす
+ */
+async function readThrough(page: Page) {
+  const window = page.locator('button.message');
+  for (let i = 0; i < 20; i++) {
+    if ((await window.count()) === 0) return;
+    await window.click();
+  }
+  throw new Error('メッセージの窓を読み終えられない');
+}
+
 /** シナリオを始める */
 async function start(page: Page, title: string) {
   await card(page, title).click();
@@ -118,7 +131,10 @@ test('森の狼退治で、仲間に指示する', async ({ page }) => {
   await makeCharacter(page);
   await start(page, '森の狼退治');
   await put(page, '引き受ける');
-  await put(page, '足跡を追う');
+  await card(page, '足跡を追う').click();
+  await page.getByRole('button', { name: /を出す$/ }).click();
+  // 戦闘に入るところは、とばさずに1通ずつ送る（#125）
+  await readThrough(page);
   await card(page, '殴る').click();
   await page.getByRole('button', { name: /を出す$/ }).click();
   await skip(page);
