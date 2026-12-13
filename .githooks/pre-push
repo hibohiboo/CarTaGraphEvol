@@ -1,0 +1,9 @@
+#!/bin/sh
+# push の前に textlint を流す（#119）。落ちたら push しない。
+# きっかけ：textlint に落ちたまま push し、直しのコミットが続いた（#114・#118）。
+# 見るのは手元の作業ツリー。急ぐときは git push --no-verify で飛ばせる（CI では必ず流れる）。
+
+if ! npm run --silent textlint; then
+  echo 'textlint に落ちたので、push を止めました。直してから push してください。' >&2
+  exit 1
+fi
