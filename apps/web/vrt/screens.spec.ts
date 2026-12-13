@@ -10,23 +10,24 @@ const shot = (page: Page, name: string) => expect(page).toHaveScreenshot(name, {
 
 const card = (page: Page, name: string) => page.getByRole('button', { name: new RegExp(name) });
 
-/** メッセージの窓（#50）を、読み終えたことにして閉じる */
+/** メッセージの窓（#50）を、読み終えたことにして閉じる。ふつうは readThrough で、人と同じく1通ずつ読む（#127） */
 const skip = (page: Page) => page.getByRole('button', { name: 'とばす' }).click();
 
-/** 手札の札を選んで、「出す」で場に出し、応えを読み終える（#11・#50） */
+/** 手札の札を選んで、「出す」で場に出し、応えを1通ずつ読み終える（#11・#50・#127） */
 async function put(page: Page, name: string) {
   await card(page, name).click();
   await page.getByRole('button', { name: /を出す$/ }).click();
-  await skip(page);
+  await readThrough(page);
 }
 
 /**
- * メッセージの窓を、1通ずつ押して読み終える。とばさずに送ると、戦闘に入るときに窓が1通目へ戻り続けた（#125）。
+ * メッセージの窓を、人と同じく1通ずつ押して読み終える（#127）。
+ * とばすだけのテストでは、1通ずつ送ると戦闘に入るときに窓が1通目へ戻り続ける不具合を見逃した（#125）。
  * 読み終えずに上限まで押したら落とす
  */
 async function readThrough(page: Page) {
   const window = page.locator('button.message');
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 50; i++) {
     if ((await window.count()) === 0) return;
     await window.click();
   }
@@ -75,6 +76,7 @@ test('冒険者試験を通しで遊ぶ', async ({ page }) => {
   await card(page, 'よろしくお願いします').click();
   await page.getByRole('button', { name: /を出す$/ }).click();
   await shot(page, 'exam-2-message.png');
+  // 「とばす」で閉じられることは、ここで確かめる
   await skip(page);
   await shot(page, 'exam-3-cart.png');
   // 遊んでいる途中でも、冒険者証を開ける（#74）
@@ -131,13 +133,9 @@ test('森の狼退治で、仲間に指示する', async ({ page }) => {
   await makeCharacter(page);
   await start(page, '森の狼退治');
   await put(page, '引き受ける');
-  await card(page, '足跡を追う').click();
-  await page.getByRole('button', { name: /を出す$/ }).click();
-  // 戦闘に入るところは、とばさずに1通ずつ送る（#125）
-  await readThrough(page);
-  await card(page, '殴る').click();
-  await page.getByRole('button', { name: /を出す$/ }).click();
-  await skip(page);
+  // 戦闘に入るところも、1通ずつ送る（#125）
+  await put(page, '足跡を追う');
+  await put(page, '殴る');
   // 速いリサの手番が来て、手札がリサの行動に替わる（#109）
   await shot(page, 'wolves-1-ally.png');
   await put(page, '狙い撃ち');
