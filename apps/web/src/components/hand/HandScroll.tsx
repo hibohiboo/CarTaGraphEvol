@@ -8,6 +8,7 @@ import {
   groupOf,
   HAND_GROUPS,
 } from './hand.tsx';
+import { pressAction } from './press.ts';
 import { SWIPE_DISTANCE } from './swipe.ts';
 import { useHandGesture } from './useHandGesture.ts';
 
@@ -25,11 +26,13 @@ const centerInRail = (el: HTMLDivElement | null) => {
 
 /**
  * 手札（#11 の案B 横にめくる）：縦長の札を横一列に並べ、指で左右に送る。
- * 札を選ぶと持ち上がり、「出す」で場に出る。札を上へはじいても出せる。
+ * 札を選ぶと持ち上がり、もう一度押すか「出す」で場に出る（#129）。札を上へはじいても出せる。「戻す」で選ぶのをやめる。
  * ふだんは札を低く持って物語を広く見せ、札を選んでいる間だけ大きく広げる（#21）。
  */
 export function HandScroll({ items, onPlay }: HandProps) {
   const [selected, setSelected] = useState<string>();
+  // 選んだときの時刻。選んだ直後の素早い2度押しでは出さない（#129）
+  const [selectedAt, setSelectedAt] = useState(0);
   const chosen = items.find((it) => keyOf(it) === selected);
   // 札の顔ぶれが変わったら（場面が進んだ・新しく札が出てきた）、列を作り直して、場面の札のある左端から見せる（#44）
   const lineup = items.map(keyOf).join('|');
@@ -61,7 +64,11 @@ export function HandScroll({ items, onPlay }: HandProps) {
         {...gesture.handlers(it, k)}
       >
         {face(it, () => {
-          setSelected(on ? undefined : k);
+          const action = pressAction(on, performance.now() - selectedAt);
+          if (action === 'play') play(it);
+          if (action !== 'select') return;
+          setSelectedAt(performance.now());
+          setSelected(k);
           // 広げたあとで、選んだ札を真ん中へ送る
           requestAnimationFrame(() => {
             document
@@ -83,7 +90,9 @@ export function HandScroll({ items, onPlay }: HandProps) {
           </div>
         ))}
       </div>
-      {playBar(chosen, play)}
+      {playBar(chosen, play, () => {
+        setSelected(undefined);
+      })}
     </div>
   );
 }
