@@ -33,7 +33,7 @@
 ## コマンド
 
 ```sh
-npm install          # git フック（.githooks）も設定される
+npm install          # git フック（.githooks。コミットに Issue 番号を付け、push の前に textlint を流す）も設定される
 npm run dev          # 手元で遊ぶ
 npm run check        # lint・整形・textlint・型・テスト・シナリオの検査・書き写しの検査（CI と同じ）
 npm run vrt          # 見た目の比べ合わせ。基準は CI が Playwright のコンテナで撮る（docs/process.md）
