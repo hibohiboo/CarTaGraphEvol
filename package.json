@@ -9,7 +9,7 @@
     "lint": "oxlint --deny-warnings",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "textlint": "textlint \"*.md\" \"docs/**/*.md\"",
+    "textlint": "textlint \"*.md\" \"docs/*.md\" && textlint --config .textlintrc.decisions.cjs \"docs/decisions/*.md\"",
     "typecheck": "tsc --noEmit && npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "test:report": "vitest run --mode report",
