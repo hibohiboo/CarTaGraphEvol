@@ -391,7 +391,7 @@ const framesOf = (
 ];
 
 /** 逃げる（#102）。戦闘に逃げた行き先（flee）があるときだけ */
-const FLEE: Card = { id: 'flee', name: '逃げる', kind: '身軽', text: '戦いから逃げ出す。' };
+export const FLEE: Card = { id: 'flee', name: '逃げる', kind: '身軽', text: '戦いから逃げ出す。' };
 
 /** いまの戦闘から逃げられるか（#102） */
 export const canFlee = (play: Play): boolean =>
