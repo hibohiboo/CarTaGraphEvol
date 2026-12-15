@@ -69,6 +69,24 @@ test('シナリオ選びと冒険者証', async ({ page }) => {
   await shot(page, 'home-license.png');
 });
 
+test('冒険者の名簿', async ({ page }) => {
+  await makeCharacter(page);
+  await page.getByRole('button', { name: '冒険者証を開く' }).click();
+  await page.getByRole('button', { name: '冒険者を替える' }).click();
+  await card(page, '新しく登録する').click();
+  // 二人目の登録は、やめて戻れる（#132）
+  await expect(page.getByRole('button', { name: 'やめる' })).toBeVisible();
+  await page.getByRole('textbox').fill('ミオ');
+  await page.getByRole('button', { name: '登録用紙を出す' }).click();
+  await page.getByRole('button', { name: '冒険者証を開く' }).click();
+  await page.getByRole('button', { name: '冒険者を替える' }).click();
+  await shot(page, 'home-roster.png');
+  // 一人目に替える。名簿は読み込み直しても残る
+  await page.locator('.roster').getByRole('button', { name: /リオ/ }).click();
+  await page.reload();
+  await expect(page.getByRole('button', { name: '冒険者証を開く' })).toContainText('リオ');
+});
+
 test('冒険者試験を通しで遊ぶ', async ({ page }) => {
   await makeCharacter(page);
   await card(page, '冒険者試験').click();
