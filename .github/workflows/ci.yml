@@ -39,7 +39,7 @@ jobs:
   # 撮るのはいつも Playwright の公式コンテナの中（package.json の @playwright/test と版を合わせる）。
   vrt:
     runs-on: ubuntu-latest
-    container: mcr.microsoft.com/playwright:v1.65.2-noble
+    container: mcr.microsoft.com/playwright:v1.66.0-noble
     permissions:
       contents: read
       actions: read
