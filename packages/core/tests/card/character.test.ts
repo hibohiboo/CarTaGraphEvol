@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DEAL_SIZE,
+  dealChoices,
+  dealFrom,
   drawCharacter,
   handOf,
   normalizeName,
@@ -8,6 +11,9 @@ import {
 } from '../../src/card/character.ts';
 import { fillText } from '../../src/game/play.ts';
 import { book, character } from '@cartagraph/schema/tests/fixtures.ts';
+
+/** いつも並びの先頭を引く */
+const first = () => 0;
 
 describe('キャラクター', () => {
   it('手札は、生まれ・職業・共通の札', () => {
@@ -37,5 +43,16 @@ describe('キャラクター', () => {
       mp: 0,
       speed: 6,
     });
+  });
+
+  it('札は、重ならずに引く。並びが短ければ、ある分だけ（#132）', () => {
+    expect(dealFrom(['a', 'b', 'c'], 2, first)).toEqual(['a', 'b']);
+    expect(dealFrom(['a', 'b', 'c'], 2, () => 0.99)).toEqual(['c', 'b']);
+    expect(dealFrom(['a'], 2, first)).toEqual(['a']);
+  });
+  it('二人目からの登録では、生まれと職業の札を配る（#132）', () => {
+    const { origins, jobs } = dealChoices(book, first);
+    expect(origins).toEqual(book.origins.slice(0, DEAL_SIZE));
+    expect(jobs).toEqual(book.jobs.slice(0, DEAL_SIZE));
   });
 });

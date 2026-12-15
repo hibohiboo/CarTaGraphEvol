@@ -77,7 +77,16 @@ test('冒険者の名簿', async ({ page }) => {
   // 二人目の登録は、やめて戻れる（#132）
   await expect(page.getByRole('button', { name: 'やめる' })).toBeVisible();
   await page.getByRole('textbox').fill('ミオ');
+  await fixLots(page);
   await page.getByRole('button', { name: '登録用紙を出す' }).click();
+  // 二人目からは、生まれ → 職業の札を2枚ずつ配られて、1枚ずつ選ぶ（#132）
+  const dealt = page.locator('.hand .card');
+  await expect(dealt).toHaveCount(2);
+  await shot(page, 'create-2-origin.png');
+  await dealt.first().click();
+  await expect(dealt.first()).toContainText('職業');
+  await shot(page, 'create-3-job.png');
+  await dealt.last().click();
   await page.getByRole('button', { name: '冒険者証を開く' }).click();
   await page.getByRole('button', { name: '冒険者を替える' }).click();
   await shot(page, 'home-roster.png');

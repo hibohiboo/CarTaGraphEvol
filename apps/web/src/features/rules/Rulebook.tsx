@@ -1,12 +1,8 @@
-import { cardOf, NAME_MAX } from '@cartagraph/core/card/character.ts';
+import { cardOf, NAME_MAX, vitalsLabel } from '@cartagraph/core/card/character.ts';
 import type { CharacterBook, Job, Trait } from '@cartagraph/core/card/types.ts';
 import { KINDS } from '@cartagraph/schema/game/card.ts';
 import { BattleRules } from './BattleRules.tsx';
 import { Heading } from './Heading.tsx';
-
-/** 職業なら、HP・MP も添える（#100） */
-const vitals = (t: Trait | Job) =>
-  'hp' in t ? `HP ${String(t.hp)}${t.mp > 0 ? `・MP ${String(t.mp)}` : ''}・` : '';
 
 /**
  * ルールブック：遊ぶ人へ（#23・#62）。遊び方の文はここが正。
@@ -22,7 +18,7 @@ export function Rulebook({ book }: { book: CharacterBook }) {
           <b>{t.name}</b>：{t.text}
           <br />
           <small>
-            {vitals(t)}札：{names(t.cards)}
+            {vitalsLabel(t)}札：{names(t.cards)}
           </small>
         </li>
       ))}
@@ -43,7 +39,7 @@ export function Rulebook({ book }: { book: CharacterBook }) {
         </li>
         <li>
           <b>生まれ</b>と<b>職業</b>
-          は、登録するとき、ランダムに1つずつ決まる。その札が、手札に入る（いまは選べない。選べるようにするのは、キャラメイクを作るとき）。
+          は、一人目の登録では、ランダムに1つずつ決まる。二人目からは、生まれと職業の札が2枚ずつ配られ、それぞれ1枚選ぶ。選んだ札が、手札に入る。
         </li>
       </ol>
       <p>

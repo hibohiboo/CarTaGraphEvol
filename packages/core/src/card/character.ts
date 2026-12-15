@@ -15,6 +15,10 @@ export function traitOf<T extends Trait>(list: T[], id: string): T {
   return t;
 }
 
+/** 職業なら HP・MP を「HP 6・MP 2・」の形で、生まれなら空で返す（ルールブックと登録の札で使う。#100） */
+export const vitalsLabel = (t: Trait | Job): string =>
+  'hp' in t ? `HP ${String(t.hp)}${t.mp > 0 ? `・MP ${String(t.mp)}` : ''}・` : '';
+
 /** 冒険者の職業（#100） */
 export const jobOf = (book: CharacterBook, ch: Character): Job => traitOf(book.jobs, ch.job);
 
@@ -43,7 +47,7 @@ export const randomName = (book: CharacterBook, rnd: () => number = Math.random)
 
 /**
  * 名前だけで冒険者を作る（#52）。生まれと職業は、ランダムに決める。
- * キャラメイクを作るときに、選べるように戻す。
+ * 一人目の登録に使う。二人目からは、配った札から選ぶ（dealChoices。#132）
  */
 export const drawCharacter = (
   book: CharacterBook,
@@ -53,6 +57,28 @@ export const drawCharacter = (
   name,
   origin: draw(book.origins, rnd, '生まれ').id,
   job: draw(book.jobs, rnd, '職業').id,
+});
+
+/** 並びから、重ならずに n 個引く。並びが n より短ければ、ある分だけ */
+export function dealFrom<T>(list: readonly T[], n: number, rnd: () => number = Math.random): T[] {
+  const rest = [...list];
+  const out: T[] = [];
+  while (out.length < n && rest.length > 0) {
+    out.push(...rest.splice(Math.floor(rnd() * rest.length), 1));
+  }
+  return out;
+}
+
+/** 二人目からの登録で、生まれ・職業の札を何枚ずつ配るか（#132） */
+export const DEAL_SIZE = 2;
+
+/** 二人目からの登録（#132）：生まれと職業の札を DEAL_SIZE 枚ずつ配る。それぞれから1枚選ぶ */
+export const dealChoices = (
+  book: CharacterBook,
+  rnd: () => number = Math.random,
+): { origins: Trait[]; jobs: Job[] } => ({
+  origins: dealFrom(book.origins, DEAL_SIZE, rnd),
+  jobs: dealFrom(book.jobs, DEAL_SIZE, rnd),
 });
 
 /** 系統ごとの能力値（#72）。書いていない系統は 0 */
