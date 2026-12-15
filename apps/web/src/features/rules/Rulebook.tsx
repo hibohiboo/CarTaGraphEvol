@@ -48,7 +48,7 @@ export function Rulebook({ book }: { book: CharacterBook }) {
       </ol>
       <p>
         手札は、生まれの札・職業の札と、だれでも持つ札（{names(book.common)}
-        ）。名前と手札は冒険者証に書かれ、このブラウザに残る。作り直すと、冒険者証は破いて最初からになる。
+        ）。名前と手札は冒険者証に書かれ、このブラウザの名簿に残る。冒険者は何人でも登録でき、冒険者証の「冒険者を替える」で替えられる。「名簿から外す」と、冒険者証は破いて無くなる。
       </p>
       <Heading id="origins" level={4} />
       {traits(book.origins)}

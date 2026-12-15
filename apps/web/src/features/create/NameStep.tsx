@@ -3,13 +3,18 @@ import { NAME_MAX, normalizeName, randomName } from '@cartagraph/core/card/chara
 import type { CharacterBook } from '@cartagraph/core/card/types.ts';
 import './create.css';
 
-/** 名前を書く。1〜NAME_MAX 文字に整えられなければ、書き直してもらう。「おまかせ」で候補から選べる（#52） */
+/**
+ * 名前を書く。1〜NAME_MAX 文字に整えられなければ、書き直してもらう。「おまかせ」で候補から選べる（#52）。
+ * onCancel があれば「やめる」で戻れる（#132）
+ */
 export function NameStep({
   book,
   onDone,
+  onCancel,
 }: {
   book: CharacterBook;
   onDone: (name: string) => void;
+  onCancel?: (() => void) | undefined;
 }) {
   const [raw, setRaw] = useState('');
   const [error, setError] = useState('');
@@ -52,6 +57,11 @@ export function NameStep({
       >
         登録用紙を出す
       </button>
+      {onCancel ? (
+        <button type="button" className="secondary" onClick={onCancel}>
+          やめる
+        </button>
+      ) : null}
       <p className="status">{error}</p>
     </section>
   );
