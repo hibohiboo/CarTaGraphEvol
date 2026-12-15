@@ -29,6 +29,8 @@
 .hand-play {
   display: flex;
   justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
   padding: 0.4rem 0 0.2rem;
 }
 .hand-hint {
@@ -41,6 +43,12 @@
 .hand-play button {
   min-width: 12rem;
   text-align: center;
+}
+/* 戻す（#129）：出すより控えめに */
+.hand-play button.secondary {
+  min-width: auto;
+  padding-inline: 0.9rem;
+  font-size: 0.85rem;
 }
 
 /* 横にめくる（#11 の案B） */

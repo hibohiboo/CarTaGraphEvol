@@ -83,7 +83,13 @@ test('冒険者試験を通しで遊ぶ', async ({ page }) => {
   await page.getByRole('button', { name: '冒険者証を開く' }).click();
   await shot(page, 'exam-3-license.png');
   await page.getByRole('button', { name: '冒険者証を閉じる' }).click();
-  await put(page, '縄さばき');
+  // 選んだ札をもう一度押しても、引っ込まずに出る（#129）
+  const rope = page.locator('.slot', { hasText: '縄さばき' }).getByRole('button');
+  await rope.click();
+  await page.waitForTimeout(400);
+  await rope.click();
+  await expect(page.locator('button.message')).toBeVisible();
+  await readThrough(page);
   await shot(page, 'exam-4-search.png');
   await put(page, '足跡読み');
   await shot(page, 'exam-5-duel.png');

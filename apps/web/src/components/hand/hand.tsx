@@ -95,8 +95,12 @@ export function face(item: HandItem, onSelect: () => void) {
   );
 }
 
-/** 選んだ札を出すボタン。選ぶまでは、出し方の案内だけを小さく出す */
-export function playBar(chosen: HandItem | undefined, onPlay: (item: HandItem) => void) {
+/** 選んだ札を出すボタンと、選ぶのをやめる「戻す」（#129）。選ぶまでは、出し方の案内だけを小さく出す */
+export function playBar(
+  chosen: HandItem | undefined,
+  onPlay: (item: HandItem) => void,
+  onCancel: () => void,
+) {
   if (!chosen) return <p className="hand-hint">札を選ぶか、上へはじいて出す</p>;
   return (
     <div className="hand-play">
@@ -107,6 +111,10 @@ export function playBar(chosen: HandItem | undefined, onPlay: (item: HandItem) =
         }}
       >
         「{nameOf(chosen)}」を出す
+      </button>
+      {/* 選んだ札を、もう一度押すと出るので、引っ込めるのはこちら（#129） */}
+      <button type="button" className="secondary" onClick={onCancel}>
+        戻す
       </button>
     </div>
   );
