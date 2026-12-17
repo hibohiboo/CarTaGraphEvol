@@ -7,16 +7,10 @@
 .home-head h1 {
   margin: 0.5rem 0;
 }
-/* 冒険者を替える・名簿から外す（#132） */
-.license-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+/* 名簿から外す（#132） */
+.license-panel > button.secondary {
   margin-top: 0.6rem;
 }
-.license-actions button {
-  margin: 0;
-}
-.roster {
-  margin-top: 0.6rem;
+.home h2 {
+  margin: 0.8rem 0 0;
 }

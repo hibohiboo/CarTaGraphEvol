@@ -70,7 +70,7 @@ export function Catalog() {
       <SentStatus sent={{ at: 'error', message: 'したいことを書いてください' }} pending={false} />
       <SentStatus sent={{ at: 'done', number: 42, url: '#/catalog' }} pending={false} />
 
-      <h2>選ぶ札（生まれ・職業・シナリオ）</h2>
+      <h2>選ぶ札（生まれ・職業・シナリオ・冒険者）</h2>
       <div className="hand">
         {origin ? (
           <ChoiceCard
@@ -86,6 +86,13 @@ export function Catalog() {
           name={sampleScenario.title}
           text={sampleScenario.summary}
           onChoose={noop}
+        />
+        <ChoiceCard
+          top="冒険者"
+          name={sampleCharacter.name}
+          text="いま選んでいる札"
+          note="いま使っている"
+          current
         />
         {coming[0] ? (
           <ChoiceCard top="準備中" name={coming[0].title} text={coming[0].summary} />

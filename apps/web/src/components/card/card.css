@@ -23,6 +23,12 @@
 button.card {
   cursor: pointer;
 }
+/* いま選んでいる札（#139）：枠を太くして見分ける */
+button.card.current {
+  border: 2px solid var(--kc);
+  border-top-width: 4px;
+  cursor: default;
+}
 button.card:disabled {
   opacity: 0.45;
   cursor: default;
