@@ -88,7 +88,8 @@ input {
 a {
   color: var(--accent);
 }
-nav {
+/* 下のメニュー（遊ぶ・提案・ルール・設定）。nav 要素の名前で決めると、ほかの nav にもかかるのでクラス名で決める（#144） */
+.tabbar {
   position: fixed;
   bottom: 0;
   left: 0;
@@ -99,12 +100,12 @@ nav {
   border-top: 1px solid var(--line);
   padding: 0.6rem 0 calc(0.6rem + env(safe-area-inset-bottom));
 }
-nav a {
+.tabbar a {
   text-decoration: none;
   color: var(--muted);
   padding: 0.3rem 0.8rem;
 }
-nav a[aria-current='page'] {
+.tabbar a[aria-current='page'] {
   color: var(--accent);
   font-weight: bold;
 }
