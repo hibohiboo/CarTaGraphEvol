@@ -37,16 +37,10 @@ export function PlayStage({
   const board = listening ? p.board : play.battle;
   if (board) {
     return (
-      <BattleScene
-        play={play}
-        battle={board}
-        target={p.target}
-        onTarget={p.setTarget}
-        onReread={p.read}
-      >
+      <BattleScene play={play} battle={board} target={p.target} onTarget={p.setTarget}>
         {listen}
       </BattleScene>
     );
   }
-  return listen ?? <StoryScene play={play} fill={fill} ed={ed} onReread={p.read} />;
+  return listen ?? <StoryScene play={play} fill={fill} ed={ed} />;
 }

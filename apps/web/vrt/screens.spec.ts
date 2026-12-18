@@ -134,6 +134,9 @@ test('白紙の札を開く', async ({ page }) => {
 test('文を直す', async ({ page }) => {
   await makeCharacter(page);
   await start(page, '冒険者試験');
+  // 文を直す・読み返す・気づき・やめるは、メニューにまとめる（#141）
+  await page.getByRole('button', { name: 'メニュー' }).click();
+  await shot(page, 'play-menu.png');
   await page.getByRole('button', { name: '文を直す' }).click();
   await shot(page, 'edit-text.png');
 });

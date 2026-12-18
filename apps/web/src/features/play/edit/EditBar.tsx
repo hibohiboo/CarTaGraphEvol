@@ -4,7 +4,10 @@ import { SentStatus, sentOf, type Sent } from '../../../components/SentStatus.ts
 import { openTextPr } from '../../../lib/github.ts';
 import { loadToken } from '../../../lib/token-store.ts';
 
-/** 文を直す切り替えと、直した文を PR にするボタン（#29） */
+/**
+ * 文を直しているあいだの帯（#29）：やめるボタンと、直した文を PR にするボタン。
+ * 直し始めるのはメニューの「文を直す」から（#141）。直していなくて、直した文も送った結果も無ければ、何も出さない
+ */
 export function EditBar({
   scenario,
   editing,
@@ -28,12 +31,15 @@ export function EditBar({
     },
     { at: 'idle' },
   );
+  if (!editing && edits.length === 0 && sent.at === 'idle') return null;
   return (
     <div className="edit-bar">
       <div className="row">
-        <button type="button" className="secondary" aria-pressed={editing} onClick={onToggle}>
-          {editing ? '直すのをやめる' : '文を直す'}
-        </button>
+        {editing ? (
+          <button type="button" className="secondary" onClick={onToggle}>
+            直すのをやめる
+          </button>
+        ) : null}
         {edits.length > 0 ? (
           <button
             type="button"

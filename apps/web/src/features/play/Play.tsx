@@ -34,6 +34,9 @@ export function Play({ book, character, scenario, onBack }: Props) {
 
   const fill = (t: string) => fillText(t, book, character);
   const listening = p.reading && !ed.editing && p.messages.length > 0;
+  // 読み返せるのは、知らせを読んでいないときで、戦闘の盤か、直前の知らせか、場面の文があるとき
+  const rereadable =
+    !listening && (Boolean(play.battle) || Boolean(play.last) || play.lines.length > 0);
   const back = () => {
     const lost = ed.list.length > 0 ? '直した文は PR にしていないので消えます。' : '';
     if (window.confirm(`ここでやめて、シナリオ選びに戻りますか？${lost}`)) onBack();
@@ -49,8 +52,15 @@ export function Play({ book, character, scenario, onBack }: Props) {
         sheet={sheet}
         reading={listening}
         hp={p.board && pcOf(p.board).hp}
+        editing={ed.editing}
         onSheet={() => {
           setSheet(!sheet);
+        }}
+        onReread={rereadable ? p.read : undefined}
+        onEdit={() => {
+          // 冒険者証を開いていたら閉じて、直す文を見せる
+          setSheet(false);
+          ed.toggle();
         }}
         onQuit={back}
       />
