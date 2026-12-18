@@ -206,11 +206,6 @@ main:has(.play) {
   font-size: 0.8rem;
   color: var(--muted);
 }
-.reread {
-  align-self: flex-start;
-  padding: 0.3rem 0.8rem;
-  font-size: 0.8rem;
-}
 /* しぼった手札から、いつもの手札へ戻る（#54） */
 .hand-dock .back-to-hand {
   display: block;
@@ -218,11 +213,18 @@ main:has(.play) {
   padding: 0.25rem 0.8rem;
   font-size: 0.8rem;
 }
-/* 気づき（#58）。見出しの行の右に小さく置き、開いたら見出しの下に欄を出す */
-.report-open {
-  padding: 0.3rem 0.7rem;
-  font-size: 0.8rem;
+/* メニュー（#141）。開くと、帯の下の右に項目を並べる */
+.play-menu {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
 }
+.play-menu button {
+  margin: 0;
+}
+/* 気づき（#58）。メニューから開き、帯の下に欄を出す */
 .report {
   flex-basis: 100%;
   margin: 0.4rem 0;

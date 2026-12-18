@@ -10,12 +10,10 @@ export function StoryScene({
   play,
   fill,
   ed,
-  onReread,
 }: {
   play: Play;
   fill: (t: string) => string;
   ed: TextEdits;
-  onReread: () => void;
 }) {
   const beat = currentBeat(play);
   const base = ['beats', play.beatId];
@@ -39,11 +37,6 @@ export function StoryScene({
           <SceneText base={[...base, 'situation']} lines={beat.situation} fill={fill} ed={ed} />
         </div>
       )}
-      {play.last || play.lines.length > 0 ? (
-        <button type="button" className="secondary reread" onClick={onReread}>
-          読み返す
-        </button>
-      ) : null}
     </>
   );
 }
