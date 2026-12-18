@@ -1,20 +1,13 @@
 import { entered } from '@cartagraph/core/game/messages.ts';
-import { currentBeat, type Play } from '@cartagraph/core/game/play.ts';
+import type { ComponentProps } from 'react';
+import { currentBeat } from '@cartagraph/core/game/play.ts';
+import type { EditScene } from './EditScene.tsx';
 import { SceneText } from './SceneText.tsx';
-import type { TextEdits } from '../edit/useTextEdits.ts';
 
 /**
  * 読み終えたあとの場面。入ったばかりの場面は説明（と受け取った札）を、とどまったあとは、いまの状況を出す（#50）
  */
-export function StoryScene({
-  play,
-  fill,
-  ed,
-}: {
-  play: Play;
-  fill: (t: string) => string;
-  ed: TextEdits;
-}) {
+export function StoryScene({ play, fill, ed }: ComponentProps<typeof EditScene>) {
   const beat = currentBeat(play);
   const base = ['beats', play.beatId];
   const dealt = beat.deal ?? [];
