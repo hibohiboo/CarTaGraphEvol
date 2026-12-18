@@ -9,7 +9,7 @@ import { RosterPanel } from './RosterPanel.tsx';
 import './home.css';
 
 /**
- * ポータル：冒険者を選び、シナリオを選ぶところ。
+ * 冒険者の酒場：冒険者を選び、シナリオを選ぶところ。
  * シナリオの上に名簿を並べ、冒険者を替える・新しく登録するができる（#132・#139）。
  * 冒険者証（キャラカード）は、ふだん閉じておき、右上の印から開く（#22）。名簿から外すのは、冒険者証の中で行う
  */
@@ -38,7 +38,7 @@ export function Home({
   return (
     <section className="home">
       <div className="home-head">
-        <h1>ポータル</h1>
+        <h1>冒険者の酒場</h1>
         <LicenseTab
           name={ch.name}
           open={open}

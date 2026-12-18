@@ -71,7 +71,7 @@ test('シナリオ選びと冒険者証', async ({ page }) => {
 
 test('冒険者の名簿', async ({ page }) => {
   await makeCharacter(page);
-  // 冒険者を替える・新しく登録するは、ポータルの名簿の列で行う（#139）
+  // 冒険者を替える・新しく登録するは、冒険者の酒場の名簿の列で行う（#139）
   await card(page, '新しく登録する').click();
   // 二人目の登録は、やめて戻れる（#132）
   await expect(page.getByRole('button', { name: 'やめる' })).toBeVisible();
