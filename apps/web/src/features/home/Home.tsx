@@ -9,8 +9,9 @@ import { RosterPanel } from './RosterPanel.tsx';
 import './home.css';
 
 /**
- * シナリオを選ぶところ。冒険者証（キャラカード）は、ふだん閉じておき、右上の印から開く（#22）。
- * 冒険者証の下で、名簿の冒険者に替える・新しく登録する・名簿から外すができる（#132）
+ * 冒険者の酒場：冒険者を選び、シナリオを選ぶところ。
+ * シナリオの上に名簿を並べ、冒険者を替える・新しく登録するができる（#132・#139）。
+ * 冒険者証（キャラカード）は、ふだん閉じておき、右上の印から開く（#22）。名簿から外すのは、冒険者証の中で行う
  */
 export function Home({
   book,
@@ -32,13 +33,12 @@ export function Home({
   onRemove: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [listing, setListing] = useState(false);
   const ch = currentOf(roster);
   if (!ch) return null;
   return (
     <section className="home">
       <div className="home-head">
-        <h1>シナリオを選ぶ</h1>
+        <h1>冒険者の酒場</h1>
         <LicenseTab
           name={ch.name}
           open={open}
@@ -50,34 +50,14 @@ export function Home({
       {open ? (
         <div className="license-panel">
           <License book={book} character={ch} />
-          <div className="license-actions">
-            <button
-              type="button"
-              className="secondary"
-              aria-expanded={listing}
-              onClick={() => {
-                setListing(!listing);
-              }}
-            >
-              冒険者を替える
-            </button>
-            <button type="button" className="secondary" onClick={onRemove}>
-              名簿から外す
-            </button>
-          </div>
-          {listing ? (
-            <RosterPanel
-              book={book}
-              roster={roster}
-              onPick={(i) => {
-                onPick(i);
-                setListing(false);
-              }}
-              onAdd={onAdd}
-            />
-          ) : null}
+          <button type="button" className="secondary" onClick={onRemove}>
+            名簿から外す
+          </button>
         </div>
       ) : null}
+      <h2>冒険者</h2>
+      <RosterPanel book={book} roster={roster} onPick={onPick} onAdd={onAdd} />
+      <h2>シナリオ</h2>
       <div className="hand">
         {scenarios.map((s) => (
           <ChoiceCard

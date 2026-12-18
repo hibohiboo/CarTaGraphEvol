@@ -71,8 +71,7 @@ test('シナリオ選びと冒険者証', async ({ page }) => {
 
 test('冒険者の名簿', async ({ page }) => {
   await makeCharacter(page);
-  await page.getByRole('button', { name: '冒険者証を開く' }).click();
-  await page.getByRole('button', { name: '冒険者を替える' }).click();
+  // 冒険者を替える・新しく登録するは、冒険者の酒場の名簿の列で行う（#139）
   await card(page, '新しく登録する').click();
   // 二人目の登録は、やめて戻れる（#132）
   await expect(page.getByRole('button', { name: 'やめる' })).toBeVisible();
@@ -87,8 +86,7 @@ test('冒険者の名簿', async ({ page }) => {
   await expect(dealt.first()).toContainText('職業');
   await shot(page, 'create-3-job.png');
   await dealt.last().click();
-  await page.getByRole('button', { name: '冒険者証を開く' }).click();
-  await page.getByRole('button', { name: '冒険者を替える' }).click();
+  await expect(page.locator('.roster [aria-current]')).toContainText('ミオ');
   await shot(page, 'home-roster.png');
   // 一人目に替える。名簿は読み込み直しても残る
   await page.locator('.roster').getByRole('button', { name: /リオ/ }).click();
