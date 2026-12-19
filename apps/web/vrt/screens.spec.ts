@@ -191,3 +191,42 @@ test('冒険者証で装備を付け替える', async ({ page }) => {
   await page.locator('.gear-item', { hasText: '木の盾' }).getByRole('button').click();
   await shot(page, 'gear-license.png');
 });
+
+test('街道の護衛をパーティーで遊び、仲間が酒場に加わる', async ({ page }) => {
+  await makeCharacter(page);
+  await card(page, '新しく登録する').click();
+  await page.getByRole('textbox').fill('ミオ');
+  await fixLots(page);
+  await page.getByRole('button', { name: '登録用紙を出す' }).click();
+  const dealt = page.locator('.hand .card');
+  await dealt.first().click();
+  await dealt.last().click();
+  // 2〜4人のシナリオ（#152）。2人のパーティーで遊ぶ
+  await start(page, '街道の護衛');
+  await put(page, '護衛を引き受ける');
+  await put(page, 'いっしょに行こうと誘う');
+  // 全員の手札が1つにまとまり、札に持ち主の名前が付く（#147）
+  await shot(page, 'escort-1-party-hand.png');
+  await put(page, 'カイに先を行かせる');
+  await put(page, '崖の上を見る');
+  await put(page, '仕掛けの縄を外す');
+  // 冒険者はみな戦い、だれの手番でも技を選ぶ（#147）
+  await shot(page, 'escort-2-battle.png');
+  // 出目をいつも6にして、勝つまで手番の人の最初の技を出す
+  await page.evaluate(() => {
+    Math.random = () => 0.99;
+  });
+  const dock = page.locator('.hand-dock');
+  for (let i = 0; i < 30 && (await page.locator('.end').count()) === 0; i++) {
+    await dock.getByRole('button').first().click();
+    await page.getByRole('button', { name: /を出す$/ }).click();
+    await readThrough(page);
+  }
+  // 勝ちの結末で、いっしょにいたカイが冒険者として酒場に登録される（#147）
+  await expect(page.getByText('冒険者として酒場に登録された')).toBeVisible();
+  await shot(page, 'escort-3-joined.png');
+  await page.getByRole('button', { name: 'シナリオ選びへ' }).click();
+  await expect(page.locator('.roster [aria-pressed="true"]')).toHaveCount(3);
+  await expect(page.locator('.roster')).toContainText('カイ');
+  await shot(page, 'escort-4-roster.png');
+});

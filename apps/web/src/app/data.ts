@@ -1,6 +1,7 @@
 import bookJson from '../../../../data/character.json';
 import comingJson from '../../../../data/scenarios.json';
 import caveJson from '../../../../scenarios/cave.json';
+import escortJson from '../../../../scenarios/escort.json';
 import examJson from '../../../../scenarios/exam.json';
 import villageJson from '../../../../scenarios/village.json';
 import wolvesJson from '../../../../scenarios/wolves.json';
@@ -18,6 +19,7 @@ export const scenarios: Scenario[] = [
   parseScenario(caveJson),
   parseScenario(villageJson),
   parseScenario(wolvesJson),
+  parseScenario(escortJson),
 ];
 
 export const coming: ComingScenario[] = parseComing(comingJson, 'data/scenarios.json');
