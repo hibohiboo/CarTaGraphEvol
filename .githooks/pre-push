@@ -1,9 +1,10 @@
 #!/bin/sh
-# push の前に textlint を流す（#119）。落ちたら push しない。
+# push の前に npm run check（CI と同じ検査）を流す（#119・#154）。落ちたら push しない。
 # きっかけ：textlint に落ちたまま push し、直しのコミットが続いた（#114・#118）。
+# 手元の検査に落ちたのを見ずに push し、CI を赤にした（#153）。
 # 見るのは手元の作業ツリー。急ぐときは git push --no-verify で飛ばせる（CI では必ず流れる）。
 
-if ! npm run --silent textlint; then
-  echo 'textlint に落ちたので、push を止めました。直してから push してください。' >&2
+if ! npm run --silent check; then
+  echo 'npm run check に落ちたので、push を止めました。直してから push してください。' >&2
   exit 1
 fi
