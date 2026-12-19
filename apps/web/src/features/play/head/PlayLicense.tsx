@@ -1,7 +1,7 @@
 import { License } from '../../../components/license/License.tsx';
 import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import { metOf } from '@cartagraph/core/game/companions.ts';
-import { turnOf } from '@cartagraph/core/game/battle.ts';
+import { pcKey, turnOf } from '@cartagraph/core/game/battle.ts';
 import { EQUIP_COUNT } from '@cartagraph/core/game/gear.ts';
 import { membersOf } from '@cartagraph/core/game/members.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
@@ -26,10 +26,10 @@ export function PlayLicense({
   /** 装備を付け外しする（#111） */
   onEquip: (id: string, on: boolean) => void;
 }) {
-  // 戦闘の中では、冒険者の手番にだけ、カウントを払って付け替えられる（#111）
+  // 戦闘の中では、リーダーの手番にだけ、カウントを払って付け替えられる（#111・#147）
   const b = play.battle;
   const note = b ? `戦闘中は、付け外しに${String(EQUIP_COUNT)}カウント払う` : undefined;
-  const locked = b !== undefined && turnOf(b)?.side !== 'pc';
+  const locked = b !== undefined && turnOf(b)?.key !== pcKey(0);
   return (
     <div className="license-panel">
       <License

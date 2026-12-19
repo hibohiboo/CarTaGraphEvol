@@ -14,7 +14,7 @@ export type Side = 'pc' | 'ally' | 'foe';
 
 /** 戦う者 */
 export interface Fighter {
-  /** 'pc'・'ally:<仲間の id>'・'foe:<並びの番号>' */
+  /** 'pc'（リーダー）・'pc:<パーティーの中の位置>'（#147）・'ally:<仲間の id>'・'foe:<並びの番号>' */
   key: string;
   side: Side;
   name: string;
@@ -90,13 +90,33 @@ const fighter = (
   ...(evade === undefined ? {} : { evade }),
 });
 
-/** 戦闘を始める。始めは1ラウンド目で、みな速さの分のカウントを持つ */
-export function openBattle(spec: Battle, hero: Hero, allies: Ally[]): BattleState {
-  const pc: Fighter = { ...hero, key: 'pc', side: 'pc', count: hero.speed, moves: [], used: [] };
+/** パーティーの i 番目の冒険者の key（#147）。リーダーは、1人で遊ぶときと同じ 'pc' */
+export const pcKey = (i: number): string => (i === 0 ? 'pc' : `pc:${String(i)}`);
+
+/** 冒険者の key から、パーティーの中の位置を読む。冒険者でなければ undefined */
+export function memberAt(key: string): number | undefined {
+  if (key === 'pc') return 0;
+  const m = /^pc:(\d+)$/.exec(key);
+  return m ? Number(m[1]) : undefined;
+}
+
+/**
+ * 戦闘を始める。始めは1ラウンド目で、みな速さの分のカウントを持つ。
+ * heroes はパーティーの冒険者（#147）。先頭がリーダー。倒れている人も並べる（手番は来ない）
+ */
+export function openBattle(spec: Battle, heroes: Hero[], allies: Ally[]): BattleState {
+  const pcs = heroes.map((h, i): Fighter => ({
+    ...h,
+    key: pcKey(i),
+    side: 'pc',
+    count: h.speed,
+    moves: [],
+    used: [],
+  }));
   return {
     round: 1,
     fighters: [
-      pc,
+      ...pcs,
       ...allies.map((a) => ({
         ...fighter(`ally:${a.id}`, 'ally', a.name, a.battle),
         ...(a.command ? { command: true } : {}),
@@ -114,13 +134,16 @@ export const pcOf = (b: BattleState): Fighter => {
   return pc;
 };
 
+/** パーティーの冒険者（#147）。先頭がリーダー。倒れた人も入る */
+export const pcsOf = (b: BattleState): Fighter[] => b.fighters.filter((f) => f.side === 'pc');
+
 export const foesOf = (b: BattleState): Fighter[] =>
   b.fighters.filter((f) => f.side === 'foe' && alive(f));
 
-/** 勝敗がはっきりしたか：敵がみな倒れたら勝ち、冒険者が倒れたら負け */
+/** 勝敗がはっきりしたか：敵がみな倒れたら勝ち、冒険者がみな倒れたら負け（#147） */
 export function endOf(b: BattleState): BattleEnd | undefined {
   if (foesOf(b).length === 0) return 'win';
-  if (!alive(pcOf(b))) return 'lose';
+  if (!pcsOf(b).some(alive)) return 'lose';
   return undefined;
 }
 
@@ -254,10 +277,10 @@ export function allyTurn(
 
 /**
  * 装備を付け外ししたあとの冒険者（#111）。HP の最大・守り・力・速さを替える。
- * 速さは、次のラウンドのカウントから効く。HP は新しい最大を超えない
+ * 速さは、次のラウンドのカウントから効く。HP は新しい最大を超えない。key は冒険者の key（#147）
  */
-export const refit = (b: BattleState, hero: Omit<Hero, 'name' | 'hp'>): BattleState =>
-  update(b, 'pc', (p) => ({ ...p, ...hero, hp: Math.min(p.hp, hero.maxHp) }));
+export const refit = (b: BattleState, key: string, hero: Omit<Hero, 'name' | 'hp'>): BattleState =>
+  update(b, key, (p) => ({ ...p, ...hero, hp: Math.min(p.hp, hero.maxHp) }));
 
 /** ラウンドの変わり目の知らせ。足跡でラウンドに分けるのにも使う（#106） */
 export const roundLine = (n: number): string => `ラウンド${String(n)}`;
@@ -305,9 +328,6 @@ function aim(
   return { ok, text };
 }
 
-/** 冒険者の力（#111、装備）。技のダメージに足す */
-const powerOf = (b: BattleState): number => pcOf(b).power ?? 0;
-
 /** 冒険者が技を出した結果 */
 export interface PcTurn {
   b: BattleState;
@@ -316,24 +336,40 @@ export interface PcTurn {
   dice?: Dice;
 }
 
+/** 技で狙う敵：all の技なら敵の全員、ほかは選んだ敵（省いたときは前の敵） */
+function targetsOf(b: BattleState, act: Act, target: string | undefined): Fighter[] {
+  const foes = foesOf(b);
+  const chosen = foes.find((f) => f.key === target) ?? foes[0];
+  if (act.all) return foes;
+  return chosen ? [chosen] : [];
+}
+
+/** 技のカウントと、払う HP を払う */
+const pay = (b: BattleState, key: string, act: Act): BattleState =>
+  update(spend(b, key, act.count), key, (p) => ({ ...p, hp: p.hp - (act.hp ?? 0) }));
+
+/** 技を出した知らせ。パーティーなら、だれの技かを書く（#147） */
+const actLine = (b: BattleState, pc: Fighter, act: Act): string =>
+  pcsOf(b).length > 1 ? `${pc.name}の${act.name}！` : `${act.name}！`;
+
 /**
- * 冒険者の手番：技を出す。target は狙う敵の key（all の技と、省いたときは前の敵から）。
- * 振るのは1回で、狙う敵ごとの回避と比べる。払う HP はここで減らし、MP は遊びの状態（Play）で減らす
+ * 冒険者の手番：技を出す。pc は手番の冒険者（#147）。target は狙う敵の key（all の技と、省いたときは前の敵から）。
+ * 振るのは1回で、狙う敵ごとの回避と比べる。払う HP はここで減らし、MP は遊びの状態（Play）で減らす。
+ * 力（#111、装備）は技のダメージに足す。パーティーなら、知らせにだれの技かを書く
  */
 export function pcTurn(
   b: BattleState,
+  pc: Fighter,
   act: Act,
   bonus: number,
   dice: () => Dice,
   target?: string,
 ): PcTurn {
-  const foes = foesOf(b);
-  const chosen = foes.find((f) => f.key === target) ?? foes[0];
-  const targets = act.all ? foes : chosen ? [chosen] : [];
+  const targets = targetsOf(b, act, target);
   const d = act.sure ? undefined : dice();
-  const power = powerOf(b);
-  let next = update(spend(b, 'pc', act.count), 'pc', (p) => ({ ...p, hp: p.hp - (act.hp ?? 0) }));
-  const lines = [`${act.name}！`];
+  const power = pc.power ?? 0;
+  let next = pay(b, pc.key, act);
+  const lines = [actLine(b, pc, act)];
   for (const t of targets) {
     const roll = aim(act, bonus, d, t.evade ?? 0);
     if (roll.text) lines.push(`${t.name}へ ${roll.text}`);

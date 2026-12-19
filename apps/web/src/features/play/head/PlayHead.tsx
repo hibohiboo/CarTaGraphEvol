@@ -18,7 +18,7 @@ export function PlayHead({
   name,
   sheet,
   reading,
-  hp,
+  hps,
   editing,
   onSheet,
   onReread,
@@ -31,8 +31,8 @@ export function PlayHead({
   name: string;
   sheet: boolean;
   reading: boolean;
-  /** 上の帯に出す HP（#115）。省くと、いまの HP */
-  hp?: number | undefined;
+  /** 上の帯に出す、パーティーの並びの HP（#115・#147）。省くと、いまの HP */
+  hps?: number[] | undefined;
   editing: boolean;
   onSheet: () => void;
   /** 読み返せるものが無いときは省く */
@@ -47,7 +47,7 @@ export function PlayHead({
     <div className="play-head">
       <p className="prog">
         {title}
-        <Vitals play={play} hp={hp} />
+        <Vitals play={play} hps={hps} />
       </p>
       <LicenseTab name={name} open={sheet} onToggle={onSheet} />
       <button

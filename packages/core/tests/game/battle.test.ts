@@ -2,14 +2,16 @@ import { describe, expect, it } from 'vitest';
 import type { Foe, Scenario } from '@cartagraph/schema/game/scenario.ts';
 import { beat, book, character, ending } from '@cartagraph/schema/tests/fixtures.ts';
 import type { Act } from '@cartagraph/schema/game/card.ts';
-import { foesOf, pcOf, turnOf } from '../../src/game/battle.ts';
+import { foesOf, pcOf, pcsOf, turnOf } from '../../src/game/battle.ts';
 import {
   currentBeat,
   playAct,
   playCard,
   playMove,
+  beginParty,
   startPlay,
   type Dice,
+  type Play,
 } from '../../src/game/play.ts';
 import { boardAt, messagesOf } from '../../src/game/messages.ts';
 import { trailOf } from '../../src/game/trail.ts';
@@ -237,5 +239,40 @@ describe('知らせを読んだところまでの盤（#115）', () => {
     const b = boardAt(play, play.lines.length - 1);
     expect(play.battle).toBeUndefined();
     expect(b?.fighters.find((f) => f.side === 'foe')?.hp).toBe(0);
+  });
+});
+
+const board = (p: Play) => {
+  if (!p.battle) throw new Error('戦闘ではない');
+  return p.battle;
+};
+
+describe('パーティーで戦う（#147）', () => {
+  const terasu = { name: 'テラス', origin: 'o', job: 'f' };
+  const together = (s: Scenario) => {
+    const start = beginParty({ ...s, party: { min: 2, max: 2 } }, book, [character, terasu]);
+    const go = currentBeat(start).sceneCards[0]?.card;
+    if (!go) throw new Error('go');
+    return playCard(start, go);
+  };
+  it('冒険者はみな戦い、だれの手番でも、遊ぶ人が技を選ぶ', () => {
+    const play = together(arena());
+    expect(pcsOf(board(play)).map((f) => f.key)).toEqual(['pc', 'pc:1']);
+    expect(turnOf(board(play))?.key).toBe('pc');
+    const first = playAct(play, act('hit'), undefined, fixed([6, 6]));
+    expect(first.lines[0]).toBe('リオの殴る！');
+    expect(turnOf(board(first))?.key).toBe('pc:1');
+    const second = playAct(first, act('hit'), undefined, fixed([6, 6]));
+    expect(second.lines[0]).toBe('テラスの殴る！');
+    expect(second.beatId).toBe('w');
+    // 気づきの状態から、同じ戦闘を作り直せる
+    expect(replay(second.scenario, book, reportState(second)).beatId).toBe('w');
+  });
+  it('倒れた人に手番は来ず、全員が倒れたら負け', () => {
+    const axe = goblin({ speed: 9, moves: [{ name: '斧', count: 3, damage: 5 }] });
+    const play = together(arena([axe]));
+    expect([play.hp, play.followers?.[0]?.hp]).toEqual([0, 3]);
+    expect(turnOf(board(play))?.key).toBe('pc:1');
+    expect(playAct(play, act('hit'), undefined, fixed([1, 1])).beatId).toBe('l');
   });
 });

@@ -19,7 +19,9 @@ export function BattleBoard({
   const ours = battle.fighters.filter((f) => f.side !== 'foe');
   const foes = battle.fighters.filter((f) => f.side === 'foe');
   const turn = turnOf(battle);
-  const whose = !turn || turn.side === 'pc' ? 'あなた' : turn.name;
+  // 1人で遊ぶときの冒険者は「あなた」。パーティーなら名前で書く（#147）
+  const solo = battle.fighters.filter((f) => f.side === 'pc').length === 1;
+  const whose = !turn || (turn.side === 'pc' && solo) ? 'あなた' : turn.name;
   const aimed = foes.find((f) => f.key === target && f.hp > 0) ?? foes.find((f) => f.hp > 0);
   const cls = (f: Fighter) =>
     ['fighter', f.hp > 0 ? '' : 'is-down', f === turn ? 'is-turn' : ''].filter(Boolean).join(' ');
