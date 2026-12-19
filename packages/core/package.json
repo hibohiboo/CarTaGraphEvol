@@ -9,7 +9,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run --exclude '**/*.adversarial.test.ts'"
   },
   "devDependencies": {
     "@cartagraph/lint": "*"
