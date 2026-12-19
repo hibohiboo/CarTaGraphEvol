@@ -38,7 +38,7 @@ export function App() {
   return (
     <>
       <main key={hash}>{routes[hash]?.page()}</main>
-      <nav>
+      <nav className="tabbar">
         {Object.entries(routes).map(([h, r]) =>
           r.label ? (
             <a key={h} href={h} aria-current={h === hash ? 'page' : undefined}>
