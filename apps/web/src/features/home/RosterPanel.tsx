@@ -1,4 +1,4 @@
-import { jobOf, traitOf } from '@cartagraph/core/card/character.ts';
+import { profileOf } from '@cartagraph/core/card/character.ts';
 import type { CharacterBook } from '@cartagraph/core/card/types.ts';
 import { ChoiceCard } from '../../components/card/ChoiceCard.tsx';
 import { canJoin, type Roster } from '../../lib/roster.ts';
@@ -36,7 +36,7 @@ export function RosterPanel({
             key={`${String(i)}-${ch.name}`}
             top="冒険者"
             name={ch.name}
-            text={`${traitOf(book.origins, ch.origin).name}生まれの${jobOf(book, ch).name}`}
+            text={profileOf(book, ch)}
             note={roleOf(roster, i)}
             chosen={member}
             onChoose={

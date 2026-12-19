@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { Character } from '@cartagraph/core/card/types.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { Create } from '../features/create/Create.tsx';
 import { Home } from '../features/home/Home.tsx';
@@ -6,6 +7,7 @@ import { Play } from '../features/play/Play.tsx';
 import {
   addTo,
   currentOf,
+  joinRoster,
   partyOf,
   removeCurrent,
   toggleMember,
@@ -22,7 +24,8 @@ import { book, coming, scenarios } from './data.ts';
 export function Adventure() {
   const [roster, setRoster] = useState(() => loadRoster(book));
   const [adding, setAdding] = useState(false);
-  const [playing, setPlaying] = useState<Scenario>();
+  // 遊んでいるシナリオと、始めたときのパーティー（#147）。仲間が名簿に加わっても、遊んでいるあいだは替えない
+  const [playing, setPlaying] = useState<{ scenario: Scenario; party: Character[] }>();
   const character = currentOf(roster);
   const keep = (r: Roster) => {
     saveRoster(r);
@@ -52,10 +55,14 @@ export function Adventure() {
     return (
       <Play
         book={book}
-        party={partyOf(roster)}
-        scenario={playing}
+        party={playing.party}
+        scenario={playing.scenario}
         onBack={() => {
           setPlaying(undefined);
+        }}
+        onJoin={(joined) => {
+          const next = joinRoster(roster, joined);
+          if (next !== roster) keep(next);
         }}
       />
     );
@@ -67,7 +74,7 @@ export function Adventure() {
       scenarios={scenarios}
       coming={coming}
       onPlay={(s) => {
-        setPlaying(s);
+        setPlaying({ scenario: s, party: partyOf(roster) });
         window.scrollTo(0, 0);
       }}
       onToggle={(i) => {

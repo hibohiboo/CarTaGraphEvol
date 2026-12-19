@@ -1,5 +1,6 @@
 import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import { characterSchema } from '@cartagraph/schema/game/card.ts';
+import { isJoined } from '@cartagraph/core/card/character.ts';
 import { PARTY_MAX } from '@cartagraph/core/game/party.ts';
 import { EMPTY_ROSTER, type Roster } from './roster.ts';
 
@@ -35,9 +36,20 @@ export function loadRoster(book: CharacterBook): Roster {
 function characterOf(book: CharacterBook, x: unknown): Character | undefined {
   const { success, data } = characterSchema.safeParse(x);
   if (!success) return undefined;
-  const known =
-    book.origins.some((t) => t.id === data.origin) && book.jobs.some((t) => t.id === data.job);
-  return known ? data : undefined;
+  return knows(book, data) ? data : undefined;
+}
+
+/** 元データに、冒険者の生まれ・職業があるか。仲間から加わった冒険者（#147）なら、札・技・装備があるか */
+function knows(book: CharacterBook, ch: Character): boolean {
+  if (!isJoined(ch)) {
+    return book.origins.some((t) => t.id === ch.origin) && book.jobs.some((t) => t.id === ch.job);
+  }
+  const a = ch.adventurer;
+  return (
+    a.cards.every((id) => book.cards[id]) &&
+    a.acts.every((id) => book.acts[id]) &&
+    (a.equips ?? []).every((id) => book.equips?.[id])
+  );
 }
 
 /** localStorage の JSON を読む。無ければ null、壊れていたら undefined */

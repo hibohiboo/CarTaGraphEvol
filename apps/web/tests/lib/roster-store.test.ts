@@ -21,6 +21,18 @@ describe('名簿の保存（#132）', () => {
     vi.unstubAllGlobals();
   });
 
+  test('シナリオの仲間から加わった冒険者も読む。元データに無い札を持つ仲間は除く（#147）', () => {
+    const act = book.jobs[0]?.acts[0] ?? '';
+    const mina = {
+      name: 'ミナ',
+      text: '',
+      from: '洞窟',
+      adventurer: { hp: 3, mp: 0, speed: 6, cards: [], acts: [act] },
+    };
+    const odd = { ...mina, name: 'ギル', adventurer: { ...mina.adventurer, acts: ['nope'] } };
+    saveRoster({ list: [a, mina, odd], party: [0, 1, 2] });
+    expect(loadRoster(book)).toEqual({ list: [a, mina], party: [0, 1] });
+  });
   test('何も無ければ、空の名簿', () => {
     expect(loadRoster(book)).toEqual({ list: [], party: [] });
   });

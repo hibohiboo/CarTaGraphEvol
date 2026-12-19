@@ -3,10 +3,13 @@
  */
 export type {
   Act,
+  Adventurer,
   Card,
   Character,
   CharacterBook,
   Job,
+  Joined,
   Kind,
+  Made,
   Trait,
 } from '@cartagraph/schema/game/card.ts';

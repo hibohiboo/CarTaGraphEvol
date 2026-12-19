@@ -160,6 +160,14 @@ export function WriterGuide() {
         end
         を付けた場面に来たら、シナリオは終わる。結末はいくつあってもよい（例：合格・条件付き合格・もう一度）。
       </p>
+      <p>
+        結末に join（仲間の id
+        の並び）を書くと、そこに着いたときいっしょにいる仲間が、冒険者として酒場に登録される。登録できる仲間には、companions
+        のその仲間に adventurer（hp・mp・speed・cards・acts、あれば equips）を書く。cards
+        は生まれと職業の札に当たる手札で、共通の札は足される。札・技・装備は character.json
+        から選ぶ。HP・MP・速さは職業の幅の中、手札の枚数は生まれと職業を合わせた枚数にそろえ、名前は1〜10文字にする（検査
+        adventurer-like）。シナリオの中では、これまでどおり仲間として動き、登録したあとは、ふつうの冒険者と同じく技を選んで戦う。
+      </p>
 
       <Heading id="w-proposal" level={3} />
       <p>

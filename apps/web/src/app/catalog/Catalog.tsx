@@ -135,7 +135,7 @@ export function Catalog() {
       </div>
 
       <h2>結末と足跡</h2>
-      <End trail={finishedTrail} onAgain={noop} onBack={noop} />
+      <End trail={finishedTrail} joined={[]} onAgain={noop} onBack={noop} />
 
       <h2>手札</h2>
       <p className="lead">

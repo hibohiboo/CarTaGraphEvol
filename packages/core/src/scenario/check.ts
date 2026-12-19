@@ -4,6 +4,7 @@ import { partyProblems } from '../game/party.ts';
 import type { CharacterBook } from '../card/types.ts';
 import { battleRules, battleTargets } from './battle-check.ts';
 import { dealtIn } from './dealt.ts';
+import { joinRules } from './join-check.ts';
 import type { Outcome, Scenario } from './types.ts';
 
 export interface Problem {
@@ -308,6 +309,7 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
     check: ({ scenario: s }) => partyProblems(s),
   },
   ...battleRules,
+  ...joinRules,
 ];
 
 /** キャラクターの元データの検査 */

@@ -1,4 +1,4 @@
-import { handOf, jobOf, statsOf, traitOf, type Stats } from '../card/character.ts';
+import { handOf, jobOf, originOf, statsOf, type Stats } from '../card/character.ts';
 import type { Act, Card, Character, CharacterBook } from '../card/types.ts';
 import type { Beat, Dealt, Outcome, Scenario, SceneCard } from '../scenario/types.ts';
 import {
@@ -609,6 +609,6 @@ export function playEquip(play: Play, id: string, on: boolean): Play {
 export function fillText(text: string, book: CharacterBook, ch: Character): string {
   return text
     .replaceAll('{名前}', ch.name)
-    .replaceAll('{生まれ}', traitOf(book.origins, ch.origin).name)
+    .replaceAll('{生まれ}', originOf(book, ch).name)
     .replaceAll('{職業}', jobOf(book, ch).name);
 }

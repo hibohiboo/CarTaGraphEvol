@@ -18,7 +18,7 @@ export function PlayDock({
   onBack: () => void;
 }) {
   const { play, beat } = p;
-  if (beat.end) return <End trail={p.trail} onAgain={p.again} onBack={onBack} />;
+  if (beat.end) return <End trail={p.trail} joined={p.joined} onAgain={p.again} onBack={onBack} />;
   const { turn } = p;
   if (turn?.command) {
     const by = turn.key.replace(/^ally:/, '');
