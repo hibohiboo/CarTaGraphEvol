@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { handItems } from '../../components/hand/hand.tsx';
 import { jobOf } from '@cartagraph/core/card/character.ts';
 import { membersOf, partyHand } from '@cartagraph/core/game/members.ts';
-import { canUse, pcOf, turnOf } from '@cartagraph/core/game/battle.ts';
+import { canUse, memberAt, turnOf } from '@cartagraph/core/game/battle.ts';
 import type { Act, Card, Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import {
   currentBeat,
@@ -25,8 +25,6 @@ import type { Scenario } from '@cartagraph/core/scenario/types.ts';
  */
 export function usePlay(book: CharacterBook, party: Character[], scenario: Scenario) {
   const start = () => beginParty(scenario, book, party);
-  const [character] = party;
-  if (!character) throw new Error('パーティーに冒険者がいません');
   const [play, setPlay] = useState(start);
   // 応えと場面の説明は、メッセージの窓で読む（#50）。読み終えると、いまの状況と手札に戻る
   const [reading, setReading] = useState(true);
@@ -71,7 +69,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
       setPlay((p) => playCard(p, card));
       read();
     },
-    acts: usableActs(book, character, play),
+    acts: usableActs(book, play),
     target,
     setTarget,
     act: (a: Act | 'flee') => {
@@ -99,11 +97,16 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
   };
 }
 
-/** 戦闘で、いま出せる技（#104）。MP が足りない技・払う HP で倒れる技は並べない（#74 と同じ） */
-function usableActs(book: CharacterBook, character: Character, play: Play): Act[] {
-  if (!play.battle) return [];
-  const hp = pcOf(play.battle).hp;
-  return jobOf(book, character)
+/**
+ * 戦闘で、いま手番の冒険者が出せる技（#104・#147）。
+ * MP が足りない技・払う HP で倒れる技は並べない（#74 と同じ）
+ */
+function usableActs(book: CharacterBook, play: Play): Act[] {
+  const turn = play.battle && turnOf(play.battle);
+  const at = turn && memberAt(turn.key);
+  const m = at === undefined ? undefined : membersOf(play)[at];
+  if (!turn || !m) return [];
+  return jobOf(book, m.character)
     .acts.flatMap((id) => book.acts[id] ?? [])
-    .filter((a) => canUse(a, play.mp, hp));
+    .filter((a) => canUse(a, m.mp, turn.hp));
 }

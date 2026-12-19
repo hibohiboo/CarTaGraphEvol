@@ -8,7 +8,9 @@ import {
   endOf,
   FLEE_COUNT,
   openBattle,
-  pcOf,
+  memberAt,
+  pcKey,
+  pcsOf,
   pcTurn,
   refit,
   shift,
@@ -148,8 +150,9 @@ function fight(play: Play): Play {
         ]
       : [],
   );
-  const hero = { name: play.character.name, hp: play.hp, ...fighting(play) };
-  const opened = openBattle(spec, hero, allies);
+  // パーティーの冒険者はみな戦う（#147）。倒れている人も並ぶが、手番は来ない
+  const heroes = membersOf(play).map((m) => ({ name: m.character.name, hp: m.hp, ...fighting(m) }));
+  const opened = openBattle(spec, heroes, allies);
   const { b, lines, frames } = advance(opened);
   // 「戦闘が始まった」を読んでから、盤を出す
   return settle(play, b, [BATTLE_START, ...lines], [{ upto: 1, b: opened }, ...shift(frames, 1)]);
@@ -161,12 +164,17 @@ export function maxOf(m: { stats: Stats; gear: Equip[] }): { hp: number; mp: num
   return { hp: m.stats.hp + bonus.hp, mp: m.stats.mp + bonus.mp };
 }
 
-/** 戦闘での冒険者の値（#111）：装備を入れた HP の最大・速さ・守り・力 */
-function fighting(play: Play): { maxHp: number; speed: number; guard: number; power: number } {
-  const bonus = bonusOf(play.gear);
+/** 戦闘での冒険者の値（#111）：装備を入れた HP の最大・速さ・守り・力。パーティーのひとりにも使う（#147） */
+function fighting(m: { stats: Stats; gear: Equip[] }): {
+  maxHp: number;
+  speed: number;
+  guard: number;
+  power: number;
+} {
+  const bonus = bonusOf(m.gear);
   return {
-    maxHp: maxOf(play).hp,
-    speed: Math.max(play.stats.speed + bonus.speed, 1),
+    maxHp: maxOf(m).hp,
+    speed: Math.max(m.stats.speed + bonus.speed, 1),
     guard: bonus.guard,
     power: bonus.power,
   };
@@ -177,9 +185,10 @@ function fighting(play: Play): { maxHp: number; speed: number; guard: number; po
  * frames の行の数は lines の中で数え、これまでの知らせの後ろに付ける（#115）
  */
 function settle(play: Play, b: BattleState, lines: string[], frames: Frame[]): Play {
+  const pcs = pcsOf(b);
+  const members = membersOf(play).map((m, i) => ({ ...m, hp: pcs[i]?.hp ?? m.hp }));
   const next = {
-    ...play,
-    hp: pcOf(b).hp,
+    ...withMembers(play, members),
     lines: [...play.lines, ...lines],
     frames: [...play.frames, ...shift(frames, play.lines.length)],
   };
@@ -474,6 +483,29 @@ const framesOf = (
   ...shift(after, turn.lines.length),
 ];
 
+/** 戦闘で、いま冒険者の手番なら、その戦う者と、パーティーの中の位置とその人（#147） */
+function pcTurnOf(play: Play) {
+  const b = play.battle;
+  const pc = b && turnOf(b);
+  const at = pc && memberAt(pc.key);
+  const member = at === undefined ? undefined : membersOf(play)[at];
+  return b && pc && at !== undefined && member ? { b, pc, at, member } : undefined;
+}
+
+/** 冒険者 key の手番に、逃げる（#102）。逃げられない戦闘なら、何も変わらない */
+function flee(play: Play, b: BattleState, key: string): Play {
+  if (!canFlee(play)) return play;
+  const { last: _, ...base } = play;
+  const away = spend(b, key, FLEE_COUNT);
+  const fled = {
+    ...base,
+    footprints: [...play.footprints, stepOf(play, FLEE)],
+    lines: [],
+    frames: [{ upto: 0, b: away }],
+  };
+  return finish({ ...fled, battle: away }, 'flee');
+}
+
 /** 逃げる（#102）。戦闘に逃げた行き先（flee）があるときだけ */
 export const FLEE: Card = { id: 'flee', name: '逃げる', kind: '身軽', text: '戦いから逃げ出す。' };
 
@@ -500,27 +532,20 @@ export function playAct(
   target?: string,
   dice: () => Dice = rollDice,
 ): Play {
-  const b = play.battle;
-  if (!b || turnOf(b)?.side !== 'pc') return play;
+  const t = pcTurnOf(play);
+  if (!t) return play;
+  const { b, pc, at, member } = t;
+  const members = membersOf(play);
   const { last: _, ...base } = play;
-  if (act === 'flee') {
-    if (!canFlee(play)) return play;
-    const away = spend(b, 'pc', FLEE_COUNT);
-    const fled = {
-      ...base,
-      footprints: [...play.footprints, stepOf(play, FLEE)],
-      lines: [],
-      frames: [{ upto: 0, b: away }],
-    };
-    return finish({ ...fled, battle: away }, 'flee');
-  }
-  if (!canUse(act, play.mp, pcOf(b).hp)) return play;
-  const turn = pcTurn(b, act, play.stats.abilities[act.kind] ?? 0, dice, target);
+  if (act === 'flee') return flee(play, b, pc.key);
+  if (!canUse(act, member.mp, pc.hp)) return play;
+  const turn = pcTurn(b, pc, act, member.stats.abilities[act.kind] ?? 0, dice, target);
   const after = advance(turn.b);
+  // MP は、技を出した冒険者が払う（#147）
+  const paid = members.map((m, i) => (i === at ? { ...m, mp: m.mp - (act.mp ?? 0) } : m));
   const next: Play = {
-    ...base,
+    ...withMembers(base, paid),
     footprints: [...play.footprints, stepOf(play, act, turn.dice, target)],
-    mp: play.mp - (act.mp ?? 0),
     lines: [],
     frames: [],
   };
@@ -559,7 +584,8 @@ export function playEquip(play: Play, id: string, on: boolean): Play {
   const gear = toggle(play.gear, id, on);
   const g = play.gear.find((x) => x.id === id);
   const b = play.battle;
-  if (!gear || !g || (b && turnOf(b)?.side !== 'pc')) return play;
+  // 装備は、いまはリーダーの分だけ付け外しする（#147）。戦闘ではリーダーの手番に
+  if (!gear || !g || (b && turnOf(b)?.key !== pcKey(0))) return play;
   const { last: _, ...base } = play;
   const card: Card = { id: g.id, name: g.name, kind: '力', text: g.text };
   const step: Footprint = { ...stepOf(play, card), equip: on ? 'on' : 'off' };
@@ -573,7 +599,7 @@ export function playEquip(play: Play, id: string, on: boolean): Play {
   const max = maxOf(worn);
   const next = { ...worn, hp: Math.min(play.hp, max.hp), mp: Math.min(play.mp, max.mp) };
   if (!b) return { ...next, lines: [equipLine(g, on)] };
-  const fitted = refit(spend(b, 'pc', EQUIP_COUNT), fighting(next));
+  const fitted = refit(spend(b, pcKey(0), EQUIP_COUNT), pcKey(0), fighting(next));
   const after = advance(fitted);
   const frames = framesOf(b, { b: fitted, lines: [equipLine(g, on)] }, after.frames);
   return settle(next, after.b, [equipLine(g, on), ...after.lines], frames);
