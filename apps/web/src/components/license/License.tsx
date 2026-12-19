@@ -1,4 +1,11 @@
-import { abilitiesOf, handOf, jobOf, traitOf } from '@cartagraph/core/card/character.ts';
+import {
+  abilitiesOf,
+  handOf,
+  isJoined,
+  jobOf,
+  originOf,
+  profileOf,
+} from '@cartagraph/core/card/character.ts';
 import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Met } from '@cartagraph/core/game/companions.ts';
@@ -43,7 +50,9 @@ export function License({ book, character: ch, during, now, gear }: Props) {
       <p className="license-top">冒険者証</p>
       <p className="license-name">{ch.name}</p>
       <p className="license-meta">
-        生まれ：{traitOf(book.origins, ch.origin).name}　職業：{job.name}
+        {isJoined(ch)
+          ? profileOf(book, ch)
+          : `生まれ：${originOf(book, ch).name}　職業：${job.name}`}
       </p>
       <p className="license-abilities">
         {KINDS.map((k) => `${k} ${String(abilities[k] ?? 0)}`).join('　')}

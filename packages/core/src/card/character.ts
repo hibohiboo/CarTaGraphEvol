@@ -1,4 +1,4 @@
-import type { Card, Character, CharacterBook, Job, Kind, Trait } from './types.ts';
+import type { Card, Character, CharacterBook, Job, Joined, Kind, Trait } from './types.ts';
 
 export const NAME_MAX = 10;
 
@@ -19,8 +19,27 @@ export function traitOf<T extends Trait>(list: T[], id: string): T {
 export const vitalsLabel = (t: Trait | Job): string =>
   'hp' in t ? `HP ${String(t.hp)}${t.mp > 0 ? `・MP ${String(t.mp)}` : ''}・` : '';
 
-/** 冒険者の職業（#100） */
-export const jobOf = (book: CharacterBook, ch: Character): Job => traitOf(book.jobs, ch.job);
+/** シナリオの仲間から加わった冒険者か（#147） */
+export const isJoined = (ch: Character): ch is Joined => 'adventurer' in ch;
+
+/**
+ * 冒険者の生まれ。仲間から加わった冒険者（#147）は生まれの札を持たず（手札は職業に当たる値に書く）、
+ * 出会ったシナリオの題を生まれの名前にする
+ */
+export const originOf = (book: CharacterBook, ch: Character): Trait =>
+  isJoined(ch) ? { id: '', name: ch.from, text: '', cards: [] } : traitOf(book.origins, ch.origin);
+
+/** 冒険者の職業（#100）。仲間から加わった冒険者（#147）は、シナリオに書いた冒険者の値を「仲間」の職業とみる */
+export const jobOf = (book: CharacterBook, ch: Character): Job =>
+  isJoined(ch)
+    ? { id: '', name: '仲間', text: ch.text, ...ch.adventurer }
+    : traitOf(book.jobs, ch.job);
+
+/** 冒険者の素性の1行：「港町生まれの剣士」。仲間から加わった冒険者は「〇〇で加わった仲間」（#147） */
+export const profileOf = (book: CharacterBook, ch: Character): string =>
+  isJoined(ch)
+    ? `${ch.from}で加わった仲間`
+    : `${originOf(book, ch).name}生まれの${jobOf(book, ch).name}`;
 
 export function cardOf(book: CharacterBook, id: string): Card {
   const c = book.cards[id];
@@ -30,7 +49,7 @@ export function cardOf(book: CharacterBook, id: string): Card {
 
 /** キャラクターの手札：生まれ・職業・共通の札 */
 export function handOf(book: CharacterBook, ch: Character): Card[] {
-  const ids = [...traitOf(book.origins, ch.origin).cards, ...jobOf(book, ch).cards, ...book.common];
+  const ids = [...originOf(book, ch).cards, ...jobOf(book, ch).cards, ...book.common];
   return ids.map((id) => cardOf(book, id));
 }
 

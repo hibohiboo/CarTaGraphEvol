@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { handItems } from '../../components/hand/hand.tsx';
 import { jobOf } from '@cartagraph/core/card/character.ts';
 import { membersOf, partyHand } from '@cartagraph/core/game/members.ts';
@@ -16,6 +16,7 @@ import {
 } from '@cartagraph/core/game/play.ts';
 import { boardAt, messagesOf } from '@cartagraph/core/game/messages.ts';
 import { trailOf } from '@cartagraph/core/game/trail.ts';
+import { joinersOf } from '@cartagraph/core/game/join.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 
 /**
@@ -59,6 +60,8 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     onAt: setAt,
     // 足跡を場面ごとにまとめたもの（#106）。結末・冒険者証・提案と気づきの本文で使う
     trail: trailOf(play, book),
+    // 結末で酒場に登録する仲間（#147）。play が変わったときだけ作り直す（登録の知らせを何度も出さないため）
+    joined: useMemo(() => joinersOf(play), [play]),
     reading,
     at,
     read,

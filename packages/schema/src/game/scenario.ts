@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { equipSchema } from './equip.ts';
-import { cardSchema, kindSchema } from './card.ts';
+import { adventurerSchema, cardSchema, kindSchema } from './card.ts';
 import { read } from '../read.ts';
 
 /**
@@ -140,6 +140,8 @@ export const beatSchema = z.strictObject({
   deal: z.array(dealtSchema).optional(),
   /** この場面に入ると始まる戦闘（#102）。終わると、勝敗の行き先へ移る */
   battle: battleSchema.optional(),
+  /** 結末の場面で、酒場に登録する仲間の id（#147）。この場面に着いたとき、いっしょにいる仲間だけ */
+  join: z.array(z.string()).optional(),
 });
 export type Beat = z.output<typeof beatSchema>;
 
@@ -151,6 +153,8 @@ export const companionSchema = z.strictObject({
   battle: fighterSchema.optional(),
   /** 戦闘で、遊ぶ人が行動と狙いを選ぶ仲間か（#109）。無ければ、決まりで自分で動く */
   command: z.boolean().optional(),
+  /** 酒場に登録できる仲間の、冒険者としての値（#147）。結末の場面の join に書くと、登録する */
+  adventurer: adventurerSchema.optional(),
 });
 export type Companion = z.output<typeof companionSchema>;
 

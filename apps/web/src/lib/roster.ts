@@ -1,5 +1,6 @@
 import { PARTY_MAX } from '@cartagraph/core/game/party.ts';
-import type { Character } from '@cartagraph/core/card/types.ts';
+import { isJoined } from '@cartagraph/core/card/character.ts';
+import type { Character, Joined } from '@cartagraph/core/card/types.ts';
 
 /**
  * 冒険者の名簿（#132）：登録した冒険者と、パーティー（#147）。
@@ -26,6 +27,17 @@ export const addTo = (r: Roster, ch: Character): Roster => ({
   list: [...r.list, ch],
   party: r.party.length < PARTY_MAX ? [...r.party, r.list.length] : r.party,
 });
+
+/** 同じ仲間か：同じシナリオで加わった、同じ名前の冒険者 */
+const same = (a: Character, b: Joined): boolean =>
+  isJoined(a) && a.name === b.name && a.from === b.from;
+
+/**
+ * シナリオの仲間を、冒険者として名簿に登録する（#147）。パーティーに空きがあれば入り、無ければ控えになる。
+ * もう登録している仲間（もう一度遊んで、また加わったときなど）は重ねない。何も足さなければ、同じ名簿を返す
+ */
+export const joinRoster = (r: Roster, joined: Joined[]): Roster =>
+  joined.reduce((acc, j) => (acc.list.some((ch) => same(ch, j)) ? acc : addTo(acc, j)), r);
 
 /** 名簿の i 番目を、パーティーに入れられるか（入っていなくて、空きがある） */
 export const canJoin = (r: Roster, i: number): boolean =>

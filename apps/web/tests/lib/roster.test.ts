@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'vitest';
-import type { Character } from '@cartagraph/core/card/types.ts';
+import type { Character, Joined } from '@cartagraph/core/card/types.ts';
 import {
   addTo,
   canJoin,
   currentOf,
   EMPTY_ROSTER,
+  joinRoster,
   partyOf,
   removeCurrent,
   toggleMember,
@@ -48,5 +49,25 @@ describe('冒険者の名簿とパーティー（#132・#147）', () => {
       party: [0],
     });
     expect(removeCurrent({ list: [a], party: [0] })).toEqual(EMPTY_ROSTER);
+  });
+});
+
+describe('シナリオの仲間を名簿に登録する（#147）', () => {
+  const mina: Joined = {
+    name: 'ミナ',
+    text: '',
+    from: '洞窟',
+    adventurer: { hp: 3, mp: 0, speed: 6, cards: [], acts: ['hit'] },
+  };
+  test('パーティーに空きがあれば入り、無ければ控えになる', () => {
+    const two = joinRoster([a, b].reduce(addTo, EMPTY_ROSTER), [mina]);
+    expect(partyOf(two)).toEqual([a, b, mina]);
+    const full = joinRoster([a, b, c, d].reduce(addTo, EMPTY_ROSTER), [mina]);
+    expect(full.list).toHaveLength(5);
+    expect(partyOf(full)).toEqual([a, b, c, d]);
+  });
+  test('もう登録している仲間は重ねず、同じ名簿を返す', () => {
+    const once = joinRoster([a].reduce(addTo, EMPTY_ROSTER), [mina]);
+    expect(joinRoster(once, [mina])).toBe(once);
   });
 });

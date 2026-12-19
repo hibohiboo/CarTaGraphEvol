@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
+import { useEffect, useState } from 'react';
+import type { Character, CharacterBook, Joined } from '@cartagraph/core/card/types.ts';
 import { pcsOf } from '@cartagraph/core/game/battle.ts';
 import { fillText } from '@cartagraph/core/game/play.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
@@ -18,17 +18,23 @@ interface Props {
   party: Character[];
   scenario: Scenario;
   onBack: () => void;
+  /** 結末で、仲間を酒場に登録する（#147） */
+  onJoin: (joined: Joined[]) => void;
 }
 
 /**
  * シナリオを、手札を1枚ずつ出して進める。手札は画面の下に持ち、上で物語を読む（#11）。
  * 進み方は usePlay、文の直しは useTextEdits が持ち、ここは場面ごとの部品を並べるだけ。
  */
-export function Play({ book, party, scenario, onBack }: Props) {
+export function Play({ book, party, scenario, onBack, onJoin }: Props) {
   const p = usePlay(book, party, scenario);
   const character = p.play.character;
   const ed = useTextEdits();
-  const { play } = p;
+  const { play, joined } = p;
+  // 結末に着いたら、いっしょにいた仲間を酒場に登録する（#147）。同じ仲間は名簿の側で重ねない
+  useEffect(() => {
+    if (joined.length > 0) onJoin(joined);
+  }, [joined, onJoin]);
   // 白紙の札を書いているか。冒険者証を開け閉めしても、書く欄に戻れるように、ここに持つ
   const [writing, setWriting] = useState(false);
   // 冒険者証は、遊んでいる途中でも上の帯から開ける（#74）

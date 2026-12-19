@@ -75,12 +75,40 @@ export const characterBookSchema = z.strictObject({
 });
 export type CharacterBook = z.output<typeof characterBookSchema>;
 
-/** 冒険者。生まれと職業は、その id */
-export const characterSchema = z.strictObject({
+/** 酒場で作った冒険者。生まれと職業は、その id */
+export const madeSchema = z.strictObject({
   name: z.string(),
   origin: z.string(),
   job: z.string(),
 });
+export type Made = z.output<typeof madeSchema>;
+
+/**
+ * 冒険者としての値（#147）。シナリオの仲間のうち、酒場に登録できる仲間に書く。
+ * 職業と同じく HP・MP・速さ・技・初めの装備を持ち、cards は生まれと職業の札に当たる手札（共通の札は足される）。
+ * 能力値は、ふつうの冒険者と同じく手札から数える
+ */
+export const adventurerSchema = z.strictObject({
+  hp: z.int().min(1),
+  mp: z.int().min(0),
+  speed: z.int().min(1),
+  cards: z.array(z.string()),
+  acts: z.array(z.string()).min(1),
+  equips: z.array(z.string()).optional(),
+});
+export type Adventurer = z.output<typeof adventurerSchema>;
+
+/** シナリオの仲間から加わった冒険者（#147）。from は出会ったシナリオの題 */
+export const joinedSchema = z.strictObject({
+  name: z.string(),
+  text: z.string(),
+  from: z.string(),
+  adventurer: adventurerSchema,
+});
+export type Joined = z.output<typeof joinedSchema>;
+
+/** 冒険者：酒場で作った冒険者か、シナリオの仲間から加わった冒険者（#147） */
+export const characterSchema = z.union([madeSchema, joinedSchema]);
 export type Character = z.output<typeof characterSchema>;
 
 /** キャラクターの元データ（data/character.json）を読む */

@@ -1,4 +1,4 @@
-import { handOf, type Stats } from '../card/character.ts';
+import { handOf, isJoined, type Stats } from '../card/character.ts';
 import type { Card, Character, CharacterBook, Kind } from '../card/types.ts';
 import type { Outcome } from '../scenario/types.ts';
 import type { Equip } from './gear.ts';
@@ -104,8 +104,10 @@ export function hurtTargets(
 
 /** 提案・気づきの本文の、冒険者の行（#147）。パーティーなら全員を、リーダーから並べる */
 export const characterLines = (play: Play): string[] =>
-  membersOf(play).map(
-    ({ character: c }) => `- キャラクター：${c.name}（生まれ ${c.origin}・職業 ${c.job}）`,
+  membersOf(play).map(({ character: c }) =>
+    isJoined(c)
+      ? `- キャラクター：${c.name}（${c.from}で加わった仲間）`
+      : `- キャラクター：${c.name}（生まれ ${c.origin}・職業 ${c.job}）`,
   );
 
 /** パーティーの手札の1枚と、それを持っている人の名前（#147） */
