@@ -1,5 +1,6 @@
 import { parse } from '@babel/parser';
 import type { CallExpression, Node } from '@babel/types';
+import { isAdversarial, summaryNote, type Summary } from './adversarial.ts';
 
 /**
  * PR で足した・変えた・消したテストの名前を並べる（#113）。スマホで PR のファイルを開かずに、何を確かめたかが分かるように。
@@ -106,17 +107,34 @@ const section = (label: string, changes: FileChange[], pick: (c: FileChange) => 
   ];
 };
 
-/** PR のコメントの本文 */
-export function noteOf(changes: FileChange[], sha: string): string {
-  const body = [
-    ...section('足した', changes, (c) => c.added),
-    ...section('変えた', changes, (c) => c.changed),
-    ...section('消した', changes, (c) => c.removed),
-  ];
+/**
+ * 足した・変えた・消したを、通常のテストと敵対的テスト（#155）に分けて書く。
+ * 通常は通らないとマージできず、敵対的は落ちてもマージできる
+ */
+function sections(changes: FileChange[]): string[] {
+  const normal = changes.filter((c) => !isAdversarial(c.file));
+  const adversarial = changes.filter((c) => isAdversarial(c.file));
+  const kinds = [
+    ['足した', (c: FileChange) => c.added],
+    ['変えた', (c: FileChange) => c.changed],
+    ['消した', (c: FileChange) => c.removed],
+  ] as const;
+  return kinds.flatMap(([label, pick]) => [
+    ...section(`${label}・通常`, normal, pick),
+    ...section(`${label}・敵対的`, adversarial, pick),
+  ]);
+}
+
+/** PR のコメントの本文。summary は敵対的テストのいまの結果（#155） */
+export function noteOf(changes: FileChange[], sha: string, summary?: Summary): string {
+  const body = sections(changes);
   return [
     MARK,
-    `**テストの増減**（${sha.slice(0, 7)} の版。main と比べて）`,
+    `**テストの増減**（${sha.slice(0, 7)} の版。main と比べて。通常は通らないとマージできず、敵対的は落ちてもマージできる）`,
     '',
-    ...(body.length > 0 ? body : ['テストの増減はありません。']),
-  ].join('\n');
+    ...(body.length > 0 ? body : ['テストの増減はありません。', '']),
+    ...summaryNote(summary),
+  ]
+    .join('\n')
+    .trimEnd();
 }

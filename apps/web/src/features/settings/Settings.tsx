@@ -69,6 +69,11 @@ export function Settings() {
         （公開したアプリと PR のプレビューで開ける。手元では npm run build と npm run test:report
         のあとの npm run preview で開ける）
       </p>
+      <p>
+        敵対的テスト（落ちてもマージできるテスト。#155）の結果：
+        <a href={`${import.meta.env.BASE_URL}tests/adversarial/`}>敵対的テストの結果を開く</a>
+        （敵対的テストがあるときだけ。手元では npm run test:adversarial:report で書き出す）
+      </p>
     </section>
   );
 }

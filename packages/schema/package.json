@@ -10,7 +10,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run --exclude '**/*.adversarial.test.ts'"
   },
   "dependencies": {
     "zod": "^4.6.7"

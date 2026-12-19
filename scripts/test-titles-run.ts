@@ -1,9 +1,11 @@
 /**
  * PR で足した・変えた・消したテストの名前を、PR のコメントの本文にして出す（#113）。
  * BASE（比べる相手。CI では origin/main）との分かれ目から、テストのファイル（*.test.ts・*.spec.ts）を比べる。
+ * ADVERSARIAL に敵対的テストの結果（npm run test:adversarial の JSON）があれば、いまの失敗も並べる（#155）。
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { summaryOf } from './adversarial.ts';
 import { compare, noteOf, titlesOf, type FileChange } from './test-titles.ts';
 
 const git = (...args: string[]): string =>
@@ -32,4 +34,13 @@ const files = git('diff', '--name-only', base, 'HEAD', '--', '*.test.ts', '*.spe
   .split('\n')
   .filter(Boolean);
 const changes: FileChange[] = files.map((f) => compare(f, titlesOf(before(f)), titlesOf(after(f))));
-process.stdout.write(`${noteOf(changes, sha)}\n`);
+/** 敵対的テストの結果。無いか読めなければ undefined */
+const result = (): unknown => {
+  try {
+    return JSON.parse(readFileSync(process.env.ADVERSARIAL ?? 'adversarial-result.json', 'utf8'));
+  } catch {
+    return undefined;
+  }
+};
+const summary = summaryOf(result(), process.cwd());
+process.stdout.write(`${noteOf(changes, sha, summary)}\n`);

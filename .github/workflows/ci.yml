@@ -29,6 +29,9 @@ jobs:
       # テストの結果のページ（#95）。ビルドの中（tests/）に書き出し、アプリと一緒に Pages に出す
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: npm run test:report
+      # 敵対的テスト（#155）の結果のページ（tests/adversarial/）。落ちても main を止めない
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: npm run test:adversarial:report || true
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
@@ -146,6 +149,8 @@ jobs:
           VITE_COMMIT: ${{ github.event.pull_request.head.sha }}
       - if: steps.ready.outputs.ok == 'true'
         run: npm run test:report
+      - if: steps.ready.outputs.ok == 'true'
+        run: npm run test:adversarial:report || true
       - name: Cloudflare Pages のプロジェクトを作る（初めてのときだけ）
         if: steps.ready.outputs.ok == 'true'
         run: npx --yes wrangler@4 pages project create "$PROJECT" --production-branch=main || true
@@ -178,7 +183,8 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" > /dev/null
           fi
 
-  # PR で足した・変えた・消したテストの名前を、PR のコメントに書く（#113）。push のたびに書き換える
+  # PR で足した・変えた・消したテストの名前を、通常と敵対的（#155）に分けて PR のコメントに書く（#113）。
+  # 敵対的テストのいまの失敗も並べる。push のたびに書き換える
   tests-note:
     if: github.event_name == 'pull_request' && github.event.action != 'labeled' && github.event.action != 'unlabeled'
     runs-on: ubuntu-latest
@@ -198,6 +204,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # 敵対的テスト（#155）を流して、いまの失敗をコメントに並べる。落ちてもマージを止めない
+      - run: npm run test:adversarial || true
       - name: テストの増減を PR に書く（前のコメントがあれば書き換える）
         env:
           GH_TOKEN: ${{ github.token }}
