@@ -50,9 +50,21 @@ const fixLots = (page: Page) =>
     Math.random = () => lots.shift() ?? 0;
   });
 
+/** 酒場の名簿で、パーティーに入っている冒険者の札（#147） */
+const inParty = (page: Page) => page.locator('.roster [aria-pressed="true"]');
+
 async function makeCharacter(page: Page) {
   await page.goto('./');
   await page.getByRole('textbox').fill('リオ');
+  await fixLots(page);
+  await page.getByRole('button', { name: '登録用紙を出す' }).click();
+}
+
+/** 酒場の名簿から、二人目のミオの登録用紙を出す。二人目の登録は、やめて戻れる（#132） */
+async function registerMio(page: Page) {
+  await card(page, '新しく登録する').click();
+  await expect(page.getByRole('button', { name: 'やめる' })).toBeVisible();
+  await page.getByRole('textbox').fill('ミオ');
   await fixLots(page);
   await page.getByRole('button', { name: '登録用紙を出す' }).click();
 }
@@ -72,12 +84,7 @@ test('シナリオ選びと冒険者証', async ({ page }) => {
 test('冒険者の名簿', async ({ page }) => {
   await makeCharacter(page);
   // 冒険者を替える・新しく登録するは、冒険者の酒場の名簿の列で行う（#139）
-  await card(page, '新しく登録する').click();
-  // 二人目の登録は、やめて戻れる（#132）
-  await expect(page.getByRole('button', { name: 'やめる' })).toBeVisible();
-  await page.getByRole('textbox').fill('ミオ');
-  await fixLots(page);
-  await page.getByRole('button', { name: '登録用紙を出す' }).click();
+  await registerMio(page);
   // 二人目からは、生まれ → 職業の札を2枚ずつ配られて、1枚ずつ選ぶ（#132）
   const dealt = page.locator('.hand .card');
   await expect(dealt).toHaveCount(2);
@@ -87,13 +94,13 @@ test('冒険者の名簿', async ({ page }) => {
   await shot(page, 'create-3-job.png');
   await dealt.last().click();
   // 二人目は、空きがあるのでパーティーに入る。1人用のシナリオは押せなくなる（#147）
-  await expect(page.locator('.roster [aria-pressed="true"]')).toHaveCount(2);
+  await expect(inParty(page)).toHaveCount(2);
   await expect(card(page, '冒険者試験')).toBeDisabled();
   await shot(page, 'home-roster.png');
   // 札を押すと、パーティーから外せる。名簿とパーティーは読み込み直しても残る
   await page.locator('.roster').getByRole('button', { name: /ミオ/ }).click();
   await page.reload();
-  await expect(page.locator('.roster [aria-pressed="true"]')).toContainText('リオ');
+  await expect(inParty(page)).toContainText('リオ');
   await expect(card(page, '冒険者試験')).toBeEnabled();
 });
 
@@ -194,10 +201,7 @@ test('冒険者証で装備を付け替える', async ({ page }) => {
 
 test('街道の護衛をパーティーで遊び、仲間が酒場に加わる', async ({ page }) => {
   await makeCharacter(page);
-  await card(page, '新しく登録する').click();
-  await page.getByRole('textbox').fill('ミオ');
-  await fixLots(page);
-  await page.getByRole('button', { name: '登録用紙を出す' }).click();
+  await registerMio(page);
   const dealt = page.locator('.hand .card');
   await dealt.first().click();
   await dealt.last().click();
@@ -226,7 +230,7 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   await expect(page.getByText('冒険者として酒場に登録された')).toBeVisible();
   await shot(page, 'escort-3-joined.png');
   await page.getByRole('button', { name: 'シナリオ選びへ' }).click();
-  await expect(page.locator('.roster [aria-pressed="true"]')).toHaveCount(3);
+  await expect(inParty(page)).toHaveCount(3);
   await expect(page.locator('.roster')).toContainText('カイ');
   await shot(page, 'escort-4-roster.png');
 });
