@@ -1,4 +1,5 @@
 import type { Card } from '../card/types.ts';
+import { characterLines } from '../game/members.ts';
 import { currentBeat, type Play } from '../game/play.ts';
 import { trailText, type TrailScene } from '../game/trail.ts';
 
@@ -30,7 +31,7 @@ export function draftProposal(
       '',
       `- シナリオ：${play.scenario.title}（${play.scenario.id}）`,
       `- 場面：${beat.title}（${play.beatId}）`,
-      `- キャラクター：${play.character.name}（生まれ ${play.character.origin}・職業 ${play.character.job}）`,
+      ...characterLines(play),
       `- 手札：${hand.map((c) => `${c.name}（${c.kind}）`).join('、')}`,
       `- 足跡：${trailText(trail)}`,
       '',

@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import { actorOf, membersOf } from '../../src/game/members.ts';
+import { messagesOf } from '../../src/game/messages.ts';
+import { beginParty, playCard } from '../../src/game/play.ts';
+import { replay, reportState } from '../../src/report/report.ts';
+import type { CharacterBook } from '../../src/card/types.ts';
+import type { Outcome, Scenario } from '../../src/scenario/types.ts';
+import { beat, book, card, character, ending } from '@cartagraph/schema/tests/fixtures.ts';
+
+// 力の札を2枚持つ生まれ。この生まれの冒険者は、力の能力値が2になる
+const party: CharacterBook = {
+  ...book,
+  cards: { ...book.cards, shove: { id: 'shove', name: '突き飛ばす', kind: '力', text: '' } },
+  origins: [...book.origins, { id: 'o2', name: '港', text: '', cards: ['push', 'shove'] }],
+};
+const rio = character;
+const mio = { name: 'ミオ', origin: 'o2', job: 'f' };
+
+const hurt = (extra: Partial<Outcome> = {}): Outcome => ({
+  text: ['罠だ'],
+  from: 'seed',
+  hurt: 2,
+  ...extra,
+});
+
+/** a で、力の札を出すとダメージを受ける。倒れたら fell へ */
+const trap = (extra: Partial<Outcome> = {}): Scenario => ({
+  id: 't',
+  title: 'て',
+  summary: 'て',
+  start: 'a',
+  party: { min: 1, max: 2 },
+  limit: { to: 'fell' },
+  beats: { a: beat({ title: 'a', byKind: { 力: hurt(extra) } }), fell: ending() },
+});
+
+const hpOf = (s: Scenario, ...cards: string[]) => {
+  let p = beginParty(s, party, [rio, mio]);
+  for (const id of cards)
+    p = playCard(
+      p,
+      party.cards[id] ?? card(id),
+      () => [1, 1],
+      (up) => up.at(-1) ?? 0,
+    );
+  return p;
+};
+
+describe('パーティーで札を出す（#147）', () => {
+  it('同じ札を何人も持つときは、その系統の能力値がいちばん高い人が出す', () => {
+    const members = membersOf(beginParty(trap(), party, [rio, mio]));
+    expect(actorOf(members, card('push'))).toBe(1);
+    // 話す札は、リオだけが持つ（ミオも剣士なので持つ。どちらも話術1なので、先に並ぶリオ）
+    expect(actorOf(members, card('talk'))).toBe(0);
+  });
+  it('ダメージは、書かなければ札を出した人が受ける', () => {
+    const p = hpOf(trap(), 'push');
+    expect(membersOf(p).map((m) => m.hp)).toEqual([3, 1]);
+    expect(p.last?.by).toBe('ミオ');
+    expect(messagesOf(p).map((m) => m.text)).toContain('ミオは2のダメージを受けた');
+  });
+  it('all ならパーティーの全員、random ならランダムにひとりが受ける', () => {
+    expect(membersOf(hpOf(trap({ hurtWho: 'all' }), 'push')).map((m) => m.hp)).toEqual([1, 1]);
+    const r = hpOf(trap({ hurtWho: 'random' }), 'push');
+    expect(membersOf(r).map((m) => m.hp)).toEqual([3, 1]);
+    expect(r.footprints.at(-1)?.who).toBe(1);
+  });
+  it('倒れた人は札を出せず、全員が倒れたら、シナリオの決めた場面へ行く', () => {
+    const p = hpOf(trap({ hurtWho: 'all' }), 'push', 'push');
+    expect(p.beatId).toBe('fell');
+    expect(p.last?.fell).toBe(true);
+    const one = hpOf(trap(), 'push', 'push', 'push');
+    // 2枚目でミオが倒れたので、3枚目の押す札はリオが出す
+    expect(membersOf(one).map((m) => m.hp)).toEqual([1, 0]);
+    expect(one.last?.by).toBe('リオ');
+    expect(one.beatId).toBe('a');
+  });
+  it('気づきの状態から、パーティーの場面を作り直せる', () => {
+    const p = hpOf(trap({ hurtWho: 'random' }), 'push');
+    const again = replay(p.scenario, party, reportState(p));
+    expect(membersOf(again).map((m) => m.hp)).toEqual(membersOf(p).map((m) => m.hp));
+    expect(reportState(p).followers).toEqual([mio]);
+  });
+});

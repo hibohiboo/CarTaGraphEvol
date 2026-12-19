@@ -15,6 +15,8 @@ export const stepSchema = z.strictObject({
   equip: z.enum(['on', 'off']).optional(),
   dice: z.tuple([die, die]).optional(),
   target: z.string().optional(),
+  /** ランダムにひとりがダメージを受けたとき（#147）、その人のパーティーの中の位置 */
+  who: z.int().min(0).optional(),
 });
 export type Step = z.output<typeof stepSchema>;
 
@@ -22,6 +24,8 @@ export type Step = z.output<typeof stepSchema>;
 export const reportStateSchema = z.strictObject({
   scenario: z.string(),
   character: characterSchema,
+  /** パーティーで遊んでいたとき（#147）、リーダー（character）のほかの冒険者 */
+  followers: z.array(characterSchema).optional(),
   steps: z.array(stepSchema),
   /** しぼりを外していたら false（#54） */
   focused: z.boolean(),

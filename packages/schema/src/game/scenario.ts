@@ -36,6 +36,11 @@ const plainOutcomeSchema = z.strictObject({
   from: sourceSchema,
   /** 受けるダメージ（#42）。HP をこの数だけ減らす（#100） */
   hurt: count.optional(),
+  /**
+   * パーティーで遊ぶとき（#147）、だれがダメージを受けるか。書かなければ、札を出した人。
+   * all はパーティーの全員（倒れていない人）、random は倒れていない人からランダムにひとり
+   */
+  hurtWho: z.enum(['all', 'random']).optional(),
   /** 手に入れる札（#63）。仲間・持ち物として、シナリオの終わりまで持つ */
   gain: z.array(dealtSchema).optional(),
   /** 手放す札の id（#63）。持っている仲間・持ち物の札から除く */
