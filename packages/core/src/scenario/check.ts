@@ -1,5 +1,6 @@
 import { normalizeName } from '../card/character.ts';
 import { partProblems } from '../game/gear.ts';
+import { partyProblems } from '../game/party.ts';
 import type { CharacterBook } from '../card/types.ts';
 import { battleRules, battleTargets } from './battle-check.ts';
 import { dealtIn } from './dealt.ts';
@@ -299,6 +300,12 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
           (o) =>
             `場面 "${o.beat}" の${o.label}の出どころ ${String(o.outcome.from)} が、Issue 番号になっていません`,
         ),
+  },
+  {
+    id: 'party-range',
+    description: 'シナリオの人数（party）は、min が max 以下で、max が酒場で組める上限（4人）まで',
+    origin: 147,
+    check: ({ scenario: s }) => partyProblems(s),
   },
   ...battleRules,
 ];

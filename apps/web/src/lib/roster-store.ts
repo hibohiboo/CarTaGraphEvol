@@ -1,5 +1,6 @@
 import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import { characterSchema } from '@cartagraph/schema/game/card.ts';
+import { PARTY_MAX } from '@cartagraph/core/game/party.ts';
 import { EMPTY_ROSTER, type Roster } from './roster.ts';
 
 const KEY = 'cartagraph.roster';
@@ -9,19 +10,26 @@ const OLD_KEY = 'cartagraph.character';
 /**
  * 保存した名簿を読む（#132）。形が違う冒険者や、元データに無い生まれ・職業を指す冒険者は、
  * 無かったことにする（得意で作った冒険者など。#100）。
+ * パーティー（#147）は party に位置の並びで残す。パーティーを作る前の保存（current の1人）は、その1人のパーティーにする。
  * 名簿が無く、前の1人だけの保存があれば、その冒険者を名簿の一人目にする。
  */
 export function loadRoster(book: CharacterBook): Roster {
   const stored = readStored(KEY) ?? { list: [readStored(OLD_KEY)], current: 0 };
   if (typeof stored !== 'object') return EMPTY_ROSTER;
-  const { list, current } = stored as { list?: unknown; current?: unknown };
-  // 外した冒険者の分だけ位置がずれるので、使っていた冒険者を、外したあとの名簿で探し直す
+  const { list, current, party } = stored as { list?: unknown; current?: unknown; party?: unknown };
+  // 外した冒険者の分だけ位置がずれるので、パーティーの冒険者を、外したあとの名簿で探し直す
   const kept = (Array.isArray(list) ? list : []).flatMap((x, i) => {
     const ch = characterOf(book, x);
     return ch ? [{ ch, i }] : [];
   });
-  const at = kept.findIndex((k) => k.i === current);
-  return { list: kept.map((k) => k.ch), current: Math.max(at, 0) };
+  const was = Array.isArray(party) ? party : [current];
+  const members = [...new Set(was.map((i) => kept.findIndex((k) => k.i === i)))]
+    .filter((at) => at >= 0)
+    .slice(0, PARTY_MAX);
+  return {
+    list: kept.map((k) => k.ch),
+    party: members.length === 0 && kept.length > 0 ? [0] : members,
+  };
 }
 
 function characterOf(book: CharacterBook, x: unknown): Character | undefined {

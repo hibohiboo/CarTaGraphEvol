@@ -90,9 +90,10 @@ export function Catalog() {
         <ChoiceCard
           top="冒険者"
           name={sampleCharacter.name}
-          text="いま選んでいる札"
-          note="いま使っている"
-          current
+          text="選んでいる札"
+          note="リーダー"
+          chosen
+          onChoose={noop}
         />
         {coming[0] ? (
           <ChoiceCard top="準備中" name={coming[0].title} text={coming[0].summary} />

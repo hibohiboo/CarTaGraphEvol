@@ -1,28 +1,55 @@
+import { PARTY_MAX } from '@cartagraph/core/game/party.ts';
 import type { Character } from '@cartagraph/core/card/types.ts';
 
-/** 冒険者の名簿（#132）：登録した冒険者と、いま使っている冒険者の位置 */
+/**
+ * 冒険者の名簿（#132）：登録した冒険者と、パーティー（#147）。
+ * party は名簿の中の位置の並びで、4人まで。先頭がリーダー（冒険者証の印に出る人）。
+ * パーティーに入っていない冒険者は、酒場の控え
+ */
 export interface Roster {
   list: Character[];
-  current: number;
+  party: number[];
 }
 
-export const EMPTY_ROSTER: Roster = { list: [], current: 0 };
+export const EMPTY_ROSTER: Roster = { list: [], party: [] };
 
-/** いま使っている冒険者。名簿が空なら無い */
-export const currentOf = (r: Roster): Character | undefined => r.list[r.current];
+/** リーダー（パーティーの先頭）。名簿が空なら無い */
+export const currentOf = (r: Roster): Character | undefined =>
+  r.party[0] === undefined ? undefined : r.list[r.party[0]];
 
-/** 新しく登録した冒険者を名簿の最後に足し、その冒険者を使う */
+/** パーティーの冒険者を、並びの順に */
+export const partyOf = (r: Roster): Character[] =>
+  r.party.flatMap((i) => (r.list[i] ? [r.list[i]] : []));
+
+/** 新しく登録した冒険者を名簿の最後に足す。パーティーに空きがあれば、パーティーにも入れる */
 export const addTo = (r: Roster, ch: Character): Roster => ({
   list: [...r.list, ch],
-  current: r.list.length,
+  party: r.party.length < PARTY_MAX ? [...r.party, r.list.length] : r.party,
 });
 
-/** 名簿の i 番目の冒険者に替える。名簿に無い位置なら替えない */
-export const pickFrom = (r: Roster, i: number): Roster =>
-  i >= 0 && i < r.list.length ? { ...r, current: i } : r;
+/** 名簿の i 番目を、パーティーに入れられるか（入っていなくて、空きがある） */
+export const canJoin = (r: Roster, i: number): boolean =>
+  !r.party.includes(i) && r.party.length < PARTY_MAX && i >= 0 && i < r.list.length;
 
-/** いま使っている冒険者を名簿から外し、最初の冒険者を使う。最後の1人なら空になる */
-export const removeCurrent = (r: Roster): Roster => ({
-  list: r.list.filter((_, i) => i !== r.current),
-  current: 0,
-});
+/**
+ * 名簿の i 番目を、パーティーに入れるか外す（#147）。
+ * 入っていれば外す（最後の1人は外さない）。入っていなければ、空きがあれば最後に入れる
+ */
+export function toggleMember(r: Roster, i: number): Roster {
+  if (r.party.includes(i)) {
+    return r.party.length > 1 ? { ...r, party: r.party.filter((x) => x !== i) } : r;
+  }
+  return canJoin(r, i) ? { ...r, party: [...r.party, i] } : r;
+}
+
+/**
+ * リーダーを名簿から外す。位置がずれるので、パーティーの位置を付け直す。
+ * パーティーが空になり、名簿に冒険者が残っていれば、最初の冒険者をパーティーに入れる
+ */
+export function removeCurrent(r: Roster): Roster {
+  const gone = r.party[0];
+  if (gone === undefined) return r;
+  const list = r.list.filter((_, i) => i !== gone);
+  const party = r.party.slice(1).map((i) => (i > gone ? i - 1 : i));
+  return { list, party: party.length === 0 && list.length > 0 ? [0] : party };
+}
