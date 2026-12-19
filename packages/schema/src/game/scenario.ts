@@ -159,6 +159,11 @@ export const scenarioSchema = z.strictObject({
   limit: z.strictObject({ to: z.string() }).optional(),
   /** このシナリオで出会う仲間（#76）。仲間の札は companion で、ここの id を指す */
   companions: z.record(z.string(), companionSchema).optional(),
+  /**
+   * 何人のパーティーで遊ぶか（#147）。固定なら min と max を同じにする。書かなければ1人。
+   * 酒場で組めるパーティーは4人までなので、max は4まで（シナリオの検査 party-range）
+   */
+  party: z.strictObject({ min: z.int().min(1), max: z.int().min(1) }).optional(),
 });
 export type Scenario = z.output<typeof scenarioSchema>;
 

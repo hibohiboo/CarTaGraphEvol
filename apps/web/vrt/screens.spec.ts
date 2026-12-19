@@ -86,12 +86,15 @@ test('冒険者の名簿', async ({ page }) => {
   await expect(dealt.first()).toContainText('職業');
   await shot(page, 'create-3-job.png');
   await dealt.last().click();
-  await expect(page.locator('.roster [aria-current]')).toContainText('ミオ');
+  // 二人目は、空きがあるのでパーティーに入る。1人用のシナリオは押せなくなる（#147）
+  await expect(page.locator('.roster [aria-pressed="true"]')).toHaveCount(2);
+  await expect(card(page, '冒険者試験')).toBeDisabled();
   await shot(page, 'home-roster.png');
-  // 一人目に替える。名簿は読み込み直しても残る
-  await page.locator('.roster').getByRole('button', { name: /リオ/ }).click();
+  // 札を押すと、パーティーから外せる。名簿とパーティーは読み込み直しても残る
+  await page.locator('.roster').getByRole('button', { name: /ミオ/ }).click();
   await page.reload();
-  await expect(page.getByRole('button', { name: '冒険者証を開く' })).toContainText('リオ');
+  await expect(page.locator('.roster [aria-pressed="true"]')).toContainText('リオ');
+  await expect(card(page, '冒険者試験')).toBeEnabled();
 });
 
 test('冒険者試験を通しで遊ぶ', async ({ page }) => {
