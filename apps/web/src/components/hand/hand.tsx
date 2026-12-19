@@ -44,6 +44,7 @@ export const handItems = (
   tried: string[],
   held: Dealt[] = [],
   focus?: string,
+  owners: Record<string, string[]> = {},
 ): HandItem[] => {
   const usable = (card: Card, isHeld: boolean) =>
     !tried.includes(card.id) && answers(beat, card, isHeld);
@@ -72,7 +73,11 @@ export const handItems = (
       .map((d): HandItem => ({ type: 'card', card: d.card, group: d.group })),
     ...hand
       .filter((card) => usable(card, false))
-      .map((card): HandItem => ({ type: 'card', card, group: '手札' })),
+      .map((card): HandItem => {
+        // パーティーで遊ぶとき（#147）、だれの札かを書き添える
+        const who = owners[card.id];
+        return { type: 'card', card, group: '手札', ...(who ? { note: who.join('・') } : {}) };
+      }),
     { type: 'blank' },
   ];
 };

@@ -101,6 +101,13 @@
                       "minimum": 1,
                       "maximum": 9007199254740991
                     },
+                    "hurtWho": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "random"
+                      ]
+                    },
                     "gain": {
                       "type": "array",
                       "items": {
@@ -252,6 +259,13 @@
                               "type": "integer",
                               "minimum": 1,
                               "maximum": 9007199254740991
+                            },
+                            "hurtWho": {
+                              "type": "string",
+                              "enum": [
+                                "all",
+                                "random"
+                              ]
                             },
                             "gain": {
                               "type": "array",
@@ -452,6 +466,13 @@
                   "minimum": 1,
                   "maximum": 9007199254740991
                 },
+                "hurtWho": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "random"
+                  ]
+                },
                 "gain": {
                   "type": "array",
                   "items": {
@@ -603,6 +624,13 @@
                           "type": "integer",
                           "minimum": 1,
                           "maximum": 9007199254740991
+                        },
+                        "hurtWho": {
+                          "type": "string",
+                          "enum": [
+                            "all",
+                            "random"
+                          ]
                         },
                         "gain": {
                           "type": "array",
@@ -782,6 +810,13 @@
                   "minimum": 1,
                   "maximum": 9007199254740991
                 },
+                "hurtWho": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "random"
+                  ]
+                },
                 "gain": {
                   "type": "array",
                   "items": {
@@ -933,6 +968,13 @@
                           "type": "integer",
                           "minimum": 1,
                           "maximum": 9007199254740991
+                        },
+                        "hurtWho": {
+                          "type": "string",
+                          "enum": [
+                            "all",
+                            "random"
+                          ]
                         },
                         "gain": {
                           "type": "array",

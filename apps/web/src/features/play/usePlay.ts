@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { handItems } from '../../components/hand/hand.tsx';
-import { handOf, jobOf } from '@cartagraph/core/card/character.ts';
+import { jobOf } from '@cartagraph/core/card/character.ts';
+import { membersOf, partyHand } from '@cartagraph/core/game/members.ts';
 import { canUse, pcOf, turnOf } from '@cartagraph/core/game/battle.ts';
 import type { Act, Card, Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import {
@@ -9,7 +10,7 @@ import {
   playCard,
   playEquip,
   playMove,
-  beginPlay,
+  beginParty,
   unfocus,
   type Play,
 } from '@cartagraph/core/game/play.ts';
@@ -20,9 +21,12 @@ import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 /**
  * シナリオの進み方：札を出す・メッセージの窓で読む・やり直す（#11）。
  * 規則は @cartagraph/core にあり、ここは画面が持つ状態とつなぐだけ。
+ * party は遊ぶパーティー（#147）。先頭がリーダー
  */
-export function usePlay(book: CharacterBook, character: Character, scenario: Scenario) {
-  const start = () => beginPlay(scenario, book, character);
+export function usePlay(book: CharacterBook, party: Character[], scenario: Scenario) {
+  const start = () => beginParty(scenario, book, party);
+  const [character] = party;
+  if (!character) throw new Error('パーティーに冒険者がいません');
   const [play, setPlay] = useState(start);
   // 応えと場面の説明は、メッセージの窓で読む（#50）。読み終えると、いまの状況と手札に戻る
   const [reading, setReading] = useState(true);
@@ -35,7 +39,11 @@ export function usePlay(book: CharacterBook, character: Character, scenario: Sce
     window.scrollTo(0, 0);
   };
   const beat = currentBeat(play);
-  const hand = handOf(book, character);
+  // パーティーの手札（#147）：同じ札は1枚にまとめ、2人以上なら、だれの札かを書き添える
+  const cards = partyHand(book, membersOf(play));
+  const hand = cards.map((c) => c.card);
+  const owners =
+    party.length > 1 ? Object.fromEntries(cards.map((c) => [c.card.id, c.owners])) : {};
   // 戦闘で狙う敵（#104）。倒れた敵を選んでいたら、core が残りの前の敵を狙う
   const [target, setTarget] = useState<string>();
 
@@ -46,7 +54,7 @@ export function usePlay(book: CharacterBook, character: Character, scenario: Sce
     play,
     beat,
     hand,
-    items: handItems(beat, hand, play.tried, play.held, play.focus),
+    items: handItems(beat, hand, play.tried, play.held, play.focus, owners),
     messages,
     // 見せる戦闘の盤（#115）：窓で読んでいるあいだは、読んだところまでの様子。戦闘でなければ undefined
     board: listening ? boardAt(play, at) : play.battle,

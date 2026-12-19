@@ -7,10 +7,11 @@ import {
   playCard,
   playEquip,
   playMove,
-  beginPlay,
+  beginParty,
   unfocus,
   type Play,
 } from '../game/play.ts';
+import { characterLines, membersOf } from '../game/members.ts';
 import { trailText, type TrailScene } from '../game/trail.ts';
 import type { Step } from '@cartagraph/schema/game/report.ts';
 import type { IssueDraft } from '../proposal/draft.ts';
@@ -35,12 +36,14 @@ export interface ReportWhere {
 export const reportState = (play: Play): ReportState => ({
   scenario: play.scenario.id,
   character: play.character,
+  ...(play.followers ? { followers: play.followers.map((m) => m.character) } : {}),
   steps: play.footprints.map((f) => ({
     card: f.card.id,
     ...(f.dice ? { dice: f.dice } : {}),
     ...(f.target === undefined ? {} : { target: f.target }),
     ...(f.by === undefined ? {} : { by: f.by }),
     ...(f.equip ? { equip: f.equip } : {}),
+    ...(f.who === undefined ? {} : { who: f.who }),
   })),
   focused: play.focus !== undefined,
 });
@@ -55,10 +58,11 @@ function cardIn(play: Play, book: CharacterBook, id: string): Card {
 }
 
 /** 1手をなぞる。戦闘の最中なら技か、指示した仲間の行動（#109）を出し（#102）、そうでなければ札を出す */
-function replayStep(p: Play, book: CharacterBook, { card, dice, target, by, equip }: Step): Play {
+function replayStep(p: Play, book: CharacterBook, step: Step): Play {
+  const { card, dice, target, by, equip } = step;
   const fixed = dice && (() => dice);
   if (equip) return playEquip(p, card, equip === 'on');
-  if (!p.battle) return playCard(p, cardIn(p, book, card), fixed);
+  if (!p.battle) return playCard(p, cardIn(p, book, card), fixed, () => step.who ?? 0);
   if (by !== undefined) return playMove(p, by, card, target);
   const act = card === 'flee' ? 'flee' : book.acts[card];
   if (!act) throw new Error(`技 "${card}" がありません`);
@@ -67,9 +71,19 @@ function replayStep(p: Play, book: CharacterBook, { card, dice, target, by, equi
 
 /** 状態の並びをなぞって、送ったときの場面を作り直す */
 export function replay(scenario: Scenario, book: CharacterBook, state: ReportState): Play {
-  const start = beginPlay(scenario, book, state.character);
+  const start = beginParty(scenario, book, [state.character, ...(state.followers ?? [])]);
   const play = state.steps.reduce((p, step) => replayStep(p, book, step), start);
   return state.focused ? play : unfocus(play);
+}
+
+/** 気づきの本文の HP・MP の行。パーティーなら、人ごとに名前を添える（#147） */
+function hpLines(play: Play): string[] {
+  const members = membersOf(play);
+  return members.map((m) => {
+    const max = maxOf(m);
+    const who = members.length > 1 ? `${m.character.name}の` : '';
+    return `- ${who}HP：${String(m.hp)}／${String(max.hp)}${max.mp > 0 ? `・MP：${String(m.mp)}／${String(max.mp)}` : ''}`;
+  });
 }
 
 /** 気づきの Issue の中身。足跡は場面ごとにまとめて書く（#106） */
@@ -84,7 +98,6 @@ export function draftReport(
   const head = trimmed.split('\n')[0] ?? '';
   const short = head.length > 30 ? `${head.slice(0, 30)}…` : head;
   const beat = currentBeat(play);
-  const max = maxOf(play);
   const shown = where.reading ? '札の応えを、窓で読んでいるところ' : '札を選んでいるところ';
   return {
     title: `気づき：${play.scenario.title}／${beat.title}：${short}`,
@@ -98,12 +111,12 @@ export function draftReport(
       `- シナリオ：${play.scenario.title}（${play.scenario.id}）`,
       `- 場面：${beat.title}（${play.beatId}）・${shown}`,
       ...(play.last ? [`- 直前に出した札：${play.last.card.name}`] : []),
-      `- キャラクター：${play.character.name}（生まれ ${play.character.origin}・職業 ${play.character.job}）`,
+      ...characterLines(play),
       `- 手札：${hand.map((c) => `${c.name}（${c.kind}）`).join('、')}`,
       ...(play.held.length > 0
         ? [`- 仲間・持ち物：${play.held.map((h) => h.card.name).join('、')}`]
         : []),
-      `- HP：${String(play.hp)}／${String(max.hp)}${max.mp > 0 ? `・MP：${String(play.mp)}／${String(max.mp)}` : ''}`,
+      ...hpLines(play),
       `- 足跡：${trailText(trail)}`,
       `- 画面：${where.url}`,
       `- アプリの版：${where.commit || '（分からない）'}`,

@@ -10,7 +10,7 @@ import {
   playCard,
   playEquip,
   playMove,
-  beginPlay,
+  restart,
   type Footprint,
   type Last,
   type Play,
@@ -57,7 +57,7 @@ function stepOn(p: Play, f: Footprint, book: CharacterBook): Play {
   const { dice } = f;
   const fixed = dice && (() => dice);
   if (f.equip) return playEquip(p, f.card.id, f.equip === 'on');
-  if (!p.battle) return playCard(p, f.card, fixed);
+  if (!p.battle) return playCard(p, f.card, fixed, () => f.who ?? 0);
   if (f.by !== undefined) return playMove(p, f.by, f.card.id, f.target);
   const act = f.card.id === 'flee' ? 'flee' : book.acts[f.card.id];
   if (!act) throw new Error(`技 "${f.card.id}" がありません`);
@@ -132,7 +132,7 @@ function record(scene: TrailScene, p: Play, next: Play, f: Footprint): TrailScen
 
 /** 足跡を、場面ごとにまとめる。book は戦闘の技と、初めの装備（#111）を引くのに使う */
 export function trailOf(play: Play, book: CharacterBook): TrailScene[] {
-  let p = beginPlay(play.scenario, book, play.character);
+  let p = restart(play, book);
   const scenes = [sceneOf(p, undefined, p.lines)];
   for (const f of play.footprints) {
     const next = stepOn(p, f, book);

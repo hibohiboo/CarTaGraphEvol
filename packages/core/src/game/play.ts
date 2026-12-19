@@ -1,4 +1,4 @@
-import { jobOf, statsOf, traitOf, type Stats } from '../card/character.ts';
+import { handOf, jobOf, statsOf, traitOf, type Stats } from '../card/character.ts';
 import type { Act, Card, Character, CharacterBook } from '../card/types.ts';
 import type { Beat, Dealt, Outcome, Scenario, SceneCard } from '../scenario/types.ts';
 import {
@@ -21,6 +21,15 @@ import {
 import { metOf } from './companions.ts';
 import { bonusOf, EQUIP_COUNT, startingGear, toggle, type Equip } from './gear.ts';
 import { rollDice, type Dice } from './dice.ts';
+import {
+  actorOf,
+  hurtTargets,
+  membersOf,
+  pickAtRandom,
+  withMembers,
+  type Member,
+  type PickOne,
+} from './members.ts';
 
 export type { Dice } from './dice.ts';
 
@@ -36,6 +45,8 @@ export interface Footprint {
   by?: string;
   /** 装備の付け外し（#111）なら、付けたか外したか。card は装備を札の形にしたもの */
   equip?: 'on' | 'off';
+  /** ランダムにひとりがダメージを受けたとき（#147）、その人のパーティーの中の位置 */
+  who?: number;
 }
 
 /** 1回の遊びの状態 */
@@ -65,6 +76,10 @@ export interface Play {
   focus?: string;
   /** 戦闘の最中なら、その状態（#102） */
   battle?: BattleState;
+  /** リーダーの手札の札の id（#147）。パーティーで、だれの札かを見分けるのに使う */
+  cards?: string[];
+  /** パーティーで遊ぶとき（#147）、リーダーのほかの冒険者。リーダーの分は、このいちばん上に持つ */
+  followers?: Member[];
   /** 直前の手から起きた戦闘の知らせ（#102）。メッセージの窓で読む */
   lines: string[];
   /** 知らせを読み進めたときの盤の様子（#115）。upto は lines の何行目までか */
@@ -79,8 +94,11 @@ export interface Last {
   at?: (string | number)[];
   /** 判定をしたとき（#42）。bonus は足した能力値（#72） */
   roll?: { dice: Dice; bonus: number; target: number; ok: boolean };
-  /** HP が0になって倒れ、行き先が変わったとき（#42・#100） */
+  /** HP が0になって倒れ、行き先が変わったとき（#42・#100）。パーティーなら、全員が倒れたとき（#147） */
   fell?: boolean;
+  /** パーティーで遊ぶとき（#147）、札を出した人の名前と、ダメージを受けた人の名前 */
+  by?: string;
+  hurtWho?: string[];
 }
 
 /** 応えで、札を手放し、手に入れる（#63）。もう持っている札は重ねない */
@@ -137,10 +155,10 @@ function fight(play: Play): Play {
   return settle(play, b, [BATTLE_START, ...lines], [{ upto: 1, b: opened }, ...shift(frames, 1)]);
 }
 
-/** 装備を入れた、HP・MP の最大（#111） */
-export function maxOf(play: Play): { hp: number; mp: number } {
-  const bonus = bonusOf(play.gear);
-  return { hp: play.stats.hp + bonus.hp, mp: play.stats.mp + bonus.mp };
+/** 装備を入れた、HP・MP の最大（#111）。パーティーのひとり（#147）にも使う */
+export function maxOf(m: { stats: Stats; gear: Equip[] }): { hp: number; mp: number } {
+  const bonus = bonusOf(m.gear);
+  return { hp: m.stats.hp + bonus.hp, mp: m.stats.mp + bonus.mp };
 }
 
 /** 戦闘での冒険者の値（#111）：装備を入れた HP の最大・速さ・守り・力 */
@@ -206,6 +224,7 @@ export function startPlay(
   character: Character,
   stats: Stats = PLAIN,
   gear: Equip[] = [],
+  party: Pick<Play, 'cards' | 'followers'> = {},
 ): Play {
   const play: Play = {
     scenario,
@@ -220,6 +239,7 @@ export function startPlay(
     gear,
     lines: [],
     frames: [],
+    ...party,
   };
   const max = maxOf(play);
   return enter({ ...play, hp: max.hp, mp: max.mp }, scenario.start);
@@ -228,6 +248,36 @@ export function startPlay(
 /** 冒険者の基本の値と初めの装備で、遊びを始める（アプリ・気づきの作り直し・足跡で同じ始め方にする） */
 export const beginPlay = (scenario: Scenario, book: CharacterBook, ch: Character): Play =>
   startPlay(scenario, ch, statsOf(book, ch), startingGear(book, ch));
+
+/** パーティーのひとりを、基本の値と初めの装備で、HP・MP を満タンにして作る（#147） */
+export function memberOf(book: CharacterBook, ch: Character): Member {
+  const stats = statsOf(book, ch);
+  const gear = startingGear(book, ch);
+  const max = maxOf({ stats, gear });
+  return { character: ch, stats, gear, ...max, cards: handOf(book, ch).map((c) => c.id) };
+}
+
+/**
+ * パーティーで遊びを始める（#147）。先頭がリーダー。1人なら beginPlay と同じ。
+ * 2人以上なら、だれの札かを見分けられるように、全員の手札の札を覚える
+ */
+export function beginParty(scenario: Scenario, book: CharacterBook, party: Character[]): Play {
+  const [lead, ...rest] = party;
+  if (!lead) throw new Error('パーティーに冒険者がいません');
+  if (rest.length === 0) return beginPlay(scenario, book, lead);
+  return startPlay(scenario, lead, statsOf(book, lead), startingGear(book, lead), {
+    cards: memberOf(book, lead).cards ?? [],
+    followers: rest.map((ch) => memberOf(book, ch)),
+  });
+}
+
+/** 同じパーティーで、始めから遊び直す（足跡をなぞるとき。#147） */
+export const restart = (play: Play, book: CharacterBook): Play =>
+  beginParty(
+    play.scenario,
+    book,
+    membersOf(play).map((m) => m.character),
+  );
 
 /** 配られて持っている札か（仲間・持ち物） */
 export const isHeld = (play: Play, card: Card): boolean =>
@@ -315,30 +365,53 @@ function judge(outcome: Outcome, at: Last['at'], bonus: number, dice: () => Dice
     : { outcome: failure, at: at && [...at, 'roll', 'failure'], roll };
 }
 
-/** 場面がどう応えるかを選び（応えが無ければ何も変わらない）、判定のある応えなら判定する */
-function respondTo(play: Play, card: Card, dice: () => Dice): Judged {
+/**
+ * 場面がどう応えるかを選び（応えが無ければ何も変わらない）、判定のある応えなら判定する。
+ * 判定に足すのは、札を出す人（actor。#147）の能力値
+ */
+function respondTo(play: Play, card: Card, actor: Member, dice: () => Dice): Judged {
   const r = responder(currentBeat(play), card, isHeld(play, card), play.tried, havingOf(play.held));
   const at = r && ['beats', play.beatId, ...r.at];
-  return judge(r?.outcome ?? STAY, at, play.stats.abilities[card.kind] ?? 0, dice);
+  return judge(r?.outcome ?? STAY, at, actor.stats.abilities[card.kind] ?? 0, dice);
 }
 
-/** ダメージを受ける（#42・#100）。HP が0になったら倒れ（fell）、行き先はシナリオの決めた場面になる */
-function wound(play: Play, outcome: Outcome): { hp: number; fell: boolean; to?: string } {
+/** ダメージを受けたあと（#42・#100・#147） */
+interface Wounded {
+  members: Member[];
+  /** ダメージを受けた人の位置 */
+  hit: number[];
+  fell: boolean;
+  to?: string | undefined;
+}
+
+/**
+ * ダメージを受ける（#42・#100）。受ける人は hurtTargets で決める（#147）。
+ * 全員の HP が0になったら倒れ（fell）、行き先はシナリオの決めた場面になる
+ */
+function wound(play: Play, outcome: Outcome, actor: number, pick: PickOne): Wounded {
   const taken = outcome.hurt ?? 0;
-  const hp = Math.max(play.hp - taken, 0);
+  const before = membersOf(play);
+  const hit = hurtTargets(before, outcome, actor, pick);
+  const members = before.map((m, i) =>
+    hit.includes(i) ? { ...m, hp: Math.max(m.hp - taken, 0) } : m,
+  );
   const limit = play.scenario.limit;
-  const fell = limit !== undefined && taken > 0 && hp === 0;
-  return { hp, fell, to: fell ? limit.to : outcome.to };
+  const fell = limit !== undefined && taken > 0 && members.every((m) => m.hp === 0);
+  return { members, hit, fell, to: fell ? limit.to : outcome.to };
 }
 
-/** 直前に出した札の結果。値の無い項目は作らない */
-function lastOf(card: Card, { outcome, at, roll }: Judged, fell: boolean): Last {
+/** 直前に出した札の結果。値の無い項目は作らない。パーティーなら、出した人と受けた人の名前も（#147） */
+function lastOf(card: Card, { outcome, at, roll }: Judged, w: Wounded, actor: number): Last {
+  const party = w.members.length > 1;
+  const name = (i: number) => w.members[i]?.character.name ?? '';
   return {
     card,
     outcome,
     ...(at ? { at } : {}),
     ...(roll ? { roll } : {}),
-    ...(fell ? { fell } : {}),
+    ...(w.fell ? { fell: true } : {}),
+    ...(party ? { by: name(actor) } : {}),
+    ...(party && w.hit.length > 0 ? { hurtWho: w.hit.map(name) } : {}),
   };
 }
 
@@ -350,30 +423,41 @@ function land(play: Play, next: Play, card: Card, to: string | undefined): Play 
   return focus === undefined ? stay : { ...stay, focus };
 }
 
+/** 札を出した1手の足跡。判定の出目と、ランダムにダメージを受けた人を残す（気づきから作り直すため） */
+const footOf = (play: Play, card: Card, judged: Judged, w: Wounded): Footprint => ({
+  beatId: play.beatId,
+  card,
+  ...(judged.roll ? { dice: judged.roll.dice } : {}),
+  ...(judged.outcome.hurtWho === 'random' && w.hit[0] !== undefined ? { who: w.hit[0] } : {}),
+});
+
 /**
  * 札を出す。判定のある応えなら判定し（judge。dice はテストで出目を決めるため）、失敗なら失敗の応えになる。
  * ダメージを受け、HP が0になったら、シナリオの決めた場面へ行く（#42・#100）。
  */
-export function playCard(play: Play, card: Card, dice: () => Dice = rollDice): Play {
+export function playCard(
+  play: Play,
+  card: Card,
+  dice: () => Dice = rollDice,
+  pick: PickOne = pickAtRandom,
+): Play {
   if (play.battle) return play;
-  const judged = respondTo(play, card, dice);
-  const { hp, fell, to } = wound(play, judged.outcome);
-  const step: Footprint = {
-    beatId: play.beatId,
-    card,
-    ...(judged.roll ? { dice: judged.roll.dice } : {}),
-  };
+  const members = membersOf(play);
+  const actor = actorOf(members, card);
+  const who = actor === undefined ? undefined : members[actor];
+  if (actor === undefined || !who) return play;
+  const judged = respondTo(play, card, who, dice);
+  const w = wound(play, judged.outcome, actor, pick);
   const next: Play = {
-    ...play,
-    footprints: [...play.footprints, step],
-    last: lastOf(card, judged, fell),
-    hp,
+    ...withMembers(play, w.members),
+    footprints: [...play.footprints, footOf(play, card, judged, w)],
+    last: lastOf(card, judged, w, actor),
     lines: [],
     frames: [],
     held: exchange(play.held, judged.outcome),
     gear: obtain(play.gear, judged.outcome.equip ?? []),
   };
-  return land(play, next, card, to);
+  return land(play, next, card, w.to);
 }
 
 /**

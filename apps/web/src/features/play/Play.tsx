@@ -14,7 +14,8 @@ import { useTextEdits } from './edit/useTextEdits.ts';
 
 interface Props {
   book: CharacterBook;
-  character: Character;
+  /** 遊ぶパーティー（#147）。先頭がリーダー */
+  party: Character[];
   scenario: Scenario;
   onBack: () => void;
 }
@@ -23,8 +24,9 @@ interface Props {
  * シナリオを、手札を1枚ずつ出して進める。手札は画面の下に持ち、上で物語を読む（#11）。
  * 進み方は usePlay、文の直しは useTextEdits が持ち、ここは場面ごとの部品を並べるだけ。
  */
-export function Play({ book, character, scenario, onBack }: Props) {
-  const p = usePlay(book, character, scenario);
+export function Play({ book, party, scenario, onBack }: Props) {
+  const p = usePlay(book, party, scenario);
+  const character = p.play.character;
   const ed = useTextEdits();
   const { play } = p;
   // 白紙の札を書いているか。冒険者証を開け閉めしても、書く欄に戻れるように、ここに持つ

@@ -21,6 +21,10 @@ const lostName = (play: Play, id: string): string =>
 /** ダメージの知らせ（#100）。応えの文を窓で読まないとき（文を直すとき）も、画面に同じ文で出す */
 export const damageNote = (n: number): string => `${String(n)}のダメージを受けた`;
 
+/** パーティーで遊ぶとき（#147）の、ダメージの知らせ。受けた人の名前を添える */
+export const partyDamageNote = (who: string[], n: number): string =>
+  `${who.join('と')}は${String(n)}のダメージを受けた`;
+
 /** HP が0になって倒れたときの知らせ（#100） */
 export const FELL_NOTE = 'HP が0になり、倒れた……';
 
@@ -31,7 +35,8 @@ export function outcomeNotes(play: Play, last: Last): string[] {
     ...(outcome.gain ?? []).map((g) => `「${g.card.name}」を手に入れた`),
     ...(outcome.equip ?? []).map((g) => `「${g.name}」を手に入れた（袋に入れた）`),
     ...(outcome.lose ?? []).map((id) => `「${lostName(play, id)}」を手放した`),
-    ...(outcome.hurt ? [damageNote(outcome.hurt)] : []),
+    ...(outcome.hurt && last.hurtWho ? [partyDamageNote(last.hurtWho, outcome.hurt)] : []),
+    ...(outcome.hurt && !last.hurtWho && !last.by ? [damageNote(outcome.hurt)] : []),
     ...(last.fell ? [FELL_NOTE] : []),
   ];
 }

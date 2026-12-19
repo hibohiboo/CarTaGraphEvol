@@ -3,6 +3,7 @@ import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import { metOf } from '@cartagraph/core/game/companions.ts';
 import { turnOf } from '@cartagraph/core/game/battle.ts';
 import { EQUIP_COUNT } from '@cartagraph/core/game/gear.ts';
+import { membersOf } from '@cartagraph/core/game/members.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
 import type { TrailScene } from '@cartagraph/core/game/trail.ts';
 import { Trail } from '../trail/Trail.tsx';
@@ -44,6 +45,19 @@ export function PlayLicense({
           control: { onToggle: onEquip, locked, ...(note ? { note } : {}) },
         }}
       />
+      {/* パーティーのほかの冒険者（#147）。装備の付け外しは、いまはリーダーだけ */}
+      {membersOf(play)
+        .slice(1)
+        .map((m, i) => (
+          <License
+            // 名前は同じでもよいので、並びの位置も添えて見分ける
+            key={`${String(i)}-${m.character.name}`}
+            book={book}
+            character={m.character}
+            now={{ hp: m.hp, mp: m.mp }}
+            gear={{ items: m.gear }}
+          />
+        ))}
       <h3 className="lbl">足跡</h3>
       <Trail trail={trail} />
     </div>
