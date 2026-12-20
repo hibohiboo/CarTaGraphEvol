@@ -166,7 +166,7 @@ main:has(.play) {
   font-size: 0.85rem;
   color: var(--accent);
 }
-/* メッセージの窓（#50）。応えや場面の説明を、一文ずつタップで送って読む */
+/* メッセージの窓（#50）。結果や場面の説明を、一文ずつタップで送って読む */
 .message-dock {
   position: sticky;
   bottom: env(safe-area-inset-bottom);

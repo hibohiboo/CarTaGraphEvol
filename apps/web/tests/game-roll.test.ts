@@ -57,13 +57,13 @@ describe('判定・ダメージ・配られた札（#42）', () => {
   it('場面に入ると、配られた札を持つ', () => {
     expect(startPlay(battle(), character).held.map((h) => h.card.id)).toEqual(['friend']);
   });
-  it('2d6 が目標以上なら成功の応え', () => {
+  it('2d6 が目標以上なら成功の結果', () => {
     const next = playCard(startPlay(battle(), character), sword, fixed([4, 4]));
     expect(next.beatId).toBe('b');
     expect(next.last?.roll).toEqual({ dice: [4, 4], bonus: 0, target: 8, ok: true });
     expect(next.last?.at).toEqual(['beats', 'a', 'sceneCards', 0, 'outcome']);
   });
-  it('目標に届かなければ失敗の応えになり、ダメージを受ける', () => {
+  it('目標に届かなければ失敗の結果になり、ダメージを受ける', () => {
     const next = playCard(startPlay(battle(), character, hp2), sword, fixed([3, 4]));
     expect(next.beatId).toBe('a');
     expect(next.last?.outcome.text).toEqual(['打たれた']);
@@ -76,7 +76,7 @@ describe('判定・ダメージ・配られた札（#42）', () => {
     expect(next.last?.fell).toBe(true);
     expect(next.beatId).toBe('c');
   });
-  it('配られた札には、系統では応えない。応えない札は並ばない（#74）', () => {
+  it('配られた札には、系統では応じない。応じない札は並ばない（#74）', () => {
     const s = battle();
     if (s.beats.a) s.beats.a.byCard = {};
     const play = startPlay(s, character);
@@ -87,7 +87,7 @@ describe('判定・ダメージ・配られた札（#42）', () => {
       'blank',
     ]);
   });
-  it('ダメージを受ける応えがあるのに倒れたときの行き先が無い、その行き先の場面が無い', () => {
+  it('ダメージを受ける結果があるのに倒れたときの行き先が無い、その行き先の場面が無い', () => {
     const { limit: _, ...noLimit } = battle();
     expect(checkScenario(noLimit, book).map((p) => p.rule)).toContain('limit-needs-hurt');
     const s = { ...battle(), limit: { to: 'x' } };

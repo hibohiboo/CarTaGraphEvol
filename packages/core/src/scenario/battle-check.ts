@@ -18,7 +18,7 @@ export function battleTargets(s: Scenario): { beat: string; end: string; to: str
 export const battleRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'battle-has-no-cards',
-    description: '戦闘の場面には、場面の札も応えも置かない。戦闘の中では技を出し、勝敗で先へ進む',
+    description: '戦闘の場面には、場面の札も結果も置かない。戦闘の中では技を出し、勝敗で先へ進む',
     origin: 102,
     check: ({ scenario: s }) =>
       Object.entries(s.beats)
@@ -29,7 +29,7 @@ export const battleRules: Rule<ScenarioWithBook>[] = [
               Object.keys(b.byCard).length > 0 ||
               Object.keys(b.byKind).length > 0),
         )
-        .map(([id]) => `戦闘の場面 "${id}" に、場面の札か応えがあります`),
+        .map(([id]) => `戦闘の場面 "${id}" に、場面の札か結果があります`),
   },
   {
     id: 'battle-not-end',

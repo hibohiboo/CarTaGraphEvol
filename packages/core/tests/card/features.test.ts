@@ -86,7 +86,7 @@ describe('特徴の検査（#161）', () => {
       'features-exist',
     ]);
   });
-  it('場面は、特徴の札に応えられる', () => {
+  it('場面は、特徴の札に応じられる', () => {
     const s = finding([own]);
     const a = s.beats.a;
     if (!a) throw new Error('a');

@@ -3,7 +3,7 @@ import type { Play } from '@cartagraph/core/game/play.ts';
 import { MessageWindow } from './MessageWindow.tsx';
 import { Outcome } from './Outcome.tsx';
 
-/** 応えと場面の説明を、メッセージの窓で読んでいるところ（#50）。何通目かは at で受け取る（#125） */
+/** 結果と場面の説明を、メッセージの窓で読んでいるところ（#50）。何通目かは at で受け取る（#125） */
 export function ListenScene({
   play,
   messages,

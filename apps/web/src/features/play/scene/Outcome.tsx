@@ -5,8 +5,8 @@ import type { Last } from '@cartagraph/core/game/play.ts';
 import '../play.css';
 
 /**
- * 場に置いた札と、場面の応え（children に文を渡す）。判定の出目と足した能力値（#72）・ダメージも見せる（#42・#100）。
- * 提案から足された応えなら、その Issue 番号も見せる
+ * 場に置いた札と、場面の結果（children に文を渡す）。判定の出目と足した能力値（#72）・ダメージも見せる（#42・#100）。
+ * 提案から足された結果なら、その Issue 番号も見せる
  */
 export function Outcome({ last, children }: { last: Last; children?: ReactNode }) {
   const { card, outcome, roll } = last;

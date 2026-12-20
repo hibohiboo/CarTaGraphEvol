@@ -5,7 +5,7 @@ export const PROPOSAL_LABEL = '提案';
 export const REPORT_LABEL = '気づき';
 
 /**
- * アプリの版：ビルドした commit（CI が VITE_COMMIT に入れる。手元のビルドでは空）。
+ * アプリのバージョン：ビルドしたコミット（CI が VITE_COMMIT に入れる。手元のビルドでは空）。
  * テストなど Vite の外でも読むので、import.meta.env が無くても動くようにする
  */
 const env: Partial<Record<string, unknown>> =

@@ -194,7 +194,7 @@ export function noteOf(changes: FileChange[], sha: string, summary?: Summary): s
   const body = sections(changes);
   return [
     MARK,
-    `**テストの増減**（${sha.slice(0, 7)} の版。main と比べて。通常は通らないとマージできず、敵対的は落ちてもマージできる）`,
+    `**テストの増減**（コミット ${sha.slice(0, 7)}。main と比べて。通常は通らないとマージできず、敵対的は落ちてもマージできる）`,
     '',
     ...(body.length > 0 ? body : ['テストの増減はありません。', '']),
     ...summaryNote(summary),

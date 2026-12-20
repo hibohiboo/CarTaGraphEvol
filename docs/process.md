@@ -10,7 +10,7 @@
 
 ## アプリから文を直す
 
-- 場面の文と応えの文は、遊ぶ画面の「文を直す」で、その場で書き換えて PR にできる（#29）。トークンに Contents と Pull requests の書き込みが要る（「設定」）。
+- 場面の文と結果の文は、遊ぶ画面の「文を直す」で、その場で書き換えて PR にできる（#29）。トークンに Contents と Pull requests の書き込みが要る（「設定」）。
 - この PR は、Dependabot と同じく Issue を立てず、`id/<番号>` のブランチにもならない（ブランチは `text/<シナリオ>-<日時>`）。CI が通れば、人間がそのままマージしてよい。
 - シナリオの JSON は、アプリが書き出す形（字下げ2つ）にそろえる。prettier では整えず、`tests/scenario-format.test.ts` が見張る。
 
@@ -24,13 +24,13 @@
 ## 気づきを直す
 
 - 遊ぶ画面の「気づき」から送った Issue には、ラベル「気づき」が付く（#58）。本文の末尾に、送ったときの場面を作り直すための状態（`cartagraph-report`）が入っている。
-- 直す前に、その場面を作り直して確かめる：`gh api repos/hibohiboo/CarTaGraphEvol/issues/<番号> --jq .body | npx tsx scripts/replay-report.ts`。場面・直前の応え・画面の文・手札が出る。
+- 直す前に、その場面を作り直して確かめる：`gh api repos/hibohiboo/CarTaGraphEvol/issues/<番号> --jq .body | npx tsx scripts/replay-report.ts`。場面・直前の結果・画面の文・手札が出る。
 - 直す PR は、ほかの注文と同じく `id/<番号>` のブランチで作り、本文に `Closes #<番号>` を書く。
 
 ## 提案を札にする
 
 - 提案の Issue の本文の末尾に、どのシナリオのどの場面からの提案かが入っている（`cartagraph-proposal`）。
-- 提案は、その場面の札（`sceneCards`）か、札・系統への応え（`byCard`・`byKind`）として足す。足した結果の `from` にその Issue 番号を書き、Issue を「完了」で閉じる。見送るときは「Not planned」で閉じる。アプリの「提案」では、前者が反映済み、後者が見送りと出る。
+- 提案は、その場面の札（`sceneCards`）か、札・系統に応じた結果（`byCard`・`byKind`）として足す。足した結果の `from` にその Issue 番号を書き、Issue を「完了」で閉じる。見送るときは「Not planned」で閉じる。アプリの「提案」では、前者が反映済み、後者が見送りと出る。
 
 ## 見た目の比べ合わせ（VRT）
 

@@ -5,7 +5,7 @@ import type { Last, Play } from './play.ts';
 
 /**
  * メッセージの窓で、一文ずつ読ませるもの（#50）。
- * line は応えの文、note は札の出入り（#63）とダメージの知らせ（#100）、戦闘の知らせ（#104）。
+ * line は結果の文、note は札の出入り（#63）とダメージの知らせ（#100）、戦闘の知らせ（#104）。
  * path は文の場所（文を直したものを当てるのに使う、#29）。
  */
 export interface Message {
@@ -18,7 +18,7 @@ export interface Message {
 const lostName = (play: Play, id: string): string =>
   dealtIn(play.scenario).find((d) => d.card.id === id)?.card.name ?? id;
 
-/** ダメージの知らせ（#100）。応えの文を窓で読まないとき（文を直すとき）も、画面に同じ文で出す */
+/** ダメージの知らせ（#100）。結果の文を窓で読まないとき（文を直すとき）も、画面に同じ文で出す */
 export const damageNote = (n: number): string => `${String(n)}のダメージを受けた`;
 
 /** パーティーで遊ぶとき（#147）の、ダメージの知らせ。受けた人の名前を添える */
@@ -46,7 +46,7 @@ export const entered = (play: Play): boolean =>
   play.footprints.length === 0 || play.footprints.at(-1)?.beatId !== play.beatId;
 
 /**
- * 窓で読ませるもの：直前に出した札の応えと、ダメージの知らせ。
+ * 窓で読ませるもの：直前に出した札の結果と、ダメージの知らせ。
  * 場面の説明は窓に出さず、場面に入ったときに画面へまとめて出す（テンポを落とさない）。
  * とどまったあとは、場面の説明の代わりに、いまの状況を出す。
  */

@@ -30,7 +30,7 @@ export interface ScenarioWithBook {
 
 type Found = { beat: string; label: string; outcome: Outcome };
 
-/** 場面ごとの、札を出した結果をすべて並べる。判定に失敗したときの応えも入れる（#42） */
+/** 場面ごとの、札を出した結果をすべて並べる。判定に失敗したときの結果も入れる（#42） */
 function outcomesOf(s: Scenario): Found[] {
   const withFailure = (f: Found): Found[] =>
     f.outcome.roll
@@ -49,7 +49,7 @@ function outcomesOf(s: Scenario): Found[] {
   );
 }
 
-/** 場面から行ける場面：応えの行き先と、ダメージを受ける応えがあれば倒れたときの行き先（#42）、戦闘の勝敗の行き先（#102） */
+/** 場面から行ける場面：結果の行き先と、ダメージを受ける結果があれば倒れたときの行き先（#42）、戦闘の勝敗の行き先（#102） */
 function edgesOf(s: Scenario): Map<string, string[]> {
   const next = new Map<string, string[]>();
   const add = (from: string, to: string) => next.set(from, [...(next.get(from) ?? []), to]);
@@ -61,13 +61,13 @@ function edgesOf(s: Scenario): Map<string, string[]> {
   return next;
 }
 
-/** 進める応え：行き先が別の場面。判定があれば、失敗しても別の場面へ行くか、傷を負う */
+/** 進める結果：行き先が別の場面。判定があれば、失敗しても別の場面へ行くか、傷を負う */
 const advances = (o: Outcome, here: string): boolean => {
   const moves = (x: Outcome) => x.to !== undefined && x.to !== here;
   return moves(o) && (!o.roll || moves(o.roll.failure) || (o.roll.failure.hurt ?? 0) > 0);
 };
 
-/** とどまる応え：行き先が無いか、同じ場面 */
+/** とどまる結果：行き先が無いか、同じ場面 */
 const stays = (o: Outcome | undefined, here: string): boolean =>
   o !== undefined && (o.to === undefined || o.to === here);
 
@@ -167,7 +167,7 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'roll-only-scene',
     description:
-      '判定は、だれでも出せる場面の札の応えにだけ置く。状況に合う札（札・系統への応え）は判定なしで成功する',
+      '判定は、だれでも出せる場面の札の結果にだけ置く。状況に合う札（札・系統に応じた結果）は判定なしで成功する',
     origin: 48,
     check: ({ scenario: s }) =>
       Object.entries(s.beats).flatMap(([id, b]) =>
@@ -176,18 +176,18 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
           ...Object.entries(b.byKind).map(([k, o]) => ({ label: `系統 ${k}`, o })),
         ]
           .filter(({ o }) => o.roll !== undefined)
-          .map(({ label }) => `場面 "${id}" の応え（${label}）に、判定があります`),
+          .map(({ label }) => `場面 "${id}" の結果（${label}）に、判定があります`),
       ),
   },
   {
     id: 'observe-by-scene',
     description:
-      '系統「観察」への応えは置かない。見るものは、場面の「見る」札と、そのあとに出てくる札で選ばせる',
+      '系統「観察」に応じた結果は置かない。見るものは、場面の「見る」札と、そのあとに出てくる札で選ばせる',
     origin: 48,
     check: ({ scenario: s }) =>
       Object.entries(s.beats)
         .filter(([, b]) => b.byKind.観察 !== undefined)
-        .map(([id]) => `場面 "${id}" に、系統「観察」への応えがあります`),
+        .map(([id]) => `場面 "${id}" に、系統「観察」に応じた結果があります`),
   },
   {
     id: 'has-situation',
@@ -201,7 +201,7 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
   },
   {
     id: 'end-has-no-cards',
-    description: '結末の場面には、札も応えも無い',
+    description: '結末の場面には、札も結果も無い',
     origin: 7,
     check: ({ scenario: s }) =>
       Object.entries(s.beats)
@@ -212,12 +212,12 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
               Object.keys(b.byCard).length > 0 ||
               Object.keys(b.byKind).length > 0),
         )
-        .map(([id]) => `結末の場面 "${id}" に、札か応えがあります`),
+        .map(([id]) => `結末の場面 "${id}" に、札か結果があります`),
   },
   {
     id: 'known-cards',
     description:
-      '場面が応える札は、キャラクターが持ちうる札か、シナリオで配られる札か、特徴の札（共通か、このシナリオで見つかるもの。#161）である',
+      '場面が応じる札は、キャラクターが持ちうる札か、シナリオで配られる札か、特徴の札（共通か、このシナリオで見つかるもの。#161）である',
     origin: 7,
     check: ({ scenario: s, book }) => {
       const known = new Set([
@@ -229,7 +229,7 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
       return Object.entries(s.beats).flatMap(([id, b]) =>
         Object.keys(b.byCard)
           .filter((card) => !known.has(card))
-          .map((card) => `場面 "${id}" が応える札 "${card}" は、キャラクターの札にありません`),
+          .map((card) => `場面 "${id}" が応じる札 "${card}" は、キャラクターの札にありません`),
       );
     },
   },
@@ -283,14 +283,14 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'limit-needs-hurt',
     description:
-      '倒れたときの行き先（limit）を決めたシナリオには、ダメージを受ける応えがある。ダメージを受ける応えがあれば、倒れたときの行き先も決める',
+      '倒れたときの行き先（limit）を決めたシナリオには、ダメージを受ける結果がある。ダメージを受ける結果があれば、倒れたときの行き先も決める',
     origin: 42,
     check: ({ scenario: s }) => {
       const hurts = outcomesOf(s).some((o) => (o.outcome.hurt ?? 0) > 0);
       if (s.limit && !hurts)
-        return ['倒れたときの行き先があるのに、ダメージを受ける応えがありません'];
+        return ['倒れたときの行き先があるのに、ダメージを受ける結果がありません'];
       if (!s.limit && hurts)
-        return ['ダメージを受ける応えがあるのに、倒れたときの行き先がありません'];
+        return ['ダメージを受ける結果があるのに、倒れたときの行き先がありません'];
       return [];
     },
   },

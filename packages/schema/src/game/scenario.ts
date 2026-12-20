@@ -28,7 +28,7 @@ export const dealtSchema = z.strictObject({
 });
 export type Dealt = z.output<typeof dealtSchema>;
 
-/** 判定のない応え。判定に失敗したときの応えも、この形（判定を重ねない） */
+/** 判定のない結果。判定に失敗したときの結果も、この形（判定を重ねない） */
 const plainOutcomeSchema = z.strictObject({
   text: z.array(z.string()),
   /** 行き先の場面。無ければ、同じ場面にとどまる */
@@ -54,7 +54,7 @@ const plainOutcomeSchema = z.strictObject({
   feature: z.array(z.union([z.string(), cardSchema])).optional(),
 });
 
-/** 判定（#42）。2d6 が target 以上なら成功でもとの応え、下回れば failure の応えになる */
+/** 判定（#42）。2d6 が target 以上なら成功でもとの結果、下回れば failure の結果になる */
 export const rollSchema = z.strictObject({
   target: z.int().min(2).max(12),
   failure: plainOutcomeSchema,
@@ -128,7 +128,7 @@ export const battleSchema = z.strictObject({
 });
 export type Battle = z.output<typeof battleSchema>;
 
-/** 場面。応えの無い札は出せないので、「それ以外」の応え（otherwise）は置かない（#40） */
+/** 場面。結果の無い札は出せないので、「それ以外」の結果（otherwise）は置かない（#40） */
 export const beatSchema = z.strictObject({
   title: z.string(),
   /** 場面に入ったときに一度だけ読む説明（#50） */
@@ -136,9 +136,9 @@ export const beatSchema = z.strictObject({
   /** いまの状況（#50）。説明を読み終えたあと、札を選ぶ間ずっと見せる短い文 */
   situation: z.array(z.string()).optional(),
   sceneCards: z.array(sceneCardSchema),
-  /** 特定の札への応え（キャラクターの札の id） */
+  /** 特定の札に応じた結果（キャラクターの札の id） */
   byCard: z.record(z.string(), outcomeSchema),
-  /** 系統への応え */
+  /** 系統に応じた結果 */
   byKind: z.partialRecord(kindSchema, outcomeSchema),
   end: z.boolean().optional(),
   /** この場面に入ったときに配られる札（#42） */

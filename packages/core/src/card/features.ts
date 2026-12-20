@@ -16,7 +16,7 @@ export function featureOf(book: CharacterBook, f: string | Card): Card {
 
 const idOf = (f: string | Card) => (typeof f === 'string' ? f : f.id);
 
-/** 応えで見つけた特徴を足す。同じ人が同じ特徴をもう見つけていれば重ねない。見つけたものが無ければ found を付けない */
+/** 結果に書かれた特徴を、見つけたものとして足す。同じ人が同じ特徴をもう見つけていれば重ねない。見つけたものが無ければ found を付けない */
 export function findFeatures(
   found: Found[] | undefined,
   features: (string | Card)[] | undefined,
