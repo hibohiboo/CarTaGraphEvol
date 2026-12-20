@@ -1,6 +1,7 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { book } from '../../src/app/data.ts';
 import { loadRoster, saveRoster } from '../../src/lib/roster-store.ts';
+import { fakeStorage } from './fake-storage.ts';
 
 const origin = book.origins[0]?.id ?? '';
 const job = book.jobs[0]?.id ?? '';
@@ -8,18 +9,7 @@ const a = { name: 'アル', origin, job };
 const b = { name: 'ベル', origin, job };
 
 describe('名簿の保存（#132）', () => {
-  let stored: Map<string, string>;
-  beforeEach(() => {
-    stored = new Map();
-    vi.stubGlobal('localStorage', {
-      getItem: (k: string) => stored.get(k) ?? null,
-      setItem: (k: string, v: string) => stored.set(k, v),
-      removeItem: (k: string) => stored.delete(k),
-    });
-  });
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
+  const stored = fakeStorage();
 
   test('シナリオの仲間から加わった冒険者も読む。元データに無い札を持つ仲間は除く（#147）', () => {
     const act = book.jobs[0]?.acts[0] ?? '';

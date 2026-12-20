@@ -12,6 +12,7 @@ export function End({
   trail,
   joined,
   found,
+  debug,
   onAdopt,
   onAgain,
   onBack,
@@ -19,6 +20,8 @@ export function End({
   trail: TrailScene[];
   joined: Joined[];
   found: FoundFeature[];
+  /** デバッグモード（#165）なら、足跡に、どの札で特徴が見つかったかを出す */
+  debug?: boolean;
   onAdopt: (by: number, card: Card) => void;
   onAgain: () => void;
   onBack: () => void;
@@ -33,7 +36,7 @@ export function End({
       ) : null}
       {found.length > 0 ? <Features found={found} onAdopt={onAdopt} /> : null}
       <h2>足跡</h2>
-      <Trail trail={trail} />
+      <Trail trail={trail} debug={debug} />
       <div className="row">
         <button type="button" onClick={onAgain}>
           もう一度

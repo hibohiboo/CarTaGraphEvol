@@ -117,3 +117,9 @@ a {
   color: var(--muted);
   margin: 1rem 0 0;
 }
+/* 切り替えの欄（デバッグモードなど、#165） */
+label.check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}

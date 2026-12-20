@@ -205,6 +205,10 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   const dealt = page.locator('.hand .card');
   await dealt.first().click();
   await dealt.last().click();
+  // 設定でデバッグモードを入れておく（#165）
+  await page.getByRole('link', { name: '設定' }).click();
+  await page.getByRole('checkbox').check();
+  await page.getByRole('link', { name: '遊ぶ' }).click();
   // 2〜4人のシナリオ（#152）。2人のパーティーで遊ぶ
   await start(page, '街道の護衛');
   await put(page, '護衛を引き受ける');
@@ -230,6 +234,9 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   await expect(page.getByText('冒険者として酒場に登録された')).toBeVisible();
   // 誘ったときと縄を外したときに見つけた特徴が並び、付けるかを選ぶ（#161）
   await expect(page.locator('.found')).toHaveCount(2);
+  // デバッグモードなら、足跡を開くと、どの札で特徴が見つかったかが出る（#165）
+  await expect(page.getByText(/^特徴：/)).toHaveCount(2);
+  await page.locator('.trail-scene summary', { hasText: '街道' }).click();
   await page.getByRole('button', { name: '付ける' }).first().click();
   await expect(page.getByText('付けた', { exact: true })).toBeVisible();
   await shot(page, 'escort-3-joined.png');

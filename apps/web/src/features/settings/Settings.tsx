@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { REPO } from '@cartagraph/lint/repo.ts';
+import { loadDebug, saveDebug } from '../../lib/debug-store.ts';
 import { clearToken, loadToken, saveToken } from '../../lib/token-store.ts';
 
-/** 提案をアプリから送るためのトークンを入れる */
+/** 提案をアプリから送るためのトークンと、デバッグモード（#165）を入れる */
 export function Settings() {
   const [token, setToken] = useState(loadToken);
+  const [debug, setDebug] = useState(loadDebug);
   const [status, setStatus] = useState(() =>
     loadToken() ? 'トークンが入っています' : 'トークンは入っていません',
   );
@@ -58,6 +60,18 @@ export function Settings() {
         </button>
       </div>
       <p className="status">{status}</p>
+      <h2>デバッグモード</h2>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={debug}
+          onChange={(e) => {
+            saveDebug(e.target.checked);
+            setDebug(e.target.checked);
+          }}
+        />
+        結末の足跡に、どの札で特徴が見つかったかを出す（#165）。この端末のブラウザにだけ保存します。
+      </label>
       <h2>見本帳</h2>
       <p>
         画面の部品を並べたページ：<a href="#/catalog">見本帳を開く</a>

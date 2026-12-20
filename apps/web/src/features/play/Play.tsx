@@ -22,13 +22,15 @@ interface Props {
   onJoin: (joined: Joined[]) => void;
   /** 結末で、見つけた特徴を、パーティーの by 番目の冒険者に付ける（#161） */
   onAdopt: (by: number, card: Card) => void;
+  /** デバッグモード（#165）。結末の足跡に、どの札で特徴が見つかったかを出す */
+  debug?: boolean;
 }
 
 /**
  * シナリオを、手札を1枚ずつ出して進める。手札は画面の下に持ち、上で物語を読む（#11）。
  * 進み方は usePlay、文の直しは useTextEdits が持ち、ここは場面ごとの部品を並べるだけ。
  */
-export function Play({ book, party, scenario, onBack, onJoin, onAdopt }: Props) {
+export function Play({ book, party, scenario, onBack, onJoin, onAdopt, debug }: Props) {
   const p = usePlay(book, party, scenario);
   const character = p.play.character;
   const ed = useTextEdits();
@@ -104,6 +106,7 @@ export function Play({ book, party, scenario, onBack, onJoin, onAdopt }: Props) 
               onWriting={setWriting}
               onBack={onBack}
               onAdopt={onAdopt}
+              debug={debug}
             />
           )}
         </>

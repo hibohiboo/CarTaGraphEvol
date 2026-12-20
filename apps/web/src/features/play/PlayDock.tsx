@@ -13,12 +13,14 @@ export function PlayDock({
   onWriting,
   onBack,
   onAdopt,
+  debug,
 }: {
   p: ReturnType<typeof usePlay>;
   writing: boolean;
   onWriting: (writing: boolean) => void;
   onBack: () => void;
   onAdopt: (by: number, card: Card) => void;
+  debug?: boolean;
 }) {
   const { play, beat } = p;
   if (beat.end) {
@@ -27,6 +29,7 @@ export function PlayDock({
         trail={p.trail}
         joined={p.joined}
         found={p.found}
+        debug={debug}
         onAdopt={onAdopt}
         onAgain={p.again}
         onBack={onBack}
