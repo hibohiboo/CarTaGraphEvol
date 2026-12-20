@@ -228,6 +228,10 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   }
   // 勝ちの結末で、いっしょにいたカイが冒険者として酒場に登録される（#147）
   await expect(page.getByText('冒険者として酒場に登録された')).toBeVisible();
+  // 誘ったときと縄を外したときに見つけた特徴が並び、付けるかを選ぶ（#161）
+  await expect(page.locator('.found')).toHaveCount(2);
+  await page.getByRole('button', { name: '付ける' }).first().click();
+  await expect(page.getByText('付けた', { exact: true })).toBeVisible();
   await shot(page, 'escort-3-joined.png');
   await page.getByRole('button', { name: 'シナリオ選びへ' }).click();
   await expect(inParty(page)).toHaveCount(3);

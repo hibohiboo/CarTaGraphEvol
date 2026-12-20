@@ -66,6 +66,8 @@ export const characterBookSchema = z.strictObject({
   acts: z.record(z.string(), actSchema),
   /** 装備の札（#111） */
   equips: z.record(z.string(), equipSchema).optional(),
+  /** 特徴の札（#161）。どのシナリオでも見つけられる。シナリオの応えの feature に id を書く */
+  features: z.record(z.string(), cardSchema).optional(),
   origins: z.array(traitSchema),
   jobs: z.array(jobSchema),
   /** だれでも持つ札 */
@@ -75,11 +77,18 @@ export const characterBookSchema = z.strictObject({
 });
 export type CharacterBook = z.output<typeof characterBookSchema>;
 
+/**
+ * 冒険者に付けた特徴の札（#161）。シナリオで見つけ、結末で遊ぶ人が採ったもの。
+ * シナリオだけの特徴もあるので、id でなく札そのものを持つ。手札に入り、能力値にも数える
+ */
+const featuresField = { features: z.array(cardSchema).optional() };
+
 /** 酒場で作った冒険者。生まれと職業は、その id */
 export const madeSchema = z.strictObject({
   name: z.string(),
   origin: z.string(),
   job: z.string(),
+  ...featuresField,
 });
 export type Made = z.output<typeof madeSchema>;
 
@@ -106,6 +115,7 @@ export const joinedSchema = z.strictObject({
   text: z.string(),
   from: z.string(),
   adventurer: adventurerSchema,
+  ...featuresField,
 });
 export type Joined = z.output<typeof joinedSchema>;
 

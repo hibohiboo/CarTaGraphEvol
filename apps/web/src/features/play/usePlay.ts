@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { handItems } from '../../components/hand/hand.tsx';
 import { jobOf } from '@cartagraph/core/card/character.ts';
+import { choicesOf } from '@cartagraph/core/card/features.ts';
 import { membersOf, partyHand } from '@cartagraph/core/game/members.ts';
 import { canUse, memberAt, turnOf } from '@cartagraph/core/game/battle.ts';
 import type { Act, Card, Character, CharacterBook } from '@cartagraph/core/card/types.ts';
@@ -62,6 +63,11 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     trail: trailOf(play, book),
     // 結末で酒場に登録する仲間（#147）。play が変わったときだけ作り直す（登録の知らせを何度も出さないため）
     joined: useMemo(() => joinersOf(play), [play]),
+    // 結末で採るか選ぶ特徴（#161）。見つけた人の名前を添える
+    found: choicesOf(book, play.found, party).map((f) => ({
+      ...f,
+      name: party[f.by]?.name ?? '',
+    })),
     reading,
     at,
     read,

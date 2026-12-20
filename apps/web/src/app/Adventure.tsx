@@ -5,6 +5,7 @@ import { Create } from '../features/create/Create.tsx';
 import { Home } from '../features/home/Home.tsx';
 import { Play } from '../features/play/Play.tsx';
 import {
+  adoptAt,
   addTo,
   currentOf,
   joinRoster,
@@ -24,8 +25,13 @@ import { book, coming, scenarios } from './data.ts';
 export function Adventure() {
   const [roster, setRoster] = useState(() => loadRoster(book));
   const [adding, setAdding] = useState(false);
-  // 遊んでいるシナリオと、始めたときのパーティー（#147）。仲間が名簿に加わっても、遊んでいるあいだは替えない
-  const [playing, setPlaying] = useState<{ scenario: Scenario; party: Character[] }>();
+  // 遊んでいるシナリオと、始めたときのパーティー（#147）。仲間が名簿に加わっても、遊んでいるあいだは替えない。
+  // at はパーティーの名簿の中の位置で、結末で特徴を付ける（#161）のに使う
+  const [playing, setPlaying] = useState<{
+    scenario: Scenario;
+    party: Character[];
+    at: number[];
+  }>();
   const character = currentOf(roster);
   const keep = (r: Roster) => {
     saveRoster(r);
@@ -64,6 +70,10 @@ export function Adventure() {
           const next = joinRoster(roster, joined);
           if (next !== roster) keep(next);
         }}
+        onAdopt={(by, card) => {
+          const i = playing.at[by];
+          if (i !== undefined) keep(adoptAt(roster, i, card));
+        }}
       />
     );
   }
@@ -74,7 +84,7 @@ export function Adventure() {
       scenarios={scenarios}
       coming={coming}
       onPlay={(s) => {
-        setPlaying({ scenario: s, party: partyOf(roster) });
+        setPlaying({ scenario: s, party: partyOf(roster), at: roster.party });
         window.scrollTo(0, 0);
       }}
       onToggle={(i) => {

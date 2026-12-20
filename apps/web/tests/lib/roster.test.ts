@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { Character, Joined } from '@cartagraph/core/card/types.ts';
 import {
+  adoptAt,
   addTo,
   canJoin,
   currentOf,
@@ -69,5 +70,17 @@ describe('シナリオの仲間を名簿に登録する（#147）', () => {
   test('もう登録している仲間は重ねず、同じ名簿を返す', () => {
     const once = joinRoster([a].reduce(addTo, EMPTY_ROSTER), [mina]);
     expect(joinRoster(once, [mina])).toBe(once);
+  });
+});
+
+describe('特徴を付ける（#161）', () => {
+  const big = { id: 'big', name: '大柄', kind: '力', text: '' } as const;
+  test('名簿の i 番目に付け、二度は付けない。いない位置なら、そのまま', () => {
+    const r = [a, b].reduce(addTo, EMPTY_ROSTER);
+    const once = adoptAt(r, 1, big);
+    expect(once.list[1]?.features).toEqual([big]);
+    expect(once.list[0]).toBe(a);
+    expect(adoptAt(once, 1, big)).toBe(once);
+    expect(adoptAt(r, 9, big)).toBe(r);
   });
 });

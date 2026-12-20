@@ -1,6 +1,7 @@
 import { PARTY_MAX } from '@cartagraph/core/game/party.ts';
 import { isJoined } from '@cartagraph/core/card/character.ts';
-import type { Character, Joined } from '@cartagraph/core/card/types.ts';
+import { adopt } from '@cartagraph/core/card/features.ts';
+import type { Card, Character, Joined } from '@cartagraph/core/card/types.ts';
 
 /**
  * 冒険者の名簿（#132）：登録した冒険者と、パーティー（#147）。
@@ -64,4 +65,12 @@ export function removeCurrent(r: Roster): Roster {
   const list = r.list.filter((_, i) => i !== gone);
   const party = r.party.slice(1).map((i) => (i > gone ? i - 1 : i));
   return { list, party: party.length === 0 && list.length > 0 ? [0] : party };
+}
+
+/** 名簿の i 番目の冒険者に、特徴の札を付ける（#161）。もう付けていれば、同じ名簿を返す */
+export function adoptAt(r: Roster, i: number, card: Card): Roster {
+  const ch = r.list[i];
+  if (!ch) return r;
+  const next = adopt(ch, card);
+  return next === ch ? r : { ...r, list: r.list.map((c, j) => (j === i ? next : c)) };
 }

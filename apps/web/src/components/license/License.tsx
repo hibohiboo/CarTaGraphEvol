@@ -61,7 +61,11 @@ export function License({ book, character: ch, during, now, gear }: Props) {
       <p className="lbl">手札</p>
       <div className="hand">
         {handOf(book, ch).map((c) => (
-          <CardView key={c.id} card={c} />
+          <CardView
+            key={c.id}
+            card={c}
+            {...(ch.features?.some((f) => f.id === c.id) ? { note: '特徴' } : {})}
+          />
         ))}
       </div>
       <GearList gear={items} {...(gear?.control ? { control: gear.control } : {})} />

@@ -47,6 +47,11 @@ const plainOutcomeSchema = z.strictObject({
   lose: z.array(z.string()).optional(),
   /** 手に入れる装備の札（#111）。袋に入る */
   equip: z.array(equipSchema).optional(),
+  /**
+   * 見つける特徴（#161）。id なら character.json の features（どのシナリオでも使える）、札ならこのシナリオだけの特徴。
+   * 札を出した人が見つけ、結末で、採るかを遊ぶ人が選ぶ。遊んでいるあいだは知らせない
+   */
+  feature: z.array(z.union([z.string(), cardSchema])).optional(),
 });
 
 /** 判定（#42）。2d6 が target 以上なら成功でもとの応え、下回れば failure の応えになる */

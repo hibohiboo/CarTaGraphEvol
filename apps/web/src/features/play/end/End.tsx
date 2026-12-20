@@ -1,19 +1,25 @@
-import type { Joined } from '@cartagraph/core/card/types.ts';
+import type { Card, Joined } from '@cartagraph/core/card/types.ts';
 import type { TrailScene } from '@cartagraph/core/game/trail.ts';
+import { Features, type FoundFeature } from './Features.tsx';
 import { Trail } from '../trail/Trail.tsx';
 
 /**
  * 結末：場面ごとの足跡（#106）を見せ、もう一度かシナリオ選びへ。
- * 仲間が冒険者として酒場に登録されたら（#147）、そう知らせる
+ * 仲間が冒険者として酒場に登録されたら（#147）、そう知らせる。
+ * 特徴を見つけていたら（#161）、冒険者に付けるかを選ばせる
  */
 export function End({
   trail,
   joined,
+  found,
+  onAdopt,
   onAgain,
   onBack,
 }: {
   trail: TrailScene[];
   joined: Joined[];
+  found: FoundFeature[];
+  onAdopt: (by: number, card: Card) => void;
   onAgain: () => void;
   onBack: () => void;
 }) {
@@ -25,6 +31,7 @@ export function End({
           が、冒険者として酒場に登録された。パーティーに空きがあれば入り、無ければ控えになる。
         </p>
       ) : null}
+      {found.length > 0 ? <Features found={found} onAdopt={onAdopt} /> : null}
       <h2>足跡</h2>
       <Trail trail={trail} />
       <div className="row">
