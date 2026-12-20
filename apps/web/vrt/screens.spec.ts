@@ -251,3 +251,18 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   await expect(page.locator('.roster')).toContainText('カイ');
   await shot(page, 'escort-4-roster.png');
 });
+
+test('書くで、冒険者試験の場面を部品のフォームで直す', async ({ page }) => {
+  await page.goto('./#/write');
+  await card(page, '冒険者試験').click();
+  await shot(page, 'write-1-beat.png');
+  // 場面の題を直すと、直した場面に印が付き、PR にできるようになる（#168）
+  await page.getByLabel('場面の題').fill('ギルドの受付（直した）');
+  await expect(page.getByRole('option', { name: /^＊ギルドの受付（直した）/ })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: '1場面の直しを PR にする' })).toBeEnabled();
+  // 場面の札を足すと、空の札のフォームが増える
+  const names = page.getByLabel('札の名前');
+  const before = await names.count();
+  await page.getByRole('button', { name: '場面の札を足す' }).click();
+  await expect(names).toHaveCount(before + 1);
+});

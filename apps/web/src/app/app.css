@@ -123,3 +123,7 @@ label.check {
   gap: 0.5rem;
   align-items: flex-start;
 }
+label.check input {
+  width: auto;
+  margin: 0.35rem 0 0;
+}

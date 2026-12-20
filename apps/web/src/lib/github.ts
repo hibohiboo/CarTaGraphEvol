@@ -9,6 +9,8 @@ import {
   scenarioFile,
   type TextEdit,
 } from '@cartagraph/core/scenario/edit.ts';
+import { changedBeats, draftScenarioPr, keepOrder } from '@cartagraph/core/scenario/write.ts';
+import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 import {
   anyObjectSchema,
@@ -21,7 +23,7 @@ import {
 } from '@cartagraph/schema/github/api.ts';
 import { readEach, type Schema } from '@cartagraph/schema/read.ts';
 
-/** GitHub とのやりとり。提案は Issue が正（AGENTS.md「どこが正か」）。文の直しは PR にする（#29） */
+/** GitHub とのやりとり。提案は Issue が正（AGENTS.md「どこが正か」）。文の直し（#29）と「書く」（#168）は PR にする */
 
 const API = `https://api.github.com/repos/${REPO.owner}/${REPO.name}`;
 
@@ -114,6 +116,43 @@ const fromBase64 = (b64: string): string =>
 const toBase64 = (text: string): string =>
   btoa(Array.from(new TextEncoder().encode(text), (b) => String.fromCharCode(b)).join(''));
 
+/** main から切ったブランチに、ファイルを1つコミットして、PR を作る */
+async function commitPr(
+  file: { path: string; sha: string; content: string },
+  branch: string,
+  draft: { title: string; body: string },
+  token: string,
+): Promise<Created> {
+  const ref = await call('main を読むところ', `${API}/git/ref/heads/main`, token, refSchema);
+  await call('ブランチを作るところ', `${API}/git/refs`, token, anyObjectSchema, {
+    method: 'POST',
+    body: { ref: `refs/heads/${branch}`, sha: ref.object.sha },
+  });
+  await call('コミットするところ', `${API}/contents/${file.path}`, token, anyObjectSchema, {
+    method: 'PUT',
+    body: { message: draft.title, content: toBase64(file.content), sha: file.sha, branch },
+  });
+  return call('PR を作るところ', `${API}/pulls`, token, createdSchema, {
+    method: 'POST',
+    body: { title: draft.title, body: draft.body, head: branch, base: 'main' },
+  });
+}
+
+/** いまの main のシナリオのファイル：読んだままの JSON と、書き換えに要る sha */
+async function mainScenario(id: string, token: string): Promise<{ data: unknown; sha: string }> {
+  const path = scenarioFile(id);
+  const file = await call(
+    'シナリオを読むところ',
+    `${API}/contents/${path}?ref=main`,
+    token,
+    fileSchema,
+  );
+  return { data: JSON.parse(fromBase64(file.content)), sha: file.sha };
+}
+
+/** ブランチの名前の後ろに付ける、いまの日時 */
+const stampOf = () => new Date().toISOString().replace(/\D/g, '').slice(0, 14);
+
 /**
  * 直した文を、main から切ったブランチにコミットし、PR を作る（#29）。
  * いまの main のファイルに直しを当てるので、ほかの変更は消さない。直す前の文が main で変わっていたら止める。
@@ -124,34 +163,36 @@ export async function openTextPr(
   token: string,
 ): Promise<Created> {
   const path = scenarioFile(scenario.id);
-  const ref = await call('main を読むところ', `${API}/git/ref/heads/main`, token, refSchema);
-  const sha = ref.object.sha;
-  const file = await call(
-    'シナリオを読むところ',
-    `${API}/contents/${path}?ref=main`,
-    token,
-    fileSchema,
-  );
-  const next = applyTextEdits(JSON.parse(fromBase64(file.content)), edits);
+  const main = await mainScenario(scenario.id, token);
+  const next = applyTextEdits(main.data, edits);
   parseScenario(next, path); // 形がくずれていないことを、送る前に確かめる
-  const draft = draftTextPr(scenario.title, edits);
-  const stamp = new Date().toISOString().replace(/\D/g, '').slice(0, 14);
-  const branch = `text/${scenario.id}-${stamp}`;
-  await call('ブランチを作るところ', `${API}/git/refs`, token, anyObjectSchema, {
-    method: 'POST',
-    body: { ref: `refs/heads/${branch}`, sha },
-  });
-  await call('コミットするところ', `${API}/contents/${path}`, token, anyObjectSchema, {
-    method: 'PUT',
-    body: {
-      message: draft.title,
-      content: toBase64(formatScenarioJson(next)),
-      sha: file.sha,
-      branch,
-    },
-  });
-  return call('PR を作るところ', `${API}/pulls`, token, createdSchema, {
-    method: 'POST',
-    body: { title: draft.title, body: draft.body, head: branch, base: 'main' },
-  });
+  return commitPr(
+    { path, sha: main.sha, content: formatScenarioJson(next) },
+    `text/${scenario.id}-${stampOf()}`,
+    draftTextPr(scenario.title, edits),
+    token,
+  );
+}
+
+/**
+ * 「書く」で直したシナリオを、main から切ったブランチにコミットし、PR を作る（#168）。
+ * シナリオ全体を書き換えるので、アプリが読んだシナリオ（before）と main が違えば止める。
+ * 書き出すときは、main の JSON のキーの並びにそろえる
+ */
+export async function openScenarioPr(
+  before: Scenario,
+  after: Scenario,
+  token: string,
+): Promise<Created> {
+  const path = scenarioFile(after.id);
+  const main = await mainScenario(after.id, token);
+  if (JSON.stringify(parseScenario(main.data, path)) !== JSON.stringify(before)) {
+    throw new Error('このシナリオは main で変わっています。読み込み直してから直してください');
+  }
+  return commitPr(
+    { path, sha: main.sha, content: formatScenarioJson(keepOrder(main.data, after)) },
+    `write/${after.id}-${stampOf()}`,
+    draftScenarioPr(after.title, changedBeats(before, after)),
+    token,
+  );
 }
