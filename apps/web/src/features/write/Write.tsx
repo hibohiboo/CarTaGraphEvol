@@ -7,7 +7,7 @@ import './write.css';
 
 /**
  * 書く（#168）：JSON を意識せずに、今あるシナリオを部品のフォームで直し、PR にする。
- * 新しいシナリオを作るのは、このあと
+ * 新しいシナリオは、今あるシナリオをコピーして作る
  */
 export function Write({ book, scenarios }: { book: CharacterBook; scenarios: Scenario[] }) {
   const [picked, setPicked] = useState<Scenario>();
@@ -16,6 +16,7 @@ export function Write({ book, scenarios }: { book: CharacterBook; scenarios: Sce
       <ScenarioEditor
         book={book}
         original={picked}
+        ids={scenarios.map((s) => s.id)}
         onBack={() => {
           if (window.confirm('シナリオ選びに戻りますか？ PR にしていない直しは消えます。')) {
             setPicked(undefined);
@@ -28,7 +29,7 @@ export function Write({ book, scenarios }: { book: CharacterBook; scenarios: Sce
     <section className="write">
       <h1>書く</h1>
       <p>
-        シナリオを選んで、場面ごとに部品（場面の文・場面の札・札に応じた結果など）を直す。直したら
+        シナリオを選んで、場面ごとに部品（場面の文・場面の札・札に応じた結果など）を直す。場面を足す・消すこともでき、コピーして新しいシナリオにもできる。直したら
         PR にして、作者がマージすると遊ぶ画面に出る。
       </p>
       <div className="write-scenarios">

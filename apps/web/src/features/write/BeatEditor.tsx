@@ -2,7 +2,8 @@ import type { CharacterBook } from '@cartagraph/core/card/types.ts';
 import { checkScenario } from '@cartagraph/core/scenario/check.ts';
 import { dealtIn } from '@cartagraph/core/scenario/dealt.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
-import { changedBeats, newCardId, withBeat } from '@cartagraph/core/scenario/write.ts';
+import { changesOf } from '@cartagraph/core/scenario/changes.ts';
+import { newCardId, withBeat } from '@cartagraph/core/scenario/write.ts';
 import type { AnswerOption } from './form/AnswersForm.tsx';
 import { BeatForm } from './form/BeatForm.tsx';
 import { WriteBar } from './WriteBar.tsx';
@@ -71,7 +72,7 @@ export function BeatEditor({
       <WriteBar
         original={original}
         draft={draft}
-        changed={changedBeats(original, draft)}
+        changes={changesOf(original, draft)}
         blocked={problems.length}
       />
     </div>

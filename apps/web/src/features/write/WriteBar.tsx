@@ -1,22 +1,31 @@
 import { startTransition, useActionState } from 'react';
+import { hasChanges, type Changes } from '@cartagraph/core/scenario/changes.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { SentStatus, sentOf, type Sent } from '../../components/SentStatus.tsx';
 import { openScenarioPr } from '../../lib/github.ts';
 import { loadToken } from '../../lib/token-store.ts';
 
+/** ボタンの文：コピーして作ったか、何を直したか */
+function labelOf(c: Changes): string {
+  if (c.copyOf !== undefined) return '新しいシナリオとして PR にする';
+  const n = c.beats.length + c.removed.length;
+  const what = [...(n > 0 ? [`${String(n)}場面`] : []), ...(c.head ? ['題とひとこと'] : [])];
+  return `${what.join('と') || '0場面'}の直しを PR にする`;
+}
+
 /**
- * 直したシナリオを PR にする帯（#168）。直した場面があり、検査に通っているときだけ押せる。
+ * 直したシナリオを PR にする帯（#168）。直したものがあり、検査に通っているときだけ押せる。
  * PR を作るには「設定」のトークン（Contents と Pull requests の書き込み）が要る
  */
 export function WriteBar({
   original,
   draft,
-  changed,
+  changes,
   blocked,
 }: {
   original: Scenario;
   draft: Scenario;
-  changed: string[];
+  changes: Changes;
   /** 検査で見つかった問題の数。あれば PR にしない */
   blocked: number;
 }) {
@@ -33,12 +42,12 @@ export function WriteBar({
     <div className="write-bar">
       <button
         type="button"
-        disabled={pending || changed.length === 0 || blocked > 0}
+        disabled={pending || !hasChanges(changes) || blocked > 0}
         onClick={() => {
           startTransition(send);
         }}
       >
-        {changed.length}場面の直しを PR にする
+        {labelOf(changes)}
       </button>
       {why ? <p className="status">{why}</p> : null}
       <SentStatus
