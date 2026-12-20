@@ -43,7 +43,7 @@ describe('まとめ', () => {
 });
 new RuleTester().run('ルール', rule, {
   valid: ['ok();', { code: 'fine();' }],
-  invalid: [{ code: 'bad();', errors: [] }, at('x.ts', 'made();')],
+  invalid: [{ code: 'bad();', errors: [] }, { ...at('x.ts', 'made();'), errors: [] }, x],
 });
 `);
     expect([...titles.keys()]).toEqual([
@@ -53,7 +53,8 @@ new RuleTester().run('ルール', rule, {
       'ルール ＞ valid ＞ ok();',
       'ルール ＞ valid ＞ fine();',
       'ルール ＞ invalid ＞ bad();',
-      "ルール ＞ invalid ＞ at('x.ts', 'made();')",
+      'ルール ＞ invalid ＞ made();',
+      'ルール ＞ invalid ＞ x',
     ]);
   });
 });

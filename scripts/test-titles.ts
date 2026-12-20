@@ -37,17 +37,35 @@ function ruleTesterOf(call: CallExpression, source: string): string | undefined 
   return run ? titleOf(call.arguments[0], source) : undefined;
 }
 
-/** RuleTester の1件の名前：コードの文字列。ほかの書き方（関数で作るなど）は、ソースのまま */
-function caseTitleOf(el: Node, source: string): string {
-  if (el.type === 'ObjectExpression') {
-    const code = el.properties.find(
-      (p) => p.type === 'ObjectProperty' && p.key.type === 'Identifier' && p.key.name === 'code',
-    );
-    const value = code?.type === 'ObjectProperty' ? titleOf(code.value, source) : undefined;
-    if (value !== undefined) return value;
-  }
-  return titleOf(el, source) ?? source.slice(el.start ?? 0, el.end ?? 0);
+/** 関数の呼び出しなら、最後の文字列の引数（normal('コード')・at('x.ts', 'コード') の形のコード） */
+function lastString(node: Node | undefined, source: string): string | undefined {
+  if (node?.type !== 'CallExpression') return undefined;
+  const texts = node.arguments.flatMap((a) => {
+    const t = titleOf(a, source);
+    return t === undefined ? [] : [t];
+  });
+  return texts.at(-1);
 }
+
+/** RuleTester の1件のコード：code の文字列か、{ ...normal('コード') } の形の呼び出しの文字列 */
+function codeOf(el: Node, source: string): string | undefined {
+  if (el.type !== 'ObjectExpression') return titleOf(el, source) ?? lastString(el, source);
+  for (const p of el.properties) {
+    if (p.type === 'ObjectProperty' && p.key.type === 'Identifier' && p.key.name === 'code') {
+      return titleOf(p.value, source);
+    }
+    if (p.type === 'SpreadElement') return lastString(p.argument, source);
+  }
+  return undefined;
+}
+
+/** RuleTester の1件の名前：コード。読めなければ、ソースを1行にしたもの */
+const caseTitleOf = (el: Node, source: string): string =>
+  codeOf(el, source) ??
+  source
+    .slice(el.start ?? 0, el.end ?? 0)
+    .replace(/\s+/g, ' ')
+    .trim();
 
 /**
  * RuleTester の valid・invalid の1件ずつを、vitest と同じく「名前 ＞ valid ＞ コード」で並べる（#159）。
