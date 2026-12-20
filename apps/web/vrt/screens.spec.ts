@@ -154,6 +154,29 @@ test('文を直す', async ({ page }) => {
   await shot(page, 'edit-text.png');
 });
 
+/** 直したあとの場面の題（#168） */
+const RETITLED = 'ギルドの受付（直した）';
+
+/** 設定で GM モードを入れる（#168） */
+async function gmOn(page: Page) {
+  await page.goto('./#/settings');
+  await page.getByRole('checkbox', { name: /書く人向け/ }).check();
+}
+
+test('GM モードなら、遊びながら場面を直す', async ({ page }) => {
+  await gmOn(page);
+  await makeCharacter(page);
+  await start(page, '冒険者試験');
+  await page.getByRole('button', { name: 'メニュー' }).click();
+  await page.getByRole('button', { name: '場面を直す' }).click();
+  // いまの場面の題を直すと、遊んでいる画面にもすぐ当たる（#168）
+  await page.getByLabel('場面の題').fill(RETITLED);
+  await shot(page, 'play-scene-edit.png');
+  await page.getByRole('button', { name: 'メニュー' }).click();
+  await page.getByRole('button', { name: '場面を直すのをやめる' }).click();
+  await expect(page.locator('.play')).toContainText(RETITLED);
+});
+
 test('見本帳', async ({ page }) => {
   await page.goto('./#/catalog');
   await shot(page, 'catalog.png');
@@ -210,7 +233,7 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   await dealt.last().click();
   // 設定でデバッグモードを入れておく（#165）
   await page.getByRole('link', { name: '設定' }).click();
-  await page.getByRole('checkbox').check();
+  await page.getByRole('checkbox', { name: /作る人向け/ }).check();
   // デバッグモードのときだけ、開発向けのページへのリンクが出る（#167）
   await expect(page.getByRole('link', { name: '検査の一覧' })).toBeVisible();
   await shot(page, 'settings-debug.png');
@@ -250,4 +273,23 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   await expect(inParty(page)).toHaveCount(3);
   await expect(page.locator('.roster')).toContainText('カイ');
   await shot(page, 'escort-4-roster.png');
+});
+
+test('書くで、冒険者試験の場面を部品のフォームで直す', async ({ page }) => {
+  // 「書く」は、設定で GM モードを入れたときだけナビに出る（#168）
+  await page.goto('./#/settings');
+  await expect(page.getByRole('link', { name: '書く' })).toHaveCount(0);
+  await gmOn(page);
+  await page.getByRole('link', { name: '書く' }).click();
+  await card(page, '冒険者試験').click();
+  await shot(page, 'write-1-beat.png');
+  // 場面の題を直すと、直した場面に印が付き、PR にできるようになる（#168）
+  await page.getByLabel('場面の題').fill(RETITLED);
+  await expect(page.getByRole('option', { name: new RegExp(`^＊${RETITLED}`) })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: '1場面の直しを PR にする' })).toBeEnabled();
+  // 場面の札を足すと、空の札のフォームが増える
+  const names = page.getByLabel('札の名前');
+  const before = await names.count();
+  await page.getByRole('button', { name: '場面の札を足す' }).click();
+  await expect(names).toHaveCount(before + 1);
 });

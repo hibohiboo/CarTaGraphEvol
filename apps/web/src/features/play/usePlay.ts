@@ -74,6 +74,10 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     doneReading: () => {
       setReading(false);
     },
+    /** 直したシナリオ（#168）を、遊んでいるところに当てる。いる場面と持っている札はそのまま */
+    retell: (s: Scenario) => {
+      setPlay((p) => ({ ...p, scenario: s }));
+    },
     put: (card: Card) => {
       setPlay((p) => playCard(p, card));
       read();

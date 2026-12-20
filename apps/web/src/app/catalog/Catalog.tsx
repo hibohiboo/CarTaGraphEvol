@@ -9,6 +9,7 @@ import { HandScroll } from '../../components/hand/HandScroll.tsx';
 import { License } from '../../components/license/License.tsx';
 import { LicenseTab } from '../../components/license/LicenseTab.tsx';
 import { SentStatus } from '../../components/SentStatus.tsx';
+import { LinesField } from '../../components/form/LinesField.tsx';
 import { cardOf } from '@cartagraph/core/card/character.ts';
 import { currentBeat, fillText } from '@cartagraph/core/game/play.ts';
 import { BlankCard } from '../../features/play/hand/BlankCard.tsx';
@@ -149,6 +150,14 @@ export function Catalog() {
         触れる。指で左右に送り、札を選ぶと持ち上がり、「出す」で場に置かれる。札を上へはじいても出せる。「手札に戻す」でやり直せる。
       </p>
       <HandDemo hand={HandScroll} />
+
+      <h2>書く欄</h2>
+      <p className="lead">段落を1行ずつ書く欄（「書く」で使う）：</p>
+      <LinesField
+        label="場面の文"
+        lines={['ギルドの受付は、朝から混んでいた。', '奥の机で、試験官が手招きしている。']}
+        onChange={noop}
+      />
     </section>
   );
 }

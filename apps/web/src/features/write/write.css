@@ -1,0 +1,81 @@
+/* 書く（#168）：シナリオを部品のフォームで直す */
+.write-scenarios {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.6rem;
+}
+.write .field-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-bottom: 0.6rem;
+}
+.write .field-label {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin: 0;
+}
+.write textarea,
+.write input:not([type='checkbox']),
+.write select {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  margin: 0;
+}
+/* 書いた分だけ伸びる */
+.write textarea {
+  field-sizing: content;
+  min-height: 3.2rem;
+}
+.write select {
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: inherit;
+}
+.write .field-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: flex-end;
+  margin-bottom: 0.6rem;
+}
+.write .field-row > label {
+  flex: 1 1 8rem;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.write .part {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  margin: 1rem 0;
+  padding: 0.6rem;
+}
+.write .part-item {
+  border-left: 3px solid var(--accent);
+  padding-left: 0.6rem;
+  margin-bottom: 1rem;
+}
+.write .part-title {
+  font-weight: bold;
+  margin: 0 0 0.4rem;
+}
+.write .part-note {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.write .roll-form {
+  margin-left: 0.8rem;
+  padding-left: 0.6rem;
+  border-left: 1px dashed var(--line);
+}
+.write .problems {
+  color: var(--danger, #b3261e);
+}
+.write-bar {
+  margin: 1rem 0 2rem;
+}

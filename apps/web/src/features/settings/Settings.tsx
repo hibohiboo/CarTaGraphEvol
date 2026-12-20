@@ -1,13 +1,15 @@
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { REPO } from '@cartagraph/lint/repo.ts';
-import { loadDebug, saveDebug } from '../../lib/debug-store.ts';
+import { debugMode, gmMode, subscribeModes } from '../../lib/mode-store.ts';
 import { DevLinks } from './DevLinks.tsx';
+import { ModeCheck } from './ModeCheck.tsx';
 import { clearToken, loadToken, saveToken } from '../../lib/token-store.ts';
 
-/** 提案をアプリから送るためのトークンと、デバッグモード（#165）を入れる */
+/** 提案をアプリから送るためのトークンと、GM モード（#168）・デバッグモード（#165）を入れる */
 export function Settings() {
   const [token, setToken] = useState(loadToken);
-  const [debug, setDebug] = useState(loadDebug);
+  const debug = useSyncExternalStore(subscribeModes, debugMode.load);
+  const gm = useSyncExternalStore(subscribeModes, gmMode.load);
   const [status, setStatus] = useState(() =>
     loadToken() ? 'トークンが入っています' : 'トークンは入っていません',
   );
@@ -61,19 +63,15 @@ export function Settings() {
         </button>
       </div>
       <p className="status">{status}</p>
+      <h2>GM モード</h2>
+      <ModeCheck on={gm} onChange={gmMode.save}>
+        シナリオを書く人向けの道具を出す：下のナビの「書く」と、遊んでいる途中のメニューの「場面を直す」。
+      </ModeCheck>
       <h2>デバッグモード</h2>
-      <label className="check">
-        <input
-          type="checkbox"
-          checked={debug}
-          onChange={(e) => {
-            saveDebug(e.target.checked);
-            setDebug(e.target.checked);
-          }}
-        />
+      <ModeCheck on={debug} onChange={debugMode.save}>
         作る人向けの表示を出す：結末の足跡に、どの札で特徴が見つかったか。提案から足された結果に、その
-        Issue の番号。下に、開発向けのページへのリンク。この端末のブラウザにだけ保存します。
-      </label>
+        Issue の番号。下に、開発向けのページへのリンク。
+      </ModeCheck>
       {debug ? <DevLinks /> : null}
     </section>
   );
