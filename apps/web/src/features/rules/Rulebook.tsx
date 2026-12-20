@@ -1,4 +1,4 @@
-import { cardOf, NAME_MAX, vitalsLabel } from '@cartagraph/core/card/character.ts';
+import { ABILITY_MAX, cardOf, NAME_MAX, vitalsLabel } from '@cartagraph/core/card/character.ts';
 import type { CharacterBook, Job, Trait } from '@cartagraph/core/card/types.ts';
 import { KINDS } from '@cartagraph/schema/game/card.ts';
 import { BattleRules } from './BattleRules.tsx';
@@ -60,12 +60,21 @@ export function Rulebook({ book }: { book: CharacterBook }) {
         <b>能力値</b>
         は、系統ごとに、手札にあるその系統の札の枚数。冒険者証に出る。判定で、出した札の系統の能力値を
         2d6
-        に足す（下の「判定」）。たとえば「足跡読み」（観察）を持っていれば、観察の判定で有利になる。
+        に足す（下の「判定」）。たとえば「足跡読み」（観察）を持っていれば、観察の判定で有利になる。能力値は
+        {ABILITY_MAX}（仮）までで、それより多く札を持っても上がらない。
       </p>
 
       <Heading id="cards" level={3} />
       <p>
         札には系統がある：{KINDS.join('・')}。場面は、出された札そのものか、その札の系統に応える。
+      </p>
+
+      <Heading id="features" level={3} />
+      <p>
+        シナリオの中で、ある札を出すと、冒険者の特徴（大柄・好奇心・世話焼き、など）が見つかることがある。遊んでいるあいだは知らされない。結末で「見つけた特徴」として並び、その冒険者に付けるかを選ぶ（付けなくてもよい）。パーティーでは、札を出した人にだけ見つかる。
+      </p>
+      <p>
+        付けた特徴は特徴の札として、その冒険者の手札に入り、能力値にも数える（上限まで）。場面によっては、特徴の札そのものに応える。どのシナリオでも見つかる特徴と、そのシナリオだけで見つかる特徴がある。
       </p>
 
       <Heading id="play" level={3} />

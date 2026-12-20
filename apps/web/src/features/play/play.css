@@ -43,6 +43,20 @@
 .end h2 {
   margin-top: 2rem;
 }
+.end-note {
+  font-size: 0.8rem;
+}
+.found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+.found-taken {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--accent);
+}
 .field {
   display: flex;
   align-items: center;

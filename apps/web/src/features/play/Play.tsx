@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { Character, CharacterBook, Joined } from '@cartagraph/core/card/types.ts';
+import type { Card, Character, CharacterBook, Joined } from '@cartagraph/core/card/types.ts';
 import { pcsOf } from '@cartagraph/core/game/battle.ts';
 import { fillText } from '@cartagraph/core/game/play.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
@@ -20,13 +20,15 @@ interface Props {
   onBack: () => void;
   /** 結末で、仲間を酒場に登録する（#147） */
   onJoin: (joined: Joined[]) => void;
+  /** 結末で、見つけた特徴を、パーティーの by 番目の冒険者に付ける（#161） */
+  onAdopt: (by: number, card: Card) => void;
 }
 
 /**
  * シナリオを、手札を1枚ずつ出して進める。手札は画面の下に持ち、上で物語を読む（#11）。
  * 進み方は usePlay、文の直しは useTextEdits が持ち、ここは場面ごとの部品を並べるだけ。
  */
-export function Play({ book, party, scenario, onBack, onJoin }: Props) {
+export function Play({ book, party, scenario, onBack, onJoin, onAdopt }: Props) {
   const p = usePlay(book, party, scenario);
   const character = p.play.character;
   const ed = useTextEdits();
@@ -96,7 +98,13 @@ export function Play({ book, party, scenario, onBack, onJoin }: Props) {
           />
           <PlayStage p={p} ed={ed} listening={listening} fill={fill} />
           {listening ? null : (
-            <PlayDock p={p} writing={writing} onWriting={setWriting} onBack={onBack} />
+            <PlayDock
+              p={p}
+              writing={writing}
+              onWriting={setWriting}
+              onBack={onBack}
+              onAdopt={onAdopt}
+            />
           )}
         </>
       )}

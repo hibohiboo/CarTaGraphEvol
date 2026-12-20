@@ -23,6 +23,7 @@ export const contents: Section[] = [
         ],
       },
       { id: 'cards', title: '札' },
+      { id: 'features', title: '特徴' },
       { id: 'play', title: 'シナリオを遊ぶ' },
       { id: 'roll', title: '判定' },
       { id: 'hurt', title: 'ダメージと HP' },

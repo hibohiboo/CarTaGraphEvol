@@ -48,10 +48,10 @@ export function cardOf(book: CharacterBook, id: string): Card {
   return c;
 }
 
-/** キャラクターの手札：生まれ・職業・共通の札 */
+/** キャラクターの手札：生まれ・職業・共通の札と、付けた特徴の札（#161） */
 export function handOf(book: CharacterBook, ch: Character): Card[] {
   const ids = [...originOf(book, ch).cards, ...jobOf(book, ch).cards, ...book.common];
-  return ids.map((id) => cardOf(book, id));
+  return [...ids.map((id) => cardOf(book, id)), ...(ch.features ?? [])];
 }
 
 /** 並びから、ランダムに1つ選ぶ（rnd はテストで選ばれるものを決めるため） */
@@ -112,10 +112,13 @@ export function abilitiesOf(book: CharacterBook, ch: Character): Abilities {
   return kindsOf(handOf(book, ch));
 }
 
-/** 札を系統ごとに数える。仲間の冒険者証では、その仲間の札から数える（#76） */
+/** 能力値の上限（#161、仮）。特徴の札を集めても、これより上がらない */
+export const ABILITY_MAX = 4;
+
+/** 札を系統ごとに数える。仲間の冒険者証では、その仲間の札から数える（#76）。上限は ABILITY_MAX */
 export function kindsOf(cards: Card[]): Abilities {
   const out: Abilities = {};
-  for (const c of cards) out[c.kind] = (out[c.kind] ?? 0) + 1;
+  for (const c of cards) out[c.kind] = Math.min((out[c.kind] ?? 0) + 1, ABILITY_MAX);
   return out;
 }
 

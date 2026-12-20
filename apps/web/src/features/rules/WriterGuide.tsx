@@ -106,6 +106,16 @@ export function WriterGuide() {
         に「片手」「両手」「頭」「体」のどれか1つ）、変わる値（hp・mp・guard・power・speed）を書く。
       </p>
       <p>
+        <b>特徴を見つける（feature）</b>
+        ：応えに feature
+        を書くと、札を出した人がその特徴を見つける。遊ぶ人には結末まで知らせず、結末で付けるかを選ばせる。character.json
+        の features にある特徴なら id
+        を、このシナリオだけの特徴なら札（id・name・kind・text）を書く。シナリオだけの特徴の id
+        は、ほかの札と重ねない（検査
+        features-exist）。特徴は押し付けではなく、遊ぶ人が選ぶものなので、その行動から自然に思いつく性格や体つきにする。場面の
+        byCard で、特徴の札そのものに応えてもよい。
+      </p>
+      <p>
         <b>出てくる条件（when）</b>
         ：場面の札の when に、has（持っているとき）と lacks（持っていないとき）を札の id で書く。has
         の札をすべて持ち、lacks

@@ -1,8 +1,9 @@
+import type { Card } from '@cartagraph/core/card/types.ts';
 import { canFlee } from '@cartagraph/core/game/play.ts';
 import { AllyDock } from './battle/AllyDock.tsx';
 import { BattleDock } from './battle/BattleDock.tsx';
 import { HandDock } from './hand/HandDock.tsx';
-import { End } from './scene/End.tsx';
+import { End } from './end/End.tsx';
 import type { usePlay } from './usePlay.ts';
 
 /** 画面の下：結末なら足跡と終わり方、戦闘なら技の札（#104）か指示する仲間の行動（#109）、ほかは手札（#11） */
@@ -11,14 +12,27 @@ export function PlayDock({
   writing,
   onWriting,
   onBack,
+  onAdopt,
 }: {
   p: ReturnType<typeof usePlay>;
   writing: boolean;
   onWriting: (writing: boolean) => void;
   onBack: () => void;
+  onAdopt: (by: number, card: Card) => void;
 }) {
   const { play, beat } = p;
-  if (beat.end) return <End trail={p.trail} joined={p.joined} onAgain={p.again} onBack={onBack} />;
+  if (beat.end) {
+    return (
+      <End
+        trail={p.trail}
+        joined={p.joined}
+        found={p.found}
+        onAdopt={onAdopt}
+        onAgain={p.again}
+        onBack={onBack}
+      />
+    );
+  }
   const { turn } = p;
   if (turn?.command) {
     const by = turn.key.replace(/^ally:/, '');

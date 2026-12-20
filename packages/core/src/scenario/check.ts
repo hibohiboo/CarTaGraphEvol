@@ -3,7 +3,8 @@ import { partProblems } from '../game/gear.ts';
 import { partyProblems } from '../game/party.ts';
 import type { CharacterBook } from '../card/types.ts';
 import { battleRules, battleTargets } from './battle-check.ts';
-import { dealtIn } from './dealt.ts';
+import { dealtIn, featuresIn } from './dealt.ts';
+import { featureRules } from './feature-check.ts';
 import { joinRules } from './join-check.ts';
 import type { Outcome, Scenario } from './types.ts';
 
@@ -215,13 +216,19 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
   },
   {
     id: 'known-cards',
-    description: '場面が応える札は、キャラクターが持ちうる札か、シナリオで配られる札である',
+    description:
+      '場面が応える札は、キャラクターが持ちうる札か、シナリオで配られる札か、特徴の札（共通か、このシナリオで見つかるもの。#161）である',
     origin: 7,
     check: ({ scenario: s, book }) => {
-      const dealt = new Set(dealtIn(s).map((d) => d.card.id));
+      const known = new Set([
+        ...Object.keys(book.cards),
+        ...Object.keys(book.features ?? {}),
+        ...dealtIn(s).map((d) => d.card.id),
+        ...featuresIn(s).map((f) => (typeof f === 'string' ? f : f.id)),
+      ]);
       return Object.entries(s.beats).flatMap(([id, b]) =>
         Object.keys(b.byCard)
-          .filter((card) => !book.cards[card] && !dealt.has(card))
+          .filter((card) => !known.has(card))
           .map((card) => `場面 "${id}" が応える札 "${card}" は、キャラクターの札にありません`),
       );
     },
@@ -310,16 +317,21 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
   },
   ...battleRules,
   ...joinRules,
+  ...featureRules,
 ];
 
 /** キャラクターの元データの検査 */
 export const bookRules: Rule<CharacterBook>[] = [
   {
     id: 'card-id-matches',
-    description: '札と技の id は、置き場所のキーと同じ',
+    description: '札と技と特徴（#161）の id は、置き場所のキーと同じ',
     origin: 7,
     check: (book) =>
-      [...Object.entries(book.cards), ...Object.entries(book.acts)]
+      [
+        ...Object.entries(book.cards),
+        ...Object.entries(book.acts),
+        ...Object.entries(book.features ?? {}),
+      ]
         .filter(([key, c]) => key !== c.id)
         .map(([key, c]) => `札 "${key}" の id が "${c.id}" になっています`),
   },

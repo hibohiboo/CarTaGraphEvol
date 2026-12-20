@@ -12,7 +12,7 @@ import { SentStatus } from '../../components/SentStatus.tsx';
 import { cardOf } from '@cartagraph/core/card/character.ts';
 import { currentBeat, fillText } from '@cartagraph/core/game/play.ts';
 import { BlankCard } from '../../features/play/hand/BlankCard.tsx';
-import { End } from '../../features/play/scene/End.tsx';
+import { End } from '../../features/play/end/End.tsx';
 import { Outcome } from '../../features/play/scene/Outcome.tsx';
 import { Prose } from '../../features/play/scene/Prose.tsx';
 import { book, coming } from '../data.ts';
@@ -135,7 +135,14 @@ export function Catalog() {
       </div>
 
       <h2>結末と足跡</h2>
-      <End trail={finishedTrail} joined={[]} onAgain={noop} onBack={noop} />
+      <End
+        trail={finishedTrail}
+        joined={[]}
+        found={[]}
+        onAdopt={noop}
+        onAgain={noop}
+        onBack={noop}
+      />
 
       <h2>手札</h2>
       <p className="lead">
