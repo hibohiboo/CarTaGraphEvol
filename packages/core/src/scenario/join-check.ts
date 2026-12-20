@@ -5,15 +5,13 @@ import type { Rule, ScenarioWithBook } from './check.ts';
 /** 並びの数のいちばん小さいものと大きいもの */
 const span = (ns: number[]): [number, number] => [Math.min(...ns), Math.max(...ns)];
 
-/** ふつうに作る冒険者の値の幅：職業の HP・MP・速さと、生まれと職業の札を合わせた枚数 */
+/** ふつうに作る冒険者の値の幅：職業の HP・MP・速さと、職業の札の枚数（生まれの札は、生まれから足される。#159） */
 function rangesOf(book: CharacterBook) {
-  const origins = span(book.origins.map((o) => o.cards.length));
-  const jobs = span(book.jobs.map((j) => j.cards.length));
   return {
     hp: span(book.jobs.map((j) => j.hp)),
     mp: span(book.jobs.map((j) => j.mp)),
     speed: span(book.jobs.map((j) => j.speed)),
-    cards: [origins[0] + jobs[0], origins[1] + jobs[1]] as [number, number],
+    cards: span(book.jobs.map((j) => j.cards.length)),
   };
 }
 
@@ -28,9 +26,13 @@ function adventurerProblems(book: CharacterBook, who: string, a: Adventurer): st
     ['HP', a.hp, r.hp],
     ['MP', a.mp, r.mp],
     ['速さ', a.speed, r.speed],
-    ['手札の札の枚数', a.cards.length, r.cards],
+    ['職業に当たる札の枚数', a.cards.length, r.cards],
   ] as const;
+  const origin = book.origins.some((o) => o.id === a.origin)
+    ? []
+    : [`${who}の生まれ "${a.origin}" が元データにありません`];
   return [
+    ...origin,
     ...values
       .filter(([, n, wide]) => outside(n, wide))
       .map(([label, n, wide]) => `${who}の${label} ${String(n)} が、${rangeText(wide)} の外です`),
@@ -64,7 +66,7 @@ export const joinRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'adventurer-like',
     description:
-      '酒場に登録できる仲間は、ふつうに作る冒険者の条件を満たす：名前は1〜10文字、HP・MP・速さは職業の幅の中、手札は生まれと職業を合わせた枚数で、札・技・装備は元データにある',
+      '酒場に登録できる仲間は、ふつうに作る冒険者の条件を満たす：名前は1〜10文字、生まれは元データにあり、HP・MP・速さは職業の幅の中、職業に当たる札は職業の札と同じ枚数で、札・技・装備は元データにある（#159）',
     origin: 147,
     check: ({ scenario: s, book }) =>
       Object.entries(s.companions ?? {}).flatMap(([id, c]) => {

@@ -163,9 +163,11 @@ export function WriterGuide() {
       <p>
         結末に join（仲間の id
         の並び）を書くと、そこに着いたときいっしょにいる仲間が、冒険者として酒場に登録される。登録できる仲間には、companions
-        のその仲間に adventurer（hp・mp・speed・cards・acts、あれば equips）を書く。cards
-        は生まれと職業の札に当たる手札で、共通の札は足される。札・技・装備は character.json
-        から選ぶ。HP・MP・速さは職業の幅の中、手札の枚数は生まれと職業を合わせた枚数にそろえ、名前は1〜10文字にする（検査
+        のその仲間に adventurer（origin・hp・mp・speed・cards・acts、あれば equips）を書く。origin
+        は生まれの id で、ふつうの冒険者と同じく、その生まれの札が手札に入る。cards
+        は職業の札に当たる手札で、共通の札も足される。生まれ・札・技・装備は character.json
+        から選ぶ。HP・MP・速さは職業の幅の中、cards
+        は職業の札と同じ枚数にそろえ、名前は1〜10文字にする（検査
         adventurer-like）。シナリオの中では、これまでどおり仲間として動き、登録したあとは、ふつうの冒険者と同じく技を選んで戦う。
       </p>
 

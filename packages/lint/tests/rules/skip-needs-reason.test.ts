@@ -19,6 +19,13 @@ new RuleTester().run('skip-needs-reason', rule, {
   ],
   invalid: [
     { ...normal("it.skip('飛ばす', () => {});"), errors: [{ messageId: 'normal' }] },
+    // 条件しだいで飛ばす書き方も同じ（#159。12-19 のふりかえりの敵対的テストから移した）
+    { ...normal("it.skipIf(true)('飛ばす', () => {});"), errors: [{ messageId: 'normal' }] },
+    { ...normal("test.runIf(false)('飛ばす', () => {});"), errors: [{ messageId: 'normal' }] },
+    {
+      ...adversarial("describe.skipIf(ci)('理由が無い', () => {});"),
+      errors: [{ messageId: 'reason' }],
+    },
     { ...adversarial("it.skip('理由が無い', () => {});"), errors: [{ messageId: 'reason' }] },
     {
       ...adversarial("// 要らない\n\ndescribe.skip('離れている', () => {});"),

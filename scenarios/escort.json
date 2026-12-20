@@ -26,12 +26,11 @@
         ]
       },
       "adventurer": {
+        "origin": "mountain",
         "hp": 5,
         "mp": 0,
         "speed": 7,
         "cards": [
-          "tracks",
-          "chop",
           "strike",
           "parry"
         ],

@@ -3,7 +3,7 @@ import { checkScenario } from '../../src/scenario/check.ts';
 import type { Companion, Scenario } from '../../src/scenario/types.ts';
 import { book, ending, scenario } from '@cartagraph/schema/tests/fixtures.ts';
 
-const adventurer = { hp: 3, mp: 0, speed: 6, cards: ['push', 'talk'], acts: ['hit'] };
+const adventurer = { origin: 'o', hp: 3, mp: 0, speed: 6, cards: ['talk'], acts: ['hit'] };
 
 /** 結末 b に join を書き、仲間を1人置いたシナリオ */
 function withJoin(c: Partial<Companion> = {}, join = ['mina']): Scenario {
@@ -35,11 +35,13 @@ describe('酒場に登録する仲間の検査（#147）', () => {
   it('ふつうの冒険者と釣り合わない値・元データに無い札・長すぎる名前は、見つける', () => {
     const odd = {
       name: 'とても長い名前の魔法使いさん',
-      adventurer: { ...adventurer, hp: 9, cards: ['push', 'peek'], acts: ['nope'] },
+      adventurer: { ...adventurer, origin: 'x', hp: 9, cards: ['push', 'peek'], acts: ['nope'] },
     };
     expect(problems(withJoin(odd)).map((p) => p.message)).toEqual([
       '仲間 "mina"の名前が1〜10文字ではありません',
+      '仲間 "mina"の生まれ "x" が元データにありません',
       '仲間 "mina"のHP 9 が、3〜3 の外です',
+      '仲間 "mina"の職業に当たる札の枚数 2 が、1〜1 の外です',
       '仲間 "mina"の札 "peek" は、元データに無いか、共通の札です',
       '仲間 "mina"の技 "nope" が元データにありません',
     ]);

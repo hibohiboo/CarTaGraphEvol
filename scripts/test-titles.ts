@@ -12,18 +12,58 @@ export type Titles = Map<string, string>;
 
 const CALLS = new Set(['describe', 'it', 'test']);
 
-/** 呼んでいる関数の名前（describe・it・test、test.describe なども） */
+/**
+ * 呼んでいる関数の名前（describe・it・test）。
+ * test.describe（VRT）は describe、it.skip・it.only は it、it.each([…])(…)・it.skipIf(…)(…) も it とみる（#159）
+ */
 function calleeOf(node: CallExpression): string | undefined {
-  const e = node.callee;
-  if (e.type === 'Identifier') return e.name;
-  if (
+  const e = node.callee.type === 'CallExpression' ? node.callee.callee : node.callee;
+  if (e.type === 'Identifier') return node.callee === e ? e.name : undefined;
+  if (e.type !== 'MemberExpression' || e.object.type !== 'Identifier') return undefined;
+  if (e.property.type === 'Identifier' && CALLS.has(e.property.name)) return e.property.name;
+  return e.object.name;
+}
+
+/** lint のテスト（new RuleTester().run(名前, ルール, { valid, invalid })）の呼び出しなら、その名前 */
+function ruleTesterOf(call: CallExpression, source: string): string | undefined {
+  const e = call.callee;
+  const run =
     e.type === 'MemberExpression' &&
-    e.object.type === 'Identifier' &&
-    e.property.type === 'Identifier'
-  ) {
-    return e.property.name;
+    e.property.type === 'Identifier' &&
+    e.property.name === 'run' &&
+    e.object.type === 'NewExpression' &&
+    e.object.callee.type === 'Identifier' &&
+    e.object.callee.name === 'RuleTester';
+  return run ? titleOf(call.arguments[0], source) : undefined;
+}
+
+/** RuleTester の1件の名前：コードの文字列。ほかの書き方（関数で作るなど）は、ソースのまま */
+function caseTitleOf(el: Node, source: string): string {
+  if (el.type === 'ObjectExpression') {
+    const code = el.properties.find(
+      (p) => p.type === 'ObjectProperty' && p.key.type === 'Identifier' && p.key.name === 'code',
+    );
+    const value = code?.type === 'ObjectProperty' ? titleOf(code.value, source) : undefined;
+    if (value !== undefined) return value;
   }
-  return undefined;
+  return titleOf(el, source) ?? source.slice(el.start ?? 0, el.end ?? 0);
+}
+
+/**
+ * RuleTester の valid・invalid の1件ずつを、vitest と同じく「名前 ＞ valid ＞ コード」で並べる（#159）。
+ * vitest は RuleTester の中で describe・it を作るので、ソースに it が無い
+ */
+function ruleCases(call: CallExpression, name: string, source: string): [string[], string][] {
+  const cases = call.arguments[2];
+  if (cases?.type !== 'ObjectExpression') return [];
+  return cases.properties.flatMap((p) => {
+    if (p.type !== 'ObjectProperty' || p.key.type !== 'Identifier') return [];
+    if (p.value.type !== 'ArrayExpression') return [];
+    const kind = p.key.name;
+    return p.value.elements.flatMap((el): [string[], string][] =>
+      el ? [[[name, kind, caseTitleOf(el, source)], source.slice(el.start ?? 0, el.end ?? 0)]] : [],
+    );
+  });
 }
 
 /** 名前の引数。文字列ならそのまま、`${}` の入った文字列はソースのまま */
@@ -65,6 +105,12 @@ export function titlesOf(source: string): Titles {
   if (!source) return out;
   const ast = parse(source, { sourceType: 'module', plugins: ['typescript', 'jsx'] });
   const visit = (node: Node, path: string[]): void => {
+    const tester = node.type === 'CallExpression' ? ruleTesterOf(node, source) : undefined;
+    if (node.type === 'CallExpression' && tester !== undefined) {
+      for (const [names, body] of ruleCases(node, tester, source)) {
+        out.set([...path, ...names].join(' ＞ '), body);
+      }
+    }
     const found = node.type === 'CallExpression' ? testOf(node, source) : undefined;
     const here = found ? [...path, found.title] : path;
     if (found && !found.group) out.set(here.join(' ＞ '), found.body);

@@ -34,4 +34,26 @@ describe('PR に書くテストの増減（#113）', () => {
     expect(note).toContain('abcdef0 の版');
     expect(noteOf([], 'abc')).toContain('テストの増減はありません。');
   });
+  it('it.each・it.skip・it.skipIf(…)(…) と、lint のテスト（RuleTester）の名前も読む（#159）', () => {
+    const titles = titlesOf(`
+describe('まとめ', () => {
+  it.each(['a', 'b'])('%s を読む', () => {});
+  it.skip('見送り', () => {});
+  it.skipIf(ci)('条件で飛ばす', () => {});
+});
+new RuleTester().run('ルール', rule, {
+  valid: ['ok();', { code: 'fine();' }],
+  invalid: [{ code: 'bad();', errors: [] }, at('x.ts', 'made();')],
+});
+`);
+    expect([...titles.keys()]).toEqual([
+      'まとめ ＞ %s を読む',
+      'まとめ ＞ 見送り',
+      'まとめ ＞ 条件で飛ばす',
+      'ルール ＞ valid ＞ ok();',
+      'ルール ＞ valid ＞ fine();',
+      'ルール ＞ invalid ＞ bad();',
+      "ルール ＞ invalid ＞ at('x.ts', 'made();')",
+    ]);
+  });
 });

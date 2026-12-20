@@ -1368,6 +1368,9 @@
           "adventurer": {
             "type": "object",
             "properties": {
+              "origin": {
+                "type": "string"
+              },
               "hp": {
                 "type": "integer",
                 "minimum": 1,
@@ -1404,6 +1407,7 @@
               }
             },
             "required": [
+              "origin",
               "hp",
               "mp",
               "speed",

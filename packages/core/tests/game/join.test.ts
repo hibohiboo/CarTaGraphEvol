@@ -3,11 +3,11 @@ import { handOf, profileOf, statsOf } from '../../src/card/character.ts';
 import type { Joined } from '../../src/card/types.ts';
 import { joinersOf } from '../../src/game/join.ts';
 import { membersOf } from '../../src/game/members.ts';
-import { beginParty, currentBeat, playCard, type Play } from '../../src/game/play.ts';
+import { beginParty, currentBeat, fillText, playCard, type Play } from '../../src/game/play.ts';
 import type { Scenario } from '../../src/scenario/types.ts';
 import { beat, book, character, ending } from '@cartagraph/schema/tests/fixtures.ts';
 
-const adventurer = { hp: 3, mp: 0, speed: 6, cards: ['push', 'talk'], acts: ['hit'] };
+const adventurer = { origin: 'o', hp: 3, mp: 0, speed: 6, cards: ['talk'], acts: ['hit'] };
 const go = (id: string, to: string) => ({
   card: { id, name: id, kind: '身軽' as const, text: '' },
   outcome: { text: [''], to, from: 'seed' as const },
@@ -53,7 +53,7 @@ describe('シナリオの仲間を酒場に登録する（#147）', () => {
   });
   it('加わった冒険者は、ふつうの冒険者と同じく手札から能力値を数え、パーティーで遊べる', () => {
     const joined: Joined = { name: 'ミナ', text: '杖の娘', from: '洞窟', adventurer };
-    expect(profileOf(book, joined)).toBe('洞窟で加わった仲間');
+    expect(profileOf(book, joined)).toBe('村生まれ、洞窟で加わった仲間');
     expect(handOf(book, joined).map((c) => c.id)).toEqual(['push', 'talk', 'peek']);
     expect(statsOf(book, joined)).toEqual({
       abilities: { 力: 1, 話術: 1, 観察: 1 },
@@ -63,5 +63,9 @@ describe('シナリオの仲間を酒場に登録する（#147）', () => {
     });
     const p = beginParty(cave(), book, [character, joined]);
     expect(membersOf(p).map((m) => m.character.name)).toEqual(['リオ', 'ミナ']);
+  });
+  it('{生まれ} はシナリオに書いた生まれで、加入したシナリオの題にならない（#159）', () => {
+    const joined: Joined = { name: 'ミナ', text: '', from: '洞窟', adventurer };
+    expect(fillText('{名前}は、{生まれ}の出', book, joined)).toBe('ミナは、村の出');
   });
 });

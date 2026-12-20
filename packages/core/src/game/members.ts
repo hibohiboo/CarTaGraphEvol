@@ -106,7 +106,7 @@ export function hurtTargets(
 export const characterLines = (play: Play): string[] =>
   membersOf(play).map(({ character: c }) =>
     isJoined(c)
-      ? `- キャラクター：${c.name}（${c.from}で加わった仲間）`
+      ? `- キャラクター：${c.name}（生まれ ${c.adventurer.origin}・${c.from}で加わった仲間）`
       : `- キャラクター：${c.name}（生まれ ${c.origin}・職業 ${c.job}）`,
   );
 

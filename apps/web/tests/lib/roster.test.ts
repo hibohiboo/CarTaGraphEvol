@@ -57,7 +57,7 @@ describe('シナリオの仲間を名簿に登録する（#147）', () => {
     name: 'ミナ',
     text: '',
     from: '洞窟',
-    adventurer: { hp: 3, mp: 0, speed: 6, cards: [], acts: ['hit'] },
+    adventurer: { origin: 'port', hp: 3, mp: 0, speed: 6, cards: [], acts: ['hit'] },
   };
   test('パーティーに空きがあれば入り、無ければ控えになる', () => {
     const two = joinRoster([a, b].reduce(addTo, EMPTY_ROSTER), [mina]);
