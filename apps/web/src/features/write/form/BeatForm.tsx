@@ -1,7 +1,7 @@
 import type { Beat } from '@cartagraph/core/scenario/types.ts';
 import { setOptional } from '@cartagraph/core/scenario/write.ts';
 import { KINDS } from '@cartagraph/schema/game/card.ts';
-import { LinesField } from '../../components/form/LinesField.tsx';
+import { LinesField } from '../../../components/form/LinesField.tsx';
 import { AnswersForm, type AnswerOption } from './AnswersForm.tsx';
 import type { BeatOption } from './PlainFields.tsx';
 import { SceneCardsForm } from './SceneCardsForm.tsx';

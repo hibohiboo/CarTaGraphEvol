@@ -1,6 +1,6 @@
 import type { Roll } from '@cartagraph/core/scenario/types.ts';
 import { setOptional } from '@cartagraph/core/scenario/write.ts';
-import { LinesField } from '../../components/form/LinesField.tsx';
+import { LinesField } from '../../../components/form/LinesField.tsx';
 
 /** 場面の選択肢：id と題 */
 export interface BeatOption {

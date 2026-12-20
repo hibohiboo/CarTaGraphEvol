@@ -14,9 +14,10 @@ import {
   toggleMember,
   type Roster,
 } from '../lib/roster.ts';
-import { loadDebug } from '../lib/debug-store.ts';
+import { debugMode, gmMode } from '../lib/mode-store.ts';
 import { loadRoster, saveRoster } from '../lib/roster-store.ts';
 import { book, coming, scenarios } from './data.ts';
+import { GmSceneEditor } from './GmSceneEditor.tsx';
 
 /**
  * 「遊ぶ」：キャラクターを作る・冒険者証・シナリオを遊ぶ、の3つの機能をつなぐ。
@@ -64,7 +65,8 @@ export function Adventure() {
         book={book}
         party={playing.party}
         scenario={playing.scenario}
-        debug={loadDebug()}
+        debug={debugMode.load()}
+        SceneEditor={gmMode.load() ? GmSceneEditor : undefined}
         onBack={() => {
           setPlaying(undefined);
         }}

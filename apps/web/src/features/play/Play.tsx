@@ -3,12 +3,9 @@ import type { Card, Character, CharacterBook, Joined } from '@cartagraph/core/ca
 import { pcsOf } from '@cartagraph/core/game/battle.ts';
 import { fillText } from '@cartagraph/core/game/play.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
-import { EditBar } from './edit/EditBar.tsx';
 import './play.css';
-import { PlayDock } from './PlayDock.tsx';
+import { PlayBody, type SceneEditor } from './PlayBody.tsx';
 import { PlayHead } from './head/PlayHead.tsx';
-import { PlayLicense } from './head/PlayLicense.tsx';
-import { PlayStage } from './scene/PlayStage.tsx';
 import { usePlay } from './usePlay.ts';
 import { useTextEdits } from './edit/useTextEdits.ts';
 
@@ -24,13 +21,32 @@ interface Props {
   onAdopt: (by: number, card: Card) => void;
   /** デバッグモード（#165）。結末の足跡に、どの札で特徴が見つかったかを出す */
   debug?: boolean;
+  /**
+   * GM モード（#168）なら、いまの場面を部品のフォームで直す画面。直したシナリオ（draft）はここが持ち、
+   * 直すたびに、遊んでいるシナリオにも当てる（すぐ遊んで確かめられる）
+   */
+  SceneEditor?: SceneEditor | undefined;
+}
+
+function viewOf(scene: boolean, sheet: boolean): 'scene' | 'sheet' | 'play' {
+  if (scene) return 'scene';
+  return sheet ? 'sheet' : 'play';
 }
 
 /**
  * シナリオを、手札を1枚ずつ出して進める。手札は画面の下に持ち、上で物語を読む（#11）。
  * 進み方は usePlay、文の直しは useTextEdits が持ち、ここは場面ごとの部品を並べるだけ。
  */
-export function Play({ book, party, scenario, onBack, onJoin, onAdopt, debug }: Props) {
+export function Play({
+  book,
+  party,
+  scenario,
+  onBack,
+  onJoin,
+  onAdopt,
+  debug,
+  SceneEditor,
+}: Props) {
   const p = usePlay(book, party, scenario);
   const character = p.play.character;
   const ed = useTextEdits();
@@ -43,6 +59,9 @@ export function Play({ book, party, scenario, onBack, onJoin, onAdopt, debug }: 
   const [writing, setWriting] = useState(false);
   // 冒険者証は、遊んでいる途中でも上の帯から開ける（#74）
   const [sheet, setSheet] = useState(false);
+  // 場面を直しているか（#168）と、直したシナリオ
+  const [scene, setScene] = useState(false);
+  const [draft, setDraft] = useState(scenario);
 
   const fill = (t: string) => fillText(t, book, character);
   const listening = p.reading && !ed.editing && p.messages.length > 0;
@@ -50,7 +69,8 @@ export function Play({ book, party, scenario, onBack, onJoin, onAdopt, debug }: 
   const rereadable =
     !listening && (Boolean(play.battle) || Boolean(play.last) || play.lines.length > 0);
   const back = () => {
-    const lost = ed.list.length > 0 ? '直した文は PR にしていないので消えます。' : '';
+    const lost =
+      ed.list.length > 0 || draft !== scenario ? '直したものは PR にしていないので消えます。' : '';
     if (window.confirm(`ここでやめて、シナリオ選びに戻りますか？${lost}`)) onBack();
   };
 
@@ -72,45 +92,40 @@ export function Play({ book, party, scenario, onBack, onJoin, onAdopt, debug }: 
         onEdit={() => {
           // 冒険者証を開いていたら閉じて、直す文を見せる
           setSheet(false);
+          setScene(false);
           ed.toggle();
         }}
+        scene={scene}
+        onScene={
+          SceneEditor &&
+          (() => {
+            setSheet(false);
+            setScene(!scene);
+          })
+        }
         onQuit={back}
       />
-      {/* 冒険者証を開いているあいだは、物語と手札の代わりに冒険者証を見せる（#74） */}
-      {sheet ? (
-        <PlayLicense
-          book={book}
-          character={character}
-          play={play}
-          trail={p.trail}
-          onEquip={(id, on) => {
-            p.equip(id, on);
-            // 戦闘の中で付け替えたら、手番が進むので、冒険者証を閉じて知らせを読む
-            if (play.battle) setSheet(false);
-          }}
-        />
-      ) : (
-        <>
-          <EditBar
-            scenario={scenario}
-            editing={ed.editing}
-            edits={ed.list}
-            onToggle={ed.toggle}
-            onSent={ed.sent}
-          />
-          <PlayStage p={p} ed={ed} listening={listening} fill={fill} />
-          {listening ? null : (
-            <PlayDock
-              p={p}
-              writing={writing}
-              onWriting={setWriting}
-              onBack={onBack}
-              onAdopt={onAdopt}
-              debug={debug}
-            />
-          )}
-        </>
-      )}
+      <PlayBody
+        p={p}
+        ed={ed}
+        book={book}
+        scenario={scenario}
+        view={viewOf(scene, sheet)}
+        draft={draft}
+        onDraft={(next) => {
+          setDraft(next);
+          p.retell(next);
+        }}
+        onSheet={setSheet}
+        listening={listening}
+        fill={fill}
+        writing={writing}
+        onWriting={setWriting}
+        onBack={onBack}
+        onAdopt={onAdopt}
+        debug={debug}
+        Editor={SceneEditor}
+      />
     </section>
   );
 }

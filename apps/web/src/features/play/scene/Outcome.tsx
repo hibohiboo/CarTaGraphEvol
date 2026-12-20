@@ -2,7 +2,7 @@ import { CardView } from '../../../components/card/CardView.tsx';
 import type { ReactNode } from 'react';
 import { damageNote, FELL_NOTE } from '@cartagraph/core/game/messages.ts';
 import type { Last } from '@cartagraph/core/game/play.ts';
-import { loadDebug } from '../../../lib/debug-store.ts';
+import { debugMode } from '../../../lib/mode-store.ts';
 import { issueUrl } from '../../../lib/github.ts';
 import '../play.css';
 
@@ -33,7 +33,7 @@ export function Outcome({ last, children }: { last: Last; children?: ReactNode }
         <p className="origin">
           提案から
           {/* Issue の番号は、デバッグモードのときだけ添える（#167） */}
-          {loadDebug() ? (
+          {debugMode.load() ? (
             <>
               （<a href={issueUrl(outcome.from)}>#{outcome.from}</a>）
             </>
