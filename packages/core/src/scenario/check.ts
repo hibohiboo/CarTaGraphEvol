@@ -73,7 +73,7 @@ const stays = (o: Outcome | undefined, here: string): boolean =>
 
 /**
  * シナリオの検査。ルールを足すときは、出どころの Issue 番号を必ず書く。
- * 一覧はアプリの「ルール」に出る（ここが正）。
+ * 一覧は、ビルドで書き出す検査の一覧のページ（scripts/checks/、#167）に出る（ここが正）。
  */
 export const scenarioRules: Rule<ScenarioWithBook>[] = [
   {

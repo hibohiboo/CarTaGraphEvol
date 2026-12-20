@@ -15,7 +15,7 @@ import { dirOf, fromRoot, normalize } from '../path.ts';
  *   ただし、ルートのデータ（data/・scenarios/）は読める
  * - ルート（scripts/・tests/）は、名前で core・schema・lint を読む
  *
- * アプリの「ルール」にも同梱されるので、node:path は使わない。
+ * どこからでも読めるように、node:path は使わない。
  */
 
 interface Pkg {

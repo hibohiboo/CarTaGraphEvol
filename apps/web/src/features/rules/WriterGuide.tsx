@@ -1,10 +1,9 @@
-import { bookRules, scenarioRules } from '@cartagraph/core/scenario/check.ts';
-import { issueUrl } from '../../lib/github.ts';
 import { Heading } from './Heading.tsx';
 
 /**
  * シナリオを書く人へ（#62）。シナリオの書き方の文はここが正。
- * 書き方の形は @cartagraph/schema の game/scenario.ts、守る決まりは @cartagraph/core の scenario/check.ts が正で、ここは決まりを写さずに読む
+ * 書き方の形は @cartagraph/schema の game/scenario.ts、守る決まりは @cartagraph/core の scenario/check.ts が正。
+ * 決まりの一覧は、裏側の検査の一覧のページに出す（#167）
  */
 export function WriterGuide() {
   return (
@@ -186,21 +185,6 @@ export function WriterGuide() {
         遊ぶ人が白紙の札に書いた提案は、Issue として届く。札や結果として足す手順は、リポジトリの{' '}
         <code>docs/process.md</code>「提案を札にする」が正。
       </p>
-
-      <Heading id="w-checks" level={3} />
-      <p className="lead">
-        シナリオは、次の決まりで検査している（<code>npm run check:scenarios</code>）。
-      </p>
-      <ul className="list">
-        {[...scenarioRules, ...bookRules].map((r) => (
-          <li key={r.id}>
-            {r.description}{' '}
-            <a href={issueUrl(r.origin)} target="_blank" rel="noopener noreferrer">
-              #{r.origin}
-            </a>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

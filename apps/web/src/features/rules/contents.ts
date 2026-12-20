@@ -45,10 +45,8 @@ export const contents: Section[] = [
       { id: 'w-battle', title: '戦闘' },
       { id: 'w-end', title: '結末' },
       { id: 'w-proposal', title: '提案を取り込む' },
-      { id: 'w-checks', title: 'シナリオの決まり' },
     ],
   },
-  { id: 'code', title: '付録：アプリのコードの決まり' },
 ];
 
 const flat = (list: Section[]): Section[] => list.flatMap((s) => [s, ...flat(s.children ?? [])]);

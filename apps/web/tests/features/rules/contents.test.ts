@@ -8,12 +8,8 @@ describe('ルールの目次（#62）', () => {
     const all = ids(contents);
     expect(new Set(all).size).toBe(all.length);
   });
-  it('部は、遊ぶ人へ・シナリオを書く人へ・付録の順', () => {
-    expect(contents.map((s) => s.title)).toEqual([
-      '遊ぶ人へ',
-      'シナリオを書く人へ',
-      '付録：アプリのコードの決まり',
-    ]);
+  it('部は、遊ぶ人へ・シナリオを書く人への順。開発向けの付録は置かない（#167）', () => {
+    expect(contents.map((s) => s.title)).toEqual(['遊ぶ人へ', 'シナリオを書く人へ']);
   });
   it('目次に無い見出しは引けない', () => {
     expect(() => titleOf('nothing')).toThrow();

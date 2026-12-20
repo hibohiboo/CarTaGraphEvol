@@ -14,21 +14,21 @@
 
 ## どこが正か
 
-| 情報                           | 正（1か所）                                                                             | 見せ方                        |
-| ------------------------------ | --------------------------------------------------------------------------------------- | ----------------------------- |
-| シナリオの中身・結果の出どころ | `scenarios/*.json`                                                                      | アプリの「遊ぶ」              |
-| 札・生まれ・職業               | `data/character.json`                                                                   | アプリの「遊ぶ」              |
-| 外から読む JSON の形           | `packages/schema/src/`（シナリオと札は `game/`、GitHub の返事は `github/`）             | エディタの補完（JSON Schema） |
-| 遊び方（ルールブック）         | `apps/web/src/features/rules/Rulebook.tsx`                                              | アプリの「ルール」            |
-| シナリオの書き方               | `apps/web/src/features/rules/WriterGuide.tsx`                                           | アプリの「ルール」            |
-| ルールの見出しと目次           | `apps/web/src/features/rules/contents.ts`                                               | アプリの「ルール」            |
-| 準備中のシナリオ               | `data/scenarios.json`                                                                   | アプリの「遊ぶ」              |
-| 提案・やりたいこと・注文       | GitHub Issues                                                                           | アプリの「提案」、GitHub      |
-| 守るルールと、そのきっかけ     | `packages/lint/`・`packages/core/src/scenario/check.ts`・`.jscpd.json`・`.textlintrc.*` | アプリの「ルール」            |
-| 決めた理由と、採らなかった案   | `docs/decisions/`                                                                       | —                             |
-| 構想（縛りではないメモ）       | `docs/vision.md`                                                                        | —                             |
-| 進め方                         | `docs/process.md`                                                                       | —                             |
-| リポジトリの場所               | `packages/lint/src/repo.ts`                                                             | —                             |
+| 情報                           | 正（1か所）                                                                             | 見せ方                          |
+| ------------------------------ | --------------------------------------------------------------------------------------- | ------------------------------- |
+| シナリオの中身・結果の出どころ | `scenarios/*.json`                                                                      | アプリの「遊ぶ」                |
+| 札・生まれ・職業               | `data/character.json`                                                                   | アプリの「遊ぶ」                |
+| 外から読む JSON の形           | `packages/schema/src/`（シナリオと札は `game/`、GitHub の返事は `github/`）             | エディタの補完（JSON Schema）   |
+| 遊び方（ルールブック）         | `apps/web/src/features/rules/Rulebook.tsx`                                              | アプリの「ルール」              |
+| シナリオの書き方               | `apps/web/src/features/rules/WriterGuide.tsx`                                           | アプリの「ルール」              |
+| ルールの見出しと目次           | `apps/web/src/features/rules/contents.ts`                                               | アプリの「ルール」              |
+| 準備中のシナリオ               | `data/scenarios.json`                                                                   | アプリの「遊ぶ」                |
+| 提案・やりたいこと・注文       | GitHub Issues                                                                           | アプリの「提案」、GitHub        |
+| 守るルールと、そのきっかけ     | `packages/lint/`・`packages/core/src/scenario/check.ts`・`.jscpd.json`・`.textlintrc.*` | 検査の一覧のページ（`checks/`） |
+| 決めた理由と、採らなかった案   | `docs/decisions/`                                                                       | —                               |
+| 構想（縛りではないメモ）       | `docs/vision.md`                                                                        | —                               |
+| 進め方                         | `docs/process.md`                                                                       | —                               |
+| リポジトリの場所               | `packages/lint/src/repo.ts`                                                             | —                               |
 
 ## コマンド
 
