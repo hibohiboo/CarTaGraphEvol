@@ -31,7 +31,7 @@ const withOutcome = (outcome: unknown) => {
 };
 
 describe('判定の読み込み（#42）', () => {
-  it('失敗の応えに、さらに判定は置けない', () => {
+  it('失敗の結果に、さらに判定は置けない', () => {
     const inner = {
       text: [''],
       from: 'seed',

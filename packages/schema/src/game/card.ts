@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { read } from '../read.ts';
 import { equipSchema } from './equip.ts';
 
-/** 札の系統。場面は、出された札の系統か札そのものに応える */
+/** 札の系統。場面は、出された札の系統か札そのものに応じる */
 export const KINDS = ['力', '身軽', '知恵', '話術', '観察'] as const;
 
 export const kindSchema = z.enum(KINDS, { error: `${KINDS.join('・')} のどれか` });
@@ -66,7 +66,7 @@ export const characterBookSchema = z.strictObject({
   acts: z.record(z.string(), actSchema),
   /** 装備の札（#111） */
   equips: z.record(z.string(), equipSchema).optional(),
-  /** 特徴の札（#161）。どのシナリオでも見つけられる。シナリオの応えの feature に id を書く */
+  /** 特徴の札（#161）。どのシナリオでも見つけられる。シナリオの結果の feature に id を書く */
   features: z.record(z.string(), cardSchema).optional(),
   origins: z.array(traitSchema),
   jobs: z.array(jobSchema),

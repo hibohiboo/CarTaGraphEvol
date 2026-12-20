@@ -44,7 +44,7 @@ describe('気づき（#58）', () => {
     expect(draft.title).toBe('気づき：洞窟の実地試験／受付：鞄の文が長い');
     const json = /<!-- cartagraph-report (.*) -->/.exec(draft.body)?.[1] ?? '';
     expect(JSON.parse(json)).toEqual(reportState(play));
-    expect(draft.body).toContain('- アプリの版：abc1234');
+    expect(draft.body).toContain('- アプリのバージョン：abc1234');
   });
 });
 

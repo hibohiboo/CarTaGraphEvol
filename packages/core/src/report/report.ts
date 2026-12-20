@@ -27,9 +27,9 @@ import type { ReportState } from '@cartagraph/schema/game/report.ts';
 /** 送ったときの画面のこと */
 export interface ReportWhere {
   url: string;
-  /** アプリの版（ビルドした commit） */
+  /** アプリのバージョン（ビルドしたコミット） */
   commit: string;
-  /** メッセージの窓で応えを読んでいたか（#50） */
+  /** メッセージの窓で結果を読んでいたか（#50） */
   reading: boolean;
 }
 
@@ -98,7 +98,7 @@ export function draftReport(
   const head = trimmed.split('\n')[0] ?? '';
   const short = head.length > 30 ? `${head.slice(0, 30)}…` : head;
   const beat = currentBeat(play);
-  const shown = where.reading ? '札の応えを、窓で読んでいるところ' : '札を選んでいるところ';
+  const shown = where.reading ? '札を出した結果を、窓で読んでいるところ' : '札を選んでいるところ';
   return {
     title: `気づき：${play.scenario.title}／${beat.title}：${short}`,
     body: [
@@ -119,7 +119,7 @@ export function draftReport(
       ...hpLines(play),
       `- 足跡：${trailText(trail)}`,
       `- 画面：${where.url}`,
-      `- アプリの版：${where.commit || '（分からない）'}`,
+      `- アプリのバージョン：${where.commit || '（分からない）'}`,
       '',
       'スクリーンショットがあれば、この Issue に貼ってください。',
       '',

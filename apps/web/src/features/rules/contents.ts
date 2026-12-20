@@ -38,7 +38,7 @@ export const contents: Section[] = [
       { id: 'w-outline', title: 'シナリオのつくり' },
       { id: 'w-beat', title: '場面' },
       { id: 'w-scene-cards', title: '場面の札と見る札' },
-      { id: 'w-answers', title: '札への応え' },
+      { id: 'w-answers', title: '札に応じた結果' },
       { id: 'w-dealt', title: '仲間・持ち物' },
       { id: 'w-when', title: '持っている札で変わる場面' },
       { id: 'w-roll', title: '判定とダメージ' },

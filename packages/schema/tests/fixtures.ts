@@ -41,7 +41,7 @@ export function card(id: string): CharacterBook['cards'][string] {
 
 export const character = { name: 'リオ', origin: 'o', job: 'f' };
 
-/** 場面。応えも文も無い形から、ほしい所だけを書く */
+/** 場面。結果も文も無い形から、ほしい所だけを書く */
 export const beat = (b: Partial<Beat> & Pick<Beat, 'title'>): Beat => ({
   text: [],
   sceneCards: [],

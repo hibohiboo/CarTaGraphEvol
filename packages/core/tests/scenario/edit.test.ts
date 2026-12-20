@@ -4,17 +4,17 @@ const data = {
   beats: {
     desk: {
       text: ['一つめ', '二つめ'],
-      byKind: { 話術: { text: ['応え'], to: 'cart' } },
+      byKind: { 話術: { text: ['結果'], to: 'cart' } },
     },
   },
 };
 
 // アプリの中で文を直す（#29）
 describe('文を直す', () => {
-  it('場面の文と応えの文を直せ、元のデータは変えない', () => {
+  it('場面の文と結果の文を直せ、元のデータは変えない', () => {
     const next = applyTextEdits(data, [
       { path: ['beats', 'desk', 'text', 1], before: '二つめ', after: '2つめ' },
-      { path: ['beats', 'desk', 'byKind', '話術', 'text', 0], before: '応え', after: '返事' },
+      { path: ['beats', 'desk', 'byKind', '話術', 'text', 0], before: '結果', after: '返事' },
     ]);
     expect(next).toEqual({
       beats: {

@@ -1,7 +1,7 @@
 import { isObject } from '../shape.ts';
 
 /**
- * シナリオの文を、アプリの中で直す（#29）。直せるのは場面の文と応えの文だけで、道筋や札は変えない。
+ * シナリオの文を、アプリの中で直す（#29）。直せるのは場面の文と結果の文だけで、道筋や札は変えない。
  * 直した結果は、シナリオの JSON を書き換えて PR にする。
  */
 
@@ -23,7 +23,7 @@ export const scenarioFile = (id: string): string => `scenarios/${id}.json`;
 /** シナリオの JSON の書き方。アプリが書き出す形にそろえる（tests/scenario-format.test.ts が見張る） */
 export const formatScenarioJson = (data: unknown): string => `${JSON.stringify(data, null, 2)}\n`;
 
-/** 文の場所かどうか：場面の文（beats.*.text.n）、いまの状況（beats.*.situation.n、#50）か、応えの文（…text.n） */
+/** 文の場所かどうか：場面の文（beats.*.text.n）、いまの状況（beats.*.situation.n、#50）か、結果の文（…text.n） */
 const isTextPath = (path: TextPath): boolean =>
   path[0] === 'beats' &&
   (path.at(-2) === 'text' || (path.length === 4 && path[2] === 'situation')) &&

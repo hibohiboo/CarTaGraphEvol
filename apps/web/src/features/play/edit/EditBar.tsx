@@ -54,7 +54,7 @@ export function EditBar({
       </div>
       {editing ? (
         <p className="status">
-          場面の文と応えの文を、その場で書き換えられる。PR がマージされると、遊ぶ画面に出る。
+          場面の文と結果の文を、その場で書き換えられる。PR がマージされると、遊ぶ画面に出る。
         </p>
       ) : null}
       <SentStatus

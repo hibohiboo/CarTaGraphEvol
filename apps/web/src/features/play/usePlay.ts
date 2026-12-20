@@ -28,7 +28,7 @@ import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 export function usePlay(book: CharacterBook, party: Character[], scenario: Scenario) {
   const start = () => beginParty(scenario, book, party);
   const [play, setPlay] = useState(start);
-  // 応えと場面の説明は、メッセージの窓で読む（#50）。読み終えると、いまの状況と手札に戻る
+  // 結果と場面の説明は、メッセージの窓で読む（#50）。読み終えると、いまの状況と手札に戻る
   const [reading, setReading] = useState(true);
   // 窓で何通目を読んでいるか（#115）。戦闘の盤と HP を、読んだところに合わせる。
   // 窓でなくここに持つので、窓が作り直されても読んだところを失わない（#125）。読むたびに1通目へ戻す

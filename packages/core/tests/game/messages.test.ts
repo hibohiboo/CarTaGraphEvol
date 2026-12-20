@@ -10,14 +10,14 @@ describe('メッセージの窓で読むもの（#50）', () => {
     expect(entered(play)).toBe(true);
     expect(messagesOf(play)).toEqual([]);
   });
-  it('とどまったときは、応えだけ（場面の説明をもう一度は読ませない）', () => {
+  it('とどまったときは、結果だけ（場面の説明をもう一度は読ませない）', () => {
     const play = playCard(startPlay(scenario(), character), card('talk'));
     expect(entered(play)).toBe(false);
     expect(messagesOf(play)).toEqual([
       { kind: 'line', text: '話した', path: ['beats', 'a', 'byCard', 'talk', 'text', 0] },
     ]);
   });
-  it('場面を移ったときも、窓で読むのは応えだけ', () => {
+  it('場面を移ったときも、窓で読むのは結果だけ', () => {
     const play = playCard(startPlay(scenario(), character), card('push'));
     expect(entered(play)).toBe(true);
     expect(messagesOf(play).map((m) => m.text)).toEqual(['押し通った']);

@@ -24,7 +24,7 @@ jobs:
       - run: npm run check
       - run: npm run build
         env:
-          # アプリの版（気づきの Issue に添える、#58）
+          # アプリのバージョン（気づきの Issue に添える、#58）
           VITE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
       # テストの結果のページ（#95）。ビルドの中（tests/）に書き出し、アプリと一緒に Pages に出す
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -39,8 +39,8 @@ jobs:
 
   # 見た目の比べ合わせ（VRT、#13）。main の基準と比べ、差分のレポートを残す。
   # 違っても落とさず、警告だけを出す。PR に「見た目を変えない」ラベルがあれば、違うと落ちる（#27）。
-  # 撮るのはいつも Playwright の公式コンテナの中。版はここに書かず、package-lock.json の
-  # @playwright/test の版を読む（#136）。Dependabot が上げても、コンテナがいっしょに上がる。
+  # 撮るのはいつも Playwright の公式コンテナの中。バージョンはここに書かず、package-lock.json の
+  # @playwright/test のバージョンを読む（#136）。Dependabot が上げても、コンテナがいっしょに上がる。
   playwright-version:
     runs-on: ubuntu-latest
     outputs:
@@ -162,7 +162,7 @@ jobs:
         run: |
           npx --yes wrangler@4 pages deploy apps/web/dist --project-name="$PROJECT" --branch="$BRANCH" \
             --commit-hash="${{ github.event.pull_request.head.sha }}" | tee deploy.log
-          # ブランチの別名の URL（push しても変わらない）があればそれを、無ければこの版の URL を使う
+          # ブランチの別名の URL（push しても変わらない）があればそれを、無ければこのコミットの URL を使う
           url=$(grep -oE 'https://[a-z0-9.-]+\.pages\.dev' deploy.log | tail -1)
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "プレビュー：$url" >> "$GITHUB_STEP_SUMMARY"
@@ -174,7 +174,7 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          body=$(printf '<!-- cartagraph-preview -->\n**プレビュー**：%s\n\n%s の版。冒険者証やトークンは、main（GitHub Pages）とは別に残ります。' "$URL" "${SHA:0:7}")
+          body=$(printf '<!-- cartagraph-preview -->\n**プレビュー**：%s\n\nコミット %s のビルド。冒険者証やトークンは、main（GitHub Pages）とは別に残ります。' "$URL" "${SHA:0:7}")
           id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
             --jq '[.[] | select(.body | startswith("<!-- cartagraph-preview -->"))][0].id // empty')
           if [ -n "$id" ]; then

@@ -31,7 +31,7 @@ describe('PR に書くテストの増減（#113）', () => {
     });
     const note = noteOf([change], 'abcdef0123');
     expect(note).toContain('**足した・通常（1）**\n- `x.test.ts`\n  - 見本帳の2');
-    expect(note).toContain('abcdef0 の版');
+    expect(note).toContain('コミット abcdef0。');
     expect(noteOf([], 'abc')).toContain('テストの増減はありません。');
   });
   it('it.each・it.skip・it.skipIf(…)(…) と、lint のテスト（RuleTester）の名前も読む（#159）', () => {

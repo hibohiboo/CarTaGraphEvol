@@ -13,7 +13,7 @@ const card = (page: Page, name: string) => page.getByRole('button', { name: new 
 /** メッセージの窓（#50）を、読み終えたことにして閉じる。ふつうは readThrough で、人と同じく1通ずつ読む（#127） */
 const skip = (page: Page) => page.getByRole('button', { name: 'とばす' }).click();
 
-/** 手札の札を選んで、「出す」で場に出し、応えを1通ずつ読み終える（#11・#50・#127） */
+/** 手札の札を選んで、「出す」で場に出し、結果を1通ずつ読み終える（#11・#50・#127） */
 async function put(page: Page, name: string) {
   await card(page, name).click();
   await page.getByRole('button', { name: /を出す$/ }).click();
@@ -135,7 +135,7 @@ test('冒険者試験を通しで遊ぶ', async ({ page }) => {
 test('白紙の札を開く', async ({ page }) => {
   await makeCharacter(page);
   await start(page, '冒険者試験');
-  // 白紙の札は応えを読まずに、書く欄が開く
+  // 白紙の札は結果を読まずに、書く欄が開く
   await card(page, '手札に無いことをする').click();
   await page.getByRole('button', { name: /を出す$/ }).click();
   await shot(page, 'blank-card.png');

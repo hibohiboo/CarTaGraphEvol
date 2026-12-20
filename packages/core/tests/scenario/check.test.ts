@@ -32,7 +32,7 @@ describe('シナリオの検査', () => {
     if (s.beats.b) s.beats.b.byKind.力 = { text: [''], from: 'seed' };
     expect(rulesOf(s)).toEqual(['end-has-no-cards']);
   });
-  it('応える札が、キャラクターの札に無い', () => {
+  it('応じる札が、キャラクターの札に無い', () => {
     const s = scenario();
     if (s.beats.a) s.beats.a.byCard.fly = { text: [''], from: 'seed' };
     expect(rulesOf(s)).toEqual(['known-cards']);

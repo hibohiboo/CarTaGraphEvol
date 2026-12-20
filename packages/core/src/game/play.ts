@@ -96,7 +96,7 @@ export interface Play {
 export interface Last {
   card: Card;
   outcome: Outcome;
-  /** 応えの文の、シナリオの中の場所（文を直すときに使う、#29） */
+  /** 結果の文の、シナリオの中の場所（文を直すときに使う、#29） */
   at?: (string | number)[];
   /** 判定をしたとき（#42）。bonus は足した能力値（#72） */
   roll?: { dice: Dice; bonus: number; target: number; ok: boolean };
@@ -107,7 +107,7 @@ export interface Last {
   hurtWho?: string[];
 }
 
-/** 応えで、札を手放し、手に入れる（#63）。もう持っている札は重ねない */
+/** 結果のとおりに、札を手放し、手に入れる（#63）。もう持っている札は重ねない */
 function exchange(held: Dealt[], outcome: Outcome): Dealt[] {
   const lose = outcome.lose ?? [];
   const kept = held.filter((h) => !lose.includes(h.card.id));
@@ -302,7 +302,7 @@ export function currentBeat(play: Play): Beat {
   return beat;
 }
 
-/** 札を出したとき、場面がどう応えるか：場面の札 → 札そのもの → 系統 */
+/** 札を出したとき、場面がどう応じるか：場面の札 → 札そのもの → 系統 */
 export function respond(
   beat: Beat,
   card: Card,
@@ -327,8 +327,8 @@ export function isOpen(scene: SceneCard, tried: string[], having: string[] = [])
 export const havingOf = (held: Dealt[]): string[] => held.map((h) => h.card.id);
 
 /**
- * 応えと、それが場面の中のどこに書かれているか（場面からの道のり。文を直すときに使う、#29）。
- * 応える順は、ここだけに書く。配られた札（仲間・持ち物、held）には、系統では応えない（#42）。
+ * 結果と、それが場面の中のどこに書かれているか（場面からの道のり。文を直すときに使う、#29）。
+ * 応じる順は、ここだけに書く。配られた札（仲間・持ち物、held）には、系統では応じない（#42）。
  */
 export function responder(
   beat: Beat,
@@ -349,14 +349,14 @@ export function responder(
 }
 
 /**
- * 自分の札を、この場面で出せるか（#37）。場面の札・札への応え・系統への応えのどれかに当たる札だけを出せる。
+ * 自分の札を、この場面で出せるか（#37）。場面の札・札に応じた結果・系統に応じた結果のどれかに当たる札だけを出せる。
  */
 export const answers = (beat: Beat, card: Card, held = false): boolean =>
   responder(beat, card, held) !== undefined;
 
 const STAY: Outcome = { text: ['それでは、何も変わらなかった。'], from: 'seed' };
 
-/** 判定を済ませた応え。at は応えの文のシナリオの中の場所（無ければ undefined） */
+/** 判定を済ませた結果。at は結果の文のシナリオの中の場所（無ければ undefined） */
 interface Judged {
   outcome: Outcome;
   at: Last['at'];
@@ -364,8 +364,8 @@ interface Judged {
 }
 
 /**
- * 判定（#42）：判定のある応えなら 2d6 を振って、出した札の系統の能力値（bonus、#72）を足す。
- * 目標に届かなければ、失敗の応えと、その場所になる。判定の無い応えは、そのまま返す。
+ * 判定（#42）：判定のある結果なら 2d6 を振って、出した札の系統の能力値（bonus、#72）を足す。
+ * 目標に届かなければ、失敗の結果と、その場所になる。判定の無い結果は、そのまま返す。
  */
 function judge(outcome: Outcome, at: Last['at'], bonus: number, dice: () => Dice): Judged {
   if (!outcome.roll) return { outcome, at };
@@ -379,7 +379,7 @@ function judge(outcome: Outcome, at: Last['at'], bonus: number, dice: () => Dice
 }
 
 /**
- * 場面がどう応えるかを選び（応えが無ければ何も変わらない）、判定のある応えなら判定する。
+ * 場面がどう応じるかを選び（結果が無ければ何も変わらない）、判定のある結果なら判定する。
  * 判定に足すのは、札を出す人（actor。#147）の能力値
  */
 function respondTo(play: Play, card: Card, actor: Member, dice: () => Dice): Judged {
@@ -445,7 +445,7 @@ const footOf = (play: Play, card: Card, judged: Judged, w: Wounded): Footprint =
 });
 
 /**
- * 札を出す。判定のある応えなら判定し（judge。dice はテストで出目を決めるため）、失敗なら失敗の応えになる。
+ * 札を出す。判定のある結果なら判定し（judge。dice はテストで出目を決めるため）、失敗なら失敗の結果になる。
  * ダメージを受け、HP が0になったら、シナリオの決めた場面へ行く（#42・#100）。
  */
 export function playCard(
