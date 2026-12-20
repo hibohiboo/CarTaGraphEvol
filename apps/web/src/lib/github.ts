@@ -9,7 +9,8 @@ import {
   scenarioFile,
   type TextEdit,
 } from '@cartagraph/core/scenario/edit.ts';
-import { changedBeats, draftScenarioPr, keepOrder } from '@cartagraph/core/scenario/write.ts';
+import { changesOf, draftScenarioPr } from '@cartagraph/core/scenario/changes.ts';
+import { keepOrder } from '@cartagraph/core/scenario/write.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 import {
@@ -116,9 +117,9 @@ const fromBase64 = (b64: string): string =>
 const toBase64 = (text: string): string =>
   btoa(Array.from(new TextEncoder().encode(text), (b) => String.fromCharCode(b)).join(''));
 
-/** main から切ったブランチに、ファイルを1つコミットして、PR を作る */
+/** main から切ったブランチに、ファイルを1つコミットして、PR を作る。新しいファイルなら sha は無い */
 async function commitPr(
-  file: { path: string; sha: string; content: string },
+  file: { path: string; sha: string | undefined; content: string },
   branch: string,
   draft: { title: string; body: string },
   token: string,
@@ -174,25 +175,48 @@ export async function openTextPr(
   );
 }
 
+/** main にそのファイルがあるか */
+async function existsOnMain(path: string, token: string): Promise<boolean> {
+  const res = await fetch(`${API}/contents/${path}?ref=main`, { headers: headers(token) });
+  if (res.status === 404) return false;
+  if (!res.ok) {
+    throw new Error(
+      `ファイルを探すところでしくじりました（${String(res.status)}）。${await reason(res)}`,
+    );
+  }
+  return true;
+}
+
 /**
  * 「書く」で直したシナリオを、main から切ったブランチにコミットし、PR を作る（#168）。
  * シナリオ全体を書き換えるので、アプリが読んだシナリオ（before）と main が違えば止める。
- * 書き出すときは、main の JSON のキーの並びにそろえる
+ * 書き出すときは、main の JSON のキーの並びにそろえる。
+ * after の id が before と違えば、コピーして新しく作ったシナリオなので、新しいファイルとして足す
  */
 export async function openScenarioPr(
   before: Scenario,
   after: Scenario,
   token: string,
 ): Promise<Created> {
-  const path = scenarioFile(after.id);
-  const main = await mainScenario(after.id, token);
-  if (JSON.stringify(parseScenario(main.data, path)) !== JSON.stringify(before)) {
+  const main = await mainScenario(before.id, token);
+  if (
+    JSON.stringify(parseScenario(main.data, scenarioFile(before.id))) !== JSON.stringify(before)
+  ) {
     throw new Error('このシナリオは main で変わっています。読み込み直してから直してください');
   }
+  const path = scenarioFile(after.id);
+  const copied = before.id !== after.id;
+  if (copied && (await existsOnMain(path, token))) {
+    throw new Error(`${path} は main にもうあります。別の id にしてください`);
+  }
   return commitPr(
-    { path, sha: main.sha, content: formatScenarioJson(keepOrder(main.data, after)) },
+    {
+      path,
+      sha: copied ? undefined : main.sha,
+      content: formatScenarioJson(keepOrder(main.data, after)),
+    },
     `write/${after.id}-${stampOf()}`,
-    draftScenarioPr(after.title, changedBeats(before, after)),
+    draftScenarioPr(after.title, changesOf(before, after)),
     token,
   );
 }

@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ending, scenario } from '@cartagraph/schema/tests/fixtures.ts';
+import { scenario } from '@cartagraph/schema/tests/fixtures.ts';
 import {
-  changedBeats,
-  draftScenarioPr,
   isNewBeatId,
   keepOrder,
   linesOf,
@@ -19,14 +17,6 @@ describe('「書く」で直す（#168）', () => {
     expect(JSON.stringify(keepOrder(raw, next))).toBe(
       JSON.stringify({ b: 1, a: { y: [1, { q: 5, p: 2 }], x: 3 }, added: 'new' }),
     );
-  });
-  it('足した場面と、中身の変わった場面だけを、直した場面として数える', () => {
-    const s = scenario();
-    const b = s.beats.b;
-    if (!b) throw new Error('b');
-    const after = withBeat(withBeat(s, 'b', { ...b, title: '新しい題' }), 'c', ending());
-    expect(changedBeats(s, after)).toEqual(['b', 'c']);
-    expect(changedBeats(s, s)).toEqual([]);
   });
   it('書いていない項目は、キーごと消す', () => {
     const o: Outcome = { text: ['a'], from: 'seed', to: 'b' };
@@ -59,10 +49,5 @@ describe('「書く」で直す（#168）', () => {
       ],
     });
     expect(newCardId(used, 'a')).toBe('a-2');
-  });
-  it('PR の題と本文に、シナリオの題と直した場面を書く', () => {
-    const pr = draftScenarioPr('テスト', ['a', 'c']);
-    expect(pr.title).toBe('「テスト」を直す（アプリの「書く」から）');
-    expect(pr.body).toContain('- `a`\n- `c`');
   });
 });

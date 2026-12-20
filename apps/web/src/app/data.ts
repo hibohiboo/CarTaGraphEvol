@@ -1,10 +1,5 @@
 import bookJson from '../../../../data/character.json';
 import comingJson from '../../../../data/scenarios.json';
-import caveJson from '../../../../scenarios/cave.json';
-import escortJson from '../../../../scenarios/escort.json';
-import examJson from '../../../../scenarios/exam.json';
-import villageJson from '../../../../scenarios/village.json';
-import wolvesJson from '../../../../scenarios/wolves.json';
 import { parseCharacterBook } from '@cartagraph/schema/game/card.ts';
 import type { CharacterBook } from '@cartagraph/core/card/types.ts';
 import { parseComing, parseScenario } from '@cartagraph/schema/game/scenario.ts';
@@ -13,13 +8,21 @@ import type { ComingScenario, Scenario } from '@cartagraph/core/scenario/types.t
 /** JSON を読むのは app だけ。機能（features）には props で渡す */
 export const book: CharacterBook = parseCharacterBook(bookJson);
 
-/** 遊べるシナリオ */
+/**
+ * 遊べるシナリオ：scenarios/ の JSON をすべて読む。「書く」でコピーして作ったシナリオ（#168）も、
+ * ファイルを足すだけで出る。並びは FIRST の順で、そこに無いものは後ろにファイル名の順で並べる
+ */
+const files = import.meta.glob<unknown>('../../../../scenarios/*.json', {
+  eager: true,
+  import: 'default',
+});
+const FIRST = ['exam', 'cave', 'village', 'wolves', 'escort'];
+const all = Object.entries(files).map(([path, json]) =>
+  parseScenario(json, path.replace(/^(\.\.\/)+/, '')),
+);
 export const scenarios: Scenario[] = [
-  parseScenario(examJson),
-  parseScenario(caveJson),
-  parseScenario(villageJson),
-  parseScenario(wolvesJson),
-  parseScenario(escortJson),
+  ...FIRST.flatMap((id) => all.filter((s) => s.id === id)),
+  ...all.filter((s) => !FIRST.includes(s.id)),
 ];
 
 export const coming: ComingScenario[] = parseComing(comingJson, 'data/scenarios.json');

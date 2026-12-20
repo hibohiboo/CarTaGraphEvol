@@ -293,3 +293,25 @@ test('書くで、冒険者試験の場面を部品のフォームで直す', as
   await page.getByRole('button', { name: '場面の札を足す' }).click();
   await expect(names).toHaveCount(before + 1);
 });
+
+test('書くで、冒険者試験をコピーして、場面を消す', async ({ page }) => {
+  await gmOn(page);
+  await page.getByRole('link', { name: '書く' }).click();
+  await card(page, '冒険者試験').click();
+  // コピーして新しいシナリオにすると、直していなくても PR にできる（#168）
+  await page.getByText('コピーして新しいシナリオにする').click();
+  await page.getByLabel(/新しいシナリオの id/).fill('exam-2');
+  await page.getByLabel('題', { exact: true }).first().fill('冒険者試験・裏');
+  await page.getByRole('button', { name: 'コピーする' }).click();
+  await expect(page.getByText('scenarios/exam-2.json を足します')).toBeVisible();
+  const pr = page.getByRole('button', { name: '新しいシナリオとして PR にする' });
+  await expect(pr).toBeEnabled();
+  // 始まりの場面は消せない。ほかの場面を消すと、そこへ行く結果が検査の問題になる
+  await expect(page.getByRole('button', { name: 'この場面を消す' })).toBeDisabled();
+  await page.getByLabel('直す場面').selectOption({ index: 1 });
+  page.once('dialog', (d) => void d.accept());
+  await page.getByRole('button', { name: 'この場面を消す' }).click();
+  await expect(page.locator('.problems li').first()).toBeVisible();
+  await expect(pr).toBeDisabled();
+  await shot(page, 'write-2-copy.png');
+});

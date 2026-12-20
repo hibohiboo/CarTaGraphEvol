@@ -28,10 +28,10 @@ export interface ScenarioWithBook {
   book: CharacterBook;
 }
 
-type Found = { beat: string; label: string; outcome: Outcome };
+export type Found = { beat: string; label: string; outcome: Outcome };
 
 /** 場面ごとの、札を出した結果をすべて並べる。判定に失敗したときの結果も入れる（#42） */
-function outcomesOf(s: Scenario): Found[] {
+export function outcomesOf(s: Scenario): Found[] {
   const withFailure = (f: Found): Found[] =>
     f.outcome.roll
       ? [f, { ...f, label: `${f.label}（判定に失敗）`, outcome: f.outcome.roll.failure }]

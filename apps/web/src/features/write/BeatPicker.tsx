@@ -1,23 +1,26 @@
-import { useState } from 'react';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { isNewBeatId } from '@cartagraph/core/scenario/write.ts';
+import { IdTitleForm } from './IdTitleForm.tsx';
 
-/** 直す場面を選ぶ（#168）。直した場面には印を付ける。新しい場面も足せる（id と題） */
+/**
+ * 直す場面を選ぶ（#168）。直した場面には印を付ける。
+ * 選んだ場面を消せ（始まりの場面は消せない）、新しい場面も足せる（id と題）
+ */
 export function BeatPicker({
   scenario,
   at,
   changed,
   onPick,
   onAdd,
+  onRemove,
 }: {
   scenario: Scenario;
   at: string;
   changed: string[];
   onPick: (id: string) => void;
   onAdd: (id: string, title: string) => void;
+  onRemove: () => void;
 }) {
-  const [id, setId] = useState('');
-  const [title, setTitle] = useState('');
   return (
     <div className="beat-picker">
       <label className="field-block">
@@ -36,41 +39,24 @@ export function BeatPicker({
           ))}
         </select>
       </label>
-      <details>
-        <summary>場面を足す</summary>
-        <div className="field-row">
-          <label>
-            id（英小文字・数字・ハイフン）
-            <input
-              value={id}
-              onChange={(e) => {
-                setId(e.target.value);
-              }}
-            />
-          </label>
-          <label>
-            題
-            <input
-              value={title}
-              onChange={(e) => {
-                setTitle(e.target.value);
-              }}
-            />
-          </label>
-        </div>
+      <div className="field-row">
         <button
           type="button"
           className="secondary"
-          disabled={!isNewBeatId(scenario, id) || !title.trim()}
-          onClick={() => {
-            onAdd(id, title.trim());
-            setId('');
-            setTitle('');
-          }}
+          disabled={at === scenario.start}
+          title={at === scenario.start ? '始まりの場面は消せません' : undefined}
+          onClick={onRemove}
         >
-          足す
+          この場面を消す
         </button>
-      </details>
+      </div>
+      <IdTitleForm
+        summary="場面を足す"
+        idLabel="id（英小文字・数字・ハイフン）"
+        button="足す"
+        valid={(id) => isNewBeatId(scenario, id)}
+        onSubmit={onAdd}
+      />
     </div>
   );
 }
