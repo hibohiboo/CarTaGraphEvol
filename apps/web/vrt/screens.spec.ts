@@ -315,3 +315,21 @@ test('書くで、冒険者試験をコピーして、場面を消す', async ({
   await expect(pr).toBeDisabled();
   await shot(page, 'write-2-copy.png');
 });
+
+test('書くで、洞窟の実地試験の配る札と戦闘を直す', async ({ page }) => {
+  await gmOn(page);
+  await page.getByRole('link', { name: '書く' }).click();
+  await card(page, '洞窟の実地試験').click();
+  // 配る札は、まとまり・だれの札か・札の欄で直す（#168）
+  await page.getByLabel('直す場面').selectOption('interview');
+  await expect(page.getByLabel('だれの札か').first()).toHaveValue('mina');
+  // 戦闘の敵を複製すると、同じ敵が1体増える
+  await page.getByLabel('直す場面').selectOption('fight');
+  const foes = page.getByLabel(/^敵の名前/);
+  await expect(foes).toHaveCount(3);
+  await page.getByRole('button', { name: 'この敵を複製' }).first().click();
+  await expect(foes).toHaveCount(4);
+  await expect(foes.last()).toHaveValue('手下A');
+  await expect(page.getByLabel('勝ったら')).toHaveValue('fought');
+  await shot(page, 'write-3-battle.png');
+});

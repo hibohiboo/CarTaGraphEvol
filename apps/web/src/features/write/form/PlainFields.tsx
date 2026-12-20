@@ -1,24 +1,21 @@
 import type { Roll } from '@cartagraph/core/scenario/types.ts';
 import { setOptional } from '@cartagraph/core/scenario/write.ts';
 import { LinesField } from '../../../components/form/LinesField.tsx';
-
-/** 場面の選択肢：id と題 */
-export interface BeatOption {
-  id: string;
-  title: string;
-}
+import { NumberField } from '../../../components/form/NumberField.tsx';
+import type { FormContext } from './context.ts';
+import { HoldingsForm } from './HoldingsForm.tsx';
 
 /**
- * 結果の部品（#168）：読む文・行き先・ダメージ。判定の失敗のときの結果にも使う。
- * 手に入れる札・装備・特徴などは、このフォームでは直さず、そのまま残す
+ * 結果の部品（#168）：読む文・行き先・ダメージと、手に入れる・手放す札。判定の失敗のときの結果にも使う。
+ * 装備・特徴などは、このフォームでは直さず、そのまま残す
  */
 export function PlainFields<T extends Roll['failure']>({
   value,
-  beats,
+  ctx,
   onChange,
 }: {
   value: T;
-  beats: BeatOption[];
+  ctx: FormContext;
   onChange: (value: T) => void;
 }) {
   return (
@@ -40,26 +37,23 @@ export function PlainFields<T extends Roll['failure']>({
             }}
           >
             <option value="">とどまる</option>
-            {beats.map((b) => (
+            {ctx.beats.map((b) => (
               <option key={b.id} value={b.id}>
                 {b.title}（{b.id}）
               </option>
             ))}
           </select>
         </label>
-        <label>
-          ダメージ
-          <input
-            type="number"
-            min={0}
-            value={value.hurt ?? 0}
-            onChange={(e) => {
-              const n = Number(e.target.value);
-              onChange(setOptional(value, 'hurt', n > 0 ? n : undefined));
-            }}
-          />
-        </label>
+        <NumberField
+          label="ダメージ"
+          value={value.hurt ?? 0}
+          min={0}
+          onChange={(n) => {
+            onChange(setOptional(value, 'hurt', n > 0 ? n : undefined));
+          }}
+        />
       </div>
+      <HoldingsForm value={value} ctx={ctx} onChange={onChange} />
     </>
   );
 }

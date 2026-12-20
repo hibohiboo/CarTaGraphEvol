@@ -5,6 +5,7 @@ import {
   keepOrder,
   linesOf,
   newCardId,
+  newFoeId,
   setOptional,
   withBeat,
 } from '../../src/scenario/write.ts';
@@ -49,5 +50,20 @@ describe('「書く」で直す（#168）', () => {
       ],
     });
     expect(newCardId(used, 'a')).toBe('a-2');
+  });
+  it('配る札・手に入れる札の id とも重ならない札の id にする', () => {
+    const s = scenario();
+    const a = s.beats.a;
+    if (!a) throw new Error('a');
+    const dealt = withBeat(s, 'a', {
+      ...a,
+      deal: [{ group: '持ち物', card: { id: 'a-1', name: '', kind: '力', text: '' } }],
+    });
+    expect(newCardId(dealt, 'a')).toBe('a-2');
+  });
+  it('敵の id は、その戦闘の敵と重ならない foe-番号', () => {
+    const foe = { id: 'foe-1', name: '', hp: 1, speed: 1, evade: 7, moves: [] };
+    expect(newFoeId([])).toBe('foe-1');
+    expect(newFoeId([foe])).toBe('foe-2');
   });
 });

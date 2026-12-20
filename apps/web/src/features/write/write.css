@@ -79,3 +79,7 @@
 .write-bar {
   margin: 1rem 0 2rem;
 }
+/* 数の欄は狭くてよいので、1行に3つまで並べる */
+.write .field-row > label:has(input[type='number']) {
+  flex: 1 1 4.5rem;
+}
