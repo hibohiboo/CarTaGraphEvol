@@ -51,13 +51,14 @@
   font-size: 0.85rem;
 }
 
-/* 横にめくる（#11 の案B） */
+/* 横にめくる（#11 の案B）。--lift は選んだ札を持ち上げる高さ */
 .rail {
+  --lift: 0.8rem;
   display: flex;
   gap: 0.6rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding: 1.2rem calc(50% - 3.6rem) 0.4rem;
+  padding: 0.4rem calc(50% - 3.6rem) 0.4rem;
   scrollbar-width: none;
 }
 .rail .slot {
@@ -77,7 +78,11 @@
     0 8px 18px rgb(0 0 0 / 25%);
 }
 .rail .slot.is-selected {
-  transform: translateY(-0.8rem);
+  transform: translateY(calc(-1 * var(--lift)));
+}
+/* 見出し（この場面の札・手札など）と札のあいだに、持ち上げる分だけ空ける。札が見出しに重ならない（#170） */
+.hand-scroll.is-choosing .rail-cards {
+  padding-top: var(--lift);
 }
 
 /* ふだんは低く持つ（#21）。札を選んでいる間（is-choosing）は、上の大きさに広げる */

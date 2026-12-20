@@ -109,6 +109,9 @@ test('冒険者試験を通しで遊ぶ', async ({ page }) => {
   await card(page, '冒険者試験').click();
   await shot(page, 'exam-1-desk.png');
   await card(page, 'よろしくお願いします').click();
+  // 選んだ札は持ち上がるが、「この場面の札」「手札」の見出しには重ならない（#170）
+  await page.waitForTimeout(400);
+  await shot(page, 'exam-1-chosen.png');
   await page.getByRole('button', { name: /を出す$/ }).click();
   await shot(page, 'exam-2-message.png');
   // 「とばす」で閉じられることは、ここで確かめる
