@@ -27,7 +27,7 @@ describe('名簿の保存（#132）', () => {
       name: 'ミナ',
       text: '',
       from: '洞窟',
-      adventurer: { hp: 3, mp: 0, speed: 6, cards: [], acts: [act] },
+      adventurer: { origin, hp: 3, mp: 0, speed: 6, cards: [], acts: [act] },
     };
     const odd = { ...mina, name: 'ギル', adventurer: { ...mina.adventurer, acts: ['nope'] } };
     saveRoster({ list: [a, mina, odd], party: [0, 1, 2] });

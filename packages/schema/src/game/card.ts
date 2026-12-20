@@ -85,10 +85,12 @@ export type Made = z.output<typeof madeSchema>;
 
 /**
  * 冒険者としての値（#147）。シナリオの仲間のうち、酒場に登録できる仲間に書く。
- * 職業と同じく HP・MP・速さ・技・初めの装備を持ち、cards は生まれと職業の札に当たる手札（共通の札は足される）。
+ * 生まれ（origin、character.json の生まれの id。#159）は、ふつうの冒険者と同じく選ぶ。加入したシナリオとは別に持つ。
+ * 職業の代わりに HP・MP・速さ・技・初めの装備を持ち、cards は職業の札に当たる手札（生まれと共通の札は足される）。
  * 能力値は、ふつうの冒険者と同じく手札から数える
  */
 export const adventurerSchema = z.strictObject({
+  origin: z.string(),
   hp: z.int().min(1),
   mp: z.int().min(0),
   speed: z.int().min(1),

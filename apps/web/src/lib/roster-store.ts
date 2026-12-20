@@ -46,6 +46,7 @@ function knows(book: CharacterBook, ch: Character): boolean {
   }
   const a = ch.adventurer;
   return (
+    book.origins.some((t) => t.id === a.origin) &&
     a.cards.every((id) => book.cards[id]) &&
     a.acts.every((id) => book.acts[id]) &&
     (a.equips ?? []).every((id) => book.equips?.[id])

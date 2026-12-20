@@ -12,18 +12,76 @@ export type Titles = Map<string, string>;
 
 const CALLS = new Set(['describe', 'it', 'test']);
 
-/** 呼んでいる関数の名前（describe・it・test、test.describe なども） */
+/**
+ * 呼んでいる関数の名前（describe・it・test）。
+ * test.describe（VRT）は describe、it.skip・it.only は it、it.each([…])(…)・it.skipIf(…)(…) も it とみる（#159）
+ */
 function calleeOf(node: CallExpression): string | undefined {
-  const e = node.callee;
-  if (e.type === 'Identifier') return e.name;
-  if (
+  const e = node.callee.type === 'CallExpression' ? node.callee.callee : node.callee;
+  if (e.type === 'Identifier') return node.callee === e ? e.name : undefined;
+  if (e.type !== 'MemberExpression' || e.object.type !== 'Identifier') return undefined;
+  if (e.property.type === 'Identifier' && CALLS.has(e.property.name)) return e.property.name;
+  return e.object.name;
+}
+
+/** lint のテスト（new RuleTester().run(名前, ルール, { valid, invalid })）の呼び出しなら、その名前 */
+function ruleTesterOf(call: CallExpression, source: string): string | undefined {
+  const e = call.callee;
+  const run =
     e.type === 'MemberExpression' &&
-    e.object.type === 'Identifier' &&
-    e.property.type === 'Identifier'
-  ) {
-    return e.property.name;
+    e.property.type === 'Identifier' &&
+    e.property.name === 'run' &&
+    e.object.type === 'NewExpression' &&
+    e.object.callee.type === 'Identifier' &&
+    e.object.callee.name === 'RuleTester';
+  return run ? titleOf(call.arguments[0], source) : undefined;
+}
+
+/** 関数の呼び出しなら、最後の文字列の引数（normal('コード')・at('x.ts', 'コード') の形のコード） */
+function lastString(node: Node | undefined, source: string): string | undefined {
+  if (node?.type !== 'CallExpression') return undefined;
+  const texts = node.arguments.flatMap((a) => {
+    const t = titleOf(a, source);
+    return t === undefined ? [] : [t];
+  });
+  return texts.at(-1);
+}
+
+/** RuleTester の1件のコード：code の文字列か、{ ...normal('コード') } の形の呼び出しの文字列 */
+function codeOf(el: Node, source: string): string | undefined {
+  if (el.type !== 'ObjectExpression') return titleOf(el, source) ?? lastString(el, source);
+  for (const p of el.properties) {
+    if (p.type === 'ObjectProperty' && p.key.type === 'Identifier' && p.key.name === 'code') {
+      return titleOf(p.value, source);
+    }
+    if (p.type === 'SpreadElement') return lastString(p.argument, source);
   }
   return undefined;
+}
+
+/** RuleTester の1件の名前：コード。読めなければ、ソースを1行にしたもの */
+const caseTitleOf = (el: Node, source: string): string =>
+  codeOf(el, source) ??
+  source
+    .slice(el.start ?? 0, el.end ?? 0)
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/**
+ * RuleTester の valid・invalid の1件ずつを、vitest と同じく「名前 ＞ valid ＞ コード」で並べる（#159）。
+ * vitest は RuleTester の中で describe・it を作るので、ソースに it が無い
+ */
+function ruleCases(call: CallExpression, name: string, source: string): [string[], string][] {
+  const cases = call.arguments[2];
+  if (cases?.type !== 'ObjectExpression') return [];
+  return cases.properties.flatMap((p) => {
+    if (p.type !== 'ObjectProperty' || p.key.type !== 'Identifier') return [];
+    if (p.value.type !== 'ArrayExpression') return [];
+    const kind = p.key.name;
+    return p.value.elements.flatMap((el): [string[], string][] =>
+      el ? [[[name, kind, caseTitleOf(el, source)], source.slice(el.start ?? 0, el.end ?? 0)]] : [],
+    );
+  });
 }
 
 /** 名前の引数。文字列ならそのまま、`${}` の入った文字列はソースのまま */
@@ -65,6 +123,12 @@ export function titlesOf(source: string): Titles {
   if (!source) return out;
   const ast = parse(source, { sourceType: 'module', plugins: ['typescript', 'jsx'] });
   const visit = (node: Node, path: string[]): void => {
+    const tester = node.type === 'CallExpression' ? ruleTesterOf(node, source) : undefined;
+    if (node.type === 'CallExpression' && tester !== undefined) {
+      for (const [names, body] of ruleCases(node, tester, source)) {
+        out.set([...path, ...names].join(' ＞ '), body);
+      }
+    }
     const found = node.type === 'CallExpression' ? testOf(node, source) : undefined;
     const here = found ? [...path, found.title] : path;
     if (found && !found.group) out.set(here.join(' ＞ '), found.body);
