@@ -1,3 +1,4 @@
+import { featureOf } from '../card/features.ts';
 import type { Card, CharacterBook } from '../card/types.ts';
 import { roundLine, type BattleEnd } from './battle.ts';
 import { outcomeNotes } from './messages.ts';
@@ -28,6 +29,8 @@ export interface TrailCard {
   roll?: Last['roll'];
   /** 札の出入り・ダメージ・倒れた */
   notes: string[];
+  /** 結果に書かれた特徴と、札を出した人の名前（#165）。デバッグモードのときだけ見せる */
+  features?: { cards: Card[]; by: string };
 }
 
 /** 戦闘の1ラウンド：起きたことの知らせ */
@@ -111,22 +114,33 @@ function addLines(scene: TrailScene, lines: string[]): void {
   }
 }
 
-/** 出した札と、その結果 */
-function cardOf(p: Play, last: Last): TrailCard {
+/** 出した札と、その結果。結果に特徴が書かれていれば、それも残す（#165） */
+function cardOf(p: Play, last: Last, book: CharacterBook): TrailCard {
   const { card, roll } = last;
-  return { card, ...(roll ? { roll } : {}), notes: outcomeNotes(p, last) };
+  const cards = (last.outcome.feature ?? []).map((f) => featureOf(book, f));
+  return {
+    card,
+    ...(roll ? { roll } : {}),
+    notes: outcomeNotes(p, last),
+    ...(cards.length > 0 ? { features: { cards, by: last.by ?? p.character.name } } : {}),
+  };
 }
 
 /**
  * 1手を、いまの場面に書き足す。場面を移ったら、次の場面を返す。
  * 移った先で戦闘が始まったら、始まりの知らせからあとは次の場面のもの
  */
-function record(scene: TrailScene, p: Play, next: Play, f: Footprint): TrailScene | undefined {
+function record(
+  scene: TrailScene,
+  [p, next]: [Play, Play],
+  f: Footprint,
+  book: CharacterBook,
+): TrailScene | undefined {
   const moved = next.beatId !== p.beatId;
   const at = moved ? next.lines.indexOf(BATTLE_START) : -1;
   if (p.battle) addLines(scene, at < 0 ? next.lines : next.lines.slice(0, at));
   else if (f.equip) scene.cards.push({ card: f.card, notes: next.lines });
-  else if (next.last) scene.cards.push(cardOf(next, next.last));
+  else if (next.last) scene.cards.push(cardOf(next, next.last, book));
   return moved ? sceneOf(next, p, at < 0 ? [] : next.lines.slice(at)) : undefined;
 }
 
@@ -137,7 +151,7 @@ export function trailOf(play: Play, book: CharacterBook): TrailScene[] {
   for (const f of play.footprints) {
     const next = stepOn(p, f, book);
     const scene = scenes.at(-1);
-    const fresh = scene && record(scene, p, next, f);
+    const fresh = scene && record(scene, [p, next], f, book);
     if (fresh) scenes.push(fresh);
     p = next;
   }

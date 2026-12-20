@@ -9,6 +9,10 @@ function rollText({ roll, card }: TrailCard): string {
   return `2d6＋${card.kind}：${String(a)}＋${String(b)}＋${String(roll.bonus)}＝${String(sum)}（目標 ${String(roll.target)}）……${roll.ok ? '成功' : '失敗'}`;
 }
 
+/** デバッグモード（#165）で見せる、結果に書かれた特徴と、札を出した人 */
+const featureText = ({ features: f }: TrailCard): string =>
+  f ? `特徴：${f.cards.map((c) => `「${c.name}」`).join('')}（${f.by}）` : '';
+
 /** 閉じたときに見せる、場面のまとめ */
 function gist(s: TrailScene): string {
   if (s.battle) return `${String(s.battle.rounds.length)}ラウンド・${endWord(s.battle.end)}`;
@@ -16,8 +20,11 @@ function gist(s: TrailScene): string {
   return s.cards.map((c) => `「${c.card.name}」`).join('');
 }
 
-/** 足跡の1場面（#106）。開くと、配られた札・出した札と結果、戦闘ならラウンドが見える */
-export function TrailSceneView({ scene: s }: { scene: TrailScene }) {
+/**
+ * 足跡の1場面（#106）。開くと、配られた札・出した札と結果、戦闘ならラウンドが見える。
+ * デバッグモード（debug、#165）なら、どの札の結果に特徴が書かれていたかも見せる
+ */
+export function TrailSceneView({ scene: s, debug }: { scene: TrailScene; debug?: boolean }) {
   const empty = s.dealt.length === 0 && s.cards.length === 0 && !s.battle && !s.end;
   return (
     <details className={s.battle ? 'trail-scene battle-scene' : 'trail-scene'}>
@@ -33,7 +40,7 @@ export function TrailSceneView({ scene: s }: { scene: TrailScene }) {
           {s.cards.map((c, i) => (
             <li key={`${String(i)}:${c.card.id}`}>
               「{c.card.name}」（{c.card.kind}）
-              {[rollText(c), ...c.notes]
+              {[rollText(c), ...c.notes, debug ? featureText(c) : '']
                 .filter((t) => t)
                 .map((t) => (
                   <span key={t} className="trail-note">

@@ -5,6 +5,7 @@ import { book as base, character, scenario } from '@cartagraph/schema/tests/fixt
 import { ABILITY_MAX, abilitiesOf, handOf } from '../../src/card/character.ts';
 import { adopt, choicesOf, featureOf, findFeatures } from '../../src/card/features.ts';
 import { beginParty, playCard } from '../../src/game/play.ts';
+import { trailOf } from '../../src/game/trail.ts';
 import { checkScenario } from '../../src/scenario/check.ts';
 
 const big = { id: 'big', name: '大柄', kind: '力', text: '' } as const;
@@ -65,6 +66,11 @@ describe('特徴の札（#161）', () => {
       { feature: own, by: 0 },
     ]);
     expect(play.last?.outcome.text).toEqual(['進んだ']);
+  });
+  it('足跡には、どの札の結果に特徴が書かれていたかと、札を出した人を残す（#165）', () => {
+    const play = playCard(beginParty(finding(['big', own]), book, [character]), goCard);
+    const cards = trailOf(play, book).flatMap((t) => t.cards);
+    expect(cards.map((c) => c.features)).toEqual([{ cards: [big, own], by: 'リオ' }]);
   });
   it('結末では、もう付けている特徴は選ばせない', () => {
     const found = [

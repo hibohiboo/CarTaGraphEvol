@@ -14,6 +14,7 @@ import {
   toggleMember,
   type Roster,
 } from '../lib/roster.ts';
+import { loadDebug } from '../lib/debug-store.ts';
 import { loadRoster, saveRoster } from '../lib/roster-store.ts';
 import { book, coming, scenarios } from './data.ts';
 
@@ -63,6 +64,7 @@ export function Adventure() {
         book={book}
         party={playing.party}
         scenario={playing.scenario}
+        debug={loadDebug()}
         onBack={() => {
           setPlaying(undefined);
         }}
