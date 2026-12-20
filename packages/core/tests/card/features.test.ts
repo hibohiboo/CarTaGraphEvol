@@ -38,7 +38,7 @@ describe('特徴の札（#161）', () => {
     expect(handOf(book, ch).map((c) => c.id)).toEqual(['push', 'talk', 'peek', 'big']);
     expect(abilitiesOf(book, ch)['力']).toBe(2);
   });
-  it(`能力値は、特徴を集めても ${String(ABILITY_MAX)} より上がらない`, () => {
+  it('能力値は、特徴を集めても上限（ABILITY_MAX）より上がらない', () => {
     const many = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ ...big, id }));
     const ch = many.reduce((acc, f) => adopt(acc, f), character);
     expect(abilitiesOf(book, ch)['力']).toBe(ABILITY_MAX);
