@@ -208,6 +208,9 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   // 設定でデバッグモードを入れておく（#165）
   await page.getByRole('link', { name: '設定' }).click();
   await page.getByRole('checkbox').check();
+  // デバッグモードのときだけ、開発向けのページへのリンクが出る（#167）
+  await expect(page.getByRole('link', { name: '検査の一覧' })).toBeVisible();
+  await shot(page, 'settings-debug.png');
   await page.getByRole('link', { name: '遊ぶ' }).click();
   // 2〜4人のシナリオ（#152）。2人のパーティーで遊ぶ
   await start(page, '街道の護衛');

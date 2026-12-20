@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { REPO } from '@cartagraph/lint/repo.ts';
 import { loadDebug, saveDebug } from '../../lib/debug-store.ts';
+import { DevLinks } from './DevLinks.tsx';
 import { clearToken, loadToken, saveToken } from '../../lib/token-store.ts';
 
 /** 提案をアプリから送るためのトークンと、デバッグモード（#165）を入れる */
@@ -70,24 +71,10 @@ export function Settings() {
             setDebug(e.target.checked);
           }}
         />
-        結末の足跡に、どの札で特徴が見つかったかを出す（#165）。この端末のブラウザにだけ保存します。
+        作る人向けの表示を出す：結末の足跡に、どの札で特徴が見つかったか。提案から足された結果に、その
+        Issue の番号。下に、開発向けのページへのリンク。この端末のブラウザにだけ保存します。
       </label>
-      <h2>見本帳</h2>
-      <p>
-        画面の部品を並べたページ：<a href="#/catalog">見本帳を開く</a>
-      </p>
-      <h2>テストの結果</h2>
-      <p>
-        このバージョンのテストの結果（#95）：
-        <a href={`${import.meta.env.BASE_URL}tests/`}>テストの結果を開く</a>
-        （公開したアプリと PR のプレビューで開ける。手元では npm run build と npm run test:report
-        のあとの npm run preview で開ける）
-      </p>
-      <p>
-        敵対的テスト（落ちてもマージできるテスト。#155）の結果：
-        <a href={`${import.meta.env.BASE_URL}tests/adversarial/`}>敵対的テストの結果を開く</a>
-        （敵対的テストがあるときだけ。手元では npm run test:adversarial:report で書き出す）
-      </p>
+      {debug ? <DevLinks /> : null}
     </section>
   );
 }

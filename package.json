@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "npm run dev -w @cartagraph/web",
-    "build": "npm run build -w @cartagraph/web",
+    "build": "npm run build -w @cartagraph/web && tsx scripts/checks/run.ts",
     "preview": "npm run preview -w @cartagraph/web",
     "lint": "oxlint --deny-warnings",
     "format": "prettier --write .",
