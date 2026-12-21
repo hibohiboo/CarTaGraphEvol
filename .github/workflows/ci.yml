@@ -100,7 +100,8 @@ jobs:
         with:
           name: vrt-baseline
           path: apps/web/vrt/__screenshots__
-          retention-days: 90
+          # 使うのはいちばん新しい1つだけなので、長く残さない（#181。90日だと、画面が増えるにつれて溜まり続ける）
+          retention-days: 14
       - name: 差分のレポートを残す
         if: always() && github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7
