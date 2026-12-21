@@ -1,18 +1,24 @@
 import { useState } from 'react';
-import { ChoiceCard } from '../../components/card/ChoiceCard.tsx';
 import { License } from '../../components/license/License.tsx';
 import { LicenseTab } from '../../components/license/LicenseTab.tsx';
 import type { CharacterBook } from '@cartagraph/core/card/types.ts';
 import type { ComingScenario, Scenario } from '@cartagraph/core/scenario/types.ts';
-import { fitsParty, PARTY_MAX, partyLabel, partyRangeOf } from '@cartagraph/core/game/party.ts';
+import { fitsParty, PARTY_MAX } from '@cartagraph/core/game/party.ts';
 import { currentOf, type Roster } from '../../lib/roster.ts';
+import { Board } from './Board.tsx';
+import { InnTop } from './InnTop.tsx';
 import { RosterPanel } from './RosterPanel.tsx';
+import { INN_HASH, useInnPage } from './useInnPage.ts';
 import './home.css';
+
+/** ページごとの見出し */
+const TITLES = { top: '冒険者の酒場', ledger: '宿帳', board: '貼り紙' } as const;
 
 /**
  * 冒険者の酒場：パーティーを組み、シナリオを選ぶところ。
- * シナリオの上に名簿を並べ、パーティーに入れる・外す（4人まで。#147）・新しく登録するができる（#132・#139）。
- * シナリオの札には遊べる人数を出し、パーティーの人数が合わなければ押せない（#147）。
+ * トップに宿帳（冒険者とパーティー）と貼り紙（シナリオ）の札を置き、それぞれのページに分ける（#183）。
+ * 宿帳では、名簿の札を押してパーティーに入れる・外す（4人まで。#147）・新しく登録する（#132・#139）。
+ * 貼り紙では、依頼の札を押すと貼り紙に広がり、人数が合えば受けられる（#147・#183）。
  * 冒険者証（キャラカード）は、ふだん閉じておき、右上の印から開く（#22）。名簿から外すのは、冒険者証の中で行う
  */
 export function Home({
@@ -35,12 +41,14 @@ export function Home({
   onRemove: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const page = useInnPage();
   const ch = currentOf(roster);
   if (!ch) return null;
+  const size = roster.party.length;
   return (
     <section className="home">
       <div className="home-head">
-        <h1>冒険者の酒場</h1>
+        <h1>{TITLES[page]}</h1>
         <LicenseTab
           name={ch.name}
           open={open}
@@ -49,6 +57,11 @@ export function Home({
           }}
         />
       </div>
+      {page === 'top' ? null : (
+        <a className="inn-back" href={INN_HASH.top}>
+          ← 酒場に戻る
+        </a>
+      )}
       {open ? (
         <div className="license-panel">
           <License book={book} character={ch} />
@@ -57,36 +70,26 @@ export function Home({
           </button>
         </div>
       ) : null}
-      <h2>
-        パーティー（{roster.party.length}／{PARTY_MAX}人）
-      </h2>
-      <RosterPanel book={book} roster={roster} onToggle={onToggle} onAdd={onAdd} />
-      <h2>シナリオ</h2>
-      <div className="hand">
-        {scenarios.map((s) => {
-          const fits = fitsParty(s, roster.party.length);
-          const label = partyLabel(partyRangeOf(s));
-          return (
-            <ChoiceCard
-              key={s.id}
-              top="シナリオ"
-              name={s.title}
-              text={s.summary}
-              note={fits ? label : `${label}で遊ぶ`}
-              onChoose={
-                fits
-                  ? () => {
-                      onPlay(s);
-                    }
-                  : undefined
-              }
-            />
-          );
-        })}
-        {coming.map((s) => (
-          <ChoiceCard key={s.title} top="準備中" name={s.title} text={s.summary} />
-        ))}
-      </div>
+      {page === 'top' ? (
+        <InnTop
+          book={book}
+          roster={roster}
+          playable={scenarios.filter((s) => fitsParty(s, size)).length}
+          posted={scenarios.length}
+          coming={coming.length}
+        />
+      ) : null}
+      {page === 'ledger' ? (
+        <>
+          <h2>
+            パーティー（{size}／{PARTY_MAX}人）
+          </h2>
+          <RosterPanel book={book} roster={roster} onToggle={onToggle} onAdd={onAdd} />
+        </>
+      ) : null}
+      {page === 'board' ? (
+        <Board scenarios={scenarios} coming={coming} partySize={size} onPlay={onPlay} />
+      ) : null}
     </section>
   );
 }

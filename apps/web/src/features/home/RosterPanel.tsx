@@ -11,7 +11,7 @@ const roleOf = (r: Roster, i: number): string => {
 };
 
 /**
- * 冒険者の名簿（#132）：酒場のシナリオの上に、いつも並べる（#139）。
+ * 冒険者の名簿（#132）：宿帳のページに並べる（#183）。
  * 札を押すと、パーティーに入れる・外す（#147）。パーティーが4人なら、控えの札は押せない。
  * 最後の札は「新しく登録する」
  */
@@ -27,7 +27,7 @@ export function RosterPanel({
   onAdd: () => void;
 }) {
   return (
-    <div className="hand roster">
+    <div className="hand tall inn-cards roster">
       {roster.list.map((ch, i) => {
         const member = roster.party.includes(i);
         return (
