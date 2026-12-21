@@ -28,6 +28,7 @@
 | 決めた理由と、採らなかった案   | `docs/decisions/`                                                                       | —                               |
 | 構想（縛りではないメモ）       | `docs/vision.md`                                                                        | —                               |
 | 進め方                         | `docs/process.md`                                                                       | —                               |
+| 遊ぶ人の目で確かめる観点       | `.claude/skills/playtest/SKILL.md`（#179）                                              | `/playtest`                     |
 | リポジトリの場所               | `packages/lint/src/repo.ts`                                                             | —                               |
 
 ## コマンド
