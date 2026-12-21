@@ -4,7 +4,7 @@ import { dealtIn } from '@cartagraph/core/scenario/dealt.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { changesOf } from '@cartagraph/core/scenario/changes.ts';
 import { newCardId, withBeat } from '@cartagraph/core/scenario/write.ts';
-import type { AnswerOption } from './form/AnswersForm.tsx';
+import type { AnswerOption, FormContext } from './form/context.ts';
 import { BeatForm } from './form/BeatForm.tsx';
 import { WriteBar } from './WriteBar.tsx';
 
@@ -21,6 +21,17 @@ function cardOptions(book: CharacterBook, s: Scenario): AnswerOption[] {
     seen.add(c.id);
     return [{ key: c.id, label: `${c.name}（${c.kind}）` }];
   });
+}
+
+/** 場面のフォームの部品が知っておくこと：場面・仲間・持ちうる札と、札を足すときの id */
+function contextOf(s: Scenario, at: string): FormContext {
+  const held = new Map(dealtIn(s).map((d) => [d.card.id, `${d.card.name}（${d.group}）`]));
+  return {
+    beats: Object.entries(s.beats).map(([id, b]) => ({ id, title: b.title })),
+    companions: Object.entries(s.companions ?? {}).map(([key, c]) => ({ key, label: c.name })),
+    held: [...held].map(([key, label]) => ({ key, label })),
+    newCardId: newCardId(s, at),
+  };
 }
 
 /**
@@ -43,7 +54,6 @@ export function BeatEditor({
   onChange: (draft: Scenario) => void;
 }) {
   const beat = draft.beats[at];
-  const beats = Object.entries(draft.beats).map(([id, b]) => ({ id, title: b.title }));
   const problems = checkScenario(draft, book);
   return (
     <div className="write">
@@ -51,9 +61,8 @@ export function BeatEditor({
         <BeatForm
           key={at}
           beat={beat}
-          beats={beats}
           cards={cardOptions(book, draft)}
-          newCardId={newCardId(draft, at)}
+          ctx={contextOf(draft, at)}
           onChange={(b) => {
             onChange(withBeat(draft, at, b));
           }}

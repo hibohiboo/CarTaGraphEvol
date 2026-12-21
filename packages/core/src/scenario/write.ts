@@ -1,5 +1,6 @@
 import { isObject } from '../shape.ts';
-import type { Beat, Scenario } from './types.ts';
+import { dealtIn, featuresIn } from './dealt.ts';
+import type { Beat, Foe, Scenario } from './types.ts';
 
 /**
  * アプリの「書く」（#168）で、シナリオを部品のフォームで直すための小道具。
@@ -50,10 +51,25 @@ export function setOptional<T extends object, K extends keyof T>(o: T, key: K, v
   return out;
 }
 
-/** 場面の札の新しい id：場面の id と番号で、まだ使っていないもの */
-export function newCardId(s: Scenario, beatId: string): string {
-  const used = new Set(Object.values(s.beats).flatMap((b) => b.sceneCards.map((c) => c.card.id)));
+/** 前置き（prefix）と番号で、まだ使っていない id */
+function nextId(used: Set<string>, prefix: string): string {
   let n = 1;
-  while (used.has(`${beatId}-${String(n)}`)) n++;
-  return `${beatId}-${String(n)}`;
+  while (used.has(`${prefix}-${String(n)}`)) n++;
+  return `${prefix}-${String(n)}`;
 }
+
+/**
+ * 場面の札・配る札・手に入れる札の新しい id：場面の id と番号で、まだ使っていないもの。
+ * 配る札・手に入れる札・シナリオだけの特徴の id とも重ねない（#168）
+ */
+export function newCardId(s: Scenario, beatId: string): string {
+  const used = new Set([
+    ...Object.values(s.beats).flatMap((b) => b.sceneCards.map((c) => c.card.id)),
+    ...dealtIn(s).map((d) => d.card.id),
+    ...featuresIn(s).flatMap((f) => (typeof f === 'string' ? [] : [f.id])),
+  ]);
+  return nextId(used, beatId);
+}
+
+/** 敵の新しい id：その戦闘の敵と重ならない「foe-番号」（#168） */
+export const newFoeId = (foes: Foe[]): string => nextId(new Set(foes.map((f) => f.id)), 'foe');

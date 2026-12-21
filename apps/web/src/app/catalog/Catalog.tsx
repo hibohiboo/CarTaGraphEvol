@@ -10,6 +10,7 @@ import { License } from '../../components/license/License.tsx';
 import { LicenseTab } from '../../components/license/LicenseTab.tsx';
 import { SentStatus } from '../../components/SentStatus.tsx';
 import { LinesField } from '../../components/form/LinesField.tsx';
+import { NumberField } from '../../components/form/NumberField.tsx';
 import { cardOf } from '@cartagraph/core/card/character.ts';
 import { currentBeat, fillText } from '@cartagraph/core/game/play.ts';
 import { BlankCard } from '../../features/play/hand/BlankCard.tsx';
@@ -158,6 +159,10 @@ export function Catalog() {
         lines={['ギルドの受付は、朝から混んでいた。', '奥の机で、試験官が手招きしている。']}
         onChange={noop}
       />
+      <p className="lead">数を入れる欄（HP・ダメージ・目標など）：</p>
+      <div className="field-row">
+        <NumberField label="HP" value={6} min={1} onChange={noop} />
+      </div>
     </section>
   );
 }

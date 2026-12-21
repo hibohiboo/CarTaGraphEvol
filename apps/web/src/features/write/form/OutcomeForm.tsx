@@ -1,6 +1,8 @@
 import type { Outcome } from '@cartagraph/core/scenario/types.ts';
 import { setOptional } from '@cartagraph/core/scenario/write.ts';
-import { PlainFields, type BeatOption } from './PlainFields.tsx';
+import { NumberField } from '../../../components/form/NumberField.tsx';
+import type { FormContext } from './context.ts';
+import { PlainFields } from './PlainFields.tsx';
 
 /** 判定を足したときの、目標と失敗の結果の初め */
 const FIRST_ROLL: NonNullable<Outcome['roll']> = {
@@ -11,17 +13,17 @@ const FIRST_ROLL: NonNullable<Outcome['roll']> = {
 /** 札を出した結果のフォーム（#168）：文・行き先・ダメージと、判定（目標と、失敗したときの結果） */
 export function OutcomeForm({
   outcome,
-  beats,
+  ctx,
   onChange,
 }: {
   outcome: Outcome;
-  beats: BeatOption[];
+  ctx: FormContext;
   onChange: (o: Outcome) => void;
 }) {
   const { roll } = outcome;
   return (
     <div className="outcome-form">
-      <PlainFields value={outcome} beats={beats} onChange={onChange} />
+      <PlainFields value={outcome} ctx={ctx} onChange={onChange} />
       <label className="check">
         <input
           type="checkbox"
@@ -34,22 +36,21 @@ export function OutcomeForm({
       </label>
       {roll ? (
         <div className="roll-form">
-          <label>
-            目標
-            <input
-              type="number"
+          <div className="field-row">
+            <NumberField
+              label="目標"
+              value={roll.target}
               min={2}
               max={12}
-              value={roll.target}
-              onChange={(e) => {
-                onChange({ ...outcome, roll: { ...roll, target: Number(e.target.value) } });
+              onChange={(target) => {
+                onChange({ ...outcome, roll: { ...roll, target } });
               }}
             />
-          </label>
+          </div>
           <p className="field-label">失敗したとき</p>
           <PlainFields
             value={roll.failure}
-            beats={beats}
+            ctx={ctx}
             onChange={(failure) => {
               onChange({ ...outcome, roll: { ...roll, failure } });
             }}

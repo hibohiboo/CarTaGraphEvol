@@ -1,13 +1,7 @@
 import { useState } from 'react';
 import type { Outcome } from '@cartagraph/core/scenario/types.ts';
 import { OutcomeForm } from './OutcomeForm.tsx';
-import type { BeatOption } from './PlainFields.tsx';
-
-/** 応じる相手の選択肢：札の id か系統と、見せる名前 */
-export interface AnswerOption {
-  key: string;
-  label: string;
-}
+import type { AnswerOption, FormContext } from './context.ts';
 
 /**
  * 札に応じた結果（byCard）・系統に応じた結果（byKind）のフォーム（#168）。
@@ -17,13 +11,13 @@ export function AnswersForm({
   title,
   answers,
   options,
-  beats,
+  ctx,
   onChange,
 }: {
   title: string;
   answers: Partial<Record<string, Outcome>>;
   options: AnswerOption[];
-  beats: BeatOption[];
+  ctx: FormContext;
   onChange: (answers: Record<string, Outcome>) => void;
 }) {
   const entries = Object.entries(answers).flatMap(([k, o]) => (o ? [[k, o] as const] : []));
@@ -39,7 +33,7 @@ export function AnswersForm({
           <p className="part-title">{labelOf(k)}</p>
           <OutcomeForm
             outcome={o}
-            beats={beats}
+            ctx={ctx}
             onChange={(next) => {
               onChange({ ...all, [k]: next });
             }}
