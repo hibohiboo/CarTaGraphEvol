@@ -30,7 +30,8 @@ const own = (name: string): Credit => ({
 });
 
 /**
- * 依頼の種別ごとの名前とアイコン（#185）。アイコンは白黒2色の SVG で、1種1ファイル（icons/）。
+ * 依頼の種別ごとの名前とアイコン（#185）。アイコンは黒い絵に白い線の SVG で、地は透けている。1種1ファイル（icons/）。
+ * 紙に刷った印に見えるように、四角い地は付けない。ダークモードの札の上では、白黒を反転して出す（card.css）。
  * 好みの絵に差し替えるときは、icons/ のファイルを入れ替え（形式を変えるなら import も）、credit を書き直す
  */
 export const KINDS: Record<ScenarioKind, { label: string; icon: string; credit: Credit }> = {

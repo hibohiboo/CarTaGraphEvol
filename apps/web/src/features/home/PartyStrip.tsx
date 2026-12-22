@@ -14,7 +14,7 @@ export function PartyStrip({ book, roster }: { book: CharacterBook; roster: Rost
         return (
           <ChoiceCard
             key={`${String(i)}-${ch.name}`}
-            top={at === 0 ? 'リーダー' : 'パーティー'}
+            top={at === 0 ? 'リーダー' : `${String(at + 1)}人目`}
             name={ch.name}
             text={profileOf(book, ch)}
             onChoose={() => {

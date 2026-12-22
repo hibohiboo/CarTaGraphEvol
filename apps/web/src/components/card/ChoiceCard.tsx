@@ -11,14 +11,20 @@ interface Props {
   chosen?: boolean;
   /** 上の段に添える小さなアイコンの絵（依頼の種別など。#185） */
   icon?: string;
+  /** 押して読めるが、いまは受けられない札（off：人数が合わない、soon：準備中。#185） */
+  tone?: 'off' | 'soon';
 }
 
+/** これより長い題は、文字を小さくする */
+const LONG_NAME = 7;
+
 /** 生まれ・職業・シナリオなどを選ぶ札 */
-export function ChoiceCard({ top, name, text, note, onChoose, chosen, icon }: Props) {
+export function ChoiceCard({ top, name, text, note, onChoose, chosen, icon, tone }: Props) {
+  const marks = [chosen ? 'chosen' : '', tone ?? ''].filter(Boolean);
   return (
     <button
       type="button"
-      className={chosen ? 'card k-choice chosen' : 'card k-choice'}
+      className={['card k-choice', ...marks].join(' ')}
       aria-pressed={chosen}
       onClick={onChoose}
       disabled={!onChoose}
@@ -27,7 +33,7 @@ export function ChoiceCard({ top, name, text, note, onChoose, chosen, icon }: Pr
         {icon ? <img className="card-icon" src={icon} alt="" aria-hidden /> : null}
         {top}
       </span>
-      <span className="card-name">{name}</span>
+      <span className={name.length > LONG_NAME ? 'card-name long' : 'card-name'}>{name}</span>
       <span className="card-text">{text}</span>
       {note ? <span className="card-note">{note}</span> : null}
     </button>

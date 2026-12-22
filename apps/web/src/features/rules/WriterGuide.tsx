@@ -89,7 +89,7 @@ export function WriterGuide() {
       </p>
       <p>
         依頼の種別は kind
-        に書く。exam（試験）・hunt（討伐）・explore（探索）・escort（護衛）・investigate（調査）・chores（雑用）のどれか。酒場の貼り紙に、種別のアイコンが出る。準備中のシナリオ（data/scenarios.json）にも書く。
+        に書く。exam（試験）・hunt（討伐）・explore（探索）・escort（護衛）・investigate（調査）・chores（雑用）のどれか。酒場の掲示板の貼り紙に、種別のアイコンが出る。準備中のシナリオ（data/scenarios.json）にも書く。
       </p>
 
       <Heading id="w-dealt" level={3} />

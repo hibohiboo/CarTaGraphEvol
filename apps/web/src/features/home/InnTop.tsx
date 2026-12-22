@@ -6,7 +6,7 @@ import { PartyStrip } from './PartyStrip.tsx';
 import { goInn } from './useInnPage.ts';
 
 /**
- * 酒場のトップ（#183）：宿帳と貼り紙の2枚の札と、いまのパーティー。
+ * 酒場のトップ（#183）：宿帳と掲示板の2枚の札と、いまのパーティー。
  * 札を押すと、それぞれのページへ移る
  */
 export function InnTop({
@@ -14,15 +14,13 @@ export function InnTop({
   roster,
   playable,
   posted,
-  coming,
 }: {
   book: CharacterBook;
   roster: Roster;
   /** いまのパーティーで受けられる依頼の数 */
   playable: number;
-  /** 貼ってある依頼の数（準備中を除く） */
+  /** 貼ってある貼り紙の数（準備中を含む） */
   posted: number;
-  coming: number;
 }) {
   return (
     <>
@@ -30,17 +28,17 @@ export function InnTop({
         <ChoiceCard
           top="宿帳"
           name="冒険者の名簿"
-          text={`${String(roster.list.length)}人が登録している。パーティーを組む・新しく登録する。`}
-          note={`パーティー ${String(roster.party.length)}／${String(PARTY_MAX)}人`}
+          text={`${String(roster.list.length)}人が登録している。`}
+          note="パーティーを組む"
           onChoose={() => {
             goInn('ledger');
           }}
         />
         <ChoiceCard
-          top="貼り紙"
-          name="依頼"
+          top="掲示板"
+          name="依頼の貼り紙"
           text={`いまのパーティーで受けられる依頼が${String(playable)}件。`}
-          note={`${String(posted)}件${coming > 0 ? `・準備中${String(coming)}件` : ''}`}
+          note={`貼り紙 ${String(posted)}枚`}
           onChoose={() => {
             goInn('board');
           }}

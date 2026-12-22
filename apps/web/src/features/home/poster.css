@@ -1,0 +1,186 @@
+/* 貼り紙（#183）：選んだ依頼を、羊皮紙の紙に広げる。紙も白銀比。
+   紙はいつも明るいので、ダークモードでも色を紙の上の色に決めておく（#185） */
+.poster {
+  --fg: #3b2f1e;
+  --muted: #5c4220;
+  --accent: #6b3f1d;
+  --line: rgb(90 60 25 / 55%);
+  width: min(22rem, 88vw);
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: none;
+  overflow: visible;
+  color: var(--fg);
+  background: none;
+  /* 紙は縁を切り抜くので、影は外側で付ける */
+  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 45%));
+  animation: poster-unfold 0.28s ease-out;
+  transform-origin: 50% 30%;
+}
+.poster::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+.poster-paper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  aspect-ratio: 1 / 1.414;
+  width: 100%;
+  max-height: 86vh;
+  padding: 1.7rem 1.3rem 1.2rem;
+  background:
+    radial-gradient(ellipse at 20% 15%, rgb(255 250 235 / 70%), transparent 55%),
+    radial-gradient(ellipse at 85% 90%, rgb(150 110 60 / 25%), transparent 60%),
+    linear-gradient(170deg, #f1e3bf, #e3cd9a);
+  box-shadow: inset 0 0 2.2rem rgb(120 85 40 / 35%);
+  /* 紙の縁を少しだけ不ぞろいにする */
+  clip-path: polygon(
+    0% 1%,
+    8% 0%,
+    30% 1%,
+    55% 0%,
+    78% 1%,
+    100% 0%,
+    99% 30%,
+    100% 62%,
+    99% 100%,
+    70% 99%,
+    42% 100%,
+    15% 99%,
+    0% 100%,
+    1% 60%
+  );
+}
+@keyframes poster-unfold {
+  from {
+    opacity: 0;
+    transform: scale(0.35) rotate(-4deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .poster {
+    animation: none;
+  }
+}
+.poster-pin {
+  position: absolute;
+  top: 0.6rem;
+  left: 50%;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-left: -0.45rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e07a5f, #8c2f1c);
+  box-shadow: 0 2px 3px rgb(0 0 0 / 40%);
+}
+/* 長い依頼では、ここだけがスクロールする */
+.poster-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+  overflow-y: auto;
+}
+.poster-body > * {
+  flex-shrink: 0;
+}
+.poster-top {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-align: center;
+  color: var(--muted);
+}
+.poster .poster-title {
+  margin: 0;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid rgb(90 60 25 / 35%);
+  color: inherit;
+  font-size: 1.35rem;
+  text-align: center;
+  outline: none;
+}
+.poster-kind {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+}
+.poster-summary {
+  margin: 0;
+  line-height: 1.8;
+}
+.poster-note {
+  margin: 0;
+  font-size: 0.85rem;
+}
+/* 受けられないわけ：ふだんは短く、？を押すと案内が出る（#185） */
+.poster-why {
+  font-size: 0.85rem;
+  color: #8c2f1c;
+}
+.poster-why summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  list-style: none;
+}
+.poster-why summary::-webkit-details-marker {
+  display: none;
+}
+.poster-help {
+  display: inline-grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  font-size: 0.75rem;
+}
+/* 使った素材（#185）。いちばん下に、控えめに */
+.poster-credits {
+  margin-top: auto;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.poster-credits summary {
+  cursor: pointer;
+  text-align: right;
+}
+.poster-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+.poster-actions button {
+  flex: 1 1 auto;
+  padding: 0.7rem 0.5rem;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fdf6e3;
+  font-size: 0.9rem;
+  text-align: center;
+  white-space: nowrap;
+}
+.poster-actions button.secondary {
+  flex-grow: 0;
+  padding-inline: 0.8rem;
+  border-color: var(--line);
+  background: transparent;
+  color: var(--fg);
+}
+.poster-actions button:disabled {
+  border-color: var(--line);
+  border-style: dashed;
+  opacity: 1;
+  background: transparent;
+  color: var(--muted);
+  cursor: default;
+}
