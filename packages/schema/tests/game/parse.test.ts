@@ -3,6 +3,12 @@ import { parseCharacterBook } from '../../src/game/card.ts';
 import { parseScenario } from '../../src/game/scenario.ts';
 import { book, scenario } from '../fixtures.ts';
 
+/** この雰囲気の言葉を付けたシナリオを読む */
+const withMoods =
+  (...moods: string[]) =>
+  () =>
+    parseScenario({ ...scenario(), moods });
+
 describe('データの読み込み', () => {
   it('形が合っていれば、そのまま読める', () => {
     const raw: unknown = JSON.parse(JSON.stringify(scenario()));
@@ -39,5 +45,13 @@ describe('判定の読み込み（#42）', () => {
     };
     const raw = withOutcome({ text: [''], from: 'seed', roll: { target: 7, failure: inner } });
     expect(() => parseScenario(raw)).toThrow();
+  });
+  it('雰囲気は、空白だけでない6文字までの言葉を3つまで。無くてもよい（#187）', () => {
+    expect(() => parseScenario(scenario())).not.toThrow();
+    expect(withMoods('ほのぼの旅路', '相棒', '怪談')).not.toThrow();
+    expect(withMoods('一', '二', '三', '四')).toThrow();
+    expect(withMoods('ほのぼの旅路だ')).toThrow();
+    expect(withMoods('')).toThrow();
+    expect(withMoods('　')).toThrow();
   });
 });

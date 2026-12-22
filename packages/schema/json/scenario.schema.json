@@ -22,6 +22,16 @@
         "chores"
       ]
     },
+    "moods": {
+      "minItems": 1,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 6,
+        "pattern": "\\S"
+      }
+    },
     "start": {
       "type": "string"
     },

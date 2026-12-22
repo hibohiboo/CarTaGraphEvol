@@ -3,6 +3,9 @@
   "title": "森の狼退治",
   "summary": "村の羊を襲う狼の群れを、雇われの盾持ちと弓使いと退治する。仲間に、戦いの指示が出せる。",
   "kind": "hunt",
+  "moods": [
+    "共闘"
+  ],
   "start": "village",
   "companions": {
     "gil": {

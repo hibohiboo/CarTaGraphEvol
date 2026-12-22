@@ -78,6 +78,15 @@
   .tall.inn-top .card-text {
     -webkit-line-clamp: 4;
   }
+  /* 種別と6文字の雰囲気が1行に収まる大きさ（#187） */
+  .tall.inn-cards .card-top {
+    gap: 0.2rem;
+    font-size: 0.62rem;
+  }
+  .tall.inn-cards .card-icon {
+    width: 1rem;
+    height: 1rem;
+  }
 }
 /* パーティーが4人のときの控え（押せない）は、名簿として読めるように、薄くせず地を紙の色に沈める（#185） */
 .roster button.card:disabled {

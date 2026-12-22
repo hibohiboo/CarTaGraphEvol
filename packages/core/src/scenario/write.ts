@@ -10,20 +10,20 @@ import type { Beat, Foe, Scenario } from './types.ts';
 /**
  * 直したもの（next）を、元の JSON（raw）のキーの並びにそろえる。
  * 読み込むとキーの並びが変わることがあるので、そのまま書き出すと、直していないところまで差分になる。
- * raw にあって next に無いキーは消し、next にだけあるキーは後ろに足す
+ * raw にあって next に無いキーは消し、next にだけあるキーは、next での1つ前のキーの後ろに入れる
+ * （いちばん下に付くと、直したところを探しにくい。#187）
  */
 export function keepOrder(raw: unknown, next: unknown): unknown {
   if (Array.isArray(raw) && Array.isArray(next)) {
     return next.map((v: unknown, i) => keepOrder(raw[i], v));
   }
   if (!isObject(raw) || !isObject(next)) return next;
+  const keys = Object.keys(raw).filter((k) => k in next);
+  Object.keys(next).forEach((k, i, all) => {
+    if (!keys.includes(k)) keys.splice(keys.indexOf(all[i - 1] ?? '') + 1, 0, k);
+  });
   const out: Record<string, unknown> = {};
-  for (const k of Object.keys(raw)) {
-    if (k in next) out[k] = keepOrder(raw[k], next[k]);
-  }
-  for (const k of Object.keys(next)) {
-    if (!(k in out)) out[k] = next[k];
-  }
+  for (const k of keys) out[k] = k in raw ? keepOrder(raw[k], next[k]) : next[k];
   return out;
 }
 

@@ -23,6 +23,10 @@
 * {
   box-sizing: border-box;
 }
+/* 貼り紙を開いて後ろのスクロールを止めたとき、スクロールバーの幅だけ横にずれないようにする（#187） */
+html {
+  scrollbar-gutter: stable;
+}
 body {
   margin: 0;
 }

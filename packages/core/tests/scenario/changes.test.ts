@@ -25,6 +25,15 @@ describe('「書く」でしたこと（#168）', () => {
     const after = { ...withoutBeat(s, 'c'), summary: '新しいひとこと' };
     expect(changesOf(s, after)).toEqual({ beats: [], removed: ['c'], head: true });
   });
+  it('種別だけ、雰囲気だけの直しも、PR にできる（#187）', () => {
+    const s = scenario();
+    expect(hasChanges(changesOf(s, { ...s, kind: 'hunt' }))).toBe(true);
+    expect(hasChanges(changesOf(s, { ...s, moods: ['共闘'] }))).toBe(true);
+  });
+  it('見出しだけの直しも、PR の本文に書く（#187）', () => {
+    const pr = draftScenarioPr('テスト', { beats: [], removed: [], head: true });
+    expect(pr.body).toContain('題・ひとこと・種別・雰囲気のどれかを直した。');
+  });
   it('始まりの場面は消さない', () => {
     const s = scenario();
     expect(withoutBeat(s, 'a')).toBe(s);

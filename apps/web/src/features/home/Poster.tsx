@@ -1,9 +1,15 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type SyntheticEvent } from 'react';
+import type { Fact } from '@cartagraph/core/scenario/facts.ts';
 import type { ScenarioKind } from '@cartagraph/core/scenario/types.ts';
 import { CreditList } from '../../components/kind/CreditList.tsx';
 import { KindMark } from '../../components/kind/KindMark.tsx';
 import { KINDS } from '../../components/kind/kinds.ts';
 import './poster.css';
+
+/** 開いた中身が下に隠れていたら、見えるところまで送る */
+function reveal(e: SyntheticEvent<HTMLDetailsElement>) {
+  if (e.currentTarget.open) e.currentTarget.scrollIntoView({ block: 'nearest' });
+}
 
 /**
  * 貼り紙（#183）：掲示板で選んだ依頼を、羊皮紙の貼り紙に広げて、詳しく読ませる。
@@ -16,7 +22,8 @@ export function Poster({
   title,
   summary,
   kind,
-  note,
+  moods,
+  facts,
   why,
   onAccept,
   onClose,
@@ -25,8 +32,9 @@ export function Poster({
   title: string;
   summary: string;
   kind: ScenarioKind;
-  /** 遊べる人数など */
-  note: string;
+  moods?: string[] | undefined;
+  /** 人数・戦闘・長さ（#187）。準備中なら空 */
+  facts: Fact[];
   /** 受けられないわけ（short）と、？を押すと出る案内（help） */
   why?: { short: string; help: string } | undefined;
   onAccept: (() => void) | undefined;
@@ -51,12 +59,21 @@ export function Poster({
             {title}
           </h2>
           <p className="poster-kind">
-            <KindMark kind={kind} size="large" />
+            <KindMark kind={kind} moods={moods} size="large" />
           </p>
           <p className="poster-summary">{summary}</p>
-          {note ? <p className="poster-note">{note}</p> : null}
+          {facts.length > 0 ? (
+            <dl className="poster-facts">
+              {facts.map((f) => (
+                <div key={f.label}>
+                  <dt>{f.label}：</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
           {why ? (
-            <details className="poster-why">
+            <details className="poster-why" onToggle={reveal}>
               <summary>
                 {why.short}
                 <span className="poster-help" aria-label="どうすればいいか">
@@ -66,12 +83,7 @@ export function Poster({
               {why.help}
             </details>
           ) : null}
-          <details
-            className="poster-credits"
-            onToggle={(e) => {
-              if (e.currentTarget.open) e.currentTarget.scrollIntoView({ block: 'end' });
-            }}
-          >
+          <details className="poster-credits" onToggle={reveal}>
             <summary>利用素材</summary>
             <CreditList credits={[KINDS[kind].credit]} />
           </details>
