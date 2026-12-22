@@ -9,7 +9,7 @@ export interface Fact {
 
 /**
  * シナリオの情報：人数・戦闘・場面数（#187）。どれもシナリオのデータから出すので、作者は書かなくてよい。
- * 場面数は、結末も入れたすべての場面の数。分岐するので、1回で通る数はこれより少ない
+ * 場面数は、結末も入れたすべての場面の数。分かれ道があれば、1回で通る数はこれより少ない
  */
 export function factsOf(s: Scenario): Fact[] {
   const beats = Object.values(s.beats);

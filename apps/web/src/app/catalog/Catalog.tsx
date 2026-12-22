@@ -3,7 +3,7 @@ import { CardView } from '../../components/card/CardView.tsx';
 import { ChoiceCard } from '../../components/card/ChoiceCard.tsx';
 import { CreditList } from '../../components/kind/CreditList.tsx';
 import { KindMark } from '../../components/kind/KindMark.tsx';
-import { KIND_IDS, KINDS } from '../../components/kind/kinds.ts';
+import { KIND_IDS, KINDS, kindWithMood } from '../../components/kind/kinds.ts';
 import { CompanionLicense } from '../../components/license/CompanionLicense.tsx';
 import { EquipCard } from '../../components/card/EquipCard.tsx';
 import { GearList } from '../../components/license/GearList.tsx';
@@ -87,7 +87,7 @@ export function Catalog() {
           />
         ) : null}
         <ChoiceCard
-          top={KINDS[sampleScenario.kind].label}
+          top={kindWithMood(sampleScenario)}
           icon={KINDS[sampleScenario.kind].icon}
           name={sampleScenario.title}
           text={sampleScenario.summary}
@@ -112,6 +112,7 @@ export function Catalog() {
         {KIND_IDS.map((k) => (
           <KindMark key={k} kind={k} size="large" />
         ))}
+        <KindMark kind={sampleScenario.kind} mood={sampleScenario.mood} size="large" />
       </div>
       <p className="lead">利用素材（貼り紙のいちばん下から開く）：</p>
       <CreditList credits={KIND_IDS.map((k) => KINDS[k].credit)} />

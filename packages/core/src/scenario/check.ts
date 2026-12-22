@@ -310,6 +310,12 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
         ),
   },
   {
+    id: 'mood-filled',
+    description: '雰囲気の言葉（mood）が、空や空白だけでない（「討伐×」とだけ出てしまう）',
+    origin: 187,
+    check: ({ scenario: s }) => (s.mood.trim() === '' ? ['雰囲気が空です'] : []),
+  },
+  {
     id: 'party-range',
     description: 'シナリオの人数（party）は、min が max 以下で、max が酒場で組める上限（4人）まで',
     origin: 147,

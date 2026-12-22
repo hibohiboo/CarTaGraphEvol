@@ -12,6 +12,10 @@ describe('シナリオの検査', () => {
   it('始まりの場面が無い', () => {
     expect(rulesOf({ ...scenario(), start: 'x' })).toContain('start-exists');
   });
+  it('雰囲気が空か、空白だけ（#187）', () => {
+    expect(rulesOf({ ...scenario(), mood: '' })).toEqual(['mood-filled']);
+    expect(rulesOf({ ...scenario(), mood: '　' })).toEqual(['mood-filled']);
+  });
   it('行き先が無い', () => {
     const s = scenario();
     if (s.beats.a) s.beats.a.byCard.talk = { text: [''], to: 'nowhere', from: 'seed' };

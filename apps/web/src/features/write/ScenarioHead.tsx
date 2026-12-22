@@ -38,9 +38,7 @@ export function ScenarioHead({
         </select>
       </label>
       <label className="field-block">
-        <span className="field-label">
-          雰囲気（{MOOD_MAX}文字まで。「{KINDS[scenario.kind].label}×{scenario.mood}」のように出る）
-        </span>
+        <span className="field-label">雰囲気（{MOOD_MAX}文字まで）</span>
         <input
           value={scenario.mood}
           maxLength={MOOD_MAX}

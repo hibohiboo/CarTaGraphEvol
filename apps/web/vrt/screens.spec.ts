@@ -134,6 +134,13 @@ test('冒険者の名簿', async ({ page }) => {
   await expect(card(page, '冒険者試験')).toHaveCount(0);
   await page.getByRole('button', { name: /すべての貼り紙を見る/ }).click();
   await shot(page, 'home-board-all.png');
+  await expect(card(page, '冒険者試験').locator('.card-note')).toHaveText('1人用');
+  await expect(card(page, '街道の護衛').locator('.card-note')).toHaveText('2〜4人用');
+  // 準備中の依頼には、人数などの行を出さない（#187）
+  await card(page, '古井戸の調査').click();
+  await expect(page.locator('.poster-kind')).toContainText('調査×怪談');
+  await expect(page.locator('.poster-facts')).toHaveCount(0);
+  await page.getByRole('button', { name: '掲示板に戻す' }).click();
   await card(page, '冒険者試験').click();
   await expect(accept).toBeDisabled();
   // 受けられないわけは短く。？を押すと案内が出る
@@ -353,6 +360,13 @@ test('書くで、冒険者試験をコピーして、場面を消す', async ({
   await page.getByRole('button', { name: 'コピーする' }).click();
   await expect(page.getByText('scenarios/exam-2.json を足します')).toBeVisible();
   const pr = page.getByRole('button', { name: '新しいシナリオとして PR にする' });
+  await expect(pr).toBeEnabled();
+  // 雰囲気が空や空白だけなら検査の問題になり、PR にできない（#187）
+  const mood = page.getByLabel(/^雰囲気/);
+  await mood.fill('　');
+  await expect(page.locator('.problems')).toContainText('雰囲気が空です');
+  await expect(pr).toBeDisabled();
+  await mood.fill('腕試し');
   await expect(pr).toBeEnabled();
   // 始まりの場面は消せない。ほかの場面を消すと、そこへ行く結果が検査の問題になる
   await expect(page.getByRole('button', { name: 'この場面を消す' })).toBeDisabled();

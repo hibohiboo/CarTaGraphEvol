@@ -180,7 +180,7 @@ export type ScenarioKind = z.output<typeof scenarioKindSchema>;
 /** 雰囲気の言葉の長さ。札の上の段に、種別と並べて1行に収まる長さ（#187） */
 export const MOOD_MAX = 6;
 /** 雰囲気の言葉（#187）：「討伐×共闘」のように、種別に添えて出す1語 */
-const moodSchema = z.string().min(1).max(MOOD_MAX);
+const moodSchema = z.string().regex(/\S/, '空にはできません').max(MOOD_MAX);
 
 export const scenarioSchema = z.strictObject({
   id: z.string(),
@@ -207,7 +207,7 @@ export type Scenario = z.output<typeof scenarioSchema>;
 export const parseScenario = (data: unknown, where = 'シナリオ'): Scenario =>
   read(scenarioSchema, data, where);
 
-/** 準備中のシナリオ（題と、ひとこと） */
+/** 準備中のシナリオ（題・ひとこと・種別・雰囲気） */
 export const comingScenarioSchema = z.strictObject({
   title: z.string(),
   summary: z.string(),

@@ -40,7 +40,8 @@ function posterOf(picked: Picked, partySize: number, onPlay: (s: Scenario) => vo
 /**
  * 掲示板のページ（#183）：依頼（シナリオ）の貼り紙を白銀比の札で並べる。
  * ふだんは、いまのパーティーで受けられる依頼だけを出し、ボタンですべてを出す（#185）。
- * 札を押すと貼り紙に広がり、ひとことと遊べる人数を読んで、受ける（手札の「選んで出す」と同じ順）
+ * 人数が合わない札は灰色にするだけで、わけは広げた貼り紙に書く（札の文を1行に収めるため。#187）。
+ * 札を押すと貼り紙に広がり、ひとことと人数・戦闘・場面数を読んで、受ける（手札の「選んで出す」と同じ順）
  */
 export function Board({
   scenarios,
@@ -71,7 +72,7 @@ export function Board({
               icon={KINDS[s.kind].icon}
               name={s.title}
               text={s.summary}
-              note={fits ? label : `${label}・人数が合わない`}
+              note={label}
               tone={fits ? undefined : 'off'}
               onChoose={() => {
                 setPicked({ scenario: s });

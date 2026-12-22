@@ -205,6 +205,7 @@ export async function openScenarioPr(
     throw new Error('このシナリオは main で変わっています。読み込み直してから直してください');
   }
   const path = scenarioFile(after.id);
+  parseScenario(after, path); // 形がくずれていないことを、送る前に確かめる
   const copied = before.id !== after.id;
   if (copied && (await existsOnMain(path, token))) {
     throw new Error(`${path} は main にもうあります。別の id にしてください`);
