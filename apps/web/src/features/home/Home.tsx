@@ -12,13 +12,13 @@ import { INN_HASH, useInnPage } from './useInnPage.ts';
 import './home.css';
 
 /** ページごとの見出し */
-const TITLES = { top: '冒険者の酒場', ledger: '宿帳', board: '貼り紙' } as const;
+const TITLES = { top: '冒険者の酒場', ledger: '宿帳', board: '掲示板' } as const;
 
 /**
  * 冒険者の酒場：パーティーを組み、シナリオを選ぶところ。
- * トップに宿帳（冒険者とパーティー）と貼り紙（シナリオ）の札を置き、それぞれのページに分ける（#183）。
+ * トップに宿帳（冒険者とパーティー）と掲示板（シナリオの貼り紙）の札を置き、それぞれのページに分ける（#183）。
  * 宿帳では、名簿の札を押してパーティーに入れる・外す（4人まで。#147）・新しく登録する（#132・#139）。
- * 貼り紙では、依頼の札を押すと貼り紙に広がり、人数が合えば受けられる（#147・#183）。
+ * 掲示板では、依頼の札を押すと貼り紙に広がり、人数が合えば受けられる（#147・#183）。
  * 冒険者証（キャラカード）は、ふだん閉じておき、右上の印から開く（#22）。名簿から外すのは、冒険者証の中で行う
  */
 export function Home({
@@ -75,14 +75,13 @@ export function Home({
           book={book}
           roster={roster}
           playable={scenarios.filter((s) => fitsParty(s, size)).length}
-          posted={scenarios.length}
-          coming={coming.length}
+          posted={scenarios.length + coming.length}
         />
       ) : null}
       {page === 'ledger' ? (
         <>
           <h2>
-            パーティー（{size}／{PARTY_MAX}人）
+            名簿（パーティー {size}／{PARTY_MAX}人）
           </h2>
           <RosterPanel book={book} roster={roster} onToggle={onToggle} onAdd={onAdd} />
         </>

@@ -6,6 +6,7 @@ const scenario = (party?: Scenario['party']): Scenario => ({
   id: 's',
   title: 'て',
   summary: 'て',
+  kind: 'exam',
   start: 'a',
   beats: {},
   ...(party ? { party } : {}),

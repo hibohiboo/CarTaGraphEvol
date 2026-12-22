@@ -14,6 +14,7 @@ export type {
   Outcome,
   Roll,
   Scenario,
+  ScenarioKind,
   SceneCard,
   Source,
   When,

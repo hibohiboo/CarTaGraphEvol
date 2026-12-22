@@ -28,6 +28,7 @@ const trap = (extra: Partial<Outcome> = {}): Scenario => ({
   id: 't',
   title: 'て',
   summary: 'て',
+  kind: 'exam',
   start: 'a',
   party: { min: 1, max: 2 },
   limit: { to: 'fell' },

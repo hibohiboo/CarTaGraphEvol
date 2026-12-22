@@ -2,33 +2,32 @@ import { useState } from 'react';
 import { ChoiceCard } from '../../components/card/ChoiceCard.tsx';
 import type { ComingScenario, Scenario } from '@cartagraph/core/scenario/types.ts';
 import { fitsParty, partyLabel, partyRangeOf } from '@cartagraph/core/game/party.ts';
+import { KINDS } from '../../components/kind/kinds.ts';
 import { Poster } from './Poster.tsx';
 
 /** 選んだ依頼：遊べるシナリオか、準備中か */
 type Picked = { scenario: Scenario } | { coming: ComingScenario };
 
-/** 選んだ依頼の貼り紙に書くこと。人数が合わない依頼と準備中の依頼は、受けられないわけを書く */
+/** 選んだ依頼の貼り紙に書くこと。人数が合わない依頼は、短いわけと、押すと出る案内を書く */
 function posterOf(picked: Picked, partySize: number, onPlay: (s: Scenario) => void) {
   if ('coming' in picked) {
-    const { title, summary } = picked.coming;
-    return {
-      top: '準備中',
-      title,
-      summary,
-      note: '',
-      why: 'まだ受けられない（準備中）',
-      onAccept: undefined,
-    };
+    const { title, summary, kind } = picked.coming;
+    return { top: '準備中', title, summary, kind, note: '', onAccept: undefined };
   }
   const s = picked.scenario;
-  const label = partyLabel(partyRangeOf(s));
   const fits = fitsParty(s, partySize);
   return {
     top: '依頼',
     title: s.title,
     summary: s.summary,
-    note: `${label}で遊ぶ`,
-    why: fits ? '' : `いまのパーティーは${String(partySize)}人。宿帳で人数を合わせると受けられる`,
+    kind: s.kind,
+    note: `${partyLabel(partyRangeOf(s))}で遊ぶ`,
+    why: fits
+      ? undefined
+      : {
+          short: '人数が合わない',
+          help: `いまのパーティーは${String(partySize)}人。宿帳で人数を合わせると受けられる。`,
+        },
     onAccept: fits
       ? () => {
           onPlay(s);
@@ -38,7 +37,8 @@ function posterOf(picked: Picked, partySize: number, onPlay: (s: Scenario) => vo
 }
 
 /**
- * 貼り紙のページ（#183）：依頼（シナリオ）を白銀比の札で並べる。
+ * 掲示板のページ（#183）：依頼（シナリオ）の貼り紙を白銀比の札で並べる。
+ * ふだんは、いまのパーティーで受けられる依頼だけを出し、ボタンですべてを出す（#185）。
  * 札を押すと貼り紙に広がり、ひとことと遊べる人数を読んで、受ける（手札の「選んで出す」と同じ順）
  */
 export function Board({
@@ -53,40 +53,63 @@ export function Board({
   onPlay: (s: Scenario) => void;
 }) {
   const [picked, setPicked] = useState<Picked>();
-  const close = () => {
-    setPicked(undefined);
-  };
+  const [all, setAll] = useState(false);
+  const total = scenarios.length + coming.length;
+  const shown = all ? scenarios : scenarios.filter((s) => fitsParty(s, partySize));
   return (
     <>
+      {shown.length === 0 ? <p className="lead">いまのパーティーで受けられる依頼は無い。</p> : null}
       <div className="hand tall inn-cards">
-        {scenarios.map((s) => {
+        {shown.map((s) => {
           const label = partyLabel(partyRangeOf(s));
+          const fits = fitsParty(s, partySize);
           return (
             <ChoiceCard
               key={s.id}
-              top="依頼"
+              top={KINDS[s.kind].label}
+              icon={KINDS[s.kind].icon}
               name={s.title}
               text={s.summary}
-              note={fitsParty(s, partySize) ? label : `${label}で遊ぶ`}
+              note={fits ? label : `${label}・人数が合わない`}
+              tone={fits ? undefined : 'off'}
               onChoose={() => {
                 setPicked({ scenario: s });
               }}
             />
           );
         })}
-        {coming.map((s) => (
+        {(all ? coming : []).map((s) => (
           <ChoiceCard
             key={s.title}
-            top="準備中"
+            top={KINDS[s.kind].label}
+            icon={KINDS[s.kind].icon}
             name={s.title}
             text={s.summary}
+            note="準備中"
+            tone="soon"
             onChoose={() => {
               setPicked({ coming: s });
             }}
           />
         ))}
       </div>
-      {picked ? <Poster {...posterOf(picked, partySize, onPlay)} onClose={close} /> : null}
+      <button
+        type="button"
+        className="secondary board-all"
+        onClick={() => {
+          setAll(!all);
+        }}
+      >
+        {all ? '受けられる依頼だけを見る' : `すべての貼り紙を見る（${String(total)}枚）`}
+      </button>
+      {picked ? (
+        <Poster
+          {...posterOf(picked, partySize, onPlay)}
+          onClose={() => {
+            setPicked(undefined);
+          }}
+        />
+      ) : null}
     </>
   );
 }

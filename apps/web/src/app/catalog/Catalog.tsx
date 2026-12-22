@@ -1,6 +1,9 @@
 import { BlankFace } from '../../components/card/BlankFace.tsx';
 import { CardView } from '../../components/card/CardView.tsx';
 import { ChoiceCard } from '../../components/card/ChoiceCard.tsx';
+import { CreditList } from '../../components/kind/CreditList.tsx';
+import { KindMark } from '../../components/kind/KindMark.tsx';
+import { KIND_IDS, KINDS } from '../../components/kind/kinds.ts';
 import { CompanionLicense } from '../../components/license/CompanionLicense.tsx';
 import { EquipCard } from '../../components/card/EquipCard.tsx';
 import { GearList } from '../../components/license/GearList.tsx';
@@ -84,7 +87,8 @@ export function Catalog() {
           />
         ) : null}
         <ChoiceCard
-          top="シナリオ"
+          top={KINDS[sampleScenario.kind].label}
+          icon={KINDS[sampleScenario.kind].icon}
           name={sampleScenario.title}
           text={sampleScenario.summary}
           onChoose={noop}
@@ -101,6 +105,16 @@ export function Catalog() {
           <ChoiceCard top="準備中" name={coming[0].title} text={coming[0].summary} />
         ) : null}
       </div>
+
+      <h2>依頼の種別</h2>
+      <p className="lead">白黒2色のアイコン。貼り紙の題の下と、依頼の札の上の段に出す：</p>
+      <div className="catalog-kinds">
+        {KIND_IDS.map((k) => (
+          <KindMark key={k} kind={k} size="large" />
+        ))}
+      </div>
+      <p className="lead">利用素材（貼り紙のいちばん下から開く）：</p>
+      <CreditList credits={KIND_IDS.map((k) => KINDS[k].credit)} />
 
       <h2>冒険者証</h2>
       <p className="lead">開け閉めする印：</p>

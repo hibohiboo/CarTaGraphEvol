@@ -14,147 +14,84 @@
 .home h2 {
   margin: 0.8rem 0 0;
 }
-/* 酒場のトップ（#183）：宿帳と貼り紙の札は大きく、2枚を並べる */
-.inn-top .card {
+/* 酒場の札（#183・#185）。手札の札の指定（hand.css の .tall .card）より強くするため、.tall を重ねて書く。
+   トップの2枚は大きく、掲示板は1行に2枚（幅が広ければ増える） */
+.tall.inn-top .card {
   font-size: 1rem;
   padding: 0.8rem;
+  gap: 0.4rem;
 }
-.inn-top .card-name {
-  font-size: 1.2rem;
+.tall.inn-top .card-name {
+  font-size: 1.15rem;
 }
-.inn-top .card-text {
-  font-size: 0.8rem;
+.tall.inn-top .card-text {
+  font-size: 0.85rem;
   -webkit-line-clamp: 6;
 }
-.inn-top .card-note {
+.tall.inn-top .card-note,
+.tall.inn-cards .card-note {
   font-size: 0.75rem;
 }
-/* 宿帳と貼り紙のページ・パーティーの顔ぶれは、1行に3枚・4枚の白銀比の札 */
-.inn-cards {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
+.tall.inn-cards {
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
 }
-.party-strip {
+.tall.inn-cards .card {
+  font-size: 1rem;
+  padding: 0.6rem 0.7rem;
+  gap: 0.3rem;
+}
+.tall.inn-cards .card-text {
+  font-size: 0.8rem;
+  -webkit-line-clamp: 5;
+}
+/* 宿帳の札は中身が短いので、1行に3枚（幅320pxでは2枚） */
+.tall.inn-cards.roster {
+  grid-template-columns: repeat(auto-fill, minmax(6.6rem, 1fr));
+}
+.tall.inn-cards.roster .card {
+  padding: 0.5rem;
+  font-size: 0.8rem;
+}
+.tall.inn-cards.roster .card-text {
+  font-size: 0.72rem;
+}
+/* 行の途中で切れないように、縮めずに行数で切る */
+.home .tall .card-text {
+  flex-shrink: 0;
+}
+/* いまのパーティーの顔ぶれは、小さな札を1行に4枚まで */
+.tall.party-strip {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.4rem;
 }
-.party-strip .card {
+.tall.party-strip .card {
   padding: 0.35rem 0.4rem;
 }
-.party-strip .card-text {
+.tall.party-strip .card-text {
   -webkit-line-clamp: 3;
+}
+@media (max-width: 359px) {
+  .tall.party-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .tall.inn-cards .card-text,
+  .tall.inn-top .card-text {
+    -webkit-line-clamp: 4;
+  }
+}
+/* パーティーが4人のときの控え（押せない）は、名簿として読めるように、薄くせず地を紙の色に沈める（#185） */
+.roster button.card:disabled {
+  --kc: var(--muted);
+  opacity: 1;
+  background: transparent;
+}
+.board-all {
+  display: block;
+  margin: 0 auto;
 }
 .inn-back {
   display: inline-block;
   font-size: 0.85rem;
   color: var(--accent);
   text-decoration: none;
-}
-
-/* 貼り紙（#183）：選んだ依頼を、羊皮紙の紙に広げる。紙も白銀比 */
-.poster::backdrop {
-  background: rgb(0 0 0 / 45%);
-}
-.poster {
-  position: relative;
-  border: none;
-  margin: auto;
-  flex-direction: column;
-  gap: 0.5rem;
-  width: min(22rem, 88vw);
-  aspect-ratio: 1 / 1.414;
-  max-height: 86vh;
-  overflow-y: auto;
-  padding: 2rem 1.4rem 1.2rem;
-  color: #3b2f1e;
-  background:
-    radial-gradient(ellipse at 20% 15%, rgb(255 250 235 / 70%), transparent 55%),
-    radial-gradient(ellipse at 85% 90%, rgb(150 110 60 / 25%), transparent 60%),
-    linear-gradient(170deg, #f1e3bf, #e3cd9a);
-  border-radius: 0.3rem;
-  box-shadow:
-    inset 0 0 2.2rem rgb(120 85 40 / 35%),
-    0 10px 30px rgb(0 0 0 / 35%);
-  /* 紙の縁を少しだけ不ぞろいにする */
-  clip-path: polygon(
-    0% 1%,
-    8% 0%,
-    30% 1%,
-    55% 0%,
-    78% 1%,
-    100% 0%,
-    99% 30%,
-    100% 62%,
-    99% 100%,
-    70% 99%,
-    42% 100%,
-    15% 99%,
-    0% 100%,
-    1% 60%
-  );
-  animation: poster-unfold 0.28s ease-out;
-  transform-origin: 50% 30%;
-}
-@keyframes poster-unfold {
-  from {
-    opacity: 0;
-    transform: scale(0.35) rotate(-4deg);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .poster {
-    animation: none;
-  }
-}
-.poster-pin {
-  position: absolute;
-  top: 0.6rem;
-  left: 50%;
-  width: 0.9rem;
-  height: 0.9rem;
-  margin-left: -0.45rem;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #e07a5f, #8c2f1c);
-  box-shadow: 0 2px 3px rgb(0 0 0 / 40%);
-}
-.poster-top {
-  margin: 0;
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
-  text-align: center;
-  color: #7a5a30;
-}
-.poster .poster-title {
-  margin: 0;
-  color: inherit;
-  text-align: center;
-  font-size: 1.35rem;
-  border-bottom: 1px solid rgb(90 60 25 / 35%);
-  padding-bottom: 0.4rem;
-}
-.poster-summary {
-  margin: 0;
-  line-height: 1.9;
-}
-.poster-note,
-.poster-why {
-  margin: 0;
-  font-size: 0.85rem;
-}
-.poster-why {
-  color: #8c2f1c;
-}
-.poster-actions {
-  margin-top: auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  justify-content: center;
-}
-.poster[open] {
-  display: flex;
 }

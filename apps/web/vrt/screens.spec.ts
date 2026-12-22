@@ -34,10 +34,10 @@ async function readThrough(page: Page) {
   throw new Error('メッセージの窓を読み終えられない');
 }
 
-/** 酒場の宿帳・貼り紙のページへ（#183）。スマホの「戻る」と同じく、URL の # だけを替える */
+/** 酒場の宿帳・掲示板のページへ（#183）。スマホの「戻る」と同じく、URL の # だけを替える */
 const goInn = (page: Page, to: 'ledger' | 'board') => page.goto(`./#/${to}`);
 
-/** シナリオを始める：貼り紙のページで依頼の札を押し、貼り紙を読んで受ける（#183） */
+/** シナリオを始める：掲示板のページで依頼の札を押し、貼り紙を読んで受ける（#183） */
 async function start(page: Page, title: string) {
   await goInn(page, 'board');
   await card(page, title).click();
@@ -82,19 +82,30 @@ test('キャラクター作り', async ({ page }) => {
 
 test('シナリオ選びと冒険者証', async ({ page }) => {
   await makeCharacter(page);
-  // 酒場のトップは、宿帳と貼り紙の札と、いまのパーティー（#183）
+  // 酒場のトップは、宿帳と掲示板の札と、いまのパーティー（#183）
   await shot(page, 'home.png');
   await page.getByRole('button', { name: '冒険者証を開く' }).click();
   await shot(page, 'home-license.png');
   await page.getByRole('button', { name: '冒険者証を閉じる' }).click();
-  // 貼り紙の札を押すと、依頼が白銀比の札で並ぶ。依頼を押すと貼り紙に広がる
-  await card(page, '貼り紙').click();
+  // 掲示板の札を押すと、依頼が白銀比の札で並ぶ。依頼を押すと貼り紙に広がる
+  await card(page, '掲示板').click();
   await shot(page, 'home-board.png');
   await card(page, '冒険者試験').click();
   await expect(page.getByRole('dialog', { name: '冒険者試験' })).toBeVisible();
   await shot(page, 'home-poster.png');
-  // 貼り紙に戻すと閉じ、酒場に戻るでトップへ
-  await page.getByRole('button', { name: '貼り紙に戻す' }).click();
+  // 題の下に依頼の種別のアイコン。利用素材は、ふだん閉じておき、いちばん下から開く（#185）
+  await expect(page.locator('.poster-kind')).toContainText('試験');
+  await page.getByText('利用素材').click();
+  await expect(page.locator('.credit-list')).toContainText('巻物');
+  await shot(page, 'home-poster-credits.png');
+  // 受けられない依頼も、いちばん上から読める（ボタンの位置までスクロールして開かない。#185）
+  await page.getByRole('button', { name: '掲示板に戻す' }).click();
+  await page.getByRole('button', { name: /すべての貼り紙を見る/ }).click();
+  await card(page, '街道の護衛').click();
+  await expect(page.getByRole('heading', { name: '街道の護衛' })).toBeFocused();
+  expect(await page.locator('.poster-body').evaluate((e) => e.scrollTop)).toBe(0);
+  // 掲示板に戻すと閉じ、酒場に戻るでトップへ
+  await page.getByRole('button', { name: '掲示板に戻す' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByRole('link', { name: /酒場に戻る/ }).click();
   await expect(page.getByRole('heading', { name: '冒険者の酒場' })).toBeVisible();
@@ -117,9 +128,17 @@ test('冒険者の名簿', async ({ page }) => {
   await shot(page, 'home-roster.png');
   const accept = page.getByRole('button', { name: 'この依頼を受ける' });
   await goInn(page, 'board');
+  // ふだんは、受けられる依頼だけが出る。ボタンですべての貼り紙が出る（#185）
+  await expect(card(page, '冒険者試験')).toHaveCount(0);
+  await page.getByRole('button', { name: /すべての貼り紙を見る/ }).click();
+  await shot(page, 'home-board-all.png');
   await card(page, '冒険者試験').click();
   await expect(accept).toBeDisabled();
-  await page.getByRole('button', { name: '貼り紙に戻す' }).click();
+  // 受けられないわけは短く。？を押すと案内が出る
+  await page.getByText('人数が合わない？').click();
+  await expect(page.getByText('宿帳で人数を合わせると受けられる')).toBeVisible();
+  await shot(page, 'home-poster-unfit.png');
+  await page.getByRole('button', { name: '掲示板に戻す' }).click();
   // 札を押すと、パーティーから外せる。名簿とパーティーは読み込み直しても残る
   await goInn(page, 'ledger');
   await page.locator('.roster').getByRole('button', { name: /ミオ/ }).click();

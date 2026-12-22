@@ -50,6 +50,28 @@ button.card:disabled {
   color: var(--card);
   font-size: 0.75rem;
 }
+/* 上の段の小さなアイコン（依頼の種別。#185） */
+.card-icon {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+@media (prefers-color-scheme: dark) {
+  .card-icon {
+    filter: invert(1);
+  }
+}
+/* 長い題は、折り返しを減らすために小さくする（#185） */
+.card-name.long {
+  font-size: 0.85em;
+}
+/* いまは選べないが、読める札（人数が合わない依頼など。#185）と、準備中の札 */
+.card.off {
+  --kc: var(--muted);
+}
+.card.soon {
+  --kc: var(--muted);
+  border-style: dashed;
+}
 .card-name {
   font-weight: bold;
 }

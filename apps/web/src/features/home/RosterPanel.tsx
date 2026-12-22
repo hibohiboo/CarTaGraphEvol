@@ -34,10 +34,9 @@ export function RosterPanel({
           <ChoiceCard
             // 名前は同じでもよいので、名簿の中の位置も添えて見分ける
             key={`${String(i)}-${ch.name}`}
-            top="冒険者"
+            top={roleOf(roster, i)}
             name={ch.name}
             text={profileOf(book, ch)}
-            note={roleOf(roster, i)}
             chosen={member}
             onChoose={
               member || canJoin(roster, i)
