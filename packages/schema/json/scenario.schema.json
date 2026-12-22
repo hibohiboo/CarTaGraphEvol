@@ -11,6 +11,17 @@
     "summary": {
       "type": "string"
     },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "exam",
+        "hunt",
+        "explore",
+        "escort",
+        "investigate",
+        "chores"
+      ]
+    },
     "start": {
       "type": "string"
     },
@@ -1695,6 +1706,7 @@
     "id",
     "title",
     "summary",
+    "kind",
     "start",
     "beats"
   ],

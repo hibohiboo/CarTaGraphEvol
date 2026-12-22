@@ -42,3 +42,10 @@
 .table-frame > :last-child {
   padding: 0 0.5rem 0.6rem;
 }
+/* 依頼の種別（#185） */
+.catalog-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0.6rem 0;
+}

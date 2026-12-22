@@ -22,6 +22,7 @@ const cave = (): Scenario => ({
   id: 'cave',
   title: '洞窟',
   summary: '',
+  kind: 'exam',
   start: 'a',
   companions: { mina: { name: 'ミナ', text: '杖の娘', adventurer } },
   beats: {

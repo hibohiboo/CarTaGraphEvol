@@ -87,6 +87,10 @@ export function WriterGuide() {
         （いちばん多い人数）で書く。人数を決めるなら min と max
         を同じにする。酒場で組めるのは4人までなので、max は4まで。書かなければ1人用になる。
       </p>
+      <p>
+        依頼の種別は kind
+        に書く。exam（試験）・hunt（討伐）・explore（探索）・escort（護衛）・investigate（調査）・chores（雑用）のどれか。酒場の貼り紙に、種別のアイコンが出る。準備中のシナリオ（data/scenarios.json）にも書く。
+      </p>
 
       <Heading id="w-dealt" level={3} />
       <p>

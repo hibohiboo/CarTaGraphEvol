@@ -21,6 +21,7 @@ function battle(): Scenario {
     id: 'battle',
     title: '戦い',
     summary: '',
+    kind: 'exam',
     start: 'a',
     limit: { to: 'c' },
     companions: { ally: { name: '射手', text: '' } },

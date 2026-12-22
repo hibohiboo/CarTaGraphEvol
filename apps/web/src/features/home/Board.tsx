@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ChoiceCard } from '../../components/card/ChoiceCard.tsx';
 import type { ComingScenario, Scenario } from '@cartagraph/core/scenario/types.ts';
 import { fitsParty, partyLabel, partyRangeOf } from '@cartagraph/core/game/party.ts';
+import { KINDS } from '../../components/kind/kinds.ts';
 import { Poster } from './Poster.tsx';
 
 /** 選んだ依頼：遊べるシナリオか、準備中か */
@@ -10,11 +11,12 @@ type Picked = { scenario: Scenario } | { coming: ComingScenario };
 /** 選んだ依頼の貼り紙に書くこと。人数が合わない依頼と準備中の依頼は、受けられないわけを書く */
 function posterOf(picked: Picked, partySize: number, onPlay: (s: Scenario) => void) {
   if ('coming' in picked) {
-    const { title, summary } = picked.coming;
+    const { title, summary, kind } = picked.coming;
     return {
       top: '準備中',
       title,
       summary,
+      kind,
       note: '',
       why: 'まだ受けられない（準備中）',
       onAccept: undefined,
@@ -27,6 +29,7 @@ function posterOf(picked: Picked, partySize: number, onPlay: (s: Scenario) => vo
     top: '依頼',
     title: s.title,
     summary: s.summary,
+    kind: s.kind,
     note: `${label}で遊ぶ`,
     why: fits ? '' : `いまのパーティーは${String(partySize)}人。宿帳で人数を合わせると受けられる`,
     onAccept: fits
@@ -64,7 +67,8 @@ export function Board({
           return (
             <ChoiceCard
               key={s.id}
-              top="依頼"
+              top={KINDS[s.kind].label}
+              icon={KINDS[s.kind].icon}
               name={s.title}
               text={s.summary}
               note={fitsParty(s, partySize) ? label : `${label}で遊ぶ`}
@@ -77,7 +81,8 @@ export function Board({
         {coming.map((s) => (
           <ChoiceCard
             key={s.title}
-            top="準備中"
+            top={`${KINDS[s.kind].label}・準備中`}
+            icon={KINDS[s.kind].icon}
             name={s.title}
             text={s.summary}
             onChoose={() => {

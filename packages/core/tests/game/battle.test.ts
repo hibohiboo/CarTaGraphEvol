@@ -41,6 +41,7 @@ function arena(foes: Foe[] = [goblin()], flee = true): Scenario {
     id: 'arena',
     title: '戦い',
     summary: '',
+    kind: 'exam',
     start: 'a',
     companions: {
       mina: {

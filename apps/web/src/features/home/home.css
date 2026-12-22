@@ -158,3 +158,17 @@
 .poster[open] {
   display: flex;
 }
+/* 題の下の種別の印と、いちばん下の「使った素材」（#185） */
+.poster-kind {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+}
+.poster-credits {
+  font-size: 0.72rem;
+  color: #7a5a30;
+}
+.poster-credits summary {
+  cursor: pointer;
+  text-align: right;
+}

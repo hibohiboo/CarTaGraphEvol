@@ -163,10 +163,26 @@ export const companionSchema = z.strictObject({
 });
 export type Companion = z.output<typeof companionSchema>;
 
+/**
+ * 依頼の種別（#185）：試験・討伐・探索・護衛・調査・雑用。
+ * 酒場の貼り紙に、種別ごとのアイコンを出す。名前とアイコンはアプリの components/kind/kinds.ts が持つ
+ */
+export const scenarioKindSchema = z.enum([
+  'exam',
+  'hunt',
+  'explore',
+  'escort',
+  'investigate',
+  'chores',
+]);
+export type ScenarioKind = z.output<typeof scenarioKindSchema>;
+
 export const scenarioSchema = z.strictObject({
   id: z.string(),
   title: z.string(),
   summary: z.string(),
+  /** 依頼の種別（#185） */
+  kind: scenarioKindSchema,
   start: z.string(),
   beats: z.record(z.string(), beatSchema),
   /** 倒れたとき（#42・#100）。HP が0になったら、to の場面へ行く */
@@ -186,7 +202,11 @@ export const parseScenario = (data: unknown, where = 'シナリオ'): Scenario =
   read(scenarioSchema, data, where);
 
 /** 準備中のシナリオ（題と、ひとこと） */
-export const comingScenarioSchema = z.strictObject({ title: z.string(), summary: z.string() });
+export const comingScenarioSchema = z.strictObject({
+  title: z.string(),
+  summary: z.string(),
+  kind: scenarioKindSchema,
+});
 export type ComingScenario = z.output<typeof comingScenarioSchema>;
 
 /** 準備中のシナリオの一覧（data/scenarios.json） */

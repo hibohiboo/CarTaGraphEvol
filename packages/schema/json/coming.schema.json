@@ -12,11 +12,23 @@
           },
           "summary": {
             "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "exam",
+              "hunt",
+              "explore",
+              "escort",
+              "investigate",
+              "chores"
+            ]
           }
         },
         "required": [
           "title",
-          "summary"
+          "summary",
+          "kind"
         ],
         "additionalProperties": false
       }

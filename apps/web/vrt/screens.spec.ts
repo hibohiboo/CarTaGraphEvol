@@ -93,6 +93,11 @@ test('シナリオ選びと冒険者証', async ({ page }) => {
   await card(page, '冒険者試験').click();
   await expect(page.getByRole('dialog', { name: '冒険者試験' })).toBeVisible();
   await shot(page, 'home-poster.png');
+  // 題の下に依頼の種別のアイコン。使った素材は、ふだん閉じておき、いちばん下から開く（#185）
+  await expect(page.locator('.poster-kind')).toContainText('試験');
+  await page.getByText('使った素材').click();
+  await expect(page.locator('.credit-list')).toContainText('巻物');
+  await shot(page, 'home-poster-credits.png');
   // 貼り紙に戻すと閉じ、酒場に戻るでトップへ
   await page.getByRole('button', { name: '貼り紙に戻す' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);

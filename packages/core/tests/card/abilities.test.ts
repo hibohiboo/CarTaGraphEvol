@@ -12,6 +12,7 @@ function search(): Scenario {
     id: 'search',
     title: '探す',
     summary: '',
+    kind: 'exam',
     start: 'a',
     beats: {
       a: beat({

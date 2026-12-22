@@ -59,6 +59,7 @@ export function scenario(): Scenario {
     id: 't',
     title: 'テスト',
     summary: '',
+    kind: 'exam',
     start: 'a',
     beats: {
       a: {
