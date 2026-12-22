@@ -78,6 +78,16 @@ export const characterBookSchema = z.strictObject({
 export type CharacterBook = z.output<typeof characterBookSchema>;
 
 /**
+ * 冒険者の顔（#193）：男・女・フード。書かなければ、まだ選んでいない（フードを出す）。
+ * 名前と絵はアプリの components/face/faces.ts が持つ
+ */
+export const faceSchema = z.enum(['man', 'woman', 'hood']);
+export type Face = z.output<typeof faceSchema>;
+
+/** 保存した冒険者の顔。知らない顔（あとで無くした顔など）なら、冒険者ごと捨てずに、選んでいないことにする */
+const faceField = { face: faceSchema.optional().catch(undefined) };
+
+/**
  * 冒険者に付けた特徴の札（#161）。シナリオで見つけ、結末で遊ぶ人が採ったもの。
  * シナリオだけの特徴もあるので、id でなく札そのものを持つ。手札に入り、能力値にも数える
  */
@@ -88,6 +98,7 @@ export const madeSchema = z.strictObject({
   name: z.string(),
   origin: z.string(),
   job: z.string(),
+  ...faceField,
   ...featuresField,
 });
 export type Made = z.output<typeof madeSchema>;
@@ -115,6 +126,7 @@ export const joinedSchema = z.strictObject({
   text: z.string(),
   from: z.string(),
   adventurer: adventurerSchema,
+  ...faceField,
   ...featuresField,
 });
 export type Joined = z.output<typeof joinedSchema>;

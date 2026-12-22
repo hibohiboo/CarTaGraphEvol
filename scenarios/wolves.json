@@ -11,6 +11,7 @@
     "gil": {
       "name": "ギル",
       "text": "大きな盾を背負った、無口な男。仲間の前に立つのが仕事だと言う。",
+      "face": "man",
       "command": true,
       "battle": {
         "hp": 5,
@@ -33,6 +34,7 @@
     "lisa": {
       "name": "リサ",
       "text": "短弓を持った、よく喋る娘。足が速く、手も速い。",
+      "face": "woman",
       "command": true,
       "battle": {
         "hp": 3,

@@ -56,9 +56,16 @@ button.card:disabled {
   height: 1.3rem;
 }
 @media (prefers-color-scheme: dark) {
-  .card-icon {
+  .card-icon,
+  .card-picture > img {
     filter: invert(1);
   }
+}
+/* 名前の上の絵（#193） */
+.card-picture {
+  display: grid;
+  flex: none;
+  justify-items: center;
 }
 /* 長い題は、折り返しを減らすために小さくする（#185） */
 .card-name.long {

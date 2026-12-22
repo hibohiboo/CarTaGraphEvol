@@ -12,6 +12,40 @@
 .license .lbl {
   margin-top: 0.8rem;
 }
+/* 顔と、名前・素性を横に並べる（#193） */
+.license-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+.license-head > div {
+  min-width: 0;
+}
+.license-head .portrait {
+  width: 5rem;
+}
+.license-companion .portrait {
+  width: 3.6rem;
+}
+.license-face {
+  margin-top: 0.3rem;
+  font-size: 0.8rem;
+}
+.license-face summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+/* 「顔を変える」のすぐ下なので、「顔」の見出しは見せない */
+.license-face legend {
+  position: absolute;
+  opacity: 0;
+}
+.license-face fieldset {
+  margin-top: 0.3rem;
+}
+.license .credits {
+  margin-top: 0.8rem;
+}
 .license-top {
   font-size: 0.75rem;
   color: var(--muted);
@@ -24,6 +58,12 @@
 .license-meta {
   font-size: 0.85rem;
   color: var(--muted);
+}
+/* 生まれと職業は、言葉の途中では折り返さない */
+.license-meta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1em;
 }
 /* 能力値（#72）：系統ごとの札の枚数 */
 .license-abilities {

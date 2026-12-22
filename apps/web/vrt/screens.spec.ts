@@ -81,6 +81,21 @@ async function registerMio(page: Page) {
 test('キャラクター作り', async ({ page }) => {
   await page.goto('./');
   await shot(page, 'create-1-name.png');
+  // 「おまかせ」では顔もランダムに決まるが、自分で選んだ顔は変えない。選んだ顔で登録される（#193）
+  const face = (name: string) => page.getByRole('radio', { name });
+  await expect(face('フード')).toBeChecked();
+  await page.evaluate(() => {
+    Math.random = () => 0;
+  });
+  await page.getByRole('button', { name: 'おまかせ' }).click();
+  await expect(face('男')).toBeChecked();
+  await face('女').check({ force: true });
+  await page.getByRole('button', { name: 'おまかせ' }).click();
+  await expect(face('女')).toBeChecked();
+  await page.getByRole('button', { name: '登録用紙を出す' }).click();
+  await page.getByRole('button', { name: '冒険者証を開く' }).click();
+  await page.getByText('顔を変える').click();
+  await expect(face('女')).toBeChecked();
 });
 
 test('シナリオ選びと冒険者証', async ({ page }) => {
@@ -89,6 +104,15 @@ test('シナリオ選びと冒険者証', async ({ page }) => {
   await shot(page, 'home.png');
   await page.getByRole('button', { name: '冒険者証を開く' }).click();
   await shot(page, 'home-license.png');
+  // 顔は冒険者証で変えられ、札の顔も変わる。使っている絵は、いちばん下の「利用素材」に出る（#193）
+  const face = page.locator('.party-strip .portrait img');
+  const before = await face.getAttribute('src');
+  await page.getByText('顔を変える').click();
+  await page.locator('.face-picker').getByText('女').click();
+  await expect(face).not.toHaveAttribute('src', before ?? '');
+  await page.locator('.license').getByText('利用素材').click();
+  await expect(page.locator('.license .credit-list')).toContainText('女の影絵');
+  await shot(page, 'home-license-face.png');
   await page.getByRole('button', { name: '冒険者証を閉じる' }).click();
   // 掲示板の札を押すと、依頼が白銀比の札で並ぶ。依頼を押すと貼り紙に広がる
   await card(page, '掲示板').click();

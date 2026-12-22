@@ -1574,6 +1574,14 @@
           "text": {
             "type": "string"
           },
+          "face": {
+            "type": "string",
+            "enum": [
+              "man",
+              "woman",
+              "hood"
+            ]
+          },
           "battle": {
             "type": "object",
             "properties": {

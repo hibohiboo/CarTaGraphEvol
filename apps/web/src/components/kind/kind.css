@@ -30,14 +30,3 @@
   width: 3.4rem;
   height: 3.4rem;
 }
-/* 利用素材（#185） */
-.credit-list {
-  margin: 0;
-  font-size: 0.75rem;
-}
-.credit-list dt {
-  font-weight: bold;
-}
-.credit-list dd {
-  margin: 0 0 0.3rem;
-}

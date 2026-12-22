@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import './card.css';
 
 interface Props {
@@ -11,6 +12,8 @@ interface Props {
   chosen?: boolean;
   /** 上の段に添える小さなアイコンの絵（依頼の種別など。#185） */
   icon?: string;
+  /** 名前の上に置く絵（冒険者の顔、宿帳・掲示板のアイコン。#193） */
+  picture?: ReactNode;
   /** 押して読めるが、いまは受けられない札（off：人数が合わない、soon：準備中。#185） */
   tone?: 'off' | 'soon';
 }
@@ -19,7 +22,17 @@ interface Props {
 const LONG_NAME = 7;
 
 /** 生まれ・職業・シナリオなどを選ぶ札 */
-export function ChoiceCard({ top, name, text, note, onChoose, chosen, icon, tone }: Props) {
+export function ChoiceCard({
+  top,
+  name,
+  text,
+  note,
+  onChoose,
+  chosen,
+  icon,
+  picture,
+  tone,
+}: Props) {
   const marks = [chosen ? 'chosen' : '', tone ?? ''].filter(Boolean);
   return (
     <button
@@ -33,6 +46,7 @@ export function ChoiceCard({ top, name, text, note, onChoose, chosen, icon, tone
         {icon ? <img className="card-icon" src={icon} alt="" aria-hidden /> : null}
         {top}
       </span>
+      {picture ? <span className="card-picture">{picture}</span> : null}
       <span className={name.length > LONG_NAME ? 'card-name long' : 'card-name'}>{name}</span>
       <span className="card-text">{text}</span>
       {note ? <span className="card-note">{note}</span> : null}

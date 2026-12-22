@@ -12,6 +12,7 @@ import {
   partyOf,
   removeCurrent,
   toggleMember,
+  withFace,
   type Roster,
 } from '../lib/roster.ts';
 import { debugMode, gmMode } from '../lib/mode-store.ts';
@@ -96,6 +97,9 @@ export function Adventure() {
       }}
       onAdd={() => {
         setAdding(true);
+      }}
+      onFace={(i, face) => {
+        keep(withFace(roster, i, face));
       }}
       onRemove={() => {
         if (

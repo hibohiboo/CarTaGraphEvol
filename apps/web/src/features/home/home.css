@@ -7,9 +7,26 @@
 .home-head h1 {
   margin: 0.5rem 0;
 }
+.home-head h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.home-head h1 img {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+@media (prefers-color-scheme: dark) {
+  .home-head h1 img {
+    filter: invert(1);
+  }
+}
 /* 名簿から外す（#132） */
-.license-panel > button.secondary {
+.license-panel > div > button.secondary {
   margin-top: 0.6rem;
+}
+.license-panel > div + div {
+  margin-top: 0.8rem;
 }
 .home h2 {
   margin: 0.8rem 0 0;
@@ -20,6 +37,10 @@
   font-size: 1rem;
   padding: 0.8rem;
   gap: 0.4rem;
+}
+.inn-top .card-picture img {
+  width: 4rem;
+  height: 4rem;
 }
 .tall.inn-top .card-name {
   font-size: 1.15rem;
@@ -52,6 +73,9 @@
   padding: 0.5rem;
   font-size: 0.8rem;
 }
+.roster .portrait {
+  width: 2.2rem;
+}
 .tall.inn-cards.roster .card-text {
   font-size: 0.72rem;
 }
@@ -67,12 +91,21 @@
 .tall.party-strip .card {
   padding: 0.35rem 0.4rem;
 }
-.tall.party-strip .card-text {
-  -webkit-line-clamp: 3;
+.party-strip .portrait {
+  width: 1.85rem;
 }
-@media (max-width: 359px) {
+.tall.party-strip .card-text {
+  -webkit-line-clamp: 1;
+}
+@media (max-width: 379px) {
   .tall.party-strip {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 359px) {
+  .inn-top .card-picture img {
+    width: 2.6rem;
+    height: 2.6rem;
   }
   .tall.inn-cards .card-text,
   .tall.inn-top .card-text {

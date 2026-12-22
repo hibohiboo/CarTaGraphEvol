@@ -43,7 +43,18 @@ const take = (p: Play, id: string) => {
   return playCard(p, c);
 };
 
+/** ミナと、join のある結末まで進める */
+const goHome = (s: Scenario) => take(beginParty(s, book, [character]), 'home');
+
 describe('シナリオの仲間を酒場に登録する（#147）', () => {
+  it('仲間の顔は、登録した冒険者にも引き継ぐ。書いていなければ付けない（#193）', () => {
+    const faced: Scenario = {
+      ...cave(),
+      companions: { mina: { name: 'ミナ', text: '杖の娘', adventurer, face: 'woman' } },
+    };
+    expect(joinersOf(goHome(faced))[0]?.face).toBe('woman');
+    expect(joinersOf(goHome(cave()))[0]).not.toHaveProperty('face');
+  });
   it('join を書いた結末に着いたら、いっしょにいる仲間が、シナリオに書いた値の冒険者になる', () => {
     const start = beginParty(cave(), book, [character]);
     expect(joinersOf(start)).toEqual([]);

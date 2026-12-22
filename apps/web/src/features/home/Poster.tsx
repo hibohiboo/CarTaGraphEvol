@@ -1,15 +1,10 @@
-import { useEffect, useRef, type SyntheticEvent } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Fact } from '@cartagraph/core/scenario/facts.ts';
 import type { ScenarioKind } from '@cartagraph/core/scenario/types.ts';
-import { CreditList } from '../../components/kind/CreditList.tsx';
+import { Credits, reveal } from '../../components/credit/Credits.tsx';
 import { KindMark } from '../../components/kind/KindMark.tsx';
 import { KINDS } from '../../components/kind/kinds.ts';
 import './poster.css';
-
-/** 開いた中身が下に隠れていたら、見えるところまで送る */
-function reveal(e: SyntheticEvent<HTMLDetailsElement>) {
-  if (e.currentTarget.open) e.currentTarget.scrollIntoView({ block: 'nearest' });
-}
 
 /**
  * 貼り紙（#183）：掲示板で選んだ依頼を、羊皮紙の貼り紙に広げて、詳しく読ませる。
@@ -83,10 +78,7 @@ export function Poster({
               {why.help}
             </details>
           ) : null}
-          <details className="poster-credits" onToggle={reveal}>
-            <summary>利用素材</summary>
-            <CreditList credits={[KINDS[kind].credit]} />
-          </details>
+          <Credits credits={[KINDS[kind].credit]} />
         </div>
         <div className="poster-actions">
           <button type="button" className="secondary" onClick={onClose}>

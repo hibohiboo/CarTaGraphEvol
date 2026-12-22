@@ -1,0 +1,19 @@
+/* 利用素材（#185）。控えめに、右に寄せて閉じておく */
+.credits {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.credits summary {
+  cursor: pointer;
+  text-align: right;
+}
+.credit-list {
+  margin: 0;
+  font-size: 0.75rem;
+}
+.credit-list dt {
+  font-weight: bold;
+}
+.credit-list dd {
+  margin: 0 0 0.3rem;
+}

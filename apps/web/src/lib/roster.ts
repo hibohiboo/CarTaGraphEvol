@@ -1,7 +1,7 @@
 import { PARTY_MAX } from '@cartagraph/core/game/party.ts';
 import { isJoined } from '@cartagraph/core/card/character.ts';
 import { adopt } from '@cartagraph/core/card/features.ts';
-import type { Card, Character, Joined } from '@cartagraph/core/card/types.ts';
+import type { Card, Character, Face, Joined } from '@cartagraph/core/card/types.ts';
 
 /**
  * 冒険者の名簿（#132）：登録した冒険者と、パーティー（#147）。
@@ -74,3 +74,9 @@ export function adoptAt(r: Roster, i: number, card: Card): Roster {
   const next = adopt(ch, card);
   return next === ch ? r : { ...r, list: r.list.map((c, j) => (j === i ? next : c)) };
 }
+
+/** 名簿の i 番目の冒険者の顔を変える（#193） */
+export const withFace = (r: Roster, i: number, face: Face): Roster => ({
+  ...r,
+  list: r.list.map((c, j) => (j === i ? { ...c, face } : c)),
+});

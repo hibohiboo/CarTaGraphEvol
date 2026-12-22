@@ -1,18 +1,23 @@
 import { useState } from 'react';
-import { License } from '../../components/license/License.tsx';
 import { LicenseTab } from '../../components/license/LicenseTab.tsx';
-import type { CharacterBook } from '@cartagraph/core/card/types.ts';
+import type { CharacterBook, Face } from '@cartagraph/core/card/types.ts';
 import type { ComingScenario, Scenario } from '@cartagraph/core/scenario/types.ts';
 import { fitsParty, PARTY_MAX } from '@cartagraph/core/game/party.ts';
 import { currentOf, type Roster } from '../../lib/roster.ts';
 import { Board } from './Board.tsx';
+import { INN } from './inn/art.ts';
 import { InnTop } from './InnTop.tsx';
+import { LicensePanel } from './LicensePanel.tsx';
 import { RosterPanel } from './RosterPanel.tsx';
 import { INN_HASH, useInnPage } from './useInnPage.ts';
 import './home.css';
 
 /** ページごとの見出し */
-const TITLES = { top: '冒険者の酒場', ledger: '宿帳', board: '掲示板' } as const;
+const TITLES = {
+  top: '冒険者の酒場',
+  ledger: INN.ledger.label,
+  board: INN.board.label,
+};
 
 /**
  * 冒険者の酒場：パーティーを組み、シナリオを選ぶところ。
@@ -29,6 +34,7 @@ export function Home({
   onPlay,
   onToggle,
   onAdd,
+  onFace,
   onRemove,
 }: {
   book: CharacterBook;
@@ -38,6 +44,8 @@ export function Home({
   onPlay: (s: Scenario) => void;
   onToggle: (i: number) => void;
   onAdd: () => void;
+  /** 名簿の i 番目の顔を変える（#193） */
+  onFace: (i: number, face: Face) => void;
   onRemove: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -48,7 +56,10 @@ export function Home({
   return (
     <section className="home">
       <div className="home-head">
-        <h1>{TITLES[page]}</h1>
+        <h1>
+          {page === 'top' ? null : <img src={INN[page].icon} alt="" aria-hidden />}
+          {TITLES[page]}
+        </h1>
         <LicenseTab
           name={ch.name}
           open={open}
@@ -63,12 +74,7 @@ export function Home({
         </a>
       )}
       {open ? (
-        <div className="license-panel">
-          <License book={book} character={ch} />
-          <button type="button" className="secondary" onClick={onRemove}>
-            名簿から外す
-          </button>
-        </div>
+        <LicensePanel book={book} roster={roster} onFace={onFace} onRemove={onRemove} />
       ) : null}
       {page === 'top' ? (
         <InnTop

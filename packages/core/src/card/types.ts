@@ -7,6 +7,7 @@ export type {
   Card,
   Character,
   CharacterBook,
+  Face,
   Job,
   Joined,
   Kind,

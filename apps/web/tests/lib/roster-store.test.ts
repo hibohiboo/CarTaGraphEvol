@@ -23,6 +23,19 @@ describe('名簿の保存（#132）', () => {
     saveRoster({ list: [a, mina, odd], party: [0, 1, 2] });
     expect(loadRoster(book)).toEqual({ list: [a, mina], party: [0, 1] });
   });
+  test('選んだ顔も残す。知らない顔なら、冒険者は残して、選んでいないことにする（#193）', () => {
+    stored.set(
+      'cartagraph.roster',
+      JSON.stringify({
+        list: [
+          { ...a, face: 'woman' },
+          { ...b, face: 'nobody' },
+        ],
+        party: [0],
+      }),
+    );
+    expect(loadRoster(book)).toEqual({ list: [{ ...a, face: 'woman' }, b], party: [0] });
+  });
   test('何も無ければ、空の名簿', () => {
     expect(loadRoster(book)).toEqual({ list: [], party: [] });
   });
