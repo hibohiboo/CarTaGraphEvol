@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import type { Fact } from '@cartagraph/core/scenario/facts.ts';
 import type { ScenarioKind } from '@cartagraph/core/scenario/types.ts';
 import { CreditList } from '../../components/kind/CreditList.tsx';
 import { KindMark } from '../../components/kind/KindMark.tsx';
@@ -16,7 +17,8 @@ export function Poster({
   title,
   summary,
   kind,
-  note,
+  mood,
+  facts,
   why,
   onAccept,
   onClose,
@@ -25,8 +27,9 @@ export function Poster({
   title: string;
   summary: string;
   kind: ScenarioKind;
-  /** 遊べる人数など */
-  note: string;
+  mood: string;
+  /** 人数・戦闘・場面数（#187）。準備中なら空 */
+  facts: Fact[];
   /** 受けられないわけ（short）と、？を押すと出る案内（help） */
   why?: { short: string; help: string } | undefined;
   onAccept: (() => void) | undefined;
@@ -51,10 +54,19 @@ export function Poster({
             {title}
           </h2>
           <p className="poster-kind">
-            <KindMark kind={kind} size="large" />
+            <KindMark kind={kind} mood={mood} size="large" />
           </p>
           <p className="poster-summary">{summary}</p>
-          {note ? <p className="poster-note">{note}</p> : null}
+          {facts.length > 0 ? (
+            <dl className="poster-facts">
+              {facts.map((f) => (
+                <div key={f.label}>
+                  <dt>{f.label}：</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
           {why ? (
             <details className="poster-why">
               <summary>

@@ -3,6 +3,7 @@
   "title": "冒険者試験",
   "summary": "辺境の冒険者ギルド「灯り樽亭」で、登録の試験を受ける。課題は三つ。",
   "kind": "exam",
+  "mood": "はじまり",
   "start": "desk",
   "beats": {
     "desk": {

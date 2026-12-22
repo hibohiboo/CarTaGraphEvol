@@ -22,6 +22,7 @@ function battle(): Scenario {
     title: '戦い',
     summary: '',
     kind: 'exam',
+    mood: 'て',
     start: 'a',
     limit: { to: 'c' },
     companions: { ally: { name: '射手', text: '' } },

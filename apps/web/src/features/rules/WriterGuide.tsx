@@ -89,7 +89,9 @@ export function WriterGuide() {
       </p>
       <p>
         依頼の種別は kind
-        に書く。exam（試験）・hunt（討伐）・explore（探索）・escort（護衛）・investigate（調査）・chores（雑用）のどれか。酒場の掲示板の貼り紙に、種別のアイコンが出る。準備中のシナリオ（data/scenarios.json）にも書く。
+        に書く。exam（試験）・hunt（討伐）・explore（探索）・escort（護衛）・investigate（調査）・chores（雑用）のどれか。酒場の掲示板の貼り紙に、種別のアイコンが出る。雰囲気は
+        mood
+        に、6文字までの1語で書く。「討伐×共闘」のように、種別に添えて出る。どちらも、準備中のシナリオ（data/scenarios.json）にも書く。貼り紙の人数・戦闘・場面数は、シナリオの中身から自動で出る。
       </p>
 
       <Heading id="w-dealt" level={3} />

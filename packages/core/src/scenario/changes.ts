@@ -12,9 +12,12 @@ export interface Changes {
   beats: string[];
   /** 消した場面 */
   removed: string[];
-  /** 題かひとことを直したか */
+  /** 題・ひとこと・種別・雰囲気のどれかを直したか */
   head: boolean;
 }
+
+/** 掲示板の札と貼り紙に出る、シナリオの見出しの欄 */
+const HEAD_KEYS = ['title', 'summary', 'kind', 'mood'] as const;
 
 /** 直す前（before）と直したもの（after）を比べる。after の id が違えば、コピーして新しく作ったもの */
 export function changesOf(before: Scenario, after: Scenario): Changes {
@@ -22,7 +25,7 @@ export function changesOf(before: Scenario, after: Scenario): Changes {
     (id) => JSON.stringify(before.beats[id]) !== JSON.stringify(after.beats[id]),
   );
   const removed = Object.keys(before.beats).filter((id) => !(id in after.beats));
-  const head = before.title !== after.title || before.summary !== after.summary;
+  const head = HEAD_KEYS.some((k) => before[k] !== after[k]);
   return {
     ...(before.id === after.id ? {} : { copyOf: before.title }),
     beats,
@@ -48,7 +51,9 @@ export function draftScenarioPr(title: string, c: Changes): { title: string; bod
         : `「${title}」を「${c.copyOf}」のコピーから作る（アプリの「書く」から）`,
     body: [
       'アプリの「書く」から作った PR（#168）。',
-      ...(c.head && c.copyOf === undefined ? ['', '題かひとことを直した。'] : []),
+      ...(c.head && c.copyOf === undefined
+        ? ['', '題・ひとこと・種別・雰囲気のどれかを直した。']
+        : []),
       ...listOf('直した場面：', c.beats),
       ...listOf('消した場面：', c.removed),
     ].join('\n'),

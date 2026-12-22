@@ -47,3 +47,7 @@ const isKind = (k: string): k is ScenarioKind => k in KINDS;
 
 /** 種別の並び（KINDS に書いた順） */
 export const KIND_IDS: ScenarioKind[] = Object.keys(KINDS).filter(isKind);
+
+/** 種別と雰囲気（#187）：「討伐×共闘」 */
+export const kindWithMood = ({ kind, mood }: { kind: ScenarioKind; mood: string }): string =>
+  `${KINDS[kind].label}×${mood}`;

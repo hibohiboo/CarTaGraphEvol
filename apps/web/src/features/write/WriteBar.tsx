@@ -9,7 +9,7 @@ import { loadToken } from '../../lib/token-store.ts';
 function labelOf(c: Changes): string {
   if (c.copyOf !== undefined) return '新しいシナリオとして PR にする';
   const n = c.beats.length + c.removed.length;
-  const what = [...(n > 0 ? [`${String(n)}場面`] : []), ...(c.head ? ['題とひとこと'] : [])];
+  const what = [...(n > 0 ? [`${String(n)}場面`] : []), ...(c.head ? ['題やひとこと'] : [])];
   return `${what.join('と') || '0場面'}の直しを PR にする`;
 }
 

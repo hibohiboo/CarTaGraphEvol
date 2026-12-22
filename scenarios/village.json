@@ -3,6 +3,7 @@
   "title": "村の頼まれごと",
   "summary": "旅立つ前に、村の困りごとを片づけていく。",
   "kind": "chores",
+  "mood": "ほのぼの",
   "start": "gate",
   "beats": {
     "gate": {

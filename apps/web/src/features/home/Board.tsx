@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { ChoiceCard } from '../../components/card/ChoiceCard.tsx';
 import type { ComingScenario, Scenario } from '@cartagraph/core/scenario/types.ts';
 import { fitsParty, partyLabel, partyRangeOf } from '@cartagraph/core/game/party.ts';
-import { KINDS } from '../../components/kind/kinds.ts';
+import { factsOf } from '@cartagraph/core/scenario/facts.ts';
+import { KINDS, kindWithMood } from '../../components/kind/kinds.ts';
 import { Poster } from './Poster.tsx';
 
 /** 選んだ依頼：遊べるシナリオか、準備中か */
@@ -11,8 +12,7 @@ type Picked = { scenario: Scenario } | { coming: ComingScenario };
 /** 選んだ依頼の貼り紙に書くこと。人数が合わない依頼は、短いわけと、押すと出る案内を書く */
 function posterOf(picked: Picked, partySize: number, onPlay: (s: Scenario) => void) {
   if ('coming' in picked) {
-    const { title, summary, kind } = picked.coming;
-    return { top: '準備中', title, summary, kind, note: '', onAccept: undefined };
+    return { ...picked.coming, top: '準備中', facts: [], onAccept: undefined };
   }
   const s = picked.scenario;
   const fits = fitsParty(s, partySize);
@@ -21,7 +21,8 @@ function posterOf(picked: Picked, partySize: number, onPlay: (s: Scenario) => vo
     title: s.title,
     summary: s.summary,
     kind: s.kind,
-    note: `${partyLabel(partyRangeOf(s))}で遊ぶ`,
+    mood: s.mood,
+    facts: factsOf(s),
     why: fits
       ? undefined
       : {
@@ -61,12 +62,12 @@ export function Board({
       {shown.length === 0 ? <p className="lead">いまのパーティーで受けられる依頼は無い。</p> : null}
       <div className="hand tall inn-cards">
         {shown.map((s) => {
-          const label = partyLabel(partyRangeOf(s));
+          const label = `${partyLabel(partyRangeOf(s))}用`;
           const fits = fitsParty(s, partySize);
           return (
             <ChoiceCard
               key={s.id}
-              top={KINDS[s.kind].label}
+              top={kindWithMood(s)}
               icon={KINDS[s.kind].icon}
               name={s.title}
               text={s.summary}
@@ -81,7 +82,7 @@ export function Board({
         {(all ? coming : []).map((s) => (
           <ChoiceCard
             key={s.title}
-            top={KINDS[s.kind].label}
+            top={kindWithMood(s)}
             icon={KINDS[s.kind].icon}
             name={s.title}
             text={s.summary}
