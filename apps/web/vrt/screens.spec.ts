@@ -34,9 +34,14 @@ async function readThrough(page: Page) {
   throw new Error('メッセージの窓を読み終えられない');
 }
 
-/** シナリオを始める */
+/** 酒場の宿帳・貼り紙のページへ（#183）。スマホの「戻る」と同じく、URL の # だけを替える */
+const goInn = (page: Page, to: 'ledger' | 'board') => page.goto(`./#/${to}`);
+
+/** シナリオを始める：貼り紙のページで依頼の札を押し、貼り紙を読んで受ける（#183） */
 async function start(page: Page, title: string) {
+  await goInn(page, 'board');
   await card(page, title).click();
+  await page.getByRole('button', { name: 'この依頼を受ける' }).click();
 }
 
 /**
@@ -62,6 +67,7 @@ async function makeCharacter(page: Page) {
 
 /** 酒場の名簿から、二人目のミオの登録用紙を出す。二人目の登録は、やめて戻れる（#132） */
 async function registerMio(page: Page) {
+  await goInn(page, 'ledger');
   await card(page, '新しく登録する').click();
   await expect(page.getByRole('button', { name: 'やめる' })).toBeVisible();
   await page.getByRole('textbox').fill('ミオ');
@@ -76,9 +82,22 @@ test('キャラクター作り', async ({ page }) => {
 
 test('シナリオ選びと冒険者証', async ({ page }) => {
   await makeCharacter(page);
+  // 酒場のトップは、宿帳と貼り紙の札と、いまのパーティー（#183）
   await shot(page, 'home.png');
   await page.getByRole('button', { name: '冒険者証を開く' }).click();
   await shot(page, 'home-license.png');
+  await page.getByRole('button', { name: '冒険者証を閉じる' }).click();
+  // 貼り紙の札を押すと、依頼が白銀比の札で並ぶ。依頼を押すと貼り紙に広がる
+  await card(page, '貼り紙').click();
+  await shot(page, 'home-board.png');
+  await card(page, '冒険者試験').click();
+  await expect(page.getByRole('dialog', { name: '冒険者試験' })).toBeVisible();
+  await shot(page, 'home-poster.png');
+  // 貼り紙に戻すと閉じ、酒場に戻るでトップへ
+  await page.getByRole('button', { name: '貼り紙に戻す' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('link', { name: /酒場に戻る/ }).click();
+  await expect(page.getByRole('heading', { name: '冒険者の酒場' })).toBeVisible();
 });
 
 test('冒険者の名簿', async ({ page }) => {
@@ -93,20 +112,27 @@ test('冒険者の名簿', async ({ page }) => {
   await expect(dealt.first()).toContainText('職業');
   await shot(page, 'create-3-job.png');
   await dealt.last().click();
-  // 二人目は、空きがあるのでパーティーに入る。1人用のシナリオは押せなくなる（#147）
+  // 二人目は、空きがあるのでパーティーに入る（宿帳に戻る）。1人用の依頼は受けられなくなる（#147・#183）
   await expect(inParty(page)).toHaveCount(2);
-  await expect(card(page, '冒険者試験')).toBeDisabled();
   await shot(page, 'home-roster.png');
+  const accept = page.getByRole('button', { name: 'この依頼を受ける' });
+  await goInn(page, 'board');
+  await card(page, '冒険者試験').click();
+  await expect(accept).toBeDisabled();
+  await page.getByRole('button', { name: '貼り紙に戻す' }).click();
   // 札を押すと、パーティーから外せる。名簿とパーティーは読み込み直しても残る
+  await goInn(page, 'ledger');
   await page.locator('.roster').getByRole('button', { name: /ミオ/ }).click();
   await page.reload();
   await expect(inParty(page)).toContainText('リオ');
-  await expect(card(page, '冒険者試験')).toBeEnabled();
+  await goInn(page, 'board');
+  await card(page, '冒険者試験').click();
+  await expect(accept).toBeEnabled();
 });
 
 test('冒険者試験を通しで遊ぶ', async ({ page }) => {
   await makeCharacter(page);
-  await card(page, '冒険者試験').click();
+  await start(page, '冒険者試験');
   await shot(page, 'exam-1-desk.png');
   await card(page, 'よろしくお願いします').click();
   // 選んだ札は持ち上がるが、「この場面の札」「手札」の見出しには重ならない（#170）
@@ -270,6 +296,7 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   await expect(page.getByText('付けた', { exact: true })).toBeVisible();
   await shot(page, 'escort-3-joined.png');
   await page.getByRole('button', { name: 'シナリオ選びへ' }).click();
+  await goInn(page, 'ledger');
   await expect(inParty(page)).toHaveCount(3);
   await expect(page.locator('.roster')).toContainText('カイ');
   await shot(page, 'escort-4-roster.png');
