@@ -4,6 +4,7 @@ import type { ComingScenario, Scenario } from '@cartagraph/core/scenario/types.t
 import { fitsParty, partyLabel, partyRangeOf } from '@cartagraph/core/game/party.ts';
 import { factsOf } from '@cartagraph/core/scenario/facts.ts';
 import { KINDS, kindWithMood } from '../../components/kind/kinds.ts';
+import { debugMode, gmMode } from '../../lib/mode-store.ts';
 import { Poster } from './Poster.tsx';
 
 /** 選んだ依頼：遊べるシナリオか、準備中か */
@@ -21,8 +22,9 @@ function posterOf(picked: Picked, partySize: number, onPlay: (s: Scenario) => vo
     title: s.title,
     summary: s.summary,
     kind: s.kind,
-    mood: s.mood,
-    facts: factsOf(s),
+    moods: s.moods,
+    // 場面の数は、作る人（デバッグモードか GM モード）にだけ見せる（#187）
+    facts: factsOf(s, debugMode.load() || gmMode.load()),
     why: fits
       ? undefined
       : {
@@ -41,7 +43,7 @@ function posterOf(picked: Picked, partySize: number, onPlay: (s: Scenario) => vo
  * 掲示板のページ（#183）：依頼（シナリオ）の貼り紙を白銀比の札で並べる。
  * ふだんは、いまのパーティーで受けられる依頼だけを出し、ボタンですべてを出す（#185）。
  * 人数が合わない札は灰色にするだけで、わけは広げた貼り紙に書く（札の文を1行に収めるため。#187）。
- * 札を押すと貼り紙に広がり、ひとことと人数・戦闘・場面数を読んで、受ける（手札の「選んで出す」と同じ順）
+ * 札を押すと貼り紙に広がり、ひとことと人数・戦闘・長さを読んで、受ける（手札の「選んで出す」と同じ順）
  */
 export function Board({
   scenarios,

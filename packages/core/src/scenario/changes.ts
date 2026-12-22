@@ -17,7 +17,7 @@ export interface Changes {
 }
 
 /** 掲示板の札と貼り紙に出る、シナリオの見出しの欄 */
-const HEAD_KEYS = ['title', 'summary', 'kind', 'mood'] as const;
+const HEAD_KEYS = ['title', 'summary', 'kind', 'moods'] as const;
 
 /** 直す前（before）と直したもの（after）を比べる。after の id が違えば、コピーして新しく作ったもの */
 export function changesOf(before: Scenario, after: Scenario): Changes {
@@ -25,7 +25,7 @@ export function changesOf(before: Scenario, after: Scenario): Changes {
     (id) => JSON.stringify(before.beats[id]) !== JSON.stringify(after.beats[id]),
   );
   const removed = Object.keys(before.beats).filter((id) => !(id in after.beats));
-  const head = HEAD_KEYS.some((k) => before[k] !== after[k]);
+  const head = HEAD_KEYS.some((k) => JSON.stringify(before[k]) !== JSON.stringify(after[k]));
   return {
     ...(before.id === after.id ? {} : { copyOf: before.title }),
     beats,

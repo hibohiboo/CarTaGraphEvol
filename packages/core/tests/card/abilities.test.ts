@@ -13,7 +13,6 @@ function search(): Scenario {
     title: '探す',
     summary: '',
     kind: 'exam',
-    mood: 'て',
     start: 'a',
     beats: {
       a: beat({

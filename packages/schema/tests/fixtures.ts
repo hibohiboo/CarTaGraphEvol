@@ -60,7 +60,6 @@ export function scenario(): Scenario {
     title: 'テスト',
     summary: '',
     kind: 'exam',
-    mood: 'て',
     start: 'a',
     beats: {
       a: {

@@ -3,7 +3,9 @@
   "title": "洞窟の実地試験",
   "summary": "受付で出会ったミナと組み、ゴブリンの巣くう洞窟へ。",
   "kind": "explore",
-  "mood": "相棒",
+  "moods": [
+    "相棒"
+  ],
   "start": "desk",
   "limit": {
     "to": "rescued"

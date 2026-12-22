@@ -27,7 +27,6 @@ function party(deal: Dealt[]): Scenario {
     title: '仲間',
     summary: '',
     kind: 'exam',
-    mood: 'て',
     start: 'a',
     companions: { mina: { name: 'ミナ', text: '光の術を使う' } },
     beats: {

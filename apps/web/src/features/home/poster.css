@@ -21,6 +21,21 @@
 .poster::backdrop {
   background: rgb(0 0 0 / 45%);
 }
+/* 開いている間は、後ろのページをスクロールさせない（#187）。
+   iPhone では overflow だけだと指で動くことがあるので、中身のほかは指でのスクロールも止める。指での拡大は止めない */
+html:has(.poster[open]) {
+  overflow: hidden;
+  /* PC で空けておくスクロールバーの幅には幕がかからないので、幕ごしの色にしておく */
+  background: color-mix(in srgb, var(--bg) 55%, black);
+}
+html:has(.poster[open]) body {
+  min-height: 100vh;
+  background: var(--bg);
+}
+.poster,
+.poster::backdrop {
+  touch-action: pinch-zoom;
+}
 .poster-paper {
   position: relative;
   display: flex;
@@ -87,6 +102,8 @@
   gap: 0.5rem;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
 }
 .poster-body > * {
   flex-shrink: 0;
@@ -116,7 +133,7 @@
   margin: 0;
   line-height: 1.8;
 }
-/* 人数・戦闘・場面数（#187）。「項目：値」を横に並べ、入らなければ折り返す */
+/* 人数・戦闘・長さ（#187）。「項目：値」を横に並べ、入らなければ折り返す */
 .poster-facts {
   display: flex;
   flex-wrap: wrap;
@@ -205,6 +222,10 @@
   .poster-kind .kind-large {
     flex-direction: row;
     gap: 0.5rem;
+  }
+  /* 言葉が2行になっても、アイコンのすぐ横から始める */
+  .poster-kind .kind-words {
+    justify-content: flex-start;
   }
   .poster-kind img {
     width: 2rem;

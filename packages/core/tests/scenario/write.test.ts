@@ -12,12 +12,13 @@ import {
 import type { Outcome } from '../../src/scenario/types.ts';
 
 describe('「書く」で直す（#168）', () => {
-  it('直したものを、元の JSON のキーの並びにそろえる。消したキーは消え、足したキーは後ろに付く', () => {
+  it('直したものを、元の JSON のキーの並びにそろえる。消したキーは消え、足したキーは1つ前のキーの後ろに入る', () => {
     const raw = { b: 1, a: { y: [1, { q: 1, p: 2 }], x: 2 }, gone: true };
     const next = { a: { x: 3, y: [1, { p: 2, q: 5 }] }, b: 1, added: 'new' };
     expect(JSON.stringify(keepOrder(raw, next))).toBe(
-      JSON.stringify({ b: 1, a: { y: [1, { q: 5, p: 2 }], x: 3 }, added: 'new' }),
+      JSON.stringify({ b: 1, added: 'new', a: { y: [1, { q: 5, p: 2 }], x: 3 } }),
     );
+    expect(Object.keys(keepOrder({ b: 1 }, { first: 0, b: 1 }) ?? {})).toEqual(['first', 'b']);
   });
   it('書いていない項目は、キーごと消す', () => {
     const o: Outcome = { text: ['a'], from: 'seed', to: 'b' };

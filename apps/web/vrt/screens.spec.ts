@@ -55,6 +55,9 @@ const fixLots = (page: Page) =>
     Math.random = () => lots.shift() ?? 0;
   });
 
+/** 貼り紙に「項目：値」で並ぶ、シナリオの情報（#187） */
+const facts = (page: Page) => page.locator('.poster-facts');
+
 /** 酒場の名簿で、パーティーに入っている冒険者の札（#147） */
 const inParty = (page: Page) => page.locator('.roster [aria-pressed="true"]');
 
@@ -95,8 +98,10 @@ test('シナリオ選びと冒険者証', async ({ page }) => {
   await shot(page, 'home-poster.png');
   // 題の下に依頼の種別のアイコン。利用素材は、ふだん閉じておき、いちばん下から開く（#185）
   await expect(page.locator('.poster-kind')).toContainText('試験×はじまり');
-  // 人数・戦闘・場面数を「項目：値」で並べる（#187）
-  await expect(page.locator('.poster-facts')).toHaveText('人数：1人戦闘：なし場面数：5');
+  // 人数・戦闘・長さを「項目：値」で並べる（#187）
+  await expect(facts(page)).toHaveText('人数：1人戦闘：なし長さ：短め');
+  // 開いている間は、後ろのページがスクロールしない（#187）
+  await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
   await page.getByText('利用素材').click();
   await expect(page.locator('.credit-list')).toContainText('巻物');
   await shot(page, 'home-poster-credits.png');
@@ -109,6 +114,7 @@ test('シナリオ選びと冒険者証', async ({ page }) => {
   // 掲示板に戻すと閉じ、酒場に戻るでトップへ
   await page.getByRole('button', { name: '掲示板に戻す' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
   await page.getByRole('link', { name: /酒場に戻る/ }).click();
   await expect(page.getByRole('heading', { name: '冒険者の酒場' })).toBeVisible();
 });
@@ -139,7 +145,7 @@ test('冒険者の名簿', async ({ page }) => {
   // 準備中の依頼には、人数などの行を出さない（#187）
   await card(page, '古井戸の調査').click();
   await expect(page.locator('.poster-kind')).toContainText('調査×怪談');
-  await expect(page.locator('.poster-facts')).toHaveCount(0);
+  await expect(facts(page)).toHaveCount(0);
   await page.getByRole('button', { name: '掲示板に戻す' }).click();
   await card(page, '冒険者試験').click();
   await expect(accept).toBeDisabled();
@@ -220,6 +226,11 @@ async function gmOn(page: Page) {
 test('GM モードなら、遊びながら場面を直す', async ({ page }) => {
   await gmOn(page);
   await makeCharacter(page);
+  // 作る人には、長さに場面の数も添える（#187）
+  await goInn(page, 'board');
+  await card(page, '冒険者試験').click();
+  await expect(facts(page)).toContainText('長さ：短め（5場面）');
+  await page.getByRole('button', { name: '掲示板に戻す' }).click();
   await start(page, '冒険者試験');
   await page.getByRole('button', { name: 'メニュー' }).click();
   await page.getByRole('button', { name: '場面を直す' }).click();
@@ -338,6 +349,11 @@ test('書くで、冒険者試験の場面を部品のフォームで直す', as
   await page.getByRole('link', { name: '書く' }).click();
   await card(page, '冒険者試験').click();
   await shot(page, 'write-1-beat.png');
+  // 雰囲気を足すと見出しの直しになり、元に戻すと直しなしに戻る（#187）
+  await page.getByLabel('雰囲気3').fill('緊迫');
+  await expect(page.getByRole('button', { name: '見出しの直しを PR にする' })).toBeEnabled();
+  await page.getByLabel('雰囲気3').fill('');
+  await expect(page.getByRole('button', { name: /の直しを PR にする/ })).toBeDisabled();
   // 場面の題を直すと、直した場面に印が付き、PR にできるようになる（#168）
   await page.getByLabel('場面の題').fill(RETITLED);
   await expect(page.getByRole('option', { name: new RegExp(`^＊${RETITLED}`) })).toHaveCount(1);
@@ -361,13 +377,12 @@ test('書くで、冒険者試験をコピーして、場面を消す', async ({
   await expect(page.getByText('scenarios/exam-2.json を足します')).toBeVisible();
   const pr = page.getByRole('button', { name: '新しいシナリオとして PR にする' });
   await expect(pr).toBeEnabled();
-  // 雰囲気が空や空白だけなら検査の問題になり、PR にできない（#187）
-  const mood = page.getByLabel(/^雰囲気/);
-  await mood.fill('　');
-  await expect(page.locator('.problems')).toContainText('雰囲気が空です');
-  await expect(pr).toBeDisabled();
-  await mood.fill('腕試し');
+  // 雰囲気は3つまで。空の欄は無いものとして扱い、空にしても PR にできる（#187）
+  await page.getByLabel('雰囲気1').fill('　');
+  await expect(page.locator('.problems')).toHaveCount(0);
   await expect(pr).toBeEnabled();
+  await page.getByLabel('雰囲気1').fill('腕試し');
+  await page.getByLabel('雰囲気3').fill('緊迫');
   // 始まりの場面は消せない。ほかの場面を消すと、そこへ行く結果が検査の問題になる
   await expect(page.getByRole('button', { name: 'この場面を消す' })).toBeDisabled();
   await page.getByLabel('直す場面').selectOption({ index: 1 });

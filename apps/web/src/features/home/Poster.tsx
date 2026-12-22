@@ -22,7 +22,7 @@ export function Poster({
   title,
   summary,
   kind,
-  mood,
+  moods,
   facts,
   why,
   onAccept,
@@ -32,8 +32,8 @@ export function Poster({
   title: string;
   summary: string;
   kind: ScenarioKind;
-  mood: string;
-  /** 人数・戦闘・場面数（#187）。準備中なら空 */
+  moods?: string[] | undefined;
+  /** 人数・戦闘・長さ（#187）。準備中なら空 */
   facts: Fact[];
   /** 受けられないわけ（short）と、？を押すと出る案内（help） */
   why?: { short: string; help: string } | undefined;
@@ -59,7 +59,7 @@ export function Poster({
             {title}
           </h2>
           <p className="poster-kind">
-            <KindMark kind={kind} mood={mood} size="large" />
+            <KindMark kind={kind} moods={moods} size="large" />
           </p>
           <p className="poster-summary">{summary}</p>
           {facts.length > 0 ? (

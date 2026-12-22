@@ -24,22 +24,32 @@ const base: Scenario = {
   title: 'て',
   summary: 'て',
   kind: 'exam',
-  mood: 'て',
   start: 'a',
   beats: { a: beat },
 };
 
 describe('貼り紙に並べるシナリオの情報（#187）', () => {
-  it('人数を書かず、戦闘の無いシナリオは、1人・なし・場面の数', () => {
+  it('人数を書かず、戦闘の無いシナリオは、1人・なし・短め', () => {
     expect(factsOf(base)).toEqual([
       { label: '人数', value: '1人' },
       { label: '戦闘', value: 'なし' },
-      { label: '場面数', value: '1' },
+      { label: '長さ', value: '短め' },
     ]);
   });
 
   it('戦闘のある場面が1つでもあれば「あり」。人数は幅で書く', () => {
     const s = { ...base, party: { min: 2, max: 4 }, beats: { a: beat, b: fight } };
-    expect(factsOf(s).map((f) => f.value)).toEqual(['2〜4人', 'あり', '2']);
+    expect(factsOf(s).map((f) => f.value)).toEqual(['2〜4人', 'あり', '短め']);
+  });
+
+  it.each([
+    [6, '短め', '短め（6場面）'],
+    [7, 'ふつう', 'ふつう（7場面）'],
+    [10, 'ふつう', 'ふつう（10場面）'],
+    [11, '長め', '長め（11場面）'],
+  ])('%i場面なら%s。作る人には数も添える', (n, label, counted) => {
+    const beats = Object.fromEntries(Array.from({ length: n }, (_, i) => [`b${String(i)}`, beat]));
+    expect(factsOf({ ...base, beats })[2]?.value).toBe(label);
+    expect(factsOf({ ...base, beats }, true)[2]?.value).toBe(counted);
   });
 });

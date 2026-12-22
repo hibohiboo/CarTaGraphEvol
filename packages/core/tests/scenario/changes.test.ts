@@ -28,7 +28,7 @@ describe('「書く」でしたこと（#168）', () => {
   it('種別だけ、雰囲気だけの直しも、PR にできる（#187）', () => {
     const s = scenario();
     expect(hasChanges(changesOf(s, { ...s, kind: 'hunt' }))).toBe(true);
-    expect(hasChanges(changesOf(s, { ...s, mood: '共闘' }))).toBe(true);
+    expect(hasChanges(changesOf(s, { ...s, moods: ['共闘'] }))).toBe(true);
   });
   it('見出しだけの直しも、PR の本文に書く（#187）', () => {
     const pr = draftScenarioPr('テスト', { beats: [], removed: [], head: true });
