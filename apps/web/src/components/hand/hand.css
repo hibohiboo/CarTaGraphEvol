@@ -33,13 +33,6 @@
   gap: 0.5rem;
   padding: 0.4rem 0 0.2rem;
 }
-.hand-hint {
-  margin: 0;
-  padding: 0.1rem 0 0.2rem;
-  text-align: center;
-  font-size: 0.75rem;
-  color: var(--muted);
-}
 .hand-play button {
   min-width: 12rem;
   text-align: center;
@@ -86,25 +79,25 @@
 }
 
 /* ふだんは低く持つ（#21）。札を選んでいる間（is-choosing）は、上の大きさに広げる */
-.hand-scroll.is-low .rail {
+.hand-scroll:not(.is-choosing) .rail {
   padding: 0.6rem calc(50% - 3rem) 0.3rem;
 }
-.hand-scroll.is-low .rail .slot {
+.hand-scroll:not(.is-choosing) .rail .slot {
   flex-basis: 6rem;
 }
-.hand-scroll.is-low .card {
+.hand-scroll:not(.is-choosing) .card {
   aspect-ratio: auto;
   height: 4.4rem;
 }
-.hand-scroll.is-low .card-text,
-.hand-scroll.is-low .card-note {
+.hand-scroll:not(.is-choosing) .card-text,
+.hand-scroll:not(.is-choosing) .card-note {
   display: none;
 }
 /* 低く持つ間は、見出しを系統の印だけにして、札の名前を見せる */
-.hand-scroll.is-low .card-top {
+.hand-scroll:not(.is-choosing) .card-top {
   font-size: 0;
 }
-.hand-scroll.is-low .card-name {
+.hand-scroll:not(.is-choosing) .card-name {
   font-size: 0.8rem;
   line-height: 1.35;
 }
@@ -140,52 +133,4 @@
   padding: 0 0.5rem 0.4rem;
   background: var(--bg);
   border-top: 1px solid var(--line);
-}
-
-/* 行き先の札（#195）：アイコンを見せて、4枚までを画面の幅に並べる */
-.is-places .rail,
-.is-places.is-low .rail {
-  padding: 0.6rem 0.4rem 0.4rem;
-  scroll-snap-type: none;
-}
-.is-places .rail-group {
-  flex: 1 0 auto;
-}
-.is-places .rail-cards {
-  justify-content: center;
-  gap: 0.5rem;
-}
-.is-places .rail .slot,
-.is-places.is-low .rail .slot {
-  flex: 0 0 clamp(4rem, calc((100vw - 4.6rem) / 4), 5.6rem);
-}
-.is-places .card {
-  justify-content: center;
-  padding: 0.3rem 0.1rem;
-  text-align: center;
-}
-.is-places .card-picture img {
-  width: 2.6rem;
-  height: 2.6rem;
-}
-.is-places.is-low .card-picture img {
-  width: 1.7rem;
-  height: 1.7rem;
-}
-.hand-scroll.is-places .card-name,
-.hand-scroll.is-places .card-name.long {
-  /* 幅320pxでも「酒場に戻る」が1行に収まる大きさ */
-  font-size: clamp(0.64rem, 3.1vw, 0.75rem);
-  line-height: 1.35;
-}
-/* 横向きのスマホなど、低い画面では札を低くして、上を広く見せる */
-@media (max-height: 480px) {
-  .is-places .card.k-choice {
-    aspect-ratio: auto;
-    min-height: 0;
-  }
-  .is-places .card-picture img {
-    width: 1.7rem;
-    height: 1.7rem;
-  }
 }

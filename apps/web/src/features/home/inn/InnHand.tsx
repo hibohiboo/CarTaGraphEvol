@@ -1,31 +1,36 @@
-import { HandScroll } from '../../../components/hand/HandScroll.tsx';
-import type { PlaceItem } from '../../../components/hand/hand.tsx';
+import { ChoiceCard } from '../../../components/card/ChoiceCard.tsx';
 import { INN, type Place } from './art.ts';
+import '../../../components/hand/hand.css';
+import './inn.css';
 
-/** 酒場の手札（#195）：行き先の札を画面の下に持ち、シナリオの手札と同じく、選んで出すと onPut が呼ばれる */
-export function InnHand<P extends Place>({
+/**
+ * 酒場の手札（#195）：行き先の札を画面の下に持つ。
+ * 取り返しがつくので、シナリオの手札のように選んでから出すのではなく、1回押すだけで移る
+ */
+export function InnHand({
   places,
   low,
   onPut,
 }: {
-  places: P[];
+  places: Place[];
   /** 上に読むものがあるページでは、札を低く持つ */
   low: boolean;
-  onPut: (place: P) => void;
+  onPut: (place: Place) => void;
 }) {
-  const items = places.map((id): PlaceItem & { id: P } => {
-    const { label, icon } = INN[id];
-    return { type: 'place', id, name: label, icon };
-  });
   return (
     <div className="hand-dock">
-      <HandScroll
-        items={items}
-        low={low}
-        onPlay={(it) => {
-          onPut(it.id);
-        }}
-      />
+      <div className={low ? 'tall places is-low' : 'tall places'}>
+        {places.map((id) => (
+          <ChoiceCard
+            key={id}
+            picture={<img src={INN[id].icon} alt="" aria-hidden />}
+            name={INN[id].label}
+            onChoose={() => {
+              onPut(id);
+            }}
+          />
+        ))}
+      </div>
     </div>
   );
 }

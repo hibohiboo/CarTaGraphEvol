@@ -1,0 +1,45 @@
+/* 行き先の札（#195）：アイコンを見せて、4枚までを画面の幅に並べる */
+.places {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0 0.3rem;
+  /* 続けて2回押しても、移った先の文字が選択されないように */
+  -webkit-user-select: none;
+  user-select: none;
+}
+.tall.places .card {
+  flex: 0 0 clamp(4rem, calc((100vw - 4.6rem) / 4), 5.6rem);
+  justify-content: center;
+  padding: 0.3rem 0.1rem;
+  text-align: center;
+}
+.places .card-picture img {
+  width: 2.6rem;
+  height: 2.6rem;
+}
+.tall.places .card-name {
+  /* 幅320pxでも「酒場に戻る」が1行に収まる大きさ */
+  font-size: clamp(0.64rem, 3.1vw, 0.75rem);
+  line-height: 1.35;
+}
+/* 上に読むものがあるページでは、札を低くして、上を広く見せる */
+.tall.places.is-low .card {
+  aspect-ratio: auto;
+  height: 4.4rem;
+}
+.places.is-low .card-picture img {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+/* 横向きのスマホなど、低い画面ではトップの札も低くする */
+@media (max-height: 480px) {
+  .tall.places .card {
+    aspect-ratio: auto;
+    height: 4.4rem;
+  }
+  .places .card-picture img {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+}

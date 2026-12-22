@@ -52,11 +52,8 @@ const mioIn = (page: Page, row: string) => page.locator(row).getByRole('button',
 /** どのページの手札にもある、酒場のトップへ戻る札 */
 const BACK = '酒場に戻る';
 
-/** 酒場の手札から、行き先の札を選んで出す（#195） */
-async function putPlace(page: Page, name: string) {
-  await dockOf(page).getByRole('button', { name }).click();
-  await page.getByRole('button', { name: `「${name}」を出す` }).click();
-}
+/** 酒場の手札の、行き先の札を押す（#195） */
+const putPlace = (page: Page, name: string) => dockOf(page).getByRole('button', { name }).click();
 
 /** シナリオを始める：掲示板のページで依頼の札を押し、貼り紙を読んで受ける（#183） */
 async function start(page: Page, title: string) {
@@ -103,6 +100,9 @@ test('キャラクター作り', async ({ page }) => {
   // 「遊ぶ」には酒場の札が1枚。押すと酒場に入り、下のメニューは隠れる（#195）
   await page.goto('./');
   await shot(page, 'door.png');
+  // 酒場の絵の利用素材は、酒場の外で確かめられる
+  await page.getByText('利用素材').click();
+  await expect(page.locator('.credit-list')).toContainText('ジョッキ');
   await expect(page.locator('.tabbar')).toBeVisible();
   await card(page, '冒険者の酒場').click();
   await expect(page.locator('.tabbar')).toBeHidden();
@@ -128,10 +128,6 @@ test('シナリオ選びと冒険者証', async ({ page }) => {
   await makeCharacter(page);
   // 酒場のトップは、いまのパーティーと、行き先の札の手札（#183・#195）
   await shot(page, 'home.png');
-  // 札は、選ぶと持ち上がり、「出す」で移る。「戻す」でやめられる
-  await dockOf(page).getByRole('button', { name: '冒険者証' }).click();
-  await shot(page, 'home-selected.png');
-  await page.getByRole('button', { name: '戻す', exact: true }).click();
   await putPlace(page, '冒険者証');
   await shot(page, 'home-license.png');
   // 顔は冒険者証で変えられ、札の顔も変わる。使っている絵は、いちばん下の「利用素材」に出る（#193）
@@ -145,19 +141,6 @@ test('シナリオ選びと冒険者証', async ({ page }) => {
   await page.locator('.license').getByText('利用素材').click();
   await expect(page.locator('.license .credit-list')).toContainText('女の影絵');
   await putPlace(page, BACK);
-  // 札は、もう一度押しても、アイコンをつかんで上へはじいても出せる（#195）
-  const place = dockOf(page).locator('.slot').getByRole('button', { name: '宿帳' });
-  await place.click();
-  // 素早い2度押しでは出ない（#129）ので、間をおく
-  await page.waitForTimeout(400);
-  await place.click();
-  await expect(ledgerHead(page)).toBeVisible();
-  const icon = await dockOf(page).getByRole('button', { name: BACK }).locator('img').boundingBox();
-  await page.mouse.move((icon?.x ?? 0) + 8, (icon?.y ?? 0) + 8);
-  await page.mouse.down();
-  await page.mouse.move((icon?.x ?? 0) + 8, (icon?.y ?? 0) - 110, { steps: 6 });
-  await page.mouse.up();
-  await expect(page.getByRole('heading', { name: '冒険者の酒場' })).toBeVisible();
   // 掲示板の札を出すと、依頼が白銀比の札で並ぶ。依頼を押すと貼り紙に広がる
   await putPlace(page, '掲示板');
   await shot(page, 'home-board.png');
