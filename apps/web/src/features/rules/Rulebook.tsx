@@ -35,7 +35,8 @@ export function Rulebook({ book }: { book: CharacterBook }) {
       <Heading id="create" level={3} />
       <ol>
         <li>
-          <b>名前</b>をつける（1〜{NAME_MAX}文字）。「おまかせ」を押すと、候補から1つ入る。
+          <b>名前</b>をつける（1〜{NAME_MAX}
+          文字）。「おまかせ」を押すと、候補から1つ入る。顔も選ぶ（「おまかせ」ならランダム）。顔はあとから、酒場で冒険者証を開いて変えられる。
         </li>
         <li>
           <b>生まれ</b>と<b>職業</b>

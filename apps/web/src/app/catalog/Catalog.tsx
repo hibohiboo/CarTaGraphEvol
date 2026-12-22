@@ -1,7 +1,11 @@
 import { BlankFace } from '../../components/card/BlankFace.tsx';
 import { CardView } from '../../components/card/CardView.tsx';
 import { ChoiceCard } from '../../components/card/ChoiceCard.tsx';
-import { CreditList } from '../../components/kind/CreditList.tsx';
+import { CreditList } from '../../components/credit/CreditList.tsx';
+import { Credits } from '../../components/credit/Credits.tsx';
+import { FacePicker } from '../../components/face/FacePicker.tsx';
+import { FACE_IDS, FACES } from '../../components/face/faces.ts';
+import { Portrait } from '../../components/face/Portrait.tsx';
 import { KindMark } from '../../components/kind/KindMark.tsx';
 import { KIND_IDS, KINDS, kindWithMood } from '../../components/kind/kinds.ts';
 import { CompanionLicense } from '../../components/license/CompanionLicense.tsx';
@@ -10,6 +14,7 @@ import { GearList } from '../../components/license/GearList.tsx';
 import { startingGear } from '@cartagraph/core/game/gear.ts';
 import { HandScroll } from '../../components/hand/HandScroll.tsx';
 import { License } from '../../components/license/License.tsx';
+import { LicenseHead } from '../../components/license/LicenseHead.tsx';
 import { LicenseTab } from '../../components/license/LicenseTab.tsx';
 import { SentStatus } from '../../components/SentStatus.tsx';
 import { LinesField } from '../../components/form/LinesField.tsx';
@@ -95,6 +100,7 @@ export function Catalog() {
         />
         <ChoiceCard
           top="冒険者"
+          picture={<Portrait face="woman" />}
           name={sampleCharacter.name}
           text="選んでいる札"
           note="リーダー"
@@ -117,7 +123,16 @@ export function Catalog() {
       <p className="lead">利用素材（貼り紙のいちばん下から開く）：</p>
       <CreditList credits={KIND_IDS.map((k) => KINDS[k].credit)} />
 
+      <h2>冒険者の顔</h2>
+      <p className="lead">
+        登録と、冒険者証の「顔を変える」で選ぶ。利用素材は冒険者証の下から開く：
+      </p>
+      <FacePicker onPick={noop} />
+      <Credits credits={FACE_IDS.map((f) => FACES[f].credit)} />
+
       <h2>冒険者証</h2>
+      <p className="lead">上の段（酒場では、顔を変えられる）：</p>
+      <LicenseHead top="冒険者証" name="見本" meta="生まれと職業" face="man" onFace={noop} />
       <p className="lead">開け閉めする印：</p>
       <LicenseTab name={sampleCharacter.name} open={false} onToggle={noop} />
       <License book={book} character={sampleCharacter} />

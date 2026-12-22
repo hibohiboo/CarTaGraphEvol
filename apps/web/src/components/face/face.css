@@ -1,0 +1,53 @@
+/* 冒険者の顔（#193）。登録用紙に貼る絵のように、どの明るさの画面でも明るい紙の枠に入れる */
+.portrait {
+  display: block;
+  flex: none;
+  width: 3rem;
+  aspect-ratio: 1;
+  border: 1px solid #cdbf9f;
+  border-radius: 0.2rem;
+  background: #f6ecd2;
+  overflow: hidden;
+}
+.portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.face-picker {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0 0 0.8rem;
+  padding: 0;
+  border: 0;
+}
+.face-picker legend {
+  padding: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.face-picker label {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.face-picker .portrait {
+  width: 4rem;
+}
+/* 丸い印は出さず、選んだ顔の枠を太くして見分ける。キーボードでは、これまでどおり選べる */
+.face-picker input {
+  position: absolute;
+  opacity: 0;
+}
+.face-picker input:checked + .portrait {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.face-picker input:focus-visible + .portrait {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}

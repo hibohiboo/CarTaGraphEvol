@@ -10,6 +10,7 @@ import {
   partyOf,
   removeCurrent,
   toggleMember,
+  withFace,
 } from '../../src/lib/roster.ts';
 
 const ch = (name: string): Character => ({ name, origin: 'port', job: 'sword' });
@@ -34,6 +35,17 @@ describe('冒険者の名簿とパーティー（#132・#147）', () => {
     const out = toggleMember(five, 1);
     expect(out.party).toEqual([0, 2, 3]);
     expect(toggleMember(out, 4).party).toEqual([0, 2, 3, 4]);
+  });
+  test('顔を変えると、その冒険者だけが変わる（#193）', () => {
+    const r = withFace(five, 1, 'woman');
+    expect(r.list.map((x) => x.face)).toEqual([
+      undefined,
+      'woman',
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    expect(r.party).toEqual(five.party);
   });
   test('最後の1人は、パーティーから外さない', () => {
     const one = addTo(EMPTY_ROSTER, ch('アル'));

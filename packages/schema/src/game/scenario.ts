@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { equipSchema } from './equip.ts';
-import { adventurerSchema, cardSchema, kindSchema } from './card.ts';
+import { adventurerSchema, cardSchema, faceSchema, kindSchema } from './card.ts';
 import { read } from '../read.ts';
 
 /**
@@ -155,6 +155,8 @@ export const companionSchema = z.strictObject({
   name: z.string(),
   /** 紹介。どんな人か */
   text: z.string(),
+  /** 顔（#193）。書かなければフード */
+  face: faceSchema.optional(),
   battle: fighterSchema.optional(),
   /** 戦闘で、遊ぶ人が行動と狙いを選ぶ仲間か（#109）。無ければ、決まりで自分で動く */
   command: z.boolean().optional(),

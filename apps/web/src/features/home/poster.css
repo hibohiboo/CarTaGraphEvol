@@ -171,15 +171,9 @@ html:has(.poster[open]) body {
   border-radius: 50%;
   font-size: 0.75rem;
 }
-/* 利用素材（#185）。いちばん下に、控えめに */
-.poster-credits {
+/* 利用素材（#185）は、紙のいちばん下に */
+.poster .credits {
   margin-top: auto;
-  font-size: 0.75rem;
-  color: var(--muted);
-}
-.poster-credits summary {
-  cursor: pointer;
-  text-align: right;
 }
 .poster-actions {
   display: flex;

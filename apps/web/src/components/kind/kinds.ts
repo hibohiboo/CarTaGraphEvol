@@ -1,4 +1,5 @@
 import type { ScenarioKind } from '@cartagraph/core/scenario/types.ts';
+import { type Art, own } from '../credit/credit.ts';
 import chores from './icons/chores.svg';
 import escort from './icons/escort.svg';
 import exam from './icons/exam.svg';
@@ -7,34 +8,11 @@ import hunt from './icons/hunt.svg';
 import investigate from './icons/investigate.svg';
 
 /**
- * 素材の出どころ（#185）。借りた絵に差し替えたら、作者・利用規約・配布ページを書く。
- * 貼り紙の「利用素材」に出る
- */
-export interface Credit {
-  /** 素材の名前 */
-  name: string;
-  author: string;
-  /** 利用規約の名前（例：CC BY 3.0） */
-  license: string;
-  /** 利用規約のページ */
-  licenseUrl?: string;
-  /** 配布ページ */
-  source?: string;
-}
-
-/** このゲームのために描いた絵 */
-const own = (name: string): Credit => ({
-  name,
-  author: '自作',
-  license: 'このゲームのために描いたもの',
-});
-
-/**
  * 依頼の種別ごとの名前とアイコン（#185）。アイコンは黒い絵に白い線の SVG で、地は透けている。1種1ファイル（icons/）。
  * 紙に刷った印に見えるように、四角い地は付けない。ダークモードの札の上では、白黒を反転して出す（card.css）。
  * 好みの絵に差し替えるときは、icons/ のファイルを入れ替え（形式を変えるなら import も）、credit を書き直す
  */
-export const KINDS: Record<ScenarioKind, { label: string; icon: string; credit: Credit }> = {
+export const KINDS: Record<ScenarioKind, Art> = {
   exam: { label: '試験', icon: exam, credit: own('巻物') },
   hunt: { label: '討伐', icon: hunt, credit: own('剣') },
   explore: { label: '探索', icon: explore, credit: own('松明') },

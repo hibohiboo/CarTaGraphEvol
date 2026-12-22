@@ -1,5 +1,5 @@
-import type { Credit } from './kinds.ts';
-import './kind.css';
+import type { Credit } from './credit.ts';
+import './credit.css';
 
 /** 利用素材の一覧（#185）：素材ごとに、作者・利用規約・配布ページ */
 export function CreditList({ credits }: { credits: Credit[] }) {
