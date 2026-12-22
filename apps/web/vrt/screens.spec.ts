@@ -93,9 +93,9 @@ test('シナリオ選びと冒険者証', async ({ page }) => {
   await card(page, '冒険者試験').click();
   await expect(page.getByRole('dialog', { name: '冒険者試験' })).toBeVisible();
   await shot(page, 'home-poster.png');
-  // 題の下に依頼の種別のアイコン。使った素材は、ふだん閉じておき、いちばん下から開く（#185）
+  // 題の下に依頼の種別のアイコン。利用素材は、ふだん閉じておき、いちばん下から開く（#185）
   await expect(page.locator('.poster-kind')).toContainText('試験');
-  await page.getByText('使った素材').click();
+  await page.getByText('利用素材').click();
   await expect(page.locator('.credit-list')).toContainText('巻物');
   await shot(page, 'home-poster-credits.png');
   // 受けられない依頼も、いちばん上から読める（ボタンの位置までスクロールして開かない。#185）

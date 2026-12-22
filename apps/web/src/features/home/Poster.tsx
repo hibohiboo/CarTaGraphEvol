@@ -8,7 +8,7 @@ import './poster.css';
 /**
  * 貼り紙（#183）：掲示板で選んだ依頼を、羊皮紙の貼り紙に広げて、詳しく読ませる。
  * 受けられない依頼（人数が合わない・準備中）も読めるが、「受ける」は押せない。わけは短く書き、？を押すと案内を出す。
- * 題の下に依頼の種別のアイコン。使った素材（作者・利用規約）は、ふだん閉じておき、いちばん下から開く（#185）。
+ * 題の下に依頼の種別のアイコン。利用素材（作者・利用規約）は、ふだん閉じておき、いちばん下から開く（#185）。
  * 長い依頼では中身だけがスクロールし、ボタンはいつも見える
  */
 export function Poster({
@@ -72,7 +72,7 @@ export function Poster({
               if (e.currentTarget.open) e.currentTarget.scrollIntoView({ block: 'end' });
             }}
           >
-            <summary>使った素材</summary>
+            <summary>利用素材</summary>
             <CreditList credits={[KINDS[kind].credit]} />
           </details>
         </div>

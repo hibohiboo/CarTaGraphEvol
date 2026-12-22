@@ -113,7 +113,7 @@ export function Catalog() {
           <KindMark key={k} kind={k} size="large" />
         ))}
       </div>
-      <p className="lead">使った素材（貼り紙のいちばん下から開く）：</p>
+      <p className="lead">利用素材（貼り紙のいちばん下から開く）：</p>
       <CreditList credits={KIND_IDS.map((k) => KINDS[k].credit)} />
 
       <h2>冒険者証</h2>

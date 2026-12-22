@@ -8,7 +8,7 @@ import investigate from './icons/investigate.svg';
 
 /**
  * 素材の出どころ（#185）。借りた絵に差し替えたら、作者・利用規約・配布ページを書く。
- * 貼り紙の「使った素材」に出る
+ * 貼り紙の「利用素材」に出る
  */
 export interface Credit {
   /** 素材の名前 */
