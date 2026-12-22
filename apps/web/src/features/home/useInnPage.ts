@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react';
 
-/** 酒場のページ（#183）：トップ・宿帳（冒険者とパーティー）・掲示板（シナリオの貼り紙） */
-export type InnPage = 'top' | 'ledger' | 'board';
+/** 酒場のページ：酒場の外（door。#195）・トップ・宿帳・掲示板（#183）・冒険者証・登録用紙（#195） */
+export type InnPage = 'door' | 'top' | 'ledger' | 'board' | 'license' | 'join';
 
-/** ページの URL。スマホの「戻る」でトップへ戻れるように、#/ の後ろで分ける */
-export const INN_HASH: Record<InnPage, string> = {
-  top: '#/',
+/** ページの URL。スマホの「戻る」で前のページへ戻れるように、#/ の後ろで分ける */
+const HASH: Record<Exclude<InnPage, 'door'>, string> = {
+  top: '#/inn',
   ledger: '#/ledger',
   board: '#/board',
+  license: '#/license',
+  join: '#/join',
 };
 
-const pageOf = (hash: string): InnPage => {
-  if (hash === INN_HASH.ledger) return 'ledger';
-  return hash === INN_HASH.board ? 'board' : 'top';
-};
+const pageOf = (hash: string): InnPage =>
+  (['top', 'ledger', 'board', 'license', 'join'] as const).find((p) => HASH[p] === hash) ?? 'door';
 
 /** いまの酒場のページ。URL が変わると追いかける */
 export function useInnPage(): InnPage {
@@ -21,6 +21,7 @@ export function useInnPage(): InnPage {
   useEffect(() => {
     const on = () => {
       setPage(pageOf(location.hash));
+      window.scrollTo(0, 0);
     };
     window.addEventListener('hashchange', on);
     return () => {
@@ -30,7 +31,22 @@ export function useInnPage(): InnPage {
   return page;
 }
 
-/** 酒場のページへ移る */
+const hashOf = (page: InnPage): string => (page === 'door' ? '#/' : HASH[page]);
+
+/** 酒場のページへ移る。どこから来たかを履歴に残し、leaveTo で使う */
 export const goInn = (page: InnPage): void => {
-  location.hash = INN_HASH[page];
+  const from = pageOf(location.hash);
+  location.hash = hashOf(page);
+  history.replaceState({ from }, '');
+};
+
+/**
+ * いまのページをやめて、酒場のページへ移る。そこから来たのなら「戻る」と同じにする。
+ * 同じページが履歴に2つ並ぶと、スマホの「戻る」を押しても何も起きないように見えるため
+ */
+export const leaveTo = (page: InnPage): void => {
+  const state: unknown = history.state;
+  if (typeof state === 'object' && state && 'from' in state && state.from === page) history.back();
+  else location.replace(hashOf(page));
+  window.scrollTo(0, 0);
 };

@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { License } from '../../../components/license/License.tsx';
+import { LicenseSwitch } from '../../../components/license/LicenseSwitch.tsx';
 import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import { metOf } from '@cartagraph/core/game/companions.ts';
 import { pcKey, turnOf } from '@cartagraph/core/game/battle.ts';
@@ -10,7 +12,7 @@ import { Trail } from '../trail/Trail.tsx';
 
 /**
  * 遊んでいる途中に開く冒険者証（#74）。出会った仲間・持ち物と、いまの HP・MP（#100）、ここまでの足跡（#106）も見せる。
- * 装備はここで付け外しする（#111）
+ * 装備はここで付け外しする（#111）。パーティーで遊んでいるときは、1人ずつ見て、顔の札で切り替える（#195）
  */
 export function PlayLicense({
   book,
@@ -30,34 +32,44 @@ export function PlayLicense({
   const b = play.battle;
   const note = b ? `戦闘中は、付け外しに${String(EQUIP_COUNT)}カウント払う` : undefined;
   const locked = b !== undefined && turnOf(b)?.key !== pcKey(0);
+  const [at, setAt] = useState(0);
+  const members = membersOf(play);
+  const other = at > 0 ? members[at] : undefined;
   return (
     <div className="license-panel">
-      <License
-        book={book}
-        character={character}
-        during={{
-          met: metOf(play.scenario, play.held),
-          items: play.held.filter((d) => d.group === '持ち物').map((d) => d.card),
-        }}
-        now={{ hp: play.hp, mp: play.mp }}
-        gear={{
-          items: play.gear,
-          control: { onToggle: onEquip, locked, ...(note ? { note } : {}) },
-        }}
+      <LicenseSwitch
+        people={members.map((m, i) => ({
+          top: i === 0 ? 'リーダー' : 'パーティー',
+          name: m.character.name,
+          face: m.character.face,
+        }))}
+        at={at}
+        onPick={setAt}
       />
-      {/* パーティーのほかの冒険者（#147）。装備の付け外しは、いまはリーダーだけ */}
-      {membersOf(play)
-        .slice(1)
-        .map((m, i) => (
-          <License
-            // 名前は同じでもよいので、並びの位置も添えて見分ける
-            key={`${String(i)}-${m.character.name}`}
-            book={book}
-            character={m.character}
-            now={{ hp: m.hp, mp: m.mp }}
-            gear={{ items: m.gear }}
-          />
-        ))}
+      {/* 装備の付け外しは、いまはリーダーだけ（#147） */}
+      {other ? (
+        <License
+          key={at}
+          book={book}
+          character={other.character}
+          now={{ hp: other.hp, mp: other.mp }}
+          gear={{ items: other.gear }}
+        />
+      ) : (
+        <License
+          book={book}
+          character={character}
+          during={{
+            met: metOf(play.scenario, play.held),
+            items: play.held.filter((d) => d.group === '持ち物').map((d) => d.card),
+          }}
+          now={{ hp: play.hp, mp: play.mp }}
+          gear={{
+            items: play.gear,
+            control: { onToggle: onEquip, locked, ...(note ? { note } : {}) },
+          }}
+        />
+      )}
       <h3 className="lbl">足跡</h3>
       <Trail trail={trail} />
     </div>

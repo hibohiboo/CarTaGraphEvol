@@ -113,6 +113,18 @@ a {
   color: var(--accent);
   font-weight: bold;
 }
+/* 下のメニューを出さない画面（遊んでいる間 #36、酒場 #195）。中身が短くても、手札は画面の下端に置く */
+body:has(.full-page) .tabbar {
+  display: none;
+}
+main:has(.full-page) {
+  padding-bottom: 0;
+}
+.full-page {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 1rem);
+}
 .lead {
   color: var(--muted);
 }

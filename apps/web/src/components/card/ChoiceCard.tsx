@@ -2,9 +2,9 @@ import type { ReactNode } from 'react';
 import './card.css';
 
 interface Props {
-  top: string;
+  top?: string;
   name: string;
-  text: string;
+  text?: string;
   note?: string;
   /** 省くと、選べない札になる */
   onChoose?: () => void;
@@ -42,13 +42,15 @@ export function ChoiceCard({
       onClick={onChoose}
       disabled={!onChoose}
     >
-      <span className="card-top">
-        {icon ? <img className="card-icon" src={icon} alt="" aria-hidden /> : null}
-        {top}
-      </span>
+      {top ? (
+        <span className="card-top">
+          {icon ? <img className="card-icon" src={icon} alt="" aria-hidden /> : null}
+          {top}
+        </span>
+      ) : null}
       {picture ? <span className="card-picture">{picture}</span> : null}
       <span className={name.length > LONG_NAME ? 'card-name long' : 'card-name'}>{name}</span>
-      <span className="card-text">{text}</span>
+      {text ? <span className="card-text">{text}</span> : null}
       {note ? <span className="card-note">{note}</span> : null}
     </button>
   );
