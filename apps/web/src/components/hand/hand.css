@@ -44,6 +44,48 @@
   font-size: 0.85rem;
 }
 
+/* 手札の左端に置く札（パーティー。#197）。手札だけが横に流れる。札を選んでいるあいだは、手札を広く使う */
+.hand-row {
+  display: flex;
+  align-items: flex-end;
+}
+.hand-row .rail {
+  flex: 1;
+  min-width: 0;
+}
+.hand-lead {
+  flex: 0 0 4.6rem;
+  padding: 0 0.3rem 0.3rem;
+}
+.hand-scroll:not(.is-choosing) .hand-lead ~ .rail {
+  padding-left: 0.6rem;
+}
+/* 左端の札を隠した分だけ空け、選んだときに手札が横へずれないようにする */
+.hand-scroll.is-choosing .hand-lead ~ .rail {
+  padding-left: 5.2rem;
+}
+.hand-lead .card {
+  justify-content: center;
+  padding: 0.3rem 0.1rem;
+  text-align: center;
+}
+.hand-lead .card-picture img {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+/* 低く持つ札の文字の大きさ（下の .card-name）より優先し、「パーティー」を1行に収める */
+.hand-scroll:not(.is-choosing) .hand-lead .card-name {
+  font-size: 0.68rem;
+}
+/* 顔ぶれは、左端の札の真上から並べる */
+.hand-dock:has(.hand-lead) .tall.party-strip {
+  justify-content: start;
+}
+.is-choosing .hand-lead,
+.hand-dock:has(.is-choosing) .party-strip {
+  display: none;
+}
+
 /* 横にめくる（#11 の案B）。--lift は選んだ札を持ち上げる高さ */
 .rail {
   --lift: 0.8rem;

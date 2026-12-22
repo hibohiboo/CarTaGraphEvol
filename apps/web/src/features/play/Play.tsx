@@ -6,6 +6,7 @@ import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import './play.css';
 import { PlayBody, type SceneEditor } from './PlayBody.tsx';
 import { PlayHead } from './head/PlayHead.tsx';
+import { usePartySheet } from './head/usePartySheet.ts';
 import { usePlay } from './usePlay.ts';
 import { useTextEdits } from './edit/useTextEdits.ts';
 
@@ -26,11 +27,6 @@ interface Props {
    * 直すたびに、遊んでいるシナリオにも当てる（すぐ遊んで確かめられる）
    */
   SceneEditor?: SceneEditor | undefined;
-}
-
-function viewOf(scene: boolean, sheet: boolean): 'scene' | 'sheet' | 'play' {
-  if (scene) return 'scene';
-  return sheet ? 'sheet' : 'play';
 }
 
 /**
@@ -55,10 +51,10 @@ export function Play({
   useEffect(() => {
     if (joined.length > 0) onJoin(joined);
   }, [joined, onJoin]);
-  // 白紙の札を書いているか。冒険者証を開け閉めしても、書く欄に戻れるように、ここに持つ
+  // 白紙の札を書いているか。場面を直す画面と行き来しても、書く欄に戻れるように、ここに持つ
   const [writing, setWriting] = useState(false);
-  // 冒険者証は、遊んでいる途中でも上の帯から開ける（#74）
-  const [sheet, setSheet] = useState(false);
+  // 冒険者証は、遊んでいる途中でも手札の「パーティー」の札から開ける（#74・#197）
+  const sheet = usePartySheet();
   // 場面を直しているか（#168）と、直したシナリオ
   const [scene, setScene] = useState(false);
   const [draft, setDraft] = useState(scenario);
@@ -80,18 +76,13 @@ export function Play({
         play={play}
         trail={p.trail}
         hand={p.hand}
-        name={character.name}
-        sheet={sheet}
         reading={listening}
         hps={p.board && pcsOf(p.board).map((f) => f.hp)}
         editing={ed.editing}
-        onSheet={() => {
-          setSheet(!sheet);
-        }}
         onReread={rereadable ? p.read : undefined}
         onEdit={() => {
           // 冒険者証を開いていたら閉じて、直す文を見せる
-          setSheet(false);
+          sheet.close();
           setScene(false);
           ed.toggle();
         }}
@@ -99,7 +90,7 @@ export function Play({
         onScene={
           SceneEditor &&
           (() => {
-            setSheet(false);
+            sheet.close();
             setScene(!scene);
           })
         }
@@ -110,13 +101,13 @@ export function Play({
         ed={ed}
         book={book}
         scenario={scenario}
-        view={viewOf(scene, sheet)}
+        scene={scene}
         draft={draft}
         onDraft={(next) => {
           setDraft(next);
           p.retell(next);
         }}
-        onSheet={setSheet}
+        sheet={sheet}
         listening={listening}
         fill={fill}
         writing={writing}

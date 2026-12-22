@@ -3,6 +3,7 @@ import { canFlee } from '@cartagraph/core/game/play.ts';
 import { AllyDock } from './battle/AllyDock.tsx';
 import { BattleDock } from './battle/BattleDock.tsx';
 import { HandDock } from './hand/HandDock.tsx';
+import type { PartyHand } from './hand/HandWithParty.tsx';
 import { End } from './end/End.tsx';
 import type { usePlay } from './usePlay.ts';
 
@@ -10,6 +11,7 @@ import type { usePlay } from './usePlay.ts';
 export function PlayDock({
   p,
   writing,
+  who,
   onWriting,
   onBack,
   onAdopt,
@@ -17,6 +19,7 @@ export function PlayDock({
 }: {
   p: ReturnType<typeof usePlay>;
   writing: boolean;
+  who: PartyHand;
   onWriting: (writing: boolean) => void;
   onBack: () => void;
   onAdopt: (by: number, card: Card) => void;
@@ -42,13 +45,15 @@ export function PlayDock({
     return (
       <AllyDock
         ally={turn}
+        who={who}
         onMove={(name) => {
           p.move(by, name);
         }}
       />
     );
   }
-  if (play.battle) return <BattleDock acts={p.acts} canFlee={canFlee(play)} onAct={p.act} />;
+  if (play.battle)
+    return <BattleDock who={who} acts={p.acts} canFlee={canFlee(play)} onAct={p.act} />;
   return (
     <HandDock
       play={play}
@@ -56,6 +61,7 @@ export function PlayDock({
       hand={p.hand}
       items={p.items}
       writing={writing}
+      who={who}
       onWriting={onWriting}
       onPut={p.put}
       onUnfocus={p.unfocus}

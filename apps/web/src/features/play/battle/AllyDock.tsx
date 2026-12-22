@@ -1,4 +1,4 @@
-import { HandScroll } from '../../../components/hand/HandScroll.tsx';
+import { HandWithParty, type PartyHand } from '../hand/HandWithParty.tsx';
 import type { HandItem } from '../../../components/hand/hand.tsx';
 import { canMove, type Fighter } from '@cartagraph/core/game/battle.ts';
 import type { Move } from '@cartagraph/core/scenario/types.ts';
@@ -19,11 +19,20 @@ function itemOf(f: Fighter, m: Move): HandItem {
 }
 
 /** 指示する仲間の手番（#109）：その仲間の、出せる行動の札 */
-export function AllyDock({ ally, onMove }: { ally: Fighter; onMove: (name: string) => void }) {
+export function AllyDock({
+  ally,
+  who,
+  onMove,
+}: {
+  ally: Fighter;
+  who: PartyHand;
+  onMove: (name: string) => void;
+}) {
   const moves = ally.moves.filter((m) => canMove(ally, m));
   return (
     <div className="hand-dock">
-      <HandScroll
+      <HandWithParty
+        who={who}
         items={moves.map((m) => itemOf(ally, m))}
         onPlay={(it) => {
           if (it.type === 'card') onMove(it.card.id);
