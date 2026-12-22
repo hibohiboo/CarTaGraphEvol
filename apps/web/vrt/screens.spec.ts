@@ -43,6 +43,24 @@ const dockOf = (page: Page) => page.locator('.hand-dock');
 /** 宿帳のページの見出し */
 const ledgerHead = (page: Page) => page.getByRole('heading', { name: '宿帳' });
 
+/** 冒険者証の上の段（顔と名前） */
+const licenseHead = (page: Page) => page.locator('.license-head');
+
+/** 開いたパーティーの顔ぶれ */
+const stripOf = (page: Page) => page.locator('.party-strip');
+
+/** 酒場のトップの、顔ぶれを開く札 */
+const PARTY = 'パーティー';
+
+/** 酒場のトップで「パーティー」の札を開き、冒険者の札からその人の冒険者証へ移る（#197） */
+async function openLicense(page: Page, name: string) {
+  await putPlace(page, PARTY);
+  await page
+    .locator('.party-strip')
+    .getByRole('button', { name: new RegExp(name) })
+    .click();
+}
+
 /** 冒険者証の、人を切り替える札の並び */
 const SWITCH = '.license-switch';
 
@@ -119,16 +137,17 @@ test('キャラクター作り', async ({ page }) => {
   await page.getByRole('button', { name: 'おまかせ' }).click();
   await expect(face('女')).toBeChecked();
   await page.getByRole('button', { name: '登録用紙を出す' }).click();
-  await putPlace(page, '冒険者証');
+  await openLicense(page, 'リオ');
   await page.getByText('顔を変える').click();
   await expect(face('女')).toBeChecked();
 });
 
 test('シナリオ選びと冒険者証', async ({ page }) => {
   await makeCharacter(page);
-  // 酒場のトップは、いまのパーティーと、行き先の札の手札（#183・#195）
+  // 酒場のトップは、行き先の札の手札（#195）。パーティーの顔ぶれは、左端の札を押すと開く（#197）
   await shot(page, 'home.png');
-  await putPlace(page, '冒険者証');
+  await expect(stripOf(page)).toHaveCount(0);
+  await openLicense(page, 'リオ');
   await shot(page, 'home-license.png');
   // 顔は冒険者証で変えられ、札の顔も変わる。使っている絵は、いちばん下の「利用素材」に出る（#193）
   const face = page.locator('.license-head .portrait img');
@@ -141,7 +160,11 @@ test('シナリオ選びと冒険者証', async ({ page }) => {
   await page.locator('.license').getByText('利用素材').click();
   await expect(page.locator('.license .credit-list')).toContainText('女の影絵');
   await putPlace(page, BACK);
-  // 掲示板の札を出すと、依頼が白銀比の札で並ぶ。依頼を押すと貼り紙に広がる
+  // 顔ぶれは、冒険者証から戻っても開いたまま。もう一度押すと閉じる
+  await shot(page, 'home-party.png');
+  await putPlace(page, PARTY);
+  await expect(stripOf(page)).toHaveCount(0);
+  // 掲示板の札を押すと、依頼が白銀比の札で並ぶ。依頼を押すと貼り紙に広がる
   await putPlace(page, '掲示板');
   await shot(page, 'home-board.png');
   await card(page, '冒険者試験').click();
@@ -208,6 +231,15 @@ test('冒険者の名簿', async ({ page }) => {
   await expect(page.getByText('宿帳で人数を合わせると受けられる')).toBeVisible();
   await shot(page, 'home-poster-unfit.png');
   await page.getByRole('button', { name: '掲示板に戻す' }).click();
+  // 顔ぶれから、押した人の冒険者証が開く。ほかのページから戻ると、顔ぶれは閉じている（#197）
+  await goInn(page, 'inn');
+  await openLicense(page, 'ミオ');
+  await expect(licenseHead(page)).toContainText('ミオ');
+  await putPlace(page, BACK);
+  await putPlace(page, '掲示板');
+  await putPlace(page, BACK);
+  await expect(stripOf(page)).toHaveCount(0);
+  await goInn(page, 'board');
   // 控えの人も含めて、冒険者証は1人ずつ見る。その人だけを名簿から外せる（#195）
   await goInn(page, 'license');
   await mioIn(page, SWITCH).click();
@@ -226,7 +258,7 @@ test('冒険者の名簿', async ({ page }) => {
   await goInn(page, 'license');
   await mioIn(page, SWITCH).click();
   await page.getByRole('button', { name: 'ミオを名簿から外す' }).click();
-  await expect(page.locator('.license-head')).toContainText('ミオ');
+  await expect(licenseHead(page)).toContainText('ミオ');
   // 札を押すと、パーティーから外せる。名簿とパーティーは読み込み直しても残る
   await goInn(page, 'ledger');
   await mioIn(page, '.roster').click();
@@ -388,7 +420,7 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   await page.getByRole('button', { name: '冒険者証を開く' }).click();
   await mioIn(page, SWITCH).click();
   await expect(page.locator('.license')).toHaveCount(1);
-  await expect(page.locator('.license-head')).toContainText('ミオ');
+  await expect(licenseHead(page)).toContainText('ミオ');
   await shot(page, 'escort-1-license.png');
   await page.getByRole('button', { name: '冒険者証を閉じる' }).click();
   await put(page, 'カイに先を行かせる');

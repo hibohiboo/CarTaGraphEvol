@@ -6,8 +6,8 @@ import type { Roster } from '../../lib/roster.ts';
 import { Board } from './Board.tsx';
 import { INN, type Place } from './inn/art.ts';
 import { InnHand } from './inn/InnHand.tsx';
-import { InnTop } from './InnTop.tsx';
 import { LicensePage } from './LicensePage.tsx';
+import { PartyStrip } from './PartyStrip.tsx';
 import { RosterPanel } from './RosterPanel.tsx';
 import { goInn, type InnPage } from './useInnPage.ts';
 import './home.css';
@@ -19,17 +19,22 @@ const HEADS = { top: INN.inn, ledger: INN.ledger, board: INN.board, license: INN
 
 /** ページごとに、手札に持つ札 */
 const HANDS: Record<Inside, Place[]> = {
-  top: ['ledger', 'board', 'license', 'door'],
+  top: ['party', 'ledger', 'board', 'door'],
   ledger: ['join', 'back'],
   board: ['back'],
   license: ['back'],
 };
+
+/** 冒険者証を見ている人（名簿の位置）。選んでいなければリーダー */
+const whoOf = (roster: Roster, picked: number | undefined): number =>
+  picked !== undefined && picked < roster.list.length ? picked : (roster.party[0] ?? 0);
 
 /**
  * 冒険者の酒場：パーティーを組み、シナリオを選ぶところ。
  * シナリオと同じく、行き先の札を手札に持ち、押すと移る。下のメニューは出さない（#195）。
  * 宿帳では、名簿の札を押してパーティーに入れる・外す（4人まで。#147）・新しく登録する（#132・#139）。
  * 掲示板では、依頼の札を押すと貼り紙に広がり、人数が合えば受けられる（#147・#183）。
+ * トップの「パーティー」の札を押すと顔ぶれが開き、冒険者の札からその人の冒険者証へ移る（#197）。
  * 冒険者証（キャラカード）は1つのページで、1人ずつ見る（#195）
  */
 export function Home({
@@ -55,15 +60,17 @@ export function Home({
   /** 名簿の i 番目を外す。取りやめたら false を返す */
   onRemove: (i: number) => boolean;
 }) {
-  const leader = roster.party[0] ?? 0;
-  // 冒険者証を見ている人（名簿の位置）。選んでいなければリーダー
+  // 冒険者証を見る人として選んだ、名簿の位置
   const [picked, setPicked] = useState<number>();
-  const who = picked !== undefined && picked < roster.list.length ? picked : leader;
   const size = roster.party.length;
+  const playable = scenarios.filter((s) => fitsParty(s, size)).length;
+  // 顔ぶれを開いているか。冒険者証を見て戻ったときは、開いたままにする
+  const [open, setOpen] = useState(false);
   const put = (place: Place) => {
-    if (place === 'back' || place === 'inn') goInn('top');
+    if (place === 'party') setOpen(!open);
+    else if (place === 'back' || place === 'inn') goInn('top');
     else {
-      setPicked(undefined);
+      setOpen(false);
       goInn(place);
     }
   };
@@ -74,15 +81,11 @@ export function Home({
         {HEADS[page].label}
       </h1>
       {page === 'top' ? (
-        <InnTop
-          book={book}
-          roster={roster}
-          playable={scenarios.filter((s) => fitsParty(s, size)).length}
-          onWho={(i) => {
-            setPicked(i);
-            goInn('license');
-          }}
-        />
+        <p className="lead">
+          {playable > 0
+            ? `掲示板に、受けられる依頼が${String(playable)}件貼ってある。`
+            : 'いまのパーティーで受けられる依頼は無い。'}
+        </p>
       ) : null}
       {page === 'ledger' ? (
         <>
@@ -99,7 +102,7 @@ export function Home({
         <LicensePage
           book={book}
           roster={roster}
-          who={who}
+          who={whoOf(roster, picked)}
           onWho={setPicked}
           onFace={onFace}
           onRemove={(i) => {
@@ -107,7 +110,23 @@ export function Home({
           }}
         />
       ) : null}
-      <InnHand places={HANDS[page]} low={page !== 'top'} onPut={put} />
+      <InnHand
+        places={HANDS[page]}
+        low={page !== 'top'}
+        onPut={put}
+        party={
+          open && page === 'top' ? (
+            <PartyStrip
+              book={book}
+              roster={roster}
+              onWho={(i) => {
+                setPicked(i);
+                goInn('license');
+              }}
+            />
+          ) : null
+        }
+      />
     </section>
   );
 }
