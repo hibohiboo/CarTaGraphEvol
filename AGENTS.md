@@ -29,12 +29,13 @@
 | 構想（縛りではないメモ）       | `docs/vision.md`                                                                        | —                               |
 | 進め方                         | `docs/process.md`                                                                       | —                               |
 | 遊ぶ人の目で確かめる観点       | `.claude/skills/playtest/SKILL.md`（#179）                                              | `/playtest`                     |
+| push の前のレビューの手順      | `.claude/skills/self-review/SKILL.md`（#190）                                           | `/self-review`                  |
 | リポジトリの場所               | `packages/lint/src/repo.ts`                                                             | —                               |
 
 ## コマンド
 
 ```sh
-npm install          # git フック（.githooks。コミットに Issue 番号を付け、push の前に npm run check を流す）も設定される
+npm install          # git フック（.githooks。コミットに Issue 番号を付け、push の前に npm run check を流す。AI の push では、レビュー済みかも見る）も設定される
 npm run dev          # 手元で遊ぶ
 npm run check        # lint・整形・textlint・型・テスト・シナリオの検査・書き写しの検査（CI と同じ）
 npm run vrt          # 見た目の比べ合わせ。基準は CI が Playwright のコンテナで撮る（docs/process.md）

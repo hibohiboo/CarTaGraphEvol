@@ -17,6 +17,7 @@
     "test:adversarial:report": "vitest run .adversarial.test.ts --passWithNoTests --mode adversarial-report",
     "check:scenarios": "tsx scripts/check-scenarios.ts",
     "check:dup": "jscpd",
+    "review": "tsx scripts/review/self-review-run.ts",
     "schema:json": "tsx scripts/json-schema.ts",
     "check": "npm run lint && npm run format:check && npm run textlint && npm run typecheck && npm run test && npm run check:scenarios && npm run check:dup",
     "prepare": "node -e \"try { require('node:child_process').execSync('git config --local core.hooksPath .githooks', { stdio: 'ignore' }) } catch {}\"",
