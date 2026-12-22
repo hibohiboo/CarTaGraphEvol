@@ -1,4 +1,4 @@
-import { HandScroll } from '../../../components/hand/HandScroll.tsx';
+import { HandWithParty, type PartyHand } from './HandWithParty.tsx';
 import type { HandItem } from '../../../components/hand/hand.tsx';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
@@ -14,6 +14,7 @@ export function HandDock({
   hand,
   items,
   writing,
+  who,
   onWriting,
   onPut,
   onUnfocus,
@@ -23,6 +24,7 @@ export function HandDock({
   hand: Card[];
   items: HandItem[];
   writing: boolean;
+  who: PartyHand;
   onWriting: (writing: boolean) => void;
   onPut: (card: Card) => void;
   onUnfocus: () => void;
@@ -50,7 +52,8 @@ export function HandDock({
           ほかの札に戻る
         </button>
       ) : null}
-      <HandScroll
+      <HandWithParty
+        who={who}
         items={items}
         onPlay={(it) => {
           if (it.type === 'blank') onWriting(true);

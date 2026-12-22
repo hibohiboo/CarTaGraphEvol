@@ -29,7 +29,7 @@ const centerInRail = (el: HTMLDivElement | null) => {
  * 札を選ぶと持ち上がり、もう一度押すか「出す」で場に出る（#129）。札を上へはじいても出せる。「戻す」で選ぶのをやめる。
  * ふだんは札を低く持って物語を広く見せ、札を選んでいる間だけ大きく広げる（#21）。
  */
-export function HandScroll({ items, onPlay }: HandProps) {
+export function HandScroll({ items, onPlay, lead }: HandProps) {
   const [selected, setSelected] = useState<string>();
   // 選んだときの時刻。選んだ直後の素早い2度押しでは出さない（#129）
   const [selectedAt, setSelectedAt] = useState(0);
@@ -82,13 +82,16 @@ export function HandScroll({ items, onPlay }: HandProps) {
 
   return (
     <div className={chosen ? 'hand-scroll tall is-choosing' : 'hand-scroll tall'}>
-      <div className="rail" key={lineup}>
-        {groups.map((g) => (
-          <div key={g.label} className="rail-group">
-            <span className="rail-label">{g.label}</span>
-            <div className="rail-cards">{g.items.map(slot)}</div>
-          </div>
-        ))}
+      <div className="hand-row">
+        {lead ? <div className="hand-lead">{lead}</div> : null}
+        <div className="rail" key={lineup}>
+          {groups.map((g) => (
+            <div key={g.label} className="rail-group">
+              <span className="rail-label">{g.label}</span>
+              <div className="rail-cards">{g.items.map(slot)}</div>
+            </div>
+          ))}
+        </div>
       </div>
       {playBar(chosen, play, () => {
         setSelected(undefined);

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { LicenseTab } from '../../../components/license/LicenseTab.tsx';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
 import type { TrailScene } from '@cartagraph/core/game/trail.ts';
@@ -8,19 +7,16 @@ import { PlayMenu } from './PlayMenu.tsx';
 import { Vitals } from './Vitals.tsx';
 
 /**
- * 遊ぶ画面の上の帯：シナリオ名と HP・MP（#100）・冒険者証の開け閉め（#74）・メニュー（#141）。
+ * 遊ぶ画面の上の帯：シナリオ名と HP・MP（#100）・メニュー（#141）。
  * メニューには、読み返す・文を直す・場面を直す（GM モード、#168）・気づき（#58）・やめるをまとめる。気づきの欄は、帯の下に開く
  */
 export function PlayHead({
   play,
   trail,
   hand,
-  name,
-  sheet,
   reading,
   hps,
   editing,
-  onSheet,
   onReread,
   onEdit,
   scene,
@@ -30,13 +26,10 @@ export function PlayHead({
   play: Play;
   trail: TrailScene[];
   hand: Card[];
-  name: string;
-  sheet: boolean;
   reading: boolean;
   /** 上の帯に出す、パーティーの並びの HP（#115・#147）。省くと、いまの HP */
   hps?: number[] | undefined;
   editing: boolean;
-  onSheet: () => void;
   /** 読み返せるものが無いときは省く */
   onReread?: (() => void) | undefined;
   onEdit: () => void;
@@ -55,7 +48,6 @@ export function PlayHead({
         {title}
         <Vitals play={play} hps={hps} />
       </p>
-      <LicenseTab name={name} open={sheet} onToggle={onSheet} />
       <button
         type="button"
         className="secondary"

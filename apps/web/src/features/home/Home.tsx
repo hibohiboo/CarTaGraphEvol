@@ -2,12 +2,12 @@ import { useState } from 'react';
 import type { CharacterBook, Face } from '@cartagraph/core/card/types.ts';
 import type { ComingScenario, Scenario } from '@cartagraph/core/scenario/types.ts';
 import { fitsParty, PARTY_MAX } from '@cartagraph/core/game/party.ts';
-import type { Roster } from '../../lib/roster.ts';
+import { partyOf, type Roster } from '../../lib/roster.ts';
 import { Board } from './Board.tsx';
 import { INN, type Place } from './inn/art.ts';
 import { InnHand } from './inn/InnHand.tsx';
 import { LicensePage } from './LicensePage.tsx';
-import { PartyStrip } from './PartyStrip.tsx';
+import { PartyStrip } from '../../components/party/PartyStrip.tsx';
 import { RosterPanel } from './RosterPanel.tsx';
 import { goInn, type InnPage } from './useInnPage.ts';
 import './home.css';
@@ -118,9 +118,9 @@ export function Home({
           open && page === 'top' ? (
             <PartyStrip
               book={book}
-              roster={roster}
-              onWho={(i) => {
-                setPicked(i);
+              party={partyOf(roster)}
+              onWho={(at) => {
+                setPicked(roster.party[at]);
                 goInn('license');
               }}
             />

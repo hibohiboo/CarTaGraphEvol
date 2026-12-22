@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
-import { ChoiceCard } from '../../../components/card/ChoiceCard.tsx';
+import { PlaceCard } from '../../../components/party/PlaceCard.tsx';
 import { INN, type Place } from './art.ts';
 import '../../../components/hand/hand.css';
-import './inn.css';
 
 /**
  * 酒場の手札（#195）：行き先の札を画面の下に持つ。
@@ -27,12 +26,11 @@ export function InnHand({
       {party}
       <div className={low ? 'tall places is-low' : 'tall places'}>
         {places.map((id) => (
-          <ChoiceCard
+          <PlaceCard
             key={id}
-            picture={<img src={INN[id].icon} alt="" aria-hidden />}
-            name={INN[id].label}
-            {...(id === 'party' ? { chosen: Boolean(party) } : {})}
-            onChoose={() => {
+            art={INN[id]}
+            {...(id === 'party' ? { open: Boolean(party) } : {})}
+            onPut={() => {
               onPut(id);
             }}
           />

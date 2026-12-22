@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { License } from '../../../components/license/License.tsx';
 import { LicenseSwitch } from '../../../components/license/LicenseSwitch.tsx';
 import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
@@ -19,12 +18,17 @@ export function PlayLicense({
   character,
   play,
   trail,
+  at,
+  onWho,
   onEquip,
 }: {
   book: CharacterBook;
   character: Character;
   play: Play;
   trail: TrailScene[];
+  /** パーティーの何番目の冒険者証か */
+  at: number;
+  onWho: (at: number) => void;
   /** 装備を付け外しする（#111） */
   onEquip: (id: string, on: boolean) => void;
 }) {
@@ -32,7 +36,6 @@ export function PlayLicense({
   const b = play.battle;
   const note = b ? `戦闘中は、付け外しに${String(EQUIP_COUNT)}カウント払う` : undefined;
   const locked = b !== undefined && turnOf(b)?.key !== pcKey(0);
-  const [at, setAt] = useState(0);
   const members = membersOf(play);
   const other = at > 0 ? members[at] : undefined;
   return (
@@ -44,7 +47,7 @@ export function PlayLicense({
           face: m.character.face,
         }))}
         at={at}
-        onPick={setAt}
+        onPick={onWho}
       />
       {/* 装備の付け外しは、いまはリーダーだけ（#147） */}
       {other ? (

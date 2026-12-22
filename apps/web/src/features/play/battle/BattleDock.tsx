@@ -1,4 +1,4 @@
-import { HandScroll } from '../../../components/hand/HandScroll.tsx';
+import { HandWithParty, type PartyHand } from '../hand/HandWithParty.tsx';
 import type { HandItem } from '../../../components/hand/hand.tsx';
 import type { Act } from '@cartagraph/core/card/types.ts';
 import { FLEE_COUNT } from '@cartagraph/core/game/battle.ts';
@@ -32,15 +32,18 @@ const FLEE_ITEM: HandItem = {
 export function BattleDock({
   acts,
   canFlee,
+  who,
   onAct,
 }: {
   acts: Act[];
   canFlee: boolean;
+  who: PartyHand;
   onAct: (a: Act | 'flee') => void;
 }) {
   return (
     <div className="hand-dock">
-      <HandScroll
+      <HandWithParty
+        who={who}
         items={[...acts.map(itemOf), ...(canFlee ? [FLEE_ITEM] : [])]}
         onPlay={(it) => {
           if (it.type !== 'card') return;

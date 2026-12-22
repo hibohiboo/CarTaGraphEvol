@@ -1,5 +1,6 @@
 import { ChoiceCard } from '../../../components/card/ChoiceCard.tsx';
 import { Credits } from '../../../components/credit/Credits.tsx';
+import { TO_HAND } from '../../../components/party/places.ts';
 import { INN } from './art.ts';
 import '../home.css';
 
@@ -15,7 +16,7 @@ export function Door({ onEnter }: { onEnter: () => void }) {
           onChoose={onEnter}
         />
       </div>
-      <Credits credits={Object.values(INN).map((a) => a.credit)} />
+      <Credits credits={[...Object.values(INN), TO_HAND].map((a) => a.credit)} />
     </section>
   );
 }

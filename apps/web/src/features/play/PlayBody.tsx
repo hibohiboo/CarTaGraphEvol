@@ -1,10 +1,14 @@
 import type { ComponentType } from 'react';
 import type { Card, CharacterBook } from '@cartagraph/core/card/types.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
+import { PlaceCard } from '../../components/party/PlaceCard.tsx';
+import { TO_HAND } from '../../components/party/places.ts';
+import { membersOf } from '@cartagraph/core/game/members.ts';
 import { EditBar } from './edit/EditBar.tsx';
 import type { TextEdits } from './edit/useTextEdits.ts';
 import { PlayDock } from './PlayDock.tsx';
 import { PlayLicense } from './head/PlayLicense.tsx';
+import type { PartySheet } from './head/usePartySheet.ts';
 import { PlayStage } from './scene/PlayStage.tsx';
 import type { usePlay } from './usePlay.ts';
 
@@ -25,10 +29,10 @@ export function PlayBody({
   ed,
   book,
   scenario,
-  view,
+  scene,
   draft,
   onDraft,
-  onSheet,
+  sheet,
   listening,
   fill,
   writing,
@@ -42,10 +46,11 @@ export function PlayBody({
   ed: TextEdits;
   book: CharacterBook;
   scenario: Scenario;
-  view: 'scene' | 'sheet' | 'play';
+  /** 場面を直しているか（#168） */
+  scene: boolean;
   draft: Scenario;
   onDraft: (draft: Scenario) => void;
-  onSheet: (open: boolean) => void;
+  sheet: PartySheet;
   listening: boolean;
   fill: (t: string) => string;
   writing: boolean;
@@ -56,22 +61,31 @@ export function PlayBody({
   Editor: SceneEditor | undefined;
 }) {
   const { play } = p;
-  if (view === 'scene' && Editor) {
+  if (scene && Editor) {
     return <Editor original={scenario} draft={draft} at={play.beatId} onChange={onDraft} />;
   }
-  if (view === 'sheet') {
+  if (sheet.at !== undefined) {
     return (
-      <PlayLicense
-        book={book}
-        character={play.character}
-        play={play}
-        trail={p.trail}
-        onEquip={(id, on) => {
-          p.equip(id, on);
-          // 戦闘の中で付け替えたら、手番が進むので、冒険者証を閉じて知らせを読む
-          if (play.battle) onSheet(false);
-        }}
-      />
+      <>
+        <PlayLicense
+          book={book}
+          character={play.character}
+          play={play}
+          trail={p.trail}
+          at={sheet.at}
+          onWho={sheet.look}
+          onEquip={(id, on) => {
+            p.equip(id, on);
+            // 戦闘の中で付け替えたら、手番が進むので、冒険者証を閉じて知らせを読む
+            if (play.battle) sheet.close();
+          }}
+        />
+        <div className="hand-dock">
+          <div className="tall places is-low">
+            <PlaceCard art={TO_HAND} onPut={sheet.back} />
+          </div>
+        </div>
+      </>
     );
   }
   return (
@@ -88,6 +102,7 @@ export function PlayBody({
         <PlayDock
           p={p}
           writing={writing}
+          who={{ book, party: membersOf(play).map((m) => m.character), sheet }}
           onWriting={onWriting}
           onBack={onBack}
           onAdopt={onAdopt}

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import { answers, isOpen, havingOf } from '@cartagraph/core/game/play.ts';
 import type { Beat, Dealt } from '@cartagraph/core/scenario/types.ts';
@@ -32,6 +33,8 @@ export const groupOf = (item: HandItem): HandGroup =>
 export interface HandProps {
   items: HandItem[];
   onPlay: (item: HandItem) => void;
+  /** 手札の左端に、いつも見せておく札（#197） */
+  lead?: ReactNode;
 }
 
 /**

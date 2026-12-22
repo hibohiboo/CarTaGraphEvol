@@ -16,7 +16,9 @@ import { HandScroll } from '../../components/hand/HandScroll.tsx';
 import { License } from '../../components/license/License.tsx';
 import { LicenseHead } from '../../components/license/LicenseHead.tsx';
 import { LicenseSwitch } from '../../components/license/LicenseSwitch.tsx';
-import { LicenseTab } from '../../components/license/LicenseTab.tsx';
+import { PartyStrip } from '../../components/party/PartyStrip.tsx';
+import { PlaceCard } from '../../components/party/PlaceCard.tsx';
+import { PARTY, TO_HAND } from '../../components/party/places.ts';
 import { SentStatus } from '../../components/SentStatus.tsx';
 import { LinesField } from '../../components/form/LinesField.tsx';
 import { NumberField } from '../../components/form/NumberField.tsx';
@@ -131,6 +133,14 @@ export function Catalog() {
       <FacePicker onPick={noop} />
       <Credits credits={FACE_IDS.map((f) => FACES[f].credit)} />
 
+      <h2>パーティー</h2>
+      <p className="lead">「パーティー」の札を押すと、顔ぶれが開く：</p>
+      <PartyStrip book={book} party={[sampleCharacter]} onWho={noop} />
+      <div className="tall places is-low">
+        <PlaceCard art={PARTY} open onPut={noop} />
+        <PlaceCard art={TO_HAND} onPut={noop} />
+      </div>
+
       <h2>冒険者証</h2>
       <p className="lead">上の段（酒場では、顔を変えられる）：</p>
       <LicenseHead top="冒険者証" name="見本" meta="生まれと職業" face="man" onFace={noop} />
@@ -144,8 +154,6 @@ export function Catalog() {
         at={0}
         onPick={noop}
       />
-      <p className="lead">遊んでいる途中に開け閉めする印：</p>
-      <LicenseTab name={sampleCharacter.name} open={false} onToggle={noop} />
       <License book={book} character={sampleCharacter} />
       <p className="lead">遊んでいる途中に開いたとき（仲間・持ち物と傷も見せる）：</p>
       <License
