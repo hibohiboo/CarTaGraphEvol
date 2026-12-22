@@ -33,13 +33,6 @@
   gap: 0.5rem;
   padding: 0.4rem 0 0.2rem;
 }
-.hand-hint {
-  margin: 0;
-  padding: 0.1rem 0 0.2rem;
-  text-align: center;
-  font-size: 0.75rem;
-  color: var(--muted);
-}
 .hand-play button {
   min-width: 12rem;
   text-align: center;
@@ -130,4 +123,14 @@
 }
 .rail .slot.is-scene .card {
   background: color-mix(in srgb, var(--kc) 10%, var(--card));
+}
+
+/* 手札は画面の下に持ち、上の物語だけが流れる */
+.hand-dock {
+  position: sticky;
+  bottom: env(safe-area-inset-bottom);
+  margin: auto -1rem 0;
+  padding: 0 0.5rem 0.4rem;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
 }

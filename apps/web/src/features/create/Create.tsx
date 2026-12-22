@@ -7,7 +7,7 @@ import { NameStep } from './NameStep.tsx';
 /**
  * キャラクターを作る。一人目は名前と顔（#193）だけで、生まれと職業は登録するときランダムに決める（#52）。
  * 二人目から（deal）は、名前と顔のあと、生まれと職業の札を配って選ぶ（#132）。
- * onCancel があれば（名簿に冒険者がいれば）、登録をやめて戻れる。
+ * 登録は途中でやめて戻れる。
  */
 export function Create({
   book,
@@ -18,17 +18,17 @@ export function Create({
   book: CharacterBook;
   deal?: boolean;
   onDone: (ch: Character) => void;
-  onCancel?: () => void;
+  onCancel: () => void;
 }) {
   const [who, setWho] = useState<{ name: string; face: Face }>();
-  const cancel = onCancel ? (
-    <button type="button" className="secondary" onClick={onCancel}>
+  const cancel = (
+    <button type="button" className="secondary create-cancel" onClick={onCancel}>
       やめる
     </button>
-  ) : null;
+  );
   if (deal && who) {
     return (
-      <>
+      <div className="full-page">
         <DealStep
           book={book}
           name={who.name}
@@ -37,11 +37,11 @@ export function Create({
           }}
         />
         {cancel}
-      </>
+      </div>
     );
   }
   return (
-    <>
+    <div className="full-page">
       <NameStep
         book={book}
         lead={
@@ -55,6 +55,6 @@ export function Create({
         }}
       />
       {cancel}
-    </>
+    </div>
   );
 }

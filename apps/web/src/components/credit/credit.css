@@ -3,6 +3,11 @@
   font-size: 0.75rem;
   color: var(--muted);
 }
+/* 開いて送ったとき、画面の下の手札に隠れないように空ける（#195） */
+.license .credits,
+.home > .credits {
+  scroll-margin-bottom: 9rem;
+}
 .credits summary {
   cursor: pointer;
   text-align: right;

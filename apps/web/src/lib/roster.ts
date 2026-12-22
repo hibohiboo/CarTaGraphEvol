@@ -5,7 +5,7 @@ import type { Card, Character, Face, Joined } from '@cartagraph/core/card/types.
 
 /**
  * 冒険者の名簿（#132）：登録した冒険者と、パーティー（#147）。
- * party は名簿の中の位置の並びで、4人まで。先頭がリーダー（冒険者証の印に出る人）。
+ * party は名簿の中の位置の並びで、4人まで。先頭がリーダー。
  * パーティーに入っていない冒険者は、酒場の控え
  */
 export interface Roster {
@@ -56,16 +56,21 @@ export function toggleMember(r: Roster, i: number): Roster {
 }
 
 /**
- * リーダーを名簿から外す。位置がずれるので、パーティーの位置を付け直す。
+ * 名簿の i 番目を外す。位置がずれるので、パーティーの位置を付け直す。
  * パーティーが空になり、名簿に冒険者が残っていれば、最初の冒険者をパーティーに入れる
  */
-export function removeCurrent(r: Roster): Roster {
-  const gone = r.party[0];
-  if (gone === undefined) return r;
+export function removeAt(r: Roster, gone: number): Roster {
   const list = r.list.filter((_, i) => i !== gone);
-  const party = r.party.slice(1).map((i) => (i > gone ? i - 1 : i));
+  const party = r.party.filter((i) => i !== gone).map((i) => (i > gone ? i - 1 : i));
   return { list, party: party.length === 0 && list.length > 0 ? [0] : party };
 }
+
+/** パーティーでの役目（#147）：先頭がリーダー、ほかはパーティー、入っていなければ控え */
+export const roleOf = (r: Roster, i: number): string => {
+  const at = r.party.indexOf(i);
+  if (at === 0) return 'リーダー';
+  return at > 0 ? 'パーティー' : '控え';
+};
 
 /** 名簿の i 番目の冒険者に、特徴の札を付ける（#161）。もう付けていれば、同じ名簿を返す */
 export function adoptAt(r: Roster, i: number, card: Card): Roster {

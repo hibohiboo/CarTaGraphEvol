@@ -1,55 +1,52 @@
-.home-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-}
-.home-head h1 {
-  margin: 0.5rem 0;
-}
-.home-head h1 {
+.home h1 {
   display: flex;
   align-items: center;
   gap: 0.4rem;
+  margin: 0.5rem 0;
 }
-.home-head h1 img {
+.home h1 img {
   width: 1.7rem;
   height: 1.7rem;
 }
 @media (prefers-color-scheme: dark) {
-  .home-head h1 img {
+  .home h1 img {
     filter: invert(1);
   }
-}
-/* 名簿から外す（#132） */
-.license-panel > div > button.secondary {
-  margin-top: 0.6rem;
-}
-.license-panel > div + div {
-  margin-top: 0.8rem;
 }
 .home h2 {
   margin: 0.8rem 0 0;
 }
+.inn-door {
+  grid-template-columns: min(12rem, 60vw);
+  justify-content: center;
+}
+.inn-door .card {
+  justify-content: center;
+  text-align: center;
+}
+.license-remove {
+  align-self: flex-start;
+  margin: 0.6rem 0;
+}
 /* 酒場の札（#183・#185）。手札の札の指定（hand.css の .tall .card）より強くするため、.tall を重ねて書く。
-   トップの2枚は大きく、掲示板は1行に2枚（幅が広ければ増える） */
-.tall.inn-top .card {
+   酒場の外の1枚は大きく、掲示板は1行に2枚（幅が広ければ増える） */
+.tall.inn-door .card {
   font-size: 1rem;
   padding: 0.8rem;
   gap: 0.4rem;
 }
-.inn-top .card-picture img {
+.inn-door .card-picture img {
   width: 4rem;
   height: 4rem;
 }
-.tall.inn-top .card-name {
+.tall.inn-door .card-name {
   font-size: 1.15rem;
 }
-.tall.inn-top .card-text {
+.tall.inn-door .card-text {
   font-size: 0.85rem;
   -webkit-line-clamp: 6;
 }
-.tall.inn-top .card-note,
+.tall.inn-door .card-note,
 .tall.inn-cards .card-note {
   font-size: 0.75rem;
 }
@@ -98,17 +95,22 @@
   -webkit-line-clamp: 1;
 }
 @media (max-width: 379px) {
+  /* 4人目を次の行に落とさず、入りきらなければ横に送る */
   .tall.party-strip {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(5.2rem, 1fr));
+    overflow-x: auto;
+  }
+  .tall.party-strip .card {
+    padding: 0.2rem 0.35rem;
+    gap: 0;
   }
 }
 @media (max-width: 359px) {
-  .inn-top .card-picture img {
+  .inn-door .card-picture img {
     width: 2.6rem;
     height: 2.6rem;
   }
-  .tall.inn-cards .card-text,
-  .tall.inn-top .card-text {
+  .tall.inn-cards .card-text {
     -webkit-line-clamp: 4;
   }
   /* 種別と6文字の雰囲気が1行に収まる大きさ（#187） */
@@ -130,10 +132,4 @@
 .board-all {
   display: block;
   margin: 0 auto;
-}
-.inn-back {
-  display: inline-block;
-  font-size: 0.85rem;
-  color: var(--accent);
-  text-decoration: none;
 }

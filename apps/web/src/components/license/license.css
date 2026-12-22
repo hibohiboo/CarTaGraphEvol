@@ -121,3 +121,22 @@
   gap: 0.3rem;
   justify-items: stretch;
 }
+/* だれの冒険者証かを切り替える、顔の札（#195）。入りきらなければ横に送る */
+.license-switch {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.6rem;
+  padding: 0.2rem;
+}
+.license-switch .card {
+  flex: 0 0 4.9rem;
+  width: 4.9rem;
+  padding: 0.3rem 0.35rem;
+}
+.license-switch .card-top {
+  font-size: 0.65rem;
+}
+.license-switch .portrait {
+  width: 1.85rem;
+}

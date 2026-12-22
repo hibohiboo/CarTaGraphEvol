@@ -8,7 +8,8 @@ import {
   EMPTY_ROSTER,
   joinRoster,
   partyOf,
-  removeCurrent,
+  removeAt,
+  roleOf,
   toggleMember,
   withFace,
 } from '../../src/lib/roster.ts';
@@ -52,16 +53,27 @@ describe('冒険者の名簿とパーティー（#132・#147）', () => {
     expect(toggleMember(one, 0)).toBe(one);
   });
   test('リーダーを名簿から外すと、次の人がリーダーになり、位置を付け直す', () => {
-    const r = removeCurrent({ list: [a, b, c], party: [1, 2] });
+    const r = removeAt({ list: [a, b, c], party: [1, 2] }, 1);
     expect(r).toEqual({ list: [a, c], party: [1] });
     expect(currentOf(r)).toBe(c);
   });
+  test('控えやリーダーでない人も外せる。リーダーは替わらない（#195）', () => {
+    expect(removeAt({ list: [a, b, c], party: [2, 0] }, 1)).toEqual({
+      list: [a, c],
+      party: [1, 0],
+    });
+    expect(removeAt({ list: [a, b, c], party: [2, 0] }, 0)).toEqual({ list: [b, c], party: [1] });
+  });
+  test('役目は、先頭がリーダー、ほかはパーティー、入っていなければ控え', () => {
+    const r = { list: [a, b, c], party: [1, 0] };
+    expect([0, 1, 2].map((i) => roleOf(r, i))).toEqual(['パーティー', 'リーダー', '控え']);
+  });
   test('パーティーの最後の1人を外すと、名簿の最初の冒険者が入る。名簿が空なら空', () => {
-    expect(removeCurrent({ list: [a, b], party: [1] })).toEqual({
+    expect(removeAt({ list: [a, b], party: [1] }, 1)).toEqual({
       list: [a],
       party: [0],
     });
-    expect(removeCurrent({ list: [a], party: [0] })).toEqual(EMPTY_ROSTER);
+    expect(removeAt({ list: [a], party: [0] }, 0)).toEqual(EMPTY_ROSTER);
   });
 });
 

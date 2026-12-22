@@ -3,10 +3,17 @@ import type { CharacterBook } from '@cartagraph/core/card/types.ts';
 import { Portrait } from '../../components/face/Portrait.tsx';
 import { ChoiceCard } from '../../components/card/ChoiceCard.tsx';
 import type { Roster } from '../../lib/roster.ts';
-import { goInn } from './useInnPage.ts';
 
-/** いまのパーティーの顔ぶれ（#183）。小さな札に顔（#193）と名前と職業だけを書いて横一列に並べ、押すと宿帳へ */
-export function PartyStrip({ book, roster }: { book: CharacterBook; roster: Roster }) {
+/** いまのパーティーの顔ぶれ（#183）。小さな札に顔（#193）と名前と職業だけを書いて横一列に並べ、押すとその人の冒険者証へ（#195） */
+export function PartyStrip({
+  book,
+  roster,
+  onWho,
+}: {
+  book: CharacterBook;
+  roster: Roster;
+  onWho: (i: number) => void;
+}) {
   return (
     <div className="hand tall party-strip">
       {roster.party.map((i, at) => {
@@ -20,7 +27,7 @@ export function PartyStrip({ book, roster }: { book: CharacterBook; roster: Rost
             name={ch.name}
             text={jobOf(book, ch).name}
             onChoose={() => {
-              goInn('ledger');
+              onWho(i);
             }}
           />
         );

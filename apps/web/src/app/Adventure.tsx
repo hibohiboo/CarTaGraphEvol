@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { Character } from '@cartagraph/core/card/types.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { Create } from '../features/create/Create.tsx';
+import { Door } from '../features/home/inn/Door.tsx';
+import { goInn, leaveTo, useInnPage } from '../features/home/useInnPage.ts';
 import { Home } from '../features/home/Home.tsx';
 import { Play } from '../features/play/Play.tsx';
 import {
@@ -10,7 +12,7 @@ import {
   currentOf,
   joinRoster,
   partyOf,
-  removeCurrent,
+  removeAt,
   toggleMember,
   withFace,
   type Roster,
@@ -21,13 +23,13 @@ import { book, coming, scenarios } from './data.ts';
 import { GmSceneEditor } from './GmSceneEditor.tsx';
 
 /**
- * 「遊ぶ」：キャラクターを作る・冒険者証・シナリオを遊ぶ、の3つの機能をつなぐ。
+ * 「遊ぶ」：酒場の札を押すと酒場に入る（#195）。キャラクターを作る・冒険者証・シナリオを遊ぶ、の3つの機能をつなぐ。
  * 機能どうしは互いを知らないので、ここ（app）で組み合わせる。
  * 冒険者は名簿で何人も持て（#132）、4人までのパーティーを組める（#147）。シナリオはパーティーで遊ぶ。名簿が空か、新しく登録するときは作る。いれば冒険者の酒場で冒険者とシナリオを選ぶ。
  */
 export function Adventure() {
   const [roster, setRoster] = useState(() => loadRoster(book));
-  const [adding, setAdding] = useState(false);
+  const page = useInnPage();
   // 遊んでいるシナリオと、始めたときのパーティー（#147）。仲間が名簿に加わっても、遊んでいるあいだは替えない。
   // at はパーティーの名簿の中の位置で、結末で特徴を付ける（#161）のに使う
   const [playing, setPlaying] = useState<{
@@ -41,25 +43,6 @@ export function Adventure() {
     setRoster(r);
   };
 
-  if (!character || adding) {
-    return (
-      <Create
-        book={book}
-        deal={Boolean(character)}
-        onDone={(made) => {
-          keep(addTo(roster, made));
-          setAdding(false);
-        }}
-        onCancel={
-          character
-            ? () => {
-                setAdding(false);
-              }
-            : undefined
-        }
-      />
-    );
-  }
   if (playing) {
     return (
       <Play
@@ -82,8 +65,34 @@ export function Adventure() {
       />
     );
   }
+  if (page === 'door') {
+    return (
+      <Door
+        onEnter={() => {
+          goInn('top');
+        }}
+      />
+    );
+  }
+  if (!character || page === 'join') {
+    return (
+      <Create
+        book={book}
+        deal={Boolean(character)}
+        onDone={(made) => {
+          keep(addTo(roster, made));
+          leaveTo(character ? 'ledger' : 'top');
+        }}
+        onCancel={() => {
+          // 一人目の登録をやめたら、酒場の外へ戻る
+          leaveTo(character ? 'ledger' : 'door');
+        }}
+      />
+    );
+  }
   return (
     <Home
+      page={page}
       book={book}
       roster={roster}
       scenarios={scenarios}
@@ -95,18 +104,22 @@ export function Adventure() {
       onToggle={(i) => {
         keep(toggleMember(roster, i));
       }}
-      onAdd={() => {
-        setAdding(true);
-      }}
       onFace={(i, face) => {
         keep(withFace(roster, i, face));
       }}
-      onRemove={() => {
-        if (
-          window.confirm(`${character.name}を名簿から外しますか？ 冒険者証は破いて無くなります。`)
-        ) {
-          keep(removeCurrent(roster));
+      onRemove={(i) => {
+        const name = roster.list[i]?.name;
+        const sure = window.confirm(
+          `${String(name)}を名簿から外しますか？ 冒険者証は破いて無くなります。`,
+        );
+        if (sure) {
+          const next = removeAt(roster, i);
+          keep(next);
+          // 下の「名簿から外す」を続けて押して、次の人まで外さないように、上へ戻す
+          window.scrollTo(0, 0);
+          if (next.list.length === 0) goInn('top');
         }
+        return sure;
       }}
     />
   );

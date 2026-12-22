@@ -75,7 +75,7 @@ export function Play({
   };
 
   return (
-    <section className="play">
+    <section className="play full-page">
       <PlayHead
         play={play}
         trail={p.trail}

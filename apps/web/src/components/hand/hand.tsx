@@ -100,13 +100,13 @@ export function face(item: HandItem, onSelect: () => void) {
   );
 }
 
-/** 選んだ札を出すボタンと、選ぶのをやめる「戻す」（#129）。選ぶまでは、出し方の案内だけを小さく出す */
+/** 選んだ札を出すボタンと、選ぶのをやめる「戻す」（#129）。出し方の案内は、ルールブックに書く（#195） */
 export function playBar(
   chosen: HandItem | undefined,
   onPlay: (item: HandItem) => void,
   onCancel: () => void,
 ) {
-  if (!chosen) return <p className="hand-hint">札を選ぶか、上へはじいて出す</p>;
+  if (!chosen) return null;
   return (
     <div className="hand-play">
       <button
