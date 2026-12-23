@@ -19,6 +19,7 @@ import { LicenseSwitch } from '../../components/license/LicenseSwitch.tsx';
 import { PartyStrip } from '../../components/party/PartyStrip.tsx';
 import { Trail } from '../../components/trail/Trail.tsx';
 import { TrailSceneView } from '../../components/trail/TrailSceneView.tsx';
+import { FateLines } from '../../components/trail/FateLines.tsx';
 import { BattleRounds } from '../../components/trail/BattleRounds.tsx';
 import { PlaceCard } from '../../components/party/PlaceCard.tsx';
 import { PARTY, TO_HAND } from '../../components/party/places.ts';
@@ -192,6 +193,7 @@ export function Catalog() {
       <End
         trail={finishedTrail}
         joined={[]}
+        lost={[]}
         offers={[]}
         kept={{}}
         onAdopt={noop}
@@ -208,6 +210,7 @@ export function Catalog() {
         rounds={[{ round: 1, lines: ['リオの殴る！', '狼に3のダメージ'] }]}
         features=""
       />
+      <FateLines lines={['リオは、命をつなぎとめた']} />
 
       <h2>手札</h2>
       <p className="lead">

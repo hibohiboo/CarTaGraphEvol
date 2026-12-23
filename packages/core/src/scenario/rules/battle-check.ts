@@ -1,15 +1,22 @@
-import type { Rule, ScenarioWithBook } from './check.ts';
-import type { Scenario } from './types.ts';
+import type { Rule, ScenarioWithBook } from '../check.ts';
+import type { Scenario } from '../types.ts';
 
 /** 戦闘の勝敗の行き先（#102） */
 export function battleTargets(s: Scenario): { beat: string; end: string; to: string }[] {
   return Object.entries(s.beats).flatMap(([beat, b]) => {
     if (!b.battle) return [];
-    const { win, lose, flee } = b.battle;
+    const { win, lose, flee, dead = {}, wiped } = b.battle;
+    const extra = [
+      { beat, end: '勝ち（だれか死亡）', to: dead.win },
+      { beat, end: '負け（だれか死亡）', to: dead.lose },
+      { beat, end: '逃げた（だれか死亡）', to: dead.flee },
+      { beat, end: '全滅', to: wiped },
+    ];
     return [
       { beat, end: '勝ち', to: win },
       { beat, end: '負け', to: lose },
       ...(flee === undefined ? [] : [{ beat, end: '逃げた', to: flee }]),
+      ...extra.flatMap(({ to, ...x }) => (to === undefined ? [] : [{ ...x, to }])),
     ];
   });
 }

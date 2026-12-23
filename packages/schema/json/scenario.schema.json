@@ -1564,6 +1564,24 @@
               "flee": {
                 "type": "string"
               },
+              "dead": {
+                "type": "object",
+                "properties": {
+                  "win": {
+                    "type": "string"
+                  },
+                  "lose": {
+                    "type": "string"
+                  },
+                  "flee": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "wiped": {
+                "type": "string"
+              },
               "feature": {
                 "type": "object",
                 "properties": {
@@ -1723,12 +1741,21 @@
       "properties": {
         "to": {
           "type": "string"
+        },
+        "dead": {
+          "type": "string"
+        },
+        "wiped": {
+          "type": "string"
         }
       },
       "required": [
         "to"
       ],
       "additionalProperties": false
+    },
+    "deadly": {
+      "type": "boolean"
     },
     "companions": {
       "type": "object",

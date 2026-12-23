@@ -171,13 +171,16 @@ export const spend = (b: BattleState, key: string, count: number): BattleState =
 const guarded = (f: Fighter | undefined, n: number): number =>
   f?.guard ? Math.max(n - f.guard, 1) : n;
 
-/** ダメージを与える。倒れたら、その知らせも返す */
+/**
+ * ダメージを与える。倒れたら、その知らせも返す。
+ * HP はマイナスのまま持つ（深く倒れた人ほど、生死判定が難しく、大きな回復が要る。#209）
+ */
 function damage(b: BattleState, key: string, raw: number): { b: BattleState; lines: string[] } {
   const n = guarded(
     b.fighters.find((f) => f.key === key),
     raw,
   );
-  const next = update(b, key, (f) => ({ ...f, hp: Math.max(f.hp - n, 0) }));
+  const next = update(b, key, (f) => ({ ...f, hp: f.hp - n }));
   const t = next.fighters.find((f) => f.key === key);
   const lines = [`${t?.name ?? key}に${String(n)}のダメージ`];
   return { b: next, lines: t && !alive(t) ? [...lines, `${t.name}は倒れた`] : lines };

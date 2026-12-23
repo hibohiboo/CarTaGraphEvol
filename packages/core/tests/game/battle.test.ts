@@ -272,7 +272,7 @@ describe('パーティーで戦う（#147）', () => {
   it('倒れた人に手番は来ず、全員が倒れたら負け', () => {
     const axe = goblin({ speed: 9, moves: [{ name: '斧', count: 3, damage: 5 }] });
     const play = together(arena([axe]));
-    expect([play.hp, play.followers?.[0]?.hp]).toEqual([0, 3]);
+    expect([play.hp, play.followers?.[0]?.hp]).toEqual([-2, 3]);
     expect(turnOf(board(play))?.key).toBe('pc:1');
     expect(playAct(play, act('hit'), undefined, fixed([1, 1])).beatId).toBe('l');
   });

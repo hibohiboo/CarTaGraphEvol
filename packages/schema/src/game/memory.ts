@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { cardSchema } from './card.ts';
+import { cardSchema, characterSchema } from './card.ts';
 
 /** 判定：2d6 の出目・足した能力値・目標・成功したか（#42） */
 const rollSchema = z.strictObject({
@@ -39,6 +39,8 @@ const trailSceneSchema = z.strictObject({
       features: z.array(cardSchema).optional(),
     })
     .optional(),
+  /** 生死判定の知らせ（#209） */
+  fates: z.array(z.string()).optional(),
   /** 結末 */
   end: z.boolean().optional(),
 });
@@ -64,3 +66,12 @@ export const memorySchema = z.strictObject({
   left: z.array(cardSchema),
 });
 export type Memory = z.output<typeof memorySchema>;
+
+/** 旅を終えた冒険者（#209）：亡くなったときの姿と、最後のシナリオの題・結末・日時（ISO 8601） */
+export const goneSchema = z.strictObject({
+  character: characterSchema,
+  title: z.string(),
+  end: z.string(),
+  at: z.string(),
+});
+export type Gone = z.output<typeof goneSchema>;

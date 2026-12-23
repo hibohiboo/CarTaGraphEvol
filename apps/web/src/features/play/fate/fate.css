@@ -1,0 +1,33 @@
+/* 生死判定（#209） */
+.fate {
+  text-align: center;
+}
+.fate .portrait {
+  display: block;
+  width: 7rem;
+  margin: 1rem auto 0.4rem;
+}
+.fate p {
+  margin: 0.2rem 0;
+}
+.fate-who {
+  font-weight: bold;
+}
+.fate .fate-needs {
+  margin-top: 1rem;
+}
+.fate-needs span {
+  white-space: nowrap;
+}
+.fate-needs b {
+  font-size: 2.4rem;
+  line-height: 1.2;
+}
+.fate-why {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.fate .fate-failed {
+  margin-top: 1rem;
+  color: var(--bad);
+}

@@ -4,10 +4,11 @@ import { AllyDock } from './battle/AllyDock.tsx';
 import { BattleDock } from './battle/BattleDock.tsx';
 import { HandDock } from './hand/HandDock.tsx';
 import type { PartyHand } from './hand/HandWithParty.tsx';
+import { FateDock } from './fate/FateDock.tsx';
 import { End } from './end/End.tsx';
 import type { usePlay } from './usePlay.ts';
 
-/** 画面の下：結末なら足跡と終わり方、戦闘なら技の札（#104）か指示する仲間の行動（#109）、ほかは手札（#11） */
+/** 画面の下：生死判定ならその札（#209）、結末なら足跡と終わり方、戦闘なら技の札（#104）か指示する仲間の行動（#109）、ほかは手札（#11） */
 export function PlayDock({
   p,
   writing,
@@ -15,6 +16,7 @@ export function PlayDock({
   onWriting,
   onBack,
   onAdopt,
+  newcomers,
   note,
   debug,
 }: {
@@ -24,6 +26,8 @@ export function PlayDock({
   onWriting: (writing: boolean) => void;
   onBack: () => void;
   onAdopt: (by: number, cards: Card[]) => void;
+  /** 新しく酒場に登録された仲間の名前 */
+  newcomers: string[] | undefined;
   note: string | undefined;
   debug?: boolean;
 }) {
@@ -32,7 +36,8 @@ export function PlayDock({
     return (
       <End
         trail={p.trail}
-        joined={p.joined}
+        joined={newcomers ?? []}
+        lost={p.lost}
         offers={p.offers}
         kept={p.kept}
         note={note}
@@ -45,6 +50,9 @@ export function PlayDock({
         onBack={onBack}
       />
     );
+  }
+  if (play.trial) {
+    return <FateDock failed={play.trial.failed !== undefined} who={who} onRoll={p.fate} />;
   }
   const { turn } = p;
   if (turn?.command) {

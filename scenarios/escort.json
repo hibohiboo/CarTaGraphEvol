@@ -12,7 +12,9 @@
     "max": 4
   },
   "limit": {
-    "to": "carried"
+    "to": "carried",
+    "dead": "carried-grief",
+    "wiped": "silence"
   },
   "companions": {
     "kai": {
@@ -362,7 +364,13 @@
         ],
         "win": "arrived",
         "lose": "carried",
-        "flee": "fled"
+        "flee": "fled",
+        "dead": {
+          "win": "arrived-grief",
+          "lose": "carried-grief",
+          "flee": "fled-grief"
+        },
+        "wiped": "silence"
       }
     },
     "arrived": {
@@ -371,6 +379,21 @@
         "頭目が倒れると、手下たちは林へ逃げ帰った。",
         "夕方、一行は隣町に着いた。ヨナスは礼を言って、銀貨の袋を渡した。",
         "ヨナス：「また頼むよ。今度は、もっと遠くまで」"
+      ],
+      "sceneCards": [],
+      "byCard": {},
+      "byKind": {},
+      "end": true,
+      "join": [
+        "kai"
+      ]
+    },
+    "arrived-grief": {
+      "title": "欠けた一行",
+      "text": [
+        "頭目が倒れると、手下たちは林へ逃げ帰った。勝ちどきは、だれも上げなかった。",
+        "日が暮れてから、一行は隣町に着いた。荷馬車には、布をかけた仲間を寝かせてあった。",
+        "ヨナス：「弔いの分を足しておいた。……受け取ってくれ」"
       ],
       "sceneCards": [],
       "byCard": {},
@@ -391,6 +414,18 @@
       "byKind": {},
       "end": true
     },
+    "carried-grief": {
+      "title": "帰り道",
+      "text": [
+        "目を開けると、荷馬車の上で揺られていた。隣には、布をかけられた仲間が横たわっていた。",
+        "ヨナス：「荷は取られてしまった。……連れて帰ることしか、できなかったよ」",
+        "町の門が見えるまで、だれも口をきかなかった。"
+      ],
+      "sceneCards": [],
+      "byCard": {},
+      "byKind": {},
+      "end": true
+    },
     "fled": {
       "title": "引き返す",
       "text": [
@@ -401,6 +436,30 @@
       "byCard": {},
       "byKind": {},
       "end": true
+    },
+    "fled-grief": {
+      "title": "呼んでも",
+      "text": [
+        "一行は、倒れた仲間を馬車に乗せ、来た道を走った。",
+        "何度も名前を呼んだが、返事は無かった。",
+        "ヨナス：「町へ帰ろう。……弔ってやらないと」"
+      ],
+      "sceneCards": [],
+      "byCard": {},
+      "byKind": {},
+      "end": true
+    },
+    "silence": {
+      "title": "帰らない一行",
+      "text": [
+        "三日たっても、護衛の一行は町へ戻らなかった。",
+        "逃げのびたヨナスの話を聞いて、酒場の主人は一行の荷物を部屋から下ろし、宿帳の名前に、一つずつ線を引いた。"
+      ],
+      "sceneCards": [],
+      "byCard": {},
+      "byKind": {},
+      "end": true
     }
-  }
+  },
+  "deadly": true
 }

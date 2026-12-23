@@ -1,5 +1,7 @@
 import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import { characterSchema } from '@cartagraph/schema/game/card.ts';
+import { goneSchema } from '@cartagraph/schema/game/memory.ts';
+import { readEach } from '@cartagraph/schema/read.ts';
 import { isJoined } from '@cartagraph/core/card/character.ts';
 import { PARTY_MAX } from '@cartagraph/core/game/party.ts';
 import { EMPTY_ROSTER, type Roster } from './roster.ts';
@@ -17,7 +19,9 @@ const OLD_KEY = 'cartagraph.character';
 export function loadRoster(book: CharacterBook): Roster {
   const stored = readStored(KEY) ?? { list: [readStored(OLD_KEY)], current: 0 };
   if (typeof stored !== 'object') return EMPTY_ROSTER;
-  const { list, current, party } = stored as { list?: unknown; current?: unknown; party?: unknown };
+  const { list, current, party, gone } = stored as Partial<
+    Record<'list' | 'current' | 'party' | 'gone', unknown>
+  >;
   // 外した冒険者の分だけ位置がずれるので、パーティーの冒険者を、外したあとの名簿で探し直す
   const kept = (Array.isArray(list) ? list : []).flatMap((x, i) => {
     const ch = characterOf(book, x);
@@ -27,7 +31,9 @@ export function loadRoster(book: CharacterBook): Roster {
   const members = [...new Set(was.map((i) => kept.findIndex((k) => k.i === i)))]
     .filter((at) => at >= 0)
     .slice(0, PARTY_MAX);
+  const past = (readEach(goneSchema, gone) ?? []).filter((g) => knows(book, g.character));
   return {
+    ...(past.length > 0 ? { gone: past } : {}),
     list: kept.map((k) => k.ch),
     party: members.length === 0 && kept.length > 0 ? [0] : members,
   };

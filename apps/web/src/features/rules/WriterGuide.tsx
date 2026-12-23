@@ -169,6 +169,17 @@ export function WriterGuide() {
         が0になったとき。
       </p>
 
+      <p>
+        <b>命の危険（deadly）</b>
+        ：シナリオに deadly: true
+        を書くと、倒れた人が生死判定をし、失敗すると亡くなる。貼り紙に「命の危険あり」と出る。battle
+        と limit
+        に、全滅したときの行き先（wiped。結末の場面）を必ず書く。だれか亡くなったときの行き先（dead）は、battle
+        なら win・lose・flee ごとに、limit
+        なら場面を1つ書く。書かなければ、ふつうの行き先へ進む。亡くなった人が助かったように読める文は、dead
+        で分ける。リーダーが亡くなることもあるので、dead の場面の文では {'{名前}'} を使わない。
+      </p>
+
       <Heading id="w-battle" level={3} />
       <p>
         場面に battle を書くと、その場面に入ったときに戦闘が始まる。foes

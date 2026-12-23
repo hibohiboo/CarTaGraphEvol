@@ -6,6 +6,7 @@ import { partyOf, type Roster } from '../../lib/roster.ts';
 import { Board } from './Board.tsx';
 import { INN, type Place } from './inn/art.ts';
 import { InnHand } from './inn/InnHand.tsx';
+import { GonePage } from './gone/GonePage.tsx';
 import { LicensePage } from './LicensePage.tsx';
 import { PartyStrip } from '../../components/party/PartyStrip.tsx';
 import { RosterPanel } from './RosterPanel.tsx';
@@ -15,15 +16,28 @@ import './home.css';
 type Inside = Exclude<InnPage, 'door' | 'join'>;
 
 /** ページごとの見出しの絵と名前 */
-const HEADS = { top: INN.inn, ledger: INN.ledger, board: INN.board, license: INN.license };
+const HEADS = {
+  top: INN.inn,
+  ledger: INN.ledger,
+  board: INN.board,
+  license: INN.license,
+  gone: INN.gone,
+};
 
 /** ページごとに、手札に持つ札 */
 const HANDS: Record<Inside, Place[]> = {
   top: ['party', 'ledger', 'board', 'door'],
-  ledger: ['join', 'back'],
+  ledger: ['join', 'gone', 'back'],
   board: ['back'],
   license: ['back'],
+  gone: ['ledger', 'back'],
 };
+
+/** 手札に持つ札。亡くなった冒険者がいなければ「旅の終わり」は出さない。名簿が空なら、登録するか酒場を出る（#209） */
+const handOf = (page: Inside, roster: Roster): Place[] =>
+  roster.list.length === 0
+    ? ['join', 'door']
+    : HANDS[page].filter((p) => p !== 'gone' || roster.gone);
 
 /** 冒険者証を見ている人（名簿の位置）。選んでいなければリーダー */
 const whoOf = (roster: Roster, picked: number | undefined): number =>
@@ -35,6 +49,7 @@ const whoOf = (roster: Roster, picked: number | undefined): number =>
  * 宿帳では、名簿の札を押してパーティーに入れる・外す（4人まで。#147）・新しく登録する（#132・#139）。
  * 掲示板では、依頼の札を押すと貼り紙に広がり、人数が合えば受けられる（#147・#183）。
  * トップの「パーティー」の札を押すと顔ぶれが開き、冒険者の札からその人の冒険者証へ移る（#197）。
+ * 亡くなった冒険者がいれば、宿帳から「旅の終わり」へ移れる（#209）。
  * 冒険者証（キャラカード）は1つのページで、1人ずつ見る（#195）
  */
 export function Home({
@@ -110,8 +125,9 @@ export function Home({
           }}
         />
       ) : null}
+      {page === 'gone' ? <GonePage book={book} gone={roster.gone ?? []} /> : null}
       <InnHand
-        places={HANDS[page]}
+        places={handOf(page, roster)}
         low={page !== 'top'}
         onPut={put}
         party={

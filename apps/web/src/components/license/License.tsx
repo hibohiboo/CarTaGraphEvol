@@ -37,7 +37,7 @@ interface Props {
 
 /** 遊んでいる途中ならいまの値と最大、そうでなければ最大だけ */
 const gauge = (cur: number | undefined, max: number) =>
-  cur === undefined ? String(max) : `${String(cur)}／${String(max)}`;
+  cur === undefined ? String(max) : `${String(Math.max(cur, 0))}／${String(max)}`;
 
 /** HP・MP の行。最大は装備を入れたもの（#111）。MP の無い職業は HP だけ */
 const vitals = (now: Props['now'], max: { hp: number; mp: number }) =>

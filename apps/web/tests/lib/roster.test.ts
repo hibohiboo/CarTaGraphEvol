@@ -12,6 +12,7 @@ import {
   roleOf,
   toggleMember,
   withFace,
+  bury,
 } from '../../src/lib/roster.ts';
 
 const ch = (name: string): Character => ({ name, origin: 'port', job: 'sword' });
@@ -106,5 +107,27 @@ describe('特徴を付ける（#161）', () => {
     expect(once.list[0]).toBe(a);
     expect(adoptAt(once, 1, [big])).toBe(once);
     expect(adoptAt(r, 9, [big])).toBe(r);
+  });
+});
+
+const who = (id: string) => ({ id, name: id, origin: 'o', job: 'j' });
+
+describe('旅の終わり（#209）', () => {
+  const last = { title: '狼退治', end: '帰らぬ人', at: '2026-12-24' };
+  const r = { list: [who('a'), who('b'), who('c')], party: [0, 2] };
+  test('名簿とパーティーから抜けて、移る。残りの人の位置は付け直す', () => {
+    const next = bury(r, ['a'], last);
+    expect(next.list.map((x) => x.id)).toEqual(['b', 'c']);
+    expect(next.party).toEqual([1]);
+    expect(next.gone).toEqual([{ character: who('a'), ...last }]);
+  });
+  test('何人も亡くなったら、パーティーの順に並べる', () => {
+    const next = bury(r, ['a', 'c'], last);
+    expect(next.gone?.map((g) => g.character.id)).toEqual(['a', 'c']);
+  });
+  test('もう移した人は重ねない。名簿を変えても残る', () => {
+    const next = bury(r, ['a'], last);
+    expect(bury(next, ['a'], last)).toBe(next);
+    expect(addTo(removeAt(next, 0), who('d')).gone).toEqual(next.gone);
   });
 });

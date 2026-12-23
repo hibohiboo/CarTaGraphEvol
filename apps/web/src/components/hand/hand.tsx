@@ -17,6 +17,8 @@ export type HandItem =
       /** まとまり（#37・#42）。まとまりごとに分けて並べる。省くと「手札」 */
       group?: HandGroup;
       label?: string;
+      /** 上の段の丸い印。省くと系統の印 */
+      mark?: string;
       note?: string;
       /** この場面で新しく出てきた札（#44）。手札を開いたとき、真ん中に見せる */
       fresh?: boolean;
@@ -98,6 +100,7 @@ export function face(item: HandItem, onSelect: () => void) {
       card={item.card}
       onPlay={onSelect}
       {...(item.label === undefined ? {} : { label: item.label })}
+      {...(item.mark === undefined ? {} : { mark: item.mark })}
       {...(item.note === undefined ? {} : { note: item.note })}
     />
   );

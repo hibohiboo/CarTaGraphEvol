@@ -10,12 +10,14 @@ import {
   playAct,
   playCard,
   playEquip,
+  playFate,
   playMove,
   beginParty,
   unfocus,
   type Play,
 } from '@cartagraph/core/game/play.ts';
 import { boardAt, messagesOf } from '@cartagraph/core/game/messages.ts';
+import { isDead } from '@cartagraph/core/game/fate/fate.ts';
 import { trailOf } from '@cartagraph/core/game/trail.ts';
 import { joinersOf } from '@cartagraph/core/game/join.ts';
 import { newId } from '../../lib/id.ts';
@@ -57,15 +59,17 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
 
   // 足跡を場面ごとにまとめたもの（#106）。結末・冒険者証・提案と気づきの本文で使う
   const trail = useMemo(() => trailOf(play, book), [play, book]);
-  // 結末で手札に加えるか選ぶ特徴（#161・#201）。遊び始めたときのパーティーで決めるので、加えたあとも変わらない
+  // 亡くなった人（#209）。並びはパーティーと同じ
+  const fallen = useMemo(() => membersOf(play).map(isDead), [play]);
+  // 結末で手札に加えるか選ぶ特徴（#161・#201）。遊び始めたときのパーティーで決めるので、加えたあとも変わらない。亡くなった人の分は出さない
   const offers = useMemo(
     () =>
       offersOf(
         book,
         play.found,
         membersOf(play).map((m) => m.character),
-      ),
-    [play, book],
+      ).filter(({ by }) => !fallen[by]),
+    [play, book, fallen],
   );
 
   const messages = messagesOf(play);
@@ -89,8 +93,9 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
       const { title, end } = currentBeat(play);
       if (!end) return undefined;
       const members = membersOf(play).map((m) => m.character);
-      return { run, title: play.scenario.title, end: title, trail, members, offers, kept };
-    }, [play, run, trail, offers, kept]),
+      const dead = members.flatMap((m, i) => (fallen[i] && m.id ? [m.id] : []));
+      return { run, title: play.scenario.title, end: title, trail, members, dead, offers, kept };
+    }, [play, run, trail, offers, kept, fallen]),
     kept,
     keep: (by: number, picked: Card[]) => {
       setKept((k) => ({ ...k, [by]: picked }));
@@ -107,6 +112,15 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     },
     put: (card: Card) => {
       setPlay((p) => playCard(p, card));
+      read();
+    },
+    /** 亡くなった人の名前（#209） */
+    lost: membersOf(play)
+      .filter(isDead)
+      .map((m) => m.character.name),
+    /** 生死判定を振る（#209）。失敗したあとなら、運命の札を使う */
+    fate: () => {
+      setPlay((p) => playFate(p));
       read();
     },
     acts: usableActs(book, play),

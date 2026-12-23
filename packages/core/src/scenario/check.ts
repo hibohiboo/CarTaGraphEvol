@@ -2,10 +2,11 @@ import { normalizeName } from '../card/character.ts';
 import { partProblems } from '../game/gear.ts';
 import { partyProblems } from '../game/party.ts';
 import type { CharacterBook } from '../card/types.ts';
-import { battleRules, battleTargets } from './battle-check.ts';
+import { battleRules, battleTargets } from './rules/battle-check.ts';
+import { deadlyRules, limitTargets } from './rules/deadly-check.ts';
 import { dealtIn, featuresIn } from './dealt.ts';
-import { featureRules } from './feature-check.ts';
-import { joinRules } from './join-check.ts';
+import { featureRules } from './rules/feature-check.ts';
+import { joinRules } from './rules/join-check.ts';
 import type { Outcome, Scenario } from './types.ts';
 
 export interface Problem {
@@ -55,7 +56,7 @@ function edgesOf(s: Scenario): Map<string, string[]> {
   const add = (from: string, to: string) => next.set(from, [...(next.get(from) ?? []), to]);
   for (const o of outcomesOf(s)) {
     if (o.outcome.to !== undefined) add(o.beat, o.outcome.to);
-    if (s.limit && (o.outcome.hurt ?? 0) > 0) add(o.beat, s.limit.to);
+    if ((o.outcome.hurt ?? 0) > 0) for (const to of limitTargets(s)) add(o.beat, to);
   }
   for (const { beat, to } of battleTargets(s)) add(beat, to);
   return next;
@@ -101,9 +102,9 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
       ...outcomesOf(s)
         .filter((o) => o.outcome.to !== undefined && !s.beats[o.outcome.to])
         .map((o) => `場面 "${o.beat}" の${o.label}の行き先 "${String(o.outcome.to)}" がありません`),
-      ...(s.limit && !s.beats[s.limit.to]
-        ? [`倒れたときの行き先 "${s.limit.to}" がありません`]
-        : []),
+      ...limitTargets(s)
+        .filter((to) => !s.beats[to])
+        .map((to) => `倒れたときの行き先 "${to}" がありません`),
       ...battleTargets(s)
         .filter(({ to }) => !s.beats[to])
         .map(({ beat, end, to }) => `場面 "${beat}" の戦闘の${end}の行き先 "${to}" がありません`),
@@ -316,6 +317,7 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
     check: ({ scenario: s }) => partyProblems(s),
   },
   ...battleRules,
+  ...deadlyRules,
   ...joinRules,
   ...featureRules,
 ];

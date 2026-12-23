@@ -23,6 +23,7 @@ function posterOf(picked: Picked, partySize: number, onPlay: (s: Scenario) => vo
     summary: s.summary,
     kind: s.kind,
     moods: s.moods,
+    deadly: s.deadly,
     // 場面の数は、作る人（デバッグモードか GM モード）にだけ見せる（#187）
     facts: factsOf(s, debugMode.load() || gmMode.load()),
     why: fits

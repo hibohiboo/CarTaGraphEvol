@@ -1,5 +1,5 @@
-import type { Rule, ScenarioWithBook } from './check.ts';
-import { featuresIn } from './dealt.ts';
+import type { Rule, ScenarioWithBook } from '../check.ts';
+import { featuresIn } from '../dealt.ts';
 
 /** シナリオの特徴（#161）の検査 */
 export const featureRules: Rule<ScenarioWithBook>[] = [

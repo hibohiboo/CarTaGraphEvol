@@ -16,6 +16,8 @@ export interface Member {
   gear: Equip[];
   /** 自分の手札の札の id（生まれ・職業・共通）。無ければ、どの札も持っているとみる */
   cards?: string[];
+  /** 生死判定のあと（#209）：生き延びたか（倒れたまま）、亡くなったか。used は運命の札を使ったか */
+  fate?: { saved?: boolean; dead?: boolean; used?: boolean };
 }
 
 /** パーティーの全員。先頭がリーダー */
@@ -27,6 +29,7 @@ export const membersOf = (play: Play): Member[] => [
     mp: play.mp,
     gear: play.gear,
     ...(play.cards ? { cards: play.cards } : {}),
+    ...(play.fate ? { fate: play.fate } : {}),
   },
   ...(play.followers ?? []),
 ];
@@ -35,7 +38,7 @@ export const membersOf = (play: Play): Member[] => [
 export function withMembers(play: Play, members: Member[]): Play {
   const [lead, ...rest] = members;
   if (!lead) return play;
-  const { character, stats, hp, mp, gear } = lead;
+  const { character, stats, hp, mp, gear, fate } = lead;
   return {
     ...play,
     character,
@@ -43,6 +46,7 @@ export function withMembers(play: Play, members: Member[]): Play {
     hp,
     mp,
     gear,
+    ...(fate ? { fate } : {}),
     ...(rest.length > 0 ? { followers: rest } : {}),
   };
 }
@@ -62,11 +66,11 @@ export function holdersOf(members: Member[], card: Card): number[] {
 
 /**
  * その札を出せる人：持っている人のうち、倒れていない人。
- * 全員が倒れていれば（倒れても続くシナリオを1人で遊ぶときなど）、持っている人のまま
+ * 全員が倒れていれば（倒れても続くシナリオを1人で遊ぶときなど）、亡くなった人を除いて、持っている人のまま
  */
 export function actorsOf(members: Member[], card: Card): number[] {
   const holders = holdersOf(members, card);
-  if (standing(members).length === 0) return holders;
+  if (standing(members).length === 0) return holders.filter((i) => !members[i]?.fate?.dead);
   return holders.filter((i) => (members[i]?.hp ?? 0) > 0);
 }
 
@@ -118,11 +122,11 @@ export interface PartyCard {
 
 /**
  * パーティーの手札（#147）：札を出せる人の手札をまとめ、同じ札は1枚にして、持っている人の名前を添える。
- * 倒れた人の札は並べない（全員が倒れていれば、全員の札）
+ * 倒れた人の札は並べない（全員が倒れていれば、生きている全員の札）
  */
 export function partyHand(book: CharacterBook, members: Member[]): PartyCard[] {
   const up = standing(members);
-  const who = up.length > 0 ? up : members.map((_, i) => i);
+  const who = up.length > 0 ? up : members.flatMap((m, i) => (m.fate?.dead ? [] : [i]));
   const out: PartyCard[] = [];
   for (const i of who) {
     const m = members[i];

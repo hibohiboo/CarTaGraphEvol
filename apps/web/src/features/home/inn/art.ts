@@ -1,6 +1,7 @@
 import { type Art, own } from '../../../components/credit/credit.ts';
 import { PARTY } from '../../../components/party/places.ts';
 import board from './icons/board.svg';
+import candle from './icons/candle.svg';
 import door from './icons/door.svg';
 import inn from './icons/inn.svg';
 import join from './icons/join.svg';
@@ -20,6 +21,7 @@ export const INN = {
   board: { label: '掲示板', icon: board, credit: own('掲示板') },
   license: { label: '冒険者証', icon: license, credit: own('冒険者証') },
   join: { label: '新しく登録', icon: join, credit: own('登録用紙') },
+  gone: { label: '旅の終わり', icon: candle, credit: own('ろうそく') },
   back: { label: '酒場に戻る', icon: inn, credit: jokki },
   door: { label: '酒場を出る', icon: door, credit: own('扉') },
 } satisfies Record<string, Art>;

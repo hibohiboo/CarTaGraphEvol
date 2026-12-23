@@ -1,5 +1,6 @@
 import type { Card } from '@cartagraph/core/card/types.ts';
 import { endWord, type TrailCard, type TrailScene } from '@cartagraph/core/game/trail.ts';
+import { FateLines } from './FateLines.tsx';
 import { BattleRounds } from './BattleRounds.tsx';
 
 /** 判定の出目：2d6＋能力値＝合計（目標）成功・失敗 */
@@ -26,7 +27,7 @@ function gist(s: TrailScene): string {
 }
 
 /**
- * 足跡の1場面（#106）。開くと、配られた札・出した札と結果、戦闘ならラウンドが見える。
+ * 足跡の1場面（#106）。開くと、配られた札・出した札と結果、戦闘ならラウンド、生死判定（#209）ならその結果が見える。
  * デバッグモード（debug、#165）なら、どの札の結果に特徴が書かれていたかも見せる
  */
 export function TrailSceneView({ scene: s, debug }: { scene: TrailScene; debug?: boolean }) {
@@ -59,6 +60,7 @@ export function TrailSceneView({ scene: s, debug }: { scene: TrailScene; debug?:
       {s.battle ? (
         <BattleRounds rounds={s.battle.rounds} features={debug ? names(s.battle.features) : ''} />
       ) : null}
+      <FateLines lines={s.fates} />
       {empty ? <p className="trail-none">札は出していない</p> : null}
     </details>
   );
