@@ -1,8 +1,10 @@
-import { useState, useSyncExternalStore } from 'react';
+import { Suspense, useState, useSyncExternalStore } from 'react';
 import { REPO } from '@cartagraph/lint/repo.ts';
 import { debugMode, gmMode, subscribeModes } from '../../lib/mode-store.ts';
 import { DevLinks } from './DevLinks.tsx';
 import { ModeCheck } from './ModeCheck.tsx';
+import { storageUse } from '../../lib/memory-store.ts';
+import { StorageUse } from './StorageUse.tsx';
 import { clearToken, loadToken, saveToken } from '../../lib/token-store.ts';
 
 /** 提案をアプリから送るためのトークンと、GM モード（#168）・デバッグモード（#165）を入れる */
@@ -13,6 +15,7 @@ export function Settings() {
   const [status, setStatus] = useState(() =>
     loadToken() ? 'トークンが入っています' : 'トークンは入っていません',
   );
+  const [asked] = useState(() => storageUse().catch(() => undefined));
   return (
     <section>
       <h1>設定</h1>
@@ -63,6 +66,10 @@ export function Settings() {
         </button>
       </div>
       <p className="status">{status}</p>
+      <h2>保存できる量</h2>
+      <Suspense fallback={<p>調べています…</p>}>
+        <StorageUse use={asked} />
+      </Suspense>
       <h2>GM モード</h2>
       <ModeCheck on={gm} onChange={gmMode.save}>
         シナリオを書く人向けの道具を出す：下のナビの「書く」と、遊んでいる途中のメニューの「場面を直す」。

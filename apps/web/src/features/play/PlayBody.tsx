@@ -39,6 +39,7 @@ export function PlayBody({
   onWriting,
   onBack,
   onAdopt,
+  note,
   debug,
   Editor,
 }: {
@@ -57,6 +58,7 @@ export function PlayBody({
   onWriting: (writing: boolean) => void;
   onBack: () => void;
   onAdopt: (by: number, cards: Card[]) => void;
+  note: string | undefined;
   debug: boolean | undefined;
   Editor: SceneEditor | undefined;
 }) {
@@ -106,6 +108,7 @@ export function PlayBody({
           onWriting={onWriting}
           onBack={onBack}
           onAdopt={onAdopt}
+          note={note}
           debug={debug}
         />
       )}

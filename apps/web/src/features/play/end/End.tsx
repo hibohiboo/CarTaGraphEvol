@@ -2,7 +2,7 @@ import type { Card, Joined } from '@cartagraph/core/card/types.ts';
 import type { Offer } from '@cartagraph/core/card/features.ts';
 import type { TrailScene } from '@cartagraph/core/game/trail.ts';
 import { Pick } from './Pick.tsx';
-import { Trail } from '../trail/Trail.tsx';
+import { Trail } from '../../../components/trail/Trail.tsx';
 
 /**
  * 結末：場面ごとの足跡（#106）を見せ、もう一度かシナリオ選びへ。
@@ -14,6 +14,7 @@ export function End({
   joined,
   offers,
   kept,
+  note,
   debug,
   onAdopt,
   onAgain,
@@ -25,6 +26,8 @@ export function End({
   offers: Offer[];
   /** もう決めた人が、手札に加えた札。人の位置で引く */
   kept: Partial<Record<number, Card[]>>;
+  /** 冒険の記憶（#205）に残せなかったときや、残りが少ないときの知らせ */
+  note?: string | undefined;
   /** デバッグモード（#165）なら、足跡に、どの札で特徴が見つかったかを出す */
   debug?: boolean;
   onAdopt: (by: number, cards: Card[]) => void;
@@ -51,6 +54,7 @@ export function End({
           />
         </section>
       ))}
+      {note ? <p className="end-note">{note}</p> : null}
       <h2>足跡</h2>
       <Trail trail={trail} debug={debug} />
       <div className="row">

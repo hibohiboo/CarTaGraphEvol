@@ -7,6 +7,7 @@ import './play.css';
 import { PlayBody, type SceneEditor } from './PlayBody.tsx';
 import { PlayHead } from './head/PlayHead.tsx';
 import { usePartySheet } from './head/usePartySheet.ts';
+import type { Ending } from '../../lib/memories.ts';
 import { usePlay } from './usePlay.ts';
 import { useTextEdits } from './edit/useTextEdits.ts';
 
@@ -20,6 +21,10 @@ interface Props {
   onJoin: (joined: Joined[]) => void;
   /** 結末で、見つけた特徴を、パーティーの by 番目の冒険者に付ける（#161） */
   onAdopt: (by: number, cards: Card[]) => void;
+  /** 結末に着いたら（札を選んだあとも）、冒険の記憶に残す（#205）。描画のたびに作り直さない関数を渡す */
+  onEnd: (ending: Ending) => void;
+  /** 記憶に残せなかったときなどの、結末に出す知らせ */
+  note?: string | undefined;
   /** デバッグモード（#165）。結末の足跡に、どの札で特徴が見つかったかを出す */
   debug?: boolean;
   /**
@@ -40,17 +45,22 @@ export function Play({
   onBack,
   onJoin,
   onAdopt,
+  onEnd,
+  note,
   debug,
   SceneEditor,
 }: Props) {
   const p = usePlay(book, party, scenario);
   const character = p.play.character;
   const ed = useTextEdits();
-  const { play, joined } = p;
+  const { play, joined, ending } = p;
   // 結末に着いたら、いっしょにいた仲間を酒場に登録する（#147）。同じ仲間は名簿の側で重ねない
   useEffect(() => {
     if (joined.length > 0) onJoin(joined);
   }, [joined, onJoin]);
+  useEffect(() => {
+    if (ending) onEnd(ending);
+  }, [ending, onEnd]);
   // 白紙の札を書いているか。場面を直す画面と行き来しても、書く欄に戻れるように、ここに持つ
   const [writing, setWriting] = useState(false);
   // 冒険者証は、遊んでいる途中でも手札の「パーティー」の札から開ける（#74・#197）
@@ -114,6 +124,7 @@ export function Play({
         onWriting={setWriting}
         onBack={onBack}
         onAdopt={onAdopt}
+        note={note}
         debug={debug}
         Editor={SceneEditor}
       />

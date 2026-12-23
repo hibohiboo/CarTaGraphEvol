@@ -1,0 +1,56 @@
+.memories {
+  list-style: none;
+  padding: 0;
+  margin: 0.4rem 0 0.8rem;
+}
+.memory {
+  border-top: 1px solid var(--line);
+  padding: 0.6rem 0;
+}
+.memory:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.memory label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+.memory label > span {
+  flex: 1;
+  min-width: 0;
+}
+.memory input {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0.2rem 0 0;
+  flex: none;
+}
+.memory > details > summary {
+  cursor: pointer;
+}
+.memory-title {
+  font-weight: bold;
+}
+.memory-end {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.memory-end,
+.memory-cards,
+.memory-note {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.memory-cards {
+  margin: 0.4rem 0 0;
+}
+.memory-row {
+  flex-wrap: wrap;
+}
+.memory-row button {
+  white-space: nowrap;
+}
+.memory-end time {
+  white-space: nowrap;
+}

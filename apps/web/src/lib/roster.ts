@@ -15,6 +15,12 @@ export interface Roster {
 
 export const EMPTY_ROSTER: Roster = { list: [], party: [] };
 
+/** 番号の無い冒険者に、番号を付ける（#205）。みな付いていれば、同じ名簿を返す */
+export const withIds = (r: Roster, newId: () => string): Roster =>
+  r.list.every((ch) => ch.id)
+    ? r
+    : { ...r, list: r.list.map((ch) => (ch.id ? ch : { ...ch, id: newId() })) };
+
 /** リーダー（パーティーの先頭）。名簿が空なら無い */
 export const currentOf = (r: Roster): Character | undefined =>
   r.party[0] === undefined ? undefined : r.list[r.party[0]];

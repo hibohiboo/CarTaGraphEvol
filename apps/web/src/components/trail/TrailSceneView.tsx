@@ -32,7 +32,7 @@ function gist(s: TrailScene): string {
 export function TrailSceneView({ scene: s, debug }: { scene: TrailScene; debug?: boolean }) {
   const empty = s.dealt.length === 0 && s.cards.length === 0 && !s.battle && !s.end;
   return (
-    <details className={s.battle ? 'trail-scene battle-scene' : 'trail-scene'}>
+    <details className={s.battle ? 'trail-scene trail-battle' : 'trail-scene'}>
       <summary>
         <span className="trail-title">{s.title}</span>
         <span className="trail-gist">{gist(s)}</span>

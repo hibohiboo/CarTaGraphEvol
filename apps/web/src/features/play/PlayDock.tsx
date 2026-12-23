@@ -15,6 +15,7 @@ export function PlayDock({
   onWriting,
   onBack,
   onAdopt,
+  note,
   debug,
 }: {
   p: ReturnType<typeof usePlay>;
@@ -23,6 +24,7 @@ export function PlayDock({
   onWriting: (writing: boolean) => void;
   onBack: () => void;
   onAdopt: (by: number, cards: Card[]) => void;
+  note: string | undefined;
   debug?: boolean;
 }) {
   const { play, beat } = p;
@@ -33,6 +35,7 @@ export function PlayDock({
         joined={p.joined}
         offers={p.offers}
         kept={p.kept}
+        note={note}
         debug={debug}
         onAdopt={(by, cards) => {
           p.keep(by, cards);

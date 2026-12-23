@@ -13,7 +13,7 @@
   background: var(--card);
   padding: 0.4rem 0.7rem;
 }
-.trail-scene.battle-scene {
+.trail-scene.trail-battle {
   border-left: 3px solid var(--accent);
 }
 .trail-scene summary {

@@ -1,5 +1,5 @@
 import { cardOf } from '../card/character.ts';
-import type { Card, CharacterBook } from '../card/types.ts';
+import type { Card, Character, CharacterBook } from '../card/types.ts';
 import {
   currentBeat,
   maxOf,
@@ -33,10 +33,13 @@ export interface ReportWhere {
   reading: boolean;
 }
 
+/** 冒険者の番号（#205）を除く。だれでも読める Issue には、要らないものを書かない */
+const unnumbered = (ch: Character): Character => ({ ...ch, id: undefined });
+
 export const reportState = (play: Play): ReportState => ({
   scenario: play.scenario.id,
-  character: play.character,
-  ...(play.followers ? { followers: play.followers.map((m) => m.character) } : {}),
+  character: unnumbered(play.character),
+  ...(play.followers ? { followers: play.followers.map((m) => unnumbered(m.character)) } : {}),
   steps: play.footprints.map((f) => ({
     card: f.card.id,
     ...(f.dice ? { dice: f.dice } : {}),

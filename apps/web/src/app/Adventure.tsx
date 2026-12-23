@@ -16,12 +16,24 @@ import {
   removeAt,
   toggleMember,
   withFace,
+  withIds,
   type Roster,
 } from '../lib/roster.ts';
+import { newId } from '../lib/id.ts';
+import { forget } from '../lib/memory-store.ts';
 import { debugMode, gmMode } from '../lib/mode-store.ts';
 import { loadRoster, saveRoster } from '../lib/roster-store.ts';
 import { book, coming, scenarios } from './data.ts';
+import { useRemember } from './useRemember.ts';
 import { GmSceneEditor } from './GmSceneEditor.tsx';
+
+/** 名簿を読む。番号の無い冒険者（#205 より前に登録した人）がいれば、番号を付けて残す */
+function loadNamed(): Roster {
+  const r = loadRoster(book);
+  const named = withIds(r, newId);
+  if (named !== r) saveRoster(named);
+  return named;
+}
 
 /**
  * 「遊ぶ」：酒場の札を押すと酒場に入る（#195）。キャラクターを作る・冒険者証・シナリオを遊ぶ、の3つの機能をつなぐ。
@@ -29,7 +41,8 @@ import { GmSceneEditor } from './GmSceneEditor.tsx';
  * 冒険者は名簿で何人も持て（#132）、4人までのパーティーを組める（#147）。シナリオはパーティーで遊ぶ。名簿が空か、新しく登録するときは作る。いれば冒険者の酒場で冒険者とシナリオを選ぶ。
  */
 export function Adventure() {
-  const [roster, setRoster] = useState(() => loadRoster(book));
+  const [roster, setRoster] = useState(loadNamed);
+  const { note, remember } = useRemember();
   const page = useInnPage();
   // 遊んでいるシナリオと、始めたときのパーティー（#147）。仲間が名簿に加わっても、遊んでいるあいだは替えない。
   // at はパーティーの名簿の中の位置で、結末で特徴を付ける（#161）のに使う
@@ -40,8 +53,9 @@ export function Adventure() {
   }>();
   const character = currentOf(roster);
   const keep = (r: Roster) => {
-    saveRoster(r);
-    setRoster(r);
+    const named = withIds(r, newId);
+    saveRoster(named);
+    setRoster(named);
   };
 
   if (playing) {
@@ -50,6 +64,8 @@ export function Adventure() {
         book={book}
         party={playing.party}
         scenario={playing.scenario}
+        onEnd={remember}
+        note={note}
         debug={debugMode.load()}
         SceneEditor={gmMode.load() ? GmSceneEditor : undefined}
         onBack={() => {
@@ -112,13 +128,15 @@ export function Adventure() {
         keep(withFace(roster, i, face));
       }}
       onRemove={(i) => {
-        const name = roster.list[i]?.name;
+        const { name, id } = roster.list[i] ?? {};
         const sure = window.confirm(
-          `${String(name)}を名簿から外しますか？ 冒険者証は破いて無くなります。`,
+          `${String(name)}を名簿から外しますか？ 冒険者証と、冒険の記憶も無くなります。`,
         );
         if (sure) {
           const next = removeAt(roster, i);
           keep(next);
+          // 消せなくても、だれの記憶としても出てこないので、知らせない
+          if (id) void forget(id).catch(() => undefined);
           // 下の「名簿から外す」を続けて押して、次の人まで外さないように、上へ戻す
           window.scrollTo(0, 0);
           if (next.list.length === 0) goInn('top');
