@@ -8,6 +8,12 @@ export interface IssueDraft {
   body: string;
 }
 
+/** Issue の題に入れる、書いた文の1行目。30文字を超えたら切って「…」を付ける */
+export function headline(text: string): string {
+  const head = text.split('\n')[0] ?? '';
+  return head.length > 30 ? `${head.slice(0, 30)}…` : head;
+}
+
 /** 遊んでいる場面から、提案の Issue の中身を作る。足跡は場面ごとにまとめて書く（#106） */
 export function draftProposal(
   play: Play,
@@ -16,12 +22,10 @@ export function draftProposal(
   trail: TrailScene[],
 ): IssueDraft {
   const trimmed = wish.trim();
-  const head = trimmed.split('\n')[0] ?? '';
-  const short = head.length > 30 ? `${head.slice(0, 30)}…` : head;
   const beat = currentBeat(play);
   const meta = JSON.stringify({ scenario: play.scenario.id, beat: play.beatId });
   return {
-    title: `提案：${play.scenario.title}／${beat.title}：${short}`,
+    title: `提案：${play.scenario.title}／${beat.title}：${headline(trimmed)}`,
     body: [
       '## したいこと',
       '',

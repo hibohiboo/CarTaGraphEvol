@@ -14,7 +14,7 @@ import {
 import { characterLines, membersOf } from '../game/members.ts';
 import { trailText, type TrailScene } from '../game/trail.ts';
 import type { Step } from '@cartagraph/schema/game/report.ts';
-import type { IssueDraft } from '../proposal/draft.ts';
+import { headline, type IssueDraft } from '../proposal/draft.ts';
 import type { Scenario } from '../scenario/types.ts';
 import type { ReportState } from '@cartagraph/schema/game/report.ts';
 
@@ -95,12 +95,10 @@ export function draftReport(
   trail: TrailScene[],
 ): IssueDraft {
   const trimmed = note.trim();
-  const head = trimmed.split('\n')[0] ?? '';
-  const short = head.length > 30 ? `${head.slice(0, 30)}…` : head;
   const beat = currentBeat(play);
   const shown = where.reading ? '札を出した結果を、窓で読んでいるところ' : '札を選んでいるところ';
   return {
-    title: `気づき：${play.scenario.title}／${beat.title}：${short}`,
+    title: `気づき：${play.scenario.title}／${beat.title}：${headline(trimmed)}`,
     body: [
       '## 気づいたこと',
       '',

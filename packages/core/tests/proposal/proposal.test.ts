@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { handOf } from '../../src/card/character.ts';
 import { playCard, startPlay } from '../../src/game/play.ts';
 import { trailOf } from '../../src/game/trail.ts';
-import { draftProposal } from '../../src/proposal/draft.ts';
+import { draftProposal, headline } from '../../src/proposal/draft.ts';
 import { proposalStatus } from '../../src/proposal/summary.ts';
 import { book, card, character, scenario } from '@cartagraph/schema/tests/fixtures.ts';
 
@@ -30,5 +30,11 @@ describe('提案', () => {
     expect(proposalStatus({ ...base, state: 'closed', state_reason: 'not_planned' })).toBe(
       '見送り',
     );
+  });
+  it('題には1行目だけを入れ、30文字を超えたら切る（#202）', () => {
+    expect(headline('')).toBe('');
+    expect(headline('扉をたたく\n強めに')).toBe('扉をたたく');
+    expect(headline('あ'.repeat(30))).toBe('あ'.repeat(30));
+    expect(headline('あ'.repeat(31))).toBe(`${'あ'.repeat(30)}…`);
   });
 });
