@@ -22,7 +22,7 @@ export function PlayDock({
   who: PartyHand;
   onWriting: (writing: boolean) => void;
   onBack: () => void;
-  onAdopt: (by: number, card: Card) => void;
+  onAdopt: (by: number, cards: Card[]) => void;
   debug?: boolean;
 }) {
   const { play, beat } = p;
@@ -31,9 +31,13 @@ export function PlayDock({
       <End
         trail={p.trail}
         joined={p.joined}
-        found={p.found}
+        offers={p.offers}
+        kept={p.kept}
         debug={debug}
-        onAdopt={onAdopt}
+        onAdopt={(by, cards) => {
+          p.keep(by, cards);
+          onAdopt(by, cards);
+        }}
         onAgain={p.again}
         onBack={onBack}
       />

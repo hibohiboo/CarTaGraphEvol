@@ -19,7 +19,7 @@ interface Props {
   /** 結末で、仲間を酒場に登録する（#147） */
   onJoin: (joined: Joined[]) => void;
   /** 結末で、見つけた特徴を、パーティーの by 番目の冒険者に付ける（#161） */
-  onAdopt: (by: number, card: Card) => void;
+  onAdopt: (by: number, cards: Card[]) => void;
   /** デバッグモード（#165）。結末の足跡に、どの札で特徴が見つかったかを出す */
   debug?: boolean;
   /**

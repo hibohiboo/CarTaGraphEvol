@@ -16,6 +16,13 @@ export function dealtIn(s: Scenario): Dealt[] {
   ]);
 }
 
-/** シナリオの結果に書かれた、見つけうる特徴（#161）：共通の特徴の id と、このシナリオだけの特徴の札 */
-export const featuresIn = (s: Scenario): (string | Card)[] =>
-  Object.values(s.beats).flatMap((b) => outcomesIn(b).flatMap((o) => o.feature ?? []));
+/** シナリオに書かれた、見つけうる特徴（#161）：札の結果と、戦闘の終わり方・指示した仲間の行動（#201） */
+export const featuresIn = (s: Scenario): (string | Card)[] => [
+  ...Object.values(s.beats).flatMap((b) => [
+    ...outcomesIn(b).flatMap((o) => o.feature ?? []),
+    ...Object.values(b.battle?.feature ?? {}).flat(),
+  ]),
+  ...Object.values(s.companions ?? {}).flatMap((c) =>
+    (c.battle?.moves ?? []).flatMap((m) => m.feature ?? []),
+  ),
+];

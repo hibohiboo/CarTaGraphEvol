@@ -6,7 +6,7 @@ export const featureRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'features-exist',
     description:
-      '結果に書く特徴は、id なら共通の特徴（features）にあり、札ならシナリオだけの特徴で、id がほかの札と重ならない',
+      '結果・戦闘の終わり方・仲間の行動に書く特徴は、id なら共通の特徴（features）にあり、札ならシナリオだけの特徴で、id がほかの札と重ならない',
     origin: 161,
     check: ({ scenario: s, book }) =>
       featuresIn(s).flatMap((f) => {

@@ -72,11 +72,11 @@ export const roleOf = (r: Roster, i: number): string => {
   return at > 0 ? 'パーティー' : '控え';
 };
 
-/** 名簿の i 番目の冒険者に、特徴の札を付ける（#161）。もう付けていれば、同じ名簿を返す */
-export function adoptAt(r: Roster, i: number, card: Card): Roster {
+/** 名簿の i 番目の冒険者に、特徴の札を付ける（#161）。どれももう付けていれば、同じ名簿を返す */
+export function adoptAt(r: Roster, i: number, cards: Card[]): Roster {
   const ch = r.list[i];
   if (!ch) return r;
-  const next = adopt(ch, card);
+  const next = cards.reduce(adopt, ch);
   return next === ch ? r : { ...r, list: r.list.map((c, j) => (j === i ? next : c)) };
 }
 

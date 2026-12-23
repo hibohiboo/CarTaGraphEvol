@@ -31,15 +31,26 @@ export function findFeatures(
     : { found: [...seen, ...fresh.map((feature) => ({ feature, by }))] };
 }
 
-/** 結末で採るか選ばせる特徴（#161）。members はパーティーの並び。もう付けている特徴は出さない */
-export function choicesOf(
+/** 結末で、1人に見せる札（#201）。by はパーティーの中の位置 */
+export interface Offer {
+  by: number;
+  name: string;
+  cards: Card[];
+}
+
+/** 結末で、手札に加えるか選ばせる特徴を、見つけた人ごとにまとめる（#161・#201）。もう持っている札は出さず、1枚も無い人は並べない */
+export function offersOf(
   book: CharacterBook,
   found: Found[] | undefined,
   members: Character[],
-): { card: Card; by: number }[] {
-  return (found ?? [])
-    .map(({ feature, by }) => ({ card: featureOf(book, feature), by }))
-    .filter(({ card, by }) => !(members[by]?.features ?? []).some((f) => f.id === card.id));
+): Offer[] {
+  return members.flatMap((m, by) => {
+    const cards = (found ?? [])
+      .filter((f) => f.by === by)
+      .map((f) => featureOf(book, f.feature))
+      .filter((card) => !(m.features ?? []).some((f) => f.id === card.id));
+    return cards.length > 0 ? [{ by, name: m.name, cards }] : [];
+  });
 }
 
 /** 特徴を付ける。もう付けていれば、そのまま */

@@ -101,10 +101,10 @@ describe('特徴を付ける（#161）', () => {
   const big = { id: 'big', name: '大柄', kind: '力', text: '' } as const;
   test('名簿の i 番目に付け、二度は付けない。いない位置なら、そのまま', () => {
     const r = [a, b].reduce(addTo, EMPTY_ROSTER);
-    const once = adoptAt(r, 1, big);
+    const once = adoptAt(r, 1, [big]);
     expect(once.list[1]?.features).toEqual([big]);
     expect(once.list[0]).toBe(a);
-    expect(adoptAt(once, 1, big)).toBe(once);
-    expect(adoptAt(r, 9, big)).toBe(r);
+    expect(adoptAt(once, 1, [big])).toBe(once);
+    expect(adoptAt(r, 9, [big])).toBe(r);
   });
 });

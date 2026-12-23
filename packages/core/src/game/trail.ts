@@ -46,8 +46,8 @@ export interface TrailScene {
   /** 場面に入ったときに配られた札（仲間・持ち物） */
   dealt: Card[];
   cards: TrailCard[];
-  /** 戦闘の場面なら、ラウンドと勝敗（終わっていなければ end は無い） */
-  battle?: { rounds: TrailRound[]; end?: BattleEnd };
+  /** 戦闘の場面なら、ラウンドと勝敗（終わっていなければ end は無い）。features は戦闘で見つけた特徴（#201）で、デバッグモードのときだけ見せる */
+  battle?: { rounds: TrailRound[]; end?: BattleEnd; features?: Card[] };
   /** 結末 */
   end?: boolean;
 }
@@ -114,6 +114,14 @@ function addLines(scene: TrailScene, lines: string[]): void {
   }
 }
 
+/** 戦闘の1手で見つけた特徴を足す（#201）。全員が見つけても、同じ札は1枚だけ */
+function addFeatures(scene: TrailScene, p: Play, next: Play, book: CharacterBook): void {
+  const fresh = (next.found ?? []).slice(p.found?.length ?? 0);
+  if (!scene.battle || fresh.length === 0) return;
+  const cards = [...(scene.battle.features ?? []), ...fresh.map((f) => featureOf(book, f.feature))];
+  scene.battle.features = cards.filter((c, i) => cards.findIndex((x) => x.id === c.id) === i);
+}
+
 /** 出した札と、その結果。結果に特徴が書かれていれば、それも残す（#165） */
 function cardOf(p: Play, last: Last, book: CharacterBook): TrailCard {
   const { card, roll } = last;
@@ -138,8 +146,10 @@ function record(
 ): TrailScene | undefined {
   const moved = next.beatId !== p.beatId;
   const at = moved ? next.lines.indexOf(BATTLE_START) : -1;
-  if (p.battle) addLines(scene, at < 0 ? next.lines : next.lines.slice(0, at));
-  else if (f.equip) scene.cards.push({ card: f.card, notes: next.lines });
+  if (p.battle) {
+    addLines(scene, at < 0 ? next.lines : next.lines.slice(0, at));
+    addFeatures(scene, p, next, book);
+  } else if (f.equip) scene.cards.push({ card: f.card, notes: next.lines });
   else if (next.last) scene.cards.push(cardOf(next, next.last, book));
   return moved ? sceneOf(next, p, at < 0 ? [] : next.lines.slice(at)) : undefined;
 }

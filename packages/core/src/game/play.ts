@@ -205,7 +205,13 @@ function finish(play: Play, end: BattleEnd): Play {
   const spec = currentBeat(play).battle;
   const { battle: _, ...rest } = play;
   const to = spec?.[end] ?? play.beatId;
-  return enter({ ...rest, lines: [...rest.lines, END_LINE[end]] }, to);
+  // 終わり方で見つかる特徴は、パーティーの全員が見つける（#201）
+  const found = membersOf(play).reduce(
+    (seen, _member, by) => findFeatures(seen, spec?.feature?.[end], by).found,
+    play.found,
+  );
+  const lines = [...rest.lines, END_LINE[end]];
+  return enter({ ...rest, lines, ...(found ? { found } : {}) }, to);
 }
 
 /** しぼりを外して、いつもの手札に戻る（#54） */
@@ -572,7 +578,15 @@ export function playMove(play: Play, by: string, name: string, target?: string):
     ...stepOf(play, card, undefined, target),
     by,
   };
-  const next: Play = { ...base, footprints: [...play.footprints, step], lines: [], frames: [] };
+  const move = turnOf(b)?.moves.find((m) => m.name === name);
+  const next: Play = {
+    ...base,
+    footprints: [...play.footprints, step],
+    lines: [],
+    frames: [],
+    // 指示した行動で見つかる特徴は、リーダーが見つける（#201）
+    ...findFeatures(play.found, move?.feature, 0),
+  };
   return settle(next, after.b, [...turn.lines, ...after.lines], framesOf(b, turn, after.frames));
 }
 

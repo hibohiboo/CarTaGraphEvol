@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { handItems } from '../../components/hand/hand.tsx';
 import { jobOf } from '@cartagraph/core/card/character.ts';
-import { choicesOf } from '@cartagraph/core/card/features.ts';
+import { offersOf } from '@cartagraph/core/card/features.ts';
 import { membersOf, partyHand } from '@cartagraph/core/game/members.ts';
 import { canUse, memberAt, turnOf } from '@cartagraph/core/game/battle.ts';
 import type { Act, Card, Character, CharacterBook } from '@cartagraph/core/card/types.ts';
@@ -47,6 +47,10 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
   // 戦闘で狙う敵（#104）。倒れた敵を選んでいたら、core が残りの前の敵を狙う
   const [target, setTarget] = useState<string>();
 
+  // 結末で手札に加えた札（#161・#201）。人の位置で引く。
+  // 知らせを読み返して結末が作り直されても、選び直せないように、ここに持つ
+  const [kept, setKept] = useState<Partial<Record<number, Card[]>>>({});
+
   const messages = messagesOf(play);
   const listening = reading && messages.length > 0;
 
@@ -63,11 +67,16 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     trail: trailOf(play, book),
     // 結末で酒場に登録する仲間（#147）。play が変わったときだけ作り直す（登録の知らせを何度も出さないため）
     joined: useMemo(() => joinersOf(play), [play]),
-    // 結末で採るか選ぶ特徴（#161）。見つけた人の名前を添える
-    found: choicesOf(book, play.found, party).map((f) => ({
-      ...f,
-      name: party[f.by]?.name ?? '',
-    })),
+    // 結末で手札に加えるか選ぶ特徴（#161・#201）。遊び始めたときのパーティーで決めるので、加えたあとも変わらない
+    offers: offersOf(
+      book,
+      play.found,
+      membersOf(play).map((m) => m.character),
+    ),
+    kept,
+    keep: (by: number, picked: Card[]) => {
+      setKept((k) => ({ ...k, [by]: picked }));
+    },
     reading,
     at,
     read,
@@ -102,6 +111,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     },
     again: () => {
       setPlay(start());
+      setKept({});
       read();
     },
     unfocus: () => {

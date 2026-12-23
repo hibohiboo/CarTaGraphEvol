@@ -1,3 +1,4 @@
+import type { Card } from '@cartagraph/core/card/types.ts';
 import { endWord, type TrailCard, type TrailScene } from '@cartagraph/core/game/trail.ts';
 import { BattleRounds } from './BattleRounds.tsx';
 
@@ -9,9 +10,13 @@ function rollText({ roll, card }: TrailCard): string {
   return `2d6＋${card.kind}：${String(a)}＋${String(b)}＋${String(roll.bonus)}＝${String(sum)}（目標 ${String(roll.target)}）……${roll.ok ? '成功' : '失敗'}`;
 }
 
+/** 特徴の札の名前を並べる。無ければ空 */
+const names = (cards: Card[] = []): string =>
+  cards.length > 0 ? `特徴：${cards.map((c) => `「${c.name}」`).join('')}` : '';
+
 /** デバッグモード（#165）で見せる、結果に書かれた特徴と、札を出した人 */
 const featureText = ({ features: f }: TrailCard): string =>
-  f ? `特徴：${f.cards.map((c) => `「${c.name}」`).join('')}（${f.by}）` : '';
+  f ? `${names(f.cards)}（${f.by}）` : '';
 
 /** 閉じたときに見せる、場面のまとめ */
 function gist(s: TrailScene): string {
@@ -51,7 +56,9 @@ export function TrailSceneView({ scene: s, debug }: { scene: TrailScene; debug?:
           ))}
         </ul>
       ) : null}
-      {s.battle ? <BattleRounds rounds={s.battle.rounds} /> : null}
+      {s.battle ? (
+        <BattleRounds rounds={s.battle.rounds} features={debug ? names(s.battle.features) : ''} />
+      ) : null}
       {empty ? <p className="trail-none">札は出していない</p> : null}
     </details>
   );
