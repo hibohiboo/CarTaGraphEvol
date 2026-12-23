@@ -67,7 +67,7 @@
 
 ## ループの思想
 
-この体制は、Claude Code公式の[ループ入門](https://claude.com/blog/getting-started-with-loops)の思想でやっている。単発のプロンプトではなく、AIが自分で状況を確認し、作業し、検証し、完了するまで動き続ける仕組みを設計する。
+この体制は、Claude Code公式の[ループ入門](https://claude.com/blog/getting-started-with-loops)の思想でやっている。単発のプロンプトで頼むのではなく、AIが自分で動き続ける仕組みを設計する。AIは、状況の確認・作業・検証を、完了するまで繰り返す。
 
 - 検査で止める形（`npm run check`、シナリオ検査、複雑度上限）はゴールベース・ループ
 - Dependabotや週次チェックはタイムベース・ループ
