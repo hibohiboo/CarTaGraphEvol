@@ -189,8 +189,8 @@ export function Catalog() {
       <End
         trail={finishedTrail}
         joined={[]}
-        found={[]}
-        isTaken={() => false}
+        offers={[]}
+        kept={{}}
         onAdopt={noop}
         onAgain={noop}
         onBack={noop}

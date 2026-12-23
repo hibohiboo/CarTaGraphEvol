@@ -4,25 +4,28 @@ import type { Offer } from '@cartagraph/core/card/features.ts';
 import { CardView } from '../../../components/card/CardView.tsx';
 
 /**
- * 1人ぶん：札を選んでから、「手札に加える」で決める。決めると取り消せないので、2段にする（決定 0046）。
- * 決めたあとは、選んだ札だけを残す
+ * 1人ぶん（#201）：気に入った札を何枚でも選んでから、「手札に加える」で決める。
+ * 決めると取り消せないので、2段にする（決定 0046）。決めたあとは、選んだ札だけを残す
  */
 export function Pick({
   offer,
-  taken,
-  onTake,
+  kept,
+  onKeep,
 }: {
   offer: Offer;
-  taken: Card | undefined;
-  onTake: (card: Card) => void;
+  /** もう決めていれば、手札に加えた札 */
+  kept: Card[] | undefined;
+  onKeep: (cards: Card[]) => void;
 }) {
-  const [chosen, setChosen] = useState<Card>();
+  const [chosen, setChosen] = useState<Card[]>([]);
   const decide = useRef<HTMLButtonElement>(null);
-  if (taken) {
+  if (kept) {
     return (
       <>
         <div className="picks">
-          <CardView card={taken} />
+          {kept.map((card) => (
+            <CardView key={card.id} card={card} />
+          ))}
         </div>
         <p className="found-taken">{offer.name}の手札に入った</p>
       </>
@@ -30,15 +33,16 @@ export function Pick({
   }
   return (
     <>
-      <p className="end-note">{offer.name}の手札に加える札を、1枚選ぶ。</p>
+      <p className="end-note">{offer.name}の手札に加えたい札を、何枚でも選ぶ。</p>
       <div className="picks">
         {offer.cards.map((card) => (
           <CardView
             key={card.id}
             card={card}
-            chosen={card.id === chosen?.id}
+            chosen={chosen.includes(card)}
             onPlay={() => {
-              setChosen(card);
+              // 見つけた順のまま残す
+              setChosen(offer.cards.filter((c) => chosen.includes(c) !== (c === card)));
               // 小さい画面では決めるボタンが下に隠れ、選んだだけで終えたように見えるので、見える所まで送る
               decide.current?.scrollIntoView({ block: 'nearest' });
             }}
@@ -48,9 +52,9 @@ export function Pick({
       <button
         ref={decide}
         type="button"
-        disabled={!chosen}
+        disabled={chosen.length === 0}
         onClick={() => {
-          if (chosen) onTake(chosen);
+          onKeep(chosen);
         }}
       >
         手札に加える

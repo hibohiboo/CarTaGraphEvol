@@ -7,38 +7,6 @@
     "共闘"
   ],
   "start": "village",
-  "growth": [
-    {
-      "id": "stand-firm",
-      "name": "踏ん張り",
-      "kind": "力",
-      "text": "牙を受けても、足を引かない。"
-    },
-    {
-      "id": "battle-call",
-      "name": "号令",
-      "kind": "話術",
-      "text": "短いひと声で、仲間が動く。"
-    },
-    {
-      "id": "beast-sense",
-      "name": "獣の気配",
-      "kind": "観察",
-      "text": "茂みの向こうの息づかいに、先に気づく。"
-    },
-    {
-      "id": "keep-distance",
-      "name": "間合い",
-      "kind": "身軽",
-      "text": "跳びかかられる一歩手前に、いつも立っている。"
-    },
-    {
-      "id": "pack-ways",
-      "name": "群れの習い",
-      "kind": "知恵",
-      "text": "獣の群れが、次にどう動くかを知っている。"
-    }
-  ],
   "companions": {
     "gil": {
       "name": "ギル",
@@ -53,7 +21,15 @@
             "name": "かばう",
             "count": 2,
             "damage": 0,
-            "guard": true
+            "guard": true,
+            "feature": [
+              {
+                "id": "battle-call",
+                "name": "号令",
+                "kind": "話術",
+                "text": "短いひと声で、仲間が動く。"
+              }
+            ]
           },
           {
             "name": "盾で打つ",
@@ -80,7 +56,15 @@
           {
             "name": "速射",
             "count": 2,
-            "damage": 1
+            "damage": 1,
+            "feature": [
+              {
+                "id": "first-strike",
+                "name": "先手",
+                "kind": "身軽",
+                "text": "相手が動くより先に、もう動いている。"
+              }
+            ]
           }
         ]
       }
@@ -196,7 +180,15 @@
               "窪地をのぞくと、狼が三匹と、ひときわ大きな一匹が、こちらを向いた。"
             ],
             "from": "seed",
-            "to": "den"
+            "to": "den",
+            "feature": [
+              {
+                "id": "beast-sense",
+                "name": "獣の気配",
+                "kind": "観察",
+                "text": "茂みの向こうの息づかいに、先に気づく。"
+              }
+            ]
           }
         }
       ],
@@ -207,7 +199,15 @@
             "リサ：「窪地に四匹。大きいのが一匹いる。気づかれてないうちに行こう」"
           ],
           "from": "seed",
-          "to": "den"
+          "to": "den",
+          "feature": [
+            {
+              "id": "pack-ways",
+              "name": "群れの習い",
+              "kind": "知恵",
+              "text": "獣の群れが、次にどう動くかを知っている。"
+            }
+          ]
         },
         "ask-gil": {
           "text": [
@@ -215,7 +215,15 @@
             "ギル：「……後ろにいろ」"
           ],
           "from": "seed",
-          "to": "den"
+          "to": "den",
+          "feature": [
+            {
+              "id": "trust",
+              "name": "信頼",
+              "kind": "話術",
+              "text": "任せると決めたら、口を出さない。"
+            }
+          ]
         }
       },
       "byKind": {
@@ -225,7 +233,15 @@
             "けれど、風向きが変わった。狼たちが、一斉に顔を上げた。"
           ],
           "from": "seed",
-          "to": "den"
+          "to": "den",
+          "feature": [
+            {
+              "id": "keep-distance",
+              "name": "間合い",
+              "kind": "身軽",
+              "text": "跳びかかられる一歩手前に、いつも立っている。"
+            }
+          ]
         }
       }
     },
@@ -303,7 +319,33 @@
         ],
         "win": "won",
         "lose": "saved",
-        "flee": "fled"
+        "flee": "fled",
+        "feature": {
+          "win": [
+            {
+              "id": "stand-firm",
+              "name": "踏ん張り",
+              "kind": "力",
+              "text": "牙を受けても、足を引かない。"
+            }
+          ],
+          "lose": [
+            {
+              "id": "sore-loser",
+              "name": "負けず嫌い",
+              "kind": "力",
+              "text": "次は勝つ。もう、そう決めている。"
+            }
+          ],
+          "flee": [
+            {
+              "id": "pull-back",
+              "name": "引き際",
+              "kind": "知恵",
+              "text": "退くべきときを、見誤らない。"
+            }
+          ]
+        }
       }
     },
     "won": {

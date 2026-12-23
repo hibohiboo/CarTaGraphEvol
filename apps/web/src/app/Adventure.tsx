@@ -59,11 +59,11 @@ export function Adventure() {
           const next = joinRoster(roster, joined);
           if (next !== roster) keep(next);
         }}
-        onAdopt={(by, card) => {
+        onAdopt={(by, cards) => {
           const i = playing.at[by];
-          if (i !== undefined) keep(adoptAt(roster, i, card));
+          if (i !== undefined) keep(adoptAt(roster, i, cards));
           // 「もう一度」で、加えた札を持って遊べるように、遊んでいるパーティーにも加える（#201）
-          const party = playing.party.map((c, j) => (j === by ? adopt(c, card) : c));
+          const party = playing.party.map((c, j) => (j === by ? cards.reduce(adopt, c) : c));
           setPlaying({ ...playing, party });
         }}
       />

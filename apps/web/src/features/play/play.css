@@ -46,23 +46,21 @@
 .end-note {
   font-size: 0.8rem;
 }
-.found {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.4rem;
-}
 .growth + .growth {
   margin-top: 2rem;
 }
 .picks {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 7rem);
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 0.6rem;
   margin: 0.6rem 0 1rem;
   text-align: left;
+}
+/* スマホでも3枚が1段に並ぶ幅 */
+.picks > .card {
+  width: calc((100% - 1.2rem) / 3);
+  max-width: 7rem;
 }
 .found-taken {
   margin: 0;

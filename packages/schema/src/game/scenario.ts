@@ -28,6 +28,9 @@ export const dealtSchema = z.strictObject({
 });
 export type Dealt = z.output<typeof dealtSchema>;
 
+/** 見つける特徴（#161）。id なら character.json の features（どのシナリオでも使える）、札ならこのシナリオだけの特徴 */
+const featureSchema = z.array(z.union([z.string(), cardSchema])).optional();
+
 /** 判定のない結果。判定に失敗したときの結果も、この形（判定を重ねない） */
 const plainOutcomeSchema = z.strictObject({
   text: z.array(z.string()),
@@ -47,11 +50,8 @@ const plainOutcomeSchema = z.strictObject({
   lose: z.array(z.string()).optional(),
   /** 手に入れる装備の札（#111）。袋に入る */
   equip: z.array(equipSchema).optional(),
-  /**
-   * 見つける特徴（#161）。id なら character.json の features（どのシナリオでも使える）、札ならこのシナリオだけの特徴。
-   * 札を出した人が見つけ、結末で、採るかを遊ぶ人が選ぶ。遊んでいるあいだは知らせない
-   */
-  feature: z.array(z.union([z.string(), cardSchema])).optional(),
+  /** 見つける特徴（#161）。札を出した人が見つけ、結末で、手札に加えるかを遊ぶ人が選ぶ。遊んでいるあいだは知らせない */
+  feature: featureSchema,
 });
 
 /** 判定（#42）。2d6 が target 以上なら成功でもとの結果、下回れば failure の結果になる */
@@ -97,6 +97,8 @@ export const moveSchema = z.strictObject({
   once: z.boolean().optional(),
   /** かばう（#109）：次の自分の手番まで、敵の攻撃を引き受ける */
   guard: z.boolean().optional(),
+  /** 指示する仲間（command）の行動なら、選ばせたときに、リーダーが見つける特徴（#201）。敵の行動に書いても、何も起きない */
+  feature: featureSchema,
 });
 export type Move = z.output<typeof moveSchema>;
 
@@ -125,6 +127,10 @@ export const battleSchema = z.strictObject({
   win: z.string(),
   lose: z.string(),
   flee: z.string().optional(),
+  /** 戦闘の終わり方で見つける特徴（#201）。倒れている人も、パーティーの全員が見つける */
+  feature: z
+    .strictObject({ win: featureSchema, lose: featureSchema, flee: featureSchema })
+    .optional(),
 });
 export type Battle = z.output<typeof battleSchema>;
 
@@ -204,15 +210,6 @@ export const scenarioSchema = z.strictObject({
   beats: z.record(z.string(), beatSchema),
   /** 倒れたとき（#42・#100）。HP が0になったら、to の場面へ行く */
   limit: z.strictObject({ to: z.string() }).optional(),
-  /**
-   * この冒険で得られる札（#201、試作）。書くと、結末で3枚まで見せ、1人1枚だけ選ばせる。先に書いた札から見せる。
-   * id なら character.json の features、札ならこのシナリオだけの札。
-   * 途中で見つけた特徴（feature）も混ざる。書かなければ、見つけた特徴を何枚でも付けられる
-   */
-  growth: z
-    .array(z.union([z.string(), cardSchema]))
-    .min(1)
-    .optional(),
   /** このシナリオで出会う仲間（#76）。仲間の札は companion で、ここの id を指す */
   companions: z.record(z.string(), companionSchema).optional(),
   /**

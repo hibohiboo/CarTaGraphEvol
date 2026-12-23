@@ -382,9 +382,11 @@ test('森の狼退治で、仲間に指示する', async ({ page }) => {
   // ギルの手番。かばうと、カードに「かばう」が付く
   await put(page, 'かばう');
   await shot(page, 'wolves-2-guard.png');
-  // 逃げた結末でも、札を1枚選んで手札に加えられる（#201）
+  // どう行動したかで見つかった札から、気に入ったものを何枚でも手札に加えられる（#201）
   await put(page, '逃げる');
-  await card(page, '踏ん張り').click();
+  await expect(page.locator('.picks')).not.toContainText('踏ん張り');
+  await card(page, '号令').click();
+  await card(page, '引き際').click();
   await shot(page, 'wolves-3-growth.png');
   await page.getByRole('button', { name: '手札に加える' }).click();
   await expect(page.getByText('リオの手札に入った')).toBeVisible();
@@ -398,7 +400,9 @@ test('森の狼退治で、仲間に指示する', async ({ page }) => {
   await page.getByRole('button', { name: 'もう一度' }).click();
   await readThrough(page);
   await openLicense(page, 'リオ');
-  await expect(page.locator('.license').first()).toContainText('踏ん張り');
+  await expect(page.locator('.license').first()).toContainText('号令');
+  await expect(page.locator('.license').first()).toContainText('引き際');
+  await expect(page.locator('.license').first()).not.toContainText('獣の気配');
 });
 
 test('冒険者証で装備を付け替える', async ({ page }) => {
@@ -468,13 +472,14 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   }
   // 勝ちの結末で、いっしょにいたカイが冒険者として酒場に登録される（#147）
   await expect(page.getByText('冒険者として酒場に登録された')).toBeVisible();
-  // 誘ったときと縄を外したときに見つけた特徴が並び、付けるかを選ぶ（#161）
-  await expect(page.locator('.found')).toHaveCount(2);
+  // 誘ったときと縄を外したときに見つけた特徴が並び、手札に加えるかを選ぶ（#161）
+  await expect(page.locator('.picks .card')).toHaveCount(2);
   // デバッグモードなら、足跡を開くと、どの札で特徴が見つかったかが出る（#165）
   await expect(page.getByText(/^特徴：/)).toHaveCount(2);
   await page.locator('.trail-scene summary', { hasText: '街道' }).click();
-  await page.getByRole('button', { name: '付ける' }).first().click();
-  await expect(page.getByText('付けた', { exact: true })).toBeVisible();
+  await page.locator('.picks .card').first().click();
+  await page.getByRole('button', { name: '手札に加える' }).first().click();
+  await expect(page.getByText(/の手札に入った$/)).toBeVisible();
   await shot(page, 'escort-3-joined.png');
   await page.getByRole('button', { name: 'シナリオ選びへ' }).click();
   await goInn(page, 'ledger');

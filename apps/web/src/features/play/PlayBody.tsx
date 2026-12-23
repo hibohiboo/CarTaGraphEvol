@@ -56,7 +56,7 @@ export function PlayBody({
   writing: boolean;
   onWriting: (writing: boolean) => void;
   onBack: () => void;
-  onAdopt: (by: number, card: Card) => void;
+  onAdopt: (by: number, cards: Card[]) => void;
   debug: boolean | undefined;
   Editor: SceneEditor | undefined;
 }) {
