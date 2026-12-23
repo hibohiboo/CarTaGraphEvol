@@ -32,6 +32,12 @@ describe('気づき（#58）', () => {
     expect(again.focus).toBeUndefined();
     expect(again.tried).toEqual(['look-mina', 'mina-bag']);
   });
+  it('冒険者の番号（#205）は、Issue の本文に書かない', () => {
+    const numbered = { ...character, id: 'secret-id' };
+    const play = startPlay(cave, numbered);
+    const { body } = draftReport(play, handOf(book, numbered), 'x', where, []);
+    expect(body).not.toContain('secret-id');
+  });
   it('Issue の本文の末尾に、作り直すための状態を JSON で置く', () => {
     const play = put(startPlay(cave, character), 'look-mina');
     const draft = draftReport(

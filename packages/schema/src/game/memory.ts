@@ -1,0 +1,66 @@
+import { z } from 'zod';
+import { cardSchema } from './card.ts';
+
+/** 判定：2d6 の出目・足した能力値・目標・成功したか（#42） */
+const rollSchema = z.strictObject({
+  dice: z.tuple([z.number(), z.number()]),
+  bonus: z.number(),
+  target: z.number(),
+  ok: z.boolean(),
+});
+
+/** 場面で出した札と、その結果（#106） */
+const trailCardSchema = z.strictObject({
+  card: cardSchema,
+  roll: rollSchema.optional(),
+  /** 札の出入り・ダメージ・倒れた */
+  notes: z.array(z.string()),
+  /** 結果に書かれた特徴と、札を出した人の名前（#165）。デバッグモードのときだけ見せる */
+  features: z.strictObject({ cards: z.array(cardSchema), by: z.string() }).optional(),
+});
+export type TrailCard = z.output<typeof trailCardSchema>;
+
+/** 戦闘の1ラウンド：起きたことの知らせ */
+const trailRoundSchema = z.strictObject({ round: z.number(), lines: z.array(z.string()) });
+export type TrailRound = z.output<typeof trailRoundSchema>;
+
+/** 足跡の1場面（#106） */
+const trailSceneSchema = z.strictObject({
+  beatId: z.string(),
+  title: z.string(),
+  /** 場面に入ったときに配られた札（仲間・持ち物） */
+  dealt: z.array(cardSchema),
+  cards: z.array(trailCardSchema),
+  /** 戦闘の場面なら、ラウンドと勝敗（終わっていなければ end は無い）。features は戦闘で見つけた特徴（#201）で、デバッグモードのときだけ見せる */
+  battle: z
+    .strictObject({
+      rounds: z.array(trailRoundSchema),
+      end: z.enum(['win', 'lose', 'flee']).optional(),
+      features: z.array(cardSchema).optional(),
+    })
+    .optional(),
+  /** 結末 */
+  end: z.boolean().optional(),
+});
+export type TrailScene = z.output<typeof trailSceneSchema>;
+
+/**
+ * 冒険の記憶（#205）：1人の冒険者が、1回の冒険で残すもの。ブラウザに残し、冒険者証で振り返る。
+ * シナリオがあとで直されても変わらないように、足跡はそのとき見えていたものを持つ。
+ * 前に残した記憶も読めるように、項目を足すときは省けるようにする
+ */
+export const memorySchema = z.strictObject({
+  id: z.string(),
+  /** だれの記憶か（冒険者の id） */
+  who: z.string(),
+  /** 結末に着いた日時（ISO 8601） */
+  at: z.string(),
+  /** シナリオの題と、結末の題 */
+  title: z.string(),
+  end: z.string(),
+  trail: z.array(trailSceneSchema),
+  /** 見つけた札のうち、手札に加えた札と、加えなかった札 */
+  kept: z.array(cardSchema),
+  left: z.array(cardSchema),
+});
+export type Memory = z.output<typeof memorySchema>;

@@ -104,6 +104,9 @@ async function makeCharacter(page: Page) {
   await page.getByRole('button', { name: '登録用紙を出す' }).click();
 }
 
+/** 登録で配られた札 */
+const dealtTo = (page: Page) => page.locator('.hand .card');
+
 /** 酒場の名簿から、二人目のミオの登録用紙を出す。二人目の登録は、やめて戻れる（#132） */
 async function registerMio(page: Page) {
   await goInn(page, 'ledger');
@@ -198,7 +201,7 @@ test('冒険者の名簿', async ({ page }) => {
   // 二人目の登録は、宿帳の「新しく登録」の札から（#139・#195）
   await registerMio(page);
   // 二人目からは、生まれ → 職業の札を2枚ずつ配られて、1枚ずつ選ぶ（#132）
-  const dealt = page.locator('.hand .card');
+  const dealt = dealtTo(page);
   await expect(dealt).toHaveCount(2);
   await shot(page, 'create-2-origin.png');
   await dealt.first().click();
@@ -405,6 +408,96 @@ test('森の狼退治で、仲間に指示する', async ({ page }) => {
   await expect(page.locator('.license').first()).not.toContainText('獣の気配');
 });
 
+/** 冒険者証の、冒険の記憶の並び（#205） */
+const memories = (page: Page) => page.locator('.memory');
+
+/** 下に固定した手札が揺れないように、いちばん上に戻してから撮る */
+async function shotFromTop(page: Page, name: string) {
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+  });
+  await shot(page, name);
+}
+
+/** 狼退治を、いちばん早く逃げて終える */
+async function fleeWolves(page: Page) {
+  await put(page, '引き受ける');
+  await put(page, '足跡を追う');
+  await put(page, '逃げる');
+}
+
+test('結末まで来た冒険を、冒険者証の「冒険の記憶」で振り返る', async ({ page }) => {
+  await page.clock.setFixedTime('2026-12-24T12:00:00+09:00');
+  await makeCharacter(page);
+  // 途中でやめた冒険は残らない
+  page.on('dialog', (d) => void d.accept());
+  await start(page, '森の狼退治');
+  await readThrough(page);
+  await page.getByText('メニュー').click();
+  await page.getByRole('button', { name: /やめる/ }).click();
+  await goInn(page, 'license');
+  await expect(page.getByText('まだ無い')).toBeVisible();
+  await start(page, '森の狼退治');
+  await fleeWolves(page);
+  await card(page, '引き際').click();
+  await page.getByRole('button', { name: '手札に加える' }).click();
+  // 残せないときは、黙って捨てずに知らせる
+  await page.evaluate(() => {
+    const real = Object.getOwnPropertyDescriptor(IDBObjectStore.prototype, 'put') ?? {};
+    IDBObjectStore.prototype.put = () => {
+      Object.defineProperty(IDBObjectStore.prototype, 'put', real);
+      throw new DOMException('', 'QuotaExceededError');
+    };
+  });
+  await page.getByRole('button', { name: 'もう一度' }).click();
+  await readThrough(page);
+  await fleeWolves(page);
+  await expect(page.getByText(/この冒険は残せなかった/)).toBeVisible();
+  await page.clock.setFixedTime('2026-12-25T12:00:00+09:00');
+  // 7割を超えていたら、結末と冒険の記憶で知らせる
+  await page.evaluate(() => {
+    navigator.storage.estimate = () => Promise.resolve({ usage: 70, quota: 100 });
+  });
+  await page.getByRole('button', { name: 'もう一度' }).click();
+  await readThrough(page);
+  await fleeWolves(page);
+  await expect(page.getByText(/少なくなってきた/)).toBeVisible();
+  await page.getByRole('button', { name: 'シナリオ選びへ' }).click();
+  await goInn(page, 'license');
+  await expect(page.getByText(/少なくなってきた/)).toBeVisible();
+  // 読み込み直しても残り、足跡と、加えた札・加えなかった札が見える
+  await page.reload();
+  await expect(page.getByText(/少なくなってきた/)).toHaveCount(0);
+  await expect(memories(page)).toHaveCount(2);
+  const first = memories(page).filter({ hasText: '手札に加えた札：「引き際」' });
+  await first.locator('summary').first().click();
+  await expect(first).toContainText('加えなかった札：「獣の気配」');
+  await expect(first.locator('.trail')).toContainText('窪地の戦い');
+  await shotFromTop(page, 'home-license-memory.png');
+  // 選んだものだけが消え、手札に加えた札は残る
+  await page.getByRole('button', { name: '記憶を選んで消す' }).click();
+  const last = memories(page).last();
+  await last.click();
+  await expect(last.getByRole('checkbox')).toBeChecked();
+  await shotFromTop(page, 'home-license-memory-pick.png');
+  await page.getByRole('button', { name: '選んだ記憶を消す' }).click();
+  await expect(memories(page)).toHaveCount(1);
+  await expect(first).toHaveCount(0);
+  await expect(page.locator('.license')).toContainText('引き際');
+  // 先頭の人を名簿から外すと、次の人の記憶に替わる
+  await registerMio(page);
+  const dealt = dealtTo(page);
+  await dealt.first().click();
+  await expect(dealt.first()).toContainText('職業');
+  await dealt.first().click();
+  await expect(inParty(page)).toHaveCount(2);
+  await goInn(page, 'license');
+  await expect(memories(page)).toHaveCount(1);
+  await page.getByRole('button', { name: 'リオを名簿から外す' }).click();
+  await expect(licenseHead(page)).toContainText('ミオ');
+  await expect(page.getByText('まだ無い')).toBeVisible();
+});
+
 test('冒険者証で装備を付け替える', async ({ page }) => {
   await makeCharacter(page);
   await start(page, '森の狼退治');
@@ -417,9 +510,13 @@ test('冒険者証で装備を付け替える', async ({ page }) => {
 });
 
 test('街道の護衛をパーティーで遊び、仲間が酒場に加わる', async ({ page }) => {
+  // 保存できる量（#205）は環境で変わるので、決めた値にする
+  await page.addInitScript(() => {
+    navigator.storage.estimate = () => Promise.resolve({ usage: 1.2e6, quota: 10.7e9 });
+  });
   await makeCharacter(page);
   await registerMio(page);
-  const dealt = page.locator('.hand .card');
+  const dealt = dealtTo(page);
   await dealt.first().click();
   await dealt.last().click();
   // 設定でデバッグモードを入れておく（#165）

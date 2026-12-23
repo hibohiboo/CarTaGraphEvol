@@ -18,6 +18,8 @@ import {
 import { boardAt, messagesOf } from '@cartagraph/core/game/messages.ts';
 import { trailOf } from '@cartagraph/core/game/trail.ts';
 import { joinersOf } from '@cartagraph/core/game/join.ts';
+import { newId } from '../../lib/id.ts';
+import type { Ending } from '../../lib/memories.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 
 /**
@@ -28,6 +30,8 @@ import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 export function usePlay(book: CharacterBook, party: Character[], scenario: Scenario) {
   const start = () => beginParty(scenario, book, party);
   const [play, setPlay] = useState(start);
+  // 遊んでいる回の番号。冒険の記憶（#205）を、回ごとに1つにする
+  const [run, setRun] = useState(newId);
   // 結果と場面の説明は、メッセージの窓で読む（#50）。読み終えると、いまの状況と手札に戻る
   const [reading, setReading] = useState(true);
   // 窓で何通目を読んでいるか（#115）。戦闘の盤と HP を、読んだところに合わせる。
@@ -51,6 +55,19 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
   // 知らせを読み返して結末が作り直されても、選び直せないように、ここに持つ
   const [kept, setKept] = useState<Partial<Record<number, Card[]>>>({});
 
+  // 足跡を場面ごとにまとめたもの（#106）。結末・冒険者証・提案と気づきの本文で使う
+  const trail = useMemo(() => trailOf(play, book), [play, book]);
+  // 結末で手札に加えるか選ぶ特徴（#161・#201）。遊び始めたときのパーティーで決めるので、加えたあとも変わらない
+  const offers = useMemo(
+    () =>
+      offersOf(
+        book,
+        play.found,
+        membersOf(play).map((m) => m.character),
+      ),
+    [play, book],
+  );
+
   const messages = messagesOf(play);
   const listening = reading && messages.length > 0;
 
@@ -63,16 +80,17 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     // 見せる戦闘の盤（#115）：窓で読んでいるあいだは、読んだところまでの様子。戦闘でなければ undefined
     board: listening ? boardAt(play, at) : play.battle,
     onAt: setAt,
-    // 足跡を場面ごとにまとめたもの（#106）。結末・冒険者証・提案と気づきの本文で使う
-    trail: trailOf(play, book),
+    trail,
     // 結末で酒場に登録する仲間（#147）。play が変わったときだけ作り直す（登録の知らせを何度も出さないため）
     joined: useMemo(() => joinersOf(play), [play]),
-    // 結末で手札に加えるか選ぶ特徴（#161・#201）。遊び始めたときのパーティーで決めるので、加えたあとも変わらない
-    offers: offersOf(
-      book,
-      play.found,
-      membersOf(play).map((m) => m.character),
-    ),
+    offers,
+    // 冒険の記憶（#205）に残すもの。結末に着いたときと、札を選んだときだけ作り直す
+    ending: useMemo((): Ending | undefined => {
+      const { title, end } = currentBeat(play);
+      if (!end) return undefined;
+      const members = membersOf(play).map((m) => m.character);
+      return { run, title: play.scenario.title, end: title, trail, members, offers, kept };
+    }, [play, run, trail, offers, kept]),
     kept,
     keep: (by: number, picked: Card[]) => {
       setKept((k) => ({ ...k, [by]: picked }));
@@ -111,6 +129,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     },
     again: () => {
       setPlay(start());
+      setRun(newId());
       setKept({});
       read();
     },

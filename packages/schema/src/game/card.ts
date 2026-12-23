@@ -93,8 +93,12 @@ const faceField = { face: faceSchema.optional().catch(undefined) };
  */
 const featuresField = { features: z.array(cardSchema).optional() };
 
+/** 冒険者を見分ける番号（#205）。名前は重なることがあるので、冒険の記憶はこれで引く。画面には出さない */
+const idField = { id: z.string().optional() };
+
 /** 酒場で作った冒険者。生まれと職業は、その id */
 export const madeSchema = z.strictObject({
+  ...idField,
   name: z.string(),
   origin: z.string(),
   job: z.string(),
@@ -122,6 +126,7 @@ export type Adventurer = z.output<typeof adventurerSchema>;
 
 /** シナリオの仲間から加わった冒険者（#147）。from は出会ったシナリオの題 */
 export const joinedSchema = z.strictObject({
+  ...idField,
   name: z.string(),
   text: z.string(),
   from: z.string(),

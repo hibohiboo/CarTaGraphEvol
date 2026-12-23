@@ -1,11 +1,12 @@
 import type { CharacterBook, Face } from '@cartagraph/core/card/types.ts';
 import { License } from '../../components/license/License.tsx';
 import { LicenseSwitch } from '../../components/license/LicenseSwitch.tsx';
+import { Memories } from './memory/Memories.tsx';
 import { roleOf, type Roster } from '../../lib/roster.ts';
 
 /**
  * 冒険者証のページ（#195）：1人ずつ見せ、ほかの人は顔の札で切り替える。パーティーの並びのあとに、控えを並べる。
- * 顔（#193）を変えるのと、名簿から外すのは、ここで行う
+ * いちばん下に、冒険の記憶（#205）を置く。顔（#193）を変えるのと、名簿から外すのは、ここで行う
  */
 export function LicensePage({
   book,
@@ -41,15 +42,17 @@ export function LicensePage({
           onWho(order[at] ?? who);
         }}
       />
-      {/* 人を替えたら、開いた「顔を変える」などは閉じる */}
+      {/* 人を替えたら、開いた「顔を変える」などは閉じ、冒険の記憶も読み直す。名簿から外すと位置がずれるので、番号で見分ける */}
       <License
-        key={who}
+        key={ch.id ?? who}
         book={book}
         character={ch}
         onFace={(f) => {
           onFace(who, f);
         }}
-      />
+      >
+        {ch.id ? <Memories who={ch.id} /> : null}
+      </License>
       <button
         type="button"
         className="secondary license-remove"

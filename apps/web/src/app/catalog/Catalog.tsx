@@ -17,6 +17,9 @@ import { License } from '../../components/license/License.tsx';
 import { LicenseHead } from '../../components/license/LicenseHead.tsx';
 import { LicenseSwitch } from '../../components/license/LicenseSwitch.tsx';
 import { PartyStrip } from '../../components/party/PartyStrip.tsx';
+import { Trail } from '../../components/trail/Trail.tsx';
+import { TrailSceneView } from '../../components/trail/TrailSceneView.tsx';
+import { BattleRounds } from '../../components/trail/BattleRounds.tsx';
 import { PlaceCard } from '../../components/party/PlaceCard.tsx';
 import { PARTY, TO_HAND } from '../../components/party/places.ts';
 import { SentStatus } from '../../components/SentStatus.tsx';
@@ -194,6 +197,16 @@ export function Catalog() {
         onAdopt={noop}
         onAgain={noop}
         onBack={noop}
+      />
+
+      <p className="lead">
+        足跡だけ（冒険者証の「冒険の記憶」でも使う）と、その1場面、戦闘のラウンド：
+      </p>
+      <Trail trail={finishedTrail} />
+      {finishedTrail[0] ? <TrailSceneView scene={finishedTrail[0]} /> : null}
+      <BattleRounds
+        rounds={[{ round: 1, lines: ['リオの殴る！', '狼に3のダメージ'] }]}
+        features=""
       />
 
       <h2>手札</h2>

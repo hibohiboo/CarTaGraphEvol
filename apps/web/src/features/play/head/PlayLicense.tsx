@@ -7,7 +7,7 @@ import { EQUIP_COUNT } from '@cartagraph/core/game/gear.ts';
 import { membersOf } from '@cartagraph/core/game/members.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
 import type { TrailScene } from '@cartagraph/core/game/trail.ts';
-import { Trail } from '../trail/Trail.tsx';
+import { Trail } from '../../../components/trail/Trail.tsx';
 
 /**
  * 遊んでいる途中に開く冒険者証（#74）。出会った仲間・持ち物と、いまの HP・MP（#100）、ここまでの足跡（#106）も見せる。

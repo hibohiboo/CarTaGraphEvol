@@ -8,6 +8,7 @@ import {
 } from '@cartagraph/core/card/character.ts';
 import type { Character, CharacterBook, Face } from '@cartagraph/core/card/types.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
+import type { ReactNode } from 'react';
 import type { Met } from '@cartagraph/core/game/companions.ts';
 import { KINDS } from '@cartagraph/schema/game/card.ts';
 import { CardView } from '../card/CardView.tsx';
@@ -30,6 +31,8 @@ interface Props {
   gear?: { items: Equip[]; control?: GearControl };
   /** 顔を変える（#193）。無ければ変えられない */
   onFace?: (face: Face) => void;
+  /** 利用素材の上に置くもの（冒険の記憶。#205） */
+  children?: ReactNode;
 }
 
 /** 遊んでいる途中ならいまの値と最大、そうでなければ最大だけ */
@@ -49,7 +52,7 @@ const creditsOf = (ch: Character, met: Met[] = []) =>
  * 顔（#193）は名前の横に貼り、使っている絵の「利用素材」をいちばん下に置く。
  * 遊んでいる途中では、仲間（人ごとの冒険者証。#76）・持ち物と、いまの HP・MP も見せる（#74）
  */
-export function License({ book, character: ch, during, now, gear, onFace }: Props) {
+export function License({ book, character: ch, during, now, gear, onFace, children }: Props) {
   const abilities = abilitiesOf(book, ch);
   const job = jobOf(book, ch);
   const items = gear?.items ?? startingGear(book, ch);
@@ -105,6 +108,7 @@ export function License({ book, character: ch, during, now, gear, onFace }: Prop
           )}
         </>
       ) : null}
+      {children}
       <Credits credits={creditsOf(ch, during?.met)} />
     </div>
   );

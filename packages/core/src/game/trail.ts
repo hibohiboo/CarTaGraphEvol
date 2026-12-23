@@ -1,3 +1,4 @@
+import type { TrailCard, TrailRound, TrailScene } from '@cartagraph/schema/game/memory.ts';
 import { featureOf } from '../card/features.ts';
 import type { Card, CharacterBook } from '../card/types.ts';
 import { roundLine, type BattleEnd } from './battle.ts';
@@ -17,40 +18,14 @@ import {
   type Play,
 } from './play.ts';
 
+/** 足跡の形の正は @cartagraph/schema の game/memory.ts（冒険の記憶として残すので。#205） */
+export type { TrailCard, TrailRound, TrailScene };
+
 /**
  * 足跡を場面ごとにまとめる（#106）。足跡に残すのは冒険者の手だけで、
  * 場面ごとの中身（出した札の結果・戦闘のラウンド）は、始めからなぞって作り直す。
  * 同じ場面に戻ってきたら、別の場面として並べる。
  */
-
-/** 場面で出した札と、その結果 */
-export interface TrailCard {
-  card: Card;
-  roll?: Last['roll'];
-  /** 札の出入り・ダメージ・倒れた */
-  notes: string[];
-  /** 結果に書かれた特徴と、札を出した人の名前（#165）。デバッグモードのときだけ見せる */
-  features?: { cards: Card[]; by: string };
-}
-
-/** 戦闘の1ラウンド：起きたことの知らせ */
-export interface TrailRound {
-  round: number;
-  lines: string[];
-}
-
-/** 足跡の1場面 */
-export interface TrailScene {
-  beatId: string;
-  title: string;
-  /** 場面に入ったときに配られた札（仲間・持ち物） */
-  dealt: Card[];
-  cards: TrailCard[];
-  /** 戦闘の場面なら、ラウンドと勝敗（終わっていなければ end は無い）。features は戦闘で見つけた特徴（#201）で、デバッグモードのときだけ見せる */
-  battle?: { rounds: TrailRound[]; end?: BattleEnd; features?: Card[] };
-  /** 結末 */
-  end?: boolean;
-}
 
 /**
  * 足跡の1手をなぞる。装備の付け外し（#111）、戦闘の最中なら技（逃げるも）か、指示した仲間の行動（#109）、
