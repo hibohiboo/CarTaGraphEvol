@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import { CardView } from '../../../components/card/CardView.tsx';
 
@@ -12,12 +11,13 @@ export interface FoundFeature {
 /** 見つけた特徴を並べ、冒険者に付けるかを、遊ぶ人が1枚ずつ選ぶ。付けた札は、付けたと見せる */
 export function Features({
   found,
+  isTaken,
   onAdopt,
 }: {
   found: FoundFeature[];
+  isTaken: (by: number, card: Card) => boolean;
   onAdopt: (by: number, card: Card) => void;
 }) {
-  const [taken, setTaken] = useState<string[]>([]);
   const keyOf = (f: FoundFeature) => `${String(f.by)}:${f.card.id}`;
   return (
     <>
@@ -29,7 +29,7 @@ export function Features({
         {found.map((f) => (
           <div key={keyOf(f)} className="found">
             <CardView card={f.card} label={`${f.name}の特徴`} />
-            {taken.includes(keyOf(f)) ? (
+            {isTaken(f.by, f.card) ? (
               <p className="found-taken">付けた</p>
             ) : (
               <button
@@ -37,7 +37,6 @@ export function Features({
                 className="secondary"
                 onClick={() => {
                   onAdopt(f.by, f.card);
-                  setTaken([...taken, keyOf(f)]);
                 }}
               >
                 付ける

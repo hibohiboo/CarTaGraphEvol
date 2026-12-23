@@ -32,8 +32,13 @@ export function PlayDock({
         trail={p.trail}
         joined={p.joined}
         found={p.found}
+        offers={p.offers}
+        isTaken={p.isTaken}
         debug={debug}
-        onAdopt={onAdopt}
+        onAdopt={(by, card) => {
+          p.take(by, card);
+          onAdopt(by, card);
+        }}
         onAgain={p.again}
         onBack={onBack}
       />

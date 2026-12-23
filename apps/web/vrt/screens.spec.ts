@@ -382,6 +382,23 @@ test('森の狼退治で、仲間に指示する', async ({ page }) => {
   // ギルの手番。かばうと、カードに「かばう」が付く
   await put(page, 'かばう');
   await shot(page, 'wolves-2-guard.png');
+  // 逃げた結末でも、札を1枚選んで手札に加えられる（#201）
+  await put(page, '逃げる');
+  await card(page, '踏ん張り').click();
+  await shot(page, 'wolves-3-growth.png');
+  await page.getByRole('button', { name: '手札に加える' }).click();
+  await expect(page.getByText('リオの手札に入った')).toBeVisible();
+  // 知らせを読み返しても、選び直せない
+  await page.getByText('メニュー').click();
+  await page.getByRole('button', { name: '読み返す' }).click();
+  await readThrough(page);
+  await expect(page.getByText('リオの手札に入った')).toBeVisible();
+  await expect(page.getByRole('button', { name: '手札に加える' })).toHaveCount(0);
+  // 「もう一度」遊ぶと、加えた札を持っている
+  await page.getByRole('button', { name: 'もう一度' }).click();
+  await readThrough(page);
+  await openLicense(page, 'リオ');
+  await expect(page.locator('.license').first()).toContainText('踏ん張り');
 });
 
 test('冒険者証で装備を付け替える', async ({ page }) => {

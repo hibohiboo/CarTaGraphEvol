@@ -190,6 +190,7 @@ export function Catalog() {
         trail={finishedTrail}
         joined={[]}
         found={[]}
+        isTaken={() => false}
         onAdopt={noop}
         onAgain={noop}
         onBack={noop}

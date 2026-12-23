@@ -3,7 +3,14 @@ import type { CharacterBook } from '@cartagraph/schema/game/card.ts';
 import type { Scenario } from '@cartagraph/schema/game/scenario.ts';
 import { book as base, character, scenario } from '@cartagraph/schema/tests/fixtures.ts';
 import { ABILITY_MAX, abilitiesOf, handOf } from '../../src/card/character.ts';
-import { adopt, choicesOf, featureOf, findFeatures } from '../../src/card/features.ts';
+import {
+  adopt,
+  choicesOf,
+  featureOf,
+  findFeatures,
+  offersOf,
+  OFFER_MAX,
+} from '../../src/card/features.ts';
 import { beginParty, playCard } from '../../src/game/play.ts';
 import { trailOf } from '../../src/game/trail.ts';
 import { checkScenario } from '../../src/scenario/check.ts';
@@ -81,7 +88,38 @@ describe('特徴の札（#161）', () => {
   });
 });
 
+const idsOf = (offers: ReturnType<typeof offersOf>) =>
+  offers.map((o) => [o.by, ...o.cards.map((c) => c.id)]);
+
+describe('結末で1枚選ぶ札（#201）', () => {
+  const growth = ['a', 'b', 'c', 'd'].map((id) => ({ ...own, id }));
+  it('見つけた特徴を先に、残りを得られる札で、OFFER_MAX 枚まで見せる', () => {
+    const offers = offersOf(book, [{ feature: 'big', by: 0 }], growth, [character]);
+    expect(idsOf(offers)).toEqual([[0, 'big', 'a', 'b']]);
+    expect(offers[0]?.cards).toHaveLength(OFFER_MAX);
+  });
+  it('見つけた特徴は、見つけた人にだけ見せる', () => {
+    const offers = offersOf(book, [{ feature: 'big', by: 1 }], growth, [character, character]);
+    expect(idsOf(offers)).toEqual([
+      [0, 'a', 'b', 'c'],
+      [1, 'big', 'a', 'b'],
+    ]);
+  });
+  it('もう持っている札は飛ばし、1枚も無い人は並べない', () => {
+    const has = (n: number) => growth.slice(0, n).reduce((c, f) => adopt(c, f), character);
+    expect(idsOf(offersOf(book, undefined, growth, [has(2), has(4)]))).toEqual([[0, 'c', 'd']]);
+  });
+  it('見つけた特徴と得られる札が同じでも、1枚だけ見せる', () => {
+    const offers = offersOf(book, [{ feature: 'big', by: 0 }], ['big'], [character]);
+    expect(idsOf(offers)).toEqual([[0, 'big']]);
+  });
+});
+
 describe('特徴の検査（#161）', () => {
+  it('結末で選べる札（growth。#201）にも、無い id と、ほかの札と重なる id は、問題', () => {
+    expect(rules({ ...scenario(), growth: ['big', own] })).toEqual([]);
+    expect(rules({ ...scenario(), growth: ['none', { ...own, id: 'push' }] })).toHaveLength(2);
+  });
   it('共通の特徴と、ほかの札と重ならないシナリオだけの特徴なら、問題なし', () => {
     expect(rules(finding(['big', own]))).toEqual([]);
   });

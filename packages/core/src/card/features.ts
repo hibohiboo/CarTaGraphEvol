@@ -42,6 +42,35 @@ export function choicesOf(
     .filter(({ card, by }) => !(members[by]?.features ?? []).some((f) => f.id === card.id));
 }
 
+/** 結末で見せる札の枚数（#201、仮） */
+export const OFFER_MAX = 3;
+
+/** 結末で、1人に見せる札（#201）。by はパーティーの中の位置 */
+export interface Offer {
+  by: number;
+  name: string;
+  cards: Card[];
+}
+
+/**
+ * 結末で、1人1枚選ばせる札（#201）。見つけた特徴を先に、残りをこの冒険で得られる札（growth）で、OFFER_MAX 枚まで。
+ * もう持っている札は出さない。1枚も無い人は並べない
+ */
+export function offersOf(
+  book: CharacterBook,
+  found: Found[] | undefined,
+  growth: (string | Card)[],
+  members: Character[],
+): Offer[] {
+  const all = members.flatMap((_, by) => growth.map((feature) => ({ feature, by })));
+  const choices = choicesOf(book, [...(found ?? []), ...all], members);
+  return members.flatMap((m, by) => {
+    const mine = new Map(choices.filter((c) => c.by === by).map((c) => [c.card.id, c.card]));
+    const cards = [...mine.values()].slice(0, OFFER_MAX);
+    return cards.length > 0 ? [{ by, name: m.name, cards }] : [];
+  });
+}
+
 /** 特徴を付ける。もう付けていれば、そのまま */
 export function adopt<T extends Character>(ch: T, card: Card): T {
   const now = ch.features ?? [];

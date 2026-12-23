@@ -204,6 +204,15 @@ export const scenarioSchema = z.strictObject({
   beats: z.record(z.string(), beatSchema),
   /** 倒れたとき（#42・#100）。HP が0になったら、to の場面へ行く */
   limit: z.strictObject({ to: z.string() }).optional(),
+  /**
+   * この冒険で得られる札（#201、試作）。書くと、結末で3枚まで見せ、1人1枚だけ選ばせる。先に書いた札から見せる。
+   * id なら character.json の features、札ならこのシナリオだけの札。
+   * 途中で見つけた特徴（feature）も混ざる。書かなければ、見つけた特徴を何枚でも付けられる
+   */
+  growth: z
+    .array(z.union([z.string(), cardSchema]))
+    .min(1)
+    .optional(),
   /** このシナリオで出会う仲間（#76）。仲間の札は companion で、ここの id を指す */
   companions: z.record(z.string(), companionSchema).optional(),
   /**

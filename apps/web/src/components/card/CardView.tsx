@@ -10,10 +10,12 @@ interface Props {
   /** 札の上の見出し。省くと系統 */
   label?: string;
   note?: string;
+  /** 選んでいる札（#201）。枠を太くして見分ける */
+  chosen?: boolean;
 }
 
 /** 手札・場面の札 */
-export function CardView({ card, onPlay, label, note }: Props) {
+export function CardView({ card, onPlay, label, note, chosen }: Props) {
   const body = (
     <>
       <span className="card-top">
@@ -25,9 +27,9 @@ export function CardView({ card, onPlay, label, note }: Props) {
       {note ? <span className="card-note">{note}</span> : null}
     </>
   );
-  const className = `card k-${card.kind}`;
+  const className = `card k-${card.kind}${chosen ? ' chosen' : ''}`;
   return onPlay ? (
-    <button type="button" className={className} onClick={onPlay}>
+    <button type="button" className={className} aria-pressed={chosen} onClick={onPlay}>
       {body}
     </button>
   ) : (

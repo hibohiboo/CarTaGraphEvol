@@ -1,3 +1,4 @@
+import { OFFER_MAX } from '@cartagraph/core/card/features.ts';
 import { ABILITY_MAX, cardOf, NAME_MAX, vitalsLabel } from '@cartagraph/core/card/character.ts';
 import type { CharacterBook, Job, Trait } from '@cartagraph/core/card/types.ts';
 import { KINDS } from '@cartagraph/schema/game/card.ts';
@@ -82,6 +83,11 @@ export function Rulebook({ book }: { book: CharacterBook }) {
       </p>
       <p>
         付けた特徴は特徴の札として、その冒険者の手札に入り、能力値にも数える（上限まで）。場面によっては、特徴の札そのものに応じる。どのシナリオでも見つかる特徴と、そのシナリオだけで見つかる特徴がある。
+      </p>
+      <p>
+        冒険で得る札が決まっているシナリオもある（いまは「森の狼退治」）。結末に着くと、負けても逃げても、
+        {OFFER_MAX}
+        枚までの札が並び、1人1枚だけ選んで手札に加える。途中で見つけた特徴も、その中に並ぶ。選ばなかった札は残らないが、もう一度遊べば、また出会える。
       </p>
 
       <Heading id="play" level={3} />

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { adopt } from '@cartagraph/core/card/features.ts';
 import type { Character } from '@cartagraph/core/card/types.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { Create } from '../features/create/Create.tsx';
@@ -61,6 +62,9 @@ export function Adventure() {
         onAdopt={(by, card) => {
           const i = playing.at[by];
           if (i !== undefined) keep(adoptAt(roster, i, card));
+          // 「もう一度」で、加えた札を持って遊べるように、遊んでいるパーティーにも加える（#201）
+          const party = playing.party.map((c, j) => (j === by ? adopt(c, card) : c));
+          setPlaying({ ...playing, party });
         }}
       />
     );
