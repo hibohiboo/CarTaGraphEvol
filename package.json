@@ -24,18 +24,18 @@
     "vrt": "npm run vrt -w @cartagraph/web"
   },
   "devDependencies": {
-    "@babel/parser": "^8.1.6",
-    "@oxlint/plugins": "^1.97.0",
+    "@babel/parser": "^8.1.9",
+    "@oxlint/plugins": "^1.98.0",
     "@types/node": "^26.6.12",
     "@vitest/ui": "^5.1.2",
-    "jscpd": "^5.4.3",
-    "oxlint": "^1.97.0",
-    "oxlint-tsgolint": "^7.0.2009",
-    "prettier": "^3.10.2",
+    "jscpd": "^5.4.4",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "prettier": "^3.10.3",
     "textlint": "^16.1.4",
     "textlint-rule-preset-ja-technical-writing": "^12.1.0",
-    "tsx": "^4.23.15",
-    "typescript": "^7.0.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },
   "workspaces": [
