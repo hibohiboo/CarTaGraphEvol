@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react';
 import type { Fact } from '@cartagraph/core/scenario/facts.ts';
 import type { ScenarioKind } from '@cartagraph/core/scenario/types.ts';
+import type { EndCard } from '@cartagraph/schema/game/memory.ts';
+import { EndCardView } from '../../components/card/EndCardView.tsx';
+import { dayOf } from '../../lib/day.ts';
 import { Credits, reveal } from '../../components/credit/Credits.tsx';
 import { KindMark } from '../../components/kind/KindMark.tsx';
 import { KINDS } from '../../components/kind/kinds.ts';
@@ -8,7 +11,7 @@ import './poster.css';
 
 /**
  * 貼り紙（#183）：掲示板で選んだ依頼を、羊皮紙の貼り紙に広げて、詳しく読ませる。
- * 受けられない依頼（人数が合わない・準備中）も読めるが、「受ける」は押せない。わけは短く書き、？を押すと案内を出す。
+ * 受けられない依頼（人数が合わない・済んだ・準備中）も読めるが、「受ける」は押せない。わけは短く書き、？を押すと案内を出す。
  * 題の下に依頼の種別のアイコン。利用素材（作者・利用規約）は、ふだん閉じておき、いちばん下から開く（#185）。
  * 長い依頼では中身だけがスクロールし、ボタンはいつも見える
  */
@@ -20,6 +23,8 @@ export function Poster({
   moods,
   facts,
   deadly,
+  done,
+  endings,
   why,
   onAccept,
   onClose,
@@ -33,6 +38,9 @@ export function Poster({
   facts: Fact[];
   /** 命の危険があるか（#209） */
   deadly?: boolean | undefined;
+  /** 済んだ依頼か（#211）と、酒場にある、この依頼の結末カード */
+  done?: boolean;
+  endings?: EndCard[];
   /** 受けられないわけ（short）と、？を押すと出る案内（help） */
   why?: { short: string; help: string } | undefined;
   onAccept: (() => void) | undefined;
@@ -51,6 +59,7 @@ export function Poster({
     <dialog ref={ref} className="poster" aria-label={title} onClose={onClose}>
       <div className="poster-paper">
         <span className="poster-pin" aria-hidden />
+        {done ? <span className="poster-done">済</span> : null}
         <div className="poster-body">
           <p className="poster-top">{top}</p>
           <h2 ref={heading} tabIndex={-1} className="poster-title">
@@ -71,6 +80,13 @@ export function Poster({
             </dl>
           ) : null}
           {deadly ? <p className="poster-deadly">命の危険あり</p> : null}
+          {endings?.length ? (
+            <div className="poster-ends">
+              {endings.map((c) => (
+                <EndCardView key={c.beat} end={c.end} note={dayOf(c.at)} />
+              ))}
+            </div>
+          ) : null}
           {why ? (
             <details className="poster-why" onToggle={reveal}>
               <summary>

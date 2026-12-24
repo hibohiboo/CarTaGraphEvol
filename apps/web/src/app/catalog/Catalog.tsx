@@ -1,5 +1,6 @@
 import { BlankFace } from '../../components/card/BlankFace.tsx';
 import { CardView } from '../../components/card/CardView.tsx';
+import { EndCardView } from '../../components/card/EndCardView.tsx';
 import { ChoiceCard } from '../../components/card/ChoiceCard.tsx';
 import { CreditList } from '../../components/credit/CreditList.tsx';
 import { Credits } from '../../components/credit/Credits.tsx';
@@ -119,6 +120,11 @@ export function Catalog() {
         ) : null}
       </div>
 
+      <p className="lead">結末カード（結末と、掲示板の貼り紙に出す）：</p>
+      <div className="hand">
+        <EndCardView end="合格" title={sampleScenario.title} note="2026/12/24" />
+      </div>
+
       <h2>依頼の種別</h2>
       <p className="lead">白黒2色のアイコン。貼り紙の題の下と、依頼の札の上の段に出す：</p>
       <div className="catalog-kinds">
@@ -191,6 +197,7 @@ export function Catalog() {
 
       <h2>結末と足跡</h2>
       <End
+        card={{ end: '合格', title: '洞窟の実地試験' }}
         trail={finishedTrail}
         joined={[]}
         lost={[]}

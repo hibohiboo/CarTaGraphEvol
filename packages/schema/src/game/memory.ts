@@ -75,3 +75,13 @@ export const goneSchema = z.strictObject({
   at: z.string(),
 });
 export type Gone = z.output<typeof goneSchema>;
+
+/** 結末カード（#211）：着いた結末。酒場に残る。scenario と beat は id、title と end は題 */
+export const endCardSchema = z.strictObject({
+  scenario: z.string(),
+  beat: z.string(),
+  title: z.string(),
+  end: z.string(),
+  at: z.string(),
+});
+export type EndCard = z.output<typeof endCardSchema>;

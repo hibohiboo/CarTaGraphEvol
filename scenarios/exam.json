@@ -6,6 +6,7 @@
   "moods": [
     "はじまり"
   ],
+  "repeat": true,
   "start": "desk",
   "beats": {
     "desk": {

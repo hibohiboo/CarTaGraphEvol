@@ -18,6 +18,8 @@ const ending: Ending = {
   trail: [],
   members: [who('リオ', 'x'), who('ミオ', 'y')],
   dead: [],
+  scenario: 's',
+  beat: 'b',
   offers: [{ by: 0, name: 'リオ', cards: [card('a'), card('b')] }],
   kept: { 0: [card('b')] },
 };

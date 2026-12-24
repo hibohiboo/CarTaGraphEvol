@@ -72,7 +72,7 @@ export function Settings() {
       </Suspense>
       <h2>GM モード</h2>
       <ModeCheck on={gm} onChange={gmMode.save}>
-        シナリオを書く人向けの道具を出す：下のナビの「書く」と、遊んでいる途中のメニューの「場面を直す」。
+        シナリオを書く人向けの道具を出す：下のナビの「書く」と、遊んでいる途中のメニューの「場面を直す」。済んだ依頼も受けられ、結末カードは残らない。
       </ModeCheck>
       <h2>デバッグモード</h2>
       <ModeCheck on={debug} onChange={debugMode.save}>

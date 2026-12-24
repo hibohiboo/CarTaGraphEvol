@@ -1384,6 +1384,9 @@
           "end": {
             "type": "boolean"
           },
+          "open": {
+            "type": "boolean"
+          },
           "deal": {
             "type": "array",
             "items": {
@@ -1755,6 +1758,9 @@
       "additionalProperties": false
     },
     "deadly": {
+      "type": "boolean"
+    },
+    "repeat": {
       "type": "boolean"
     },
     "companions": {

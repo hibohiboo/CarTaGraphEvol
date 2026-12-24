@@ -116,3 +116,10 @@ button.card:disabled {
 .card.equip {
   border-top-color: var(--muted);
 }
+/* 結末カード（#211） */
+.card.end-card {
+  --kc: #8a6d1f;
+  width: 7.5rem;
+  min-height: 0;
+  aspect-ratio: 1 / 1.414;
+}

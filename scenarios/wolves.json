@@ -372,7 +372,8 @@
       "sceneCards": [],
       "byCard": {},
       "byKind": {},
-      "end": true
+      "end": true,
+      "open": true
     },
     "mourned": {
       "title": "狼の森から",
@@ -384,7 +385,8 @@
       "sceneCards": [],
       "byCard": {},
       "byKind": {},
-      "end": true
+      "end": true,
+      "open": true
     },
     "fled": {
       "title": "逃げ帰る",
@@ -395,7 +397,8 @@
       "sceneCards": [],
       "byCard": {},
       "byKind": {},
-      "end": true
+      "end": true,
+      "open": true
     }
   }
 }

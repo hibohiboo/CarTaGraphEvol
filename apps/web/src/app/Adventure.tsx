@@ -12,6 +12,7 @@ import {
   addTo,
   bury,
   currentOf,
+  fileEnding,
   joinRoster,
   partyOf,
   removeAt,
@@ -65,8 +66,11 @@ export function Adventure() {
         party={playing.party}
         scenario={playing.scenario}
         onEnd={remember}
-        onDead={({ dead, title, end }) => {
-          const next = bury(roster, dead, { title, end, at: new Date().toISOString() });
+        onFinish={({ dead, scenario, beat, title, end }) => {
+          const last = { title, end, at: new Date().toISOString() };
+          // GM モードで試したときや、場面を直して着いたときは、依頼を済ませない（#211）
+          const filed = gmMode.load() ? roster : fileEnding(roster, { scenario, beat, ...last });
+          const next = bury(filed, dead, last);
           if (next !== roster) keep(next);
         }}
         note={note}

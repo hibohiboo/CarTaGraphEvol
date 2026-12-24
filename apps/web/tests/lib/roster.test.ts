@@ -13,6 +13,7 @@ import {
   toggleMember,
   withFace,
   bury,
+  fileEnding,
 } from '../../src/lib/roster.ts';
 
 const ch = (name: string): Character => ({ name, origin: 'port', job: 'sword' });
@@ -129,5 +130,17 @@ describe('旅の終わり（#209）', () => {
     const next = bury(r, ['a'], last);
     expect(bury(next, ['a'], last)).toBe(next);
     expect(addTo(removeAt(next, 0), who('d')).gone).toEqual(next.gone);
+  });
+});
+
+test('結末カード（#211）は1枚ずつ残り、名簿が空になっても消えない', () => {
+  const card = { scenario: 's', beat: 'won', title: '狼退治', end: '退治', at: '2026-12-24' };
+  const one = fileEnding({ list: [a], party: [0] }, card);
+  expect(fileEnding(one, { ...card, at: '2026-12-25' })).toBe(one);
+  const two = fileEnding(one, { ...card, beat: 'fled' });
+  expect(removeAt(two, 0)).toEqual({
+    list: [],
+    party: [],
+    endings: [{ ...card, beat: 'fled' }, card],
   });
 });

@@ -94,7 +94,9 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
       if (!end) return undefined;
       const members = membersOf(play).map((m) => m.character);
       const dead = members.flatMap((m, i) => (fallen[i] && m.id ? [m.id] : []));
-      return { run, title: play.scenario.title, end: title, trail, members, dead, offers, kept };
+      const { id, title: of } = play.scenario;
+      const where = { scenario: id, beat: play.beatId, title: of, end: title };
+      return { run, ...where, trail, members, dead, offers, kept };
     }, [play, run, trail, offers, kept, fallen]),
     kept,
     keep: (by: number, picked: Card[]) => {

@@ -6,6 +6,9 @@ import type { Memory, TrailScene } from '@cartagraph/schema/game/memory.ts';
 export interface Ending {
   /** 遊んだ回の番号。同じ回の記憶は、札を選んだあとに書き直す */
   run: string;
+  /** シナリオと、着いた場面の id（#211） */
+  scenario: string;
+  beat: string;
   title: string;
   end: string;
   trail: TrailScene[];

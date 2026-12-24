@@ -157,6 +157,8 @@ export const beatSchema = z.strictObject({
   /** 系統に応じた結果 */
   byKind: z.partialRecord(kindSchema, outcomeSchema),
   end: z.boolean().optional(),
+  /** 話が残る結末か（#211）。付けると、この結末のあとも、また受けられる */
+  open: z.boolean().optional(),
   /** この場面に入ったときに配られる札（#42） */
   deal: z.array(dealtSchema).optional(),
   /** この場面に入ると始まる戦闘（#102）。終わると、勝敗の行き先へ移る */
@@ -228,6 +230,8 @@ export const scenarioSchema = z.strictObject({
     .optional(),
   /** 命の危険があるか（#209）。あれば、倒れた人は生死判定をし、失敗すると亡くなる。貼り紙にも出る */
   deadly: z.boolean().optional(),
+  /** 何度でも受けられるか（#211）。書かなければ、話が残る結末（open）のほかは、結末に着いたらもう受けられない */
+  repeat: z.boolean().optional(),
   /** このシナリオで出会う仲間（#76）。仲間の札は companion で、ここの id を指す */
   companions: z.record(z.string(), companionSchema).optional(),
   /**

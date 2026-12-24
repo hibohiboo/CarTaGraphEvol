@@ -5,6 +5,7 @@ import type { CharacterBook } from '../card/types.ts';
 import { battleRules, battleTargets } from './rules/battle-check.ts';
 import { deadlyRules, limitTargets } from './rules/deadly-check.ts';
 import { dealtIn, featuresIn } from './dealt.ts';
+import { endingRules } from './rules/ending-check.ts';
 import { featureRules } from './rules/feature-check.ts';
 import { joinRules } from './rules/join-check.ts';
 import type { Outcome, Scenario } from './types.ts';
@@ -318,6 +319,7 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
   },
   ...battleRules,
   ...deadlyRules,
+  ...endingRules,
   ...joinRules,
   ...featureRules,
 ];

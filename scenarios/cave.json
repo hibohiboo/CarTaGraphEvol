@@ -6,6 +6,7 @@
   "moods": [
     "相棒"
   ],
+  "repeat": true,
   "start": "desk",
   "limit": {
     "to": "rescued"
