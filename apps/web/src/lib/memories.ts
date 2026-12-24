@@ -10,6 +10,8 @@ export interface Ending {
   end: string;
   trail: TrailScene[];
   members: Character[];
+  /** 亡くなった人（#209）の番号 */
+  dead: string[];
   offers: Offer[];
   /** 手札に加えた札。人の位置で引く */
   kept: Partial<Record<number, Card[]>>;

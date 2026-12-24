@@ -11,6 +11,7 @@ import {
   playAct,
   playCard,
   playEquip,
+  playFate,
   playMove,
   restart,
   type Footprint,
@@ -29,11 +30,12 @@ export type { TrailCard, TrailRound, TrailScene };
 
 /**
  * 足跡の1手をなぞる。装備の付け外し（#111）、戦闘の最中なら技（逃げるも）か、指示した仲間の行動（#109）、
- * そうでなければ札を出す
+ * そうでなければ札を出す。生死判定の最中なら（#209）、振る
  */
 function stepOn(p: Play, f: Footprint, book: CharacterBook): Play {
   const { dice } = f;
   const fixed = dice && (() => dice);
+  if (p.trial) return playFate(p, fixed);
   if (f.equip) return playEquip(p, f.card.id, f.equip === 'on');
   if (!p.battle) return playCard(p, f.card, fixed, () => f.who ?? 0);
   if (f.by !== undefined) return playMove(p, f.by, f.card.id, f.target);
@@ -121,8 +123,10 @@ function record(
 ): TrailScene | undefined {
   const moved = next.beatId !== p.beatId;
   const at = moved ? next.lines.indexOf(BATTLE_START) : -1;
-  if (p.battle) {
-    addLines(scene, at < 0 ? next.lines : next.lines.slice(0, at));
+  const lines = at < 0 ? next.lines : next.lines.slice(0, at);
+  if (p.trial) scene.fates = [...(scene.fates ?? []), ...lines];
+  else if (p.battle) {
+    addLines(scene, lines);
     addFeatures(scene, p, next, book);
   } else if (f.equip) scene.cards.push({ card: f.card, notes: next.lines });
   else if (next.last) scene.cards.push(cardOf(next, next.last, book));

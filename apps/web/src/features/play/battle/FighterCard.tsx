@@ -30,7 +30,7 @@ export function FighterCard({ f }: { f: Fighter }) {
         <span className={`foe-state tone-${s.tone}`}>{s.label}</span>
       ) : (
         <span className="nums">
-          HP {f.hp}／{f.maxHp}
+          HP {Math.max(f.hp, 0)}／{f.maxHp}
         </span>
       )}
       {f.guarding ? <span className="guarding">かばう</span> : null}

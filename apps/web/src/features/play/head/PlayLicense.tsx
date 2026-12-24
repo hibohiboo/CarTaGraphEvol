@@ -32,10 +32,10 @@ export function PlayLicense({
   /** 装備を付け外しする（#111） */
   onEquip: (id: string, on: boolean) => void;
 }) {
-  // 戦闘の中では、リーダーの手番にだけ、カウントを払って付け替えられる（#111・#147）
+  // 生死判定の最中（#209）は付け替えられない。戦闘の中では、リーダーの手番にだけ、カウントを払って付け替えられる（#111・#147）
   const b = play.battle;
   const note = b ? `戦闘中は、付け外しに${String(EQUIP_COUNT)}カウント払う` : undefined;
-  const locked = b !== undefined && turnOf(b)?.key !== pcKey(0);
+  const locked = play.trial !== undefined || (b !== undefined && turnOf(b)?.key !== pcKey(0));
   const members = membersOf(play);
   const other = at > 0 ? members[at] : undefined;
   return (

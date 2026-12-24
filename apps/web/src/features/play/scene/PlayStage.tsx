@@ -2,6 +2,7 @@ import type { Message } from '@cartagraph/core/game/messages.ts';
 import { BattleScene } from '../battle/BattleScene.tsx';
 import type { TextEdits } from '../edit/useTextEdits.ts';
 import type { usePlay } from '../usePlay.ts';
+import { FateScene } from '../fate/FateScene.tsx';
 import { EditScene } from './EditScene.tsx';
 import { ListenScene } from './ListenScene.tsx';
 import { StoryScene } from './StoryScene.tsx';
@@ -42,5 +43,6 @@ export function PlayStage({
       </BattleScene>
     );
   }
+  if (play.trial && !listen) return <FateScene play={play} />;
   return listen ?? <StoryScene play={play} fill={fill} ed={ed} />;
 }

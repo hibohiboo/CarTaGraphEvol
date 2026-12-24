@@ -104,6 +104,10 @@ async function makeCharacter(page: Page) {
   await page.getByRole('button', { name: '登録用紙を出す' }).click();
 }
 
+/** よく遊ぶ依頼と、いつも同じにする日時 */
+const WOLVES = '森の狼退治';
+const TODAY = '2026-12-24T12:00:00+09:00';
+
 /** 登録で配られた札 */
 const dealtTo = (page: Page) => page.locator('.hand .card');
 
@@ -374,7 +378,7 @@ test('洞窟の実地試験の戦闘', async ({ page }) => {
 
 test('森の狼退治で、仲間に指示する', async ({ page }) => {
   await makeCharacter(page);
-  await start(page, '森の狼退治');
+  await start(page, WOLVES);
   await put(page, '引き受ける');
   // 戦闘に入るところも、1通ずつ送る（#125）
   await put(page, '足跡を追う');
@@ -426,18 +430,33 @@ async function fleeWolves(page: Page) {
   await put(page, '逃げる');
 }
 
+/** 手札の、いちばん左の札 */
+const firstCard = (page: Page) => dockOf(page).locator('.slot button').first();
+
+/** 出目をいつも同じにして、画面に until が出るまで、手番の人の最初の技を出す */
+async function fightOn(page: Page, luck: number, until: string) {
+  await page.evaluate((n) => {
+    Math.random = () => n;
+  }, luck);
+  for (let i = 0; i < 40 && (await page.locator(until).count()) === 0; i++) {
+    await firstCard(page).click();
+    await page.getByRole('button', { name: /を出す$/ }).click();
+    await readThrough(page);
+  }
+}
+
 test('結末まで来た冒険を、冒険者証の「冒険の記憶」で振り返る', async ({ page }) => {
-  await page.clock.setFixedTime('2026-12-24T12:00:00+09:00');
+  await page.clock.setFixedTime(TODAY);
   await makeCharacter(page);
   // 途中でやめた冒険は残らない
   page.on('dialog', (d) => void d.accept());
-  await start(page, '森の狼退治');
+  await start(page, WOLVES);
   await readThrough(page);
   await page.getByText('メニュー').click();
   await page.getByRole('button', { name: /やめる/ }).click();
   await goInn(page, 'license');
   await expect(page.getByText('まだ無い')).toBeVisible();
-  await start(page, '森の狼退治');
+  await start(page, WOLVES);
   await fleeWolves(page);
   await card(page, '引き際').click();
   await page.getByRole('button', { name: '手札に加える' }).click();
@@ -498,9 +517,54 @@ test('結末まで来た冒険を、冒険者証の「冒険の記憶」で振�
   await expect(page.getByText('まだ無い')).toBeVisible();
 });
 
+test('命の危険がある依頼で倒れ、生死判定に失敗して「旅の終わり」へ移る', async ({ page }) => {
+  await page.clock.setFixedTime(TODAY);
+  await makeCharacter(page);
+  await goInn(page, 'board');
+  await card(page, WOLVES).click();
+  await expect(page.getByText('命の危険あり')).toBeVisible();
+  await shot(page, 'home-poster-deadly.png');
+  await page.getByRole('button', { name: '掲示板に戻す' }).click();
+  await start(page, WOLVES);
+  await put(page, '引き受ける');
+  await put(page, '足跡を追う');
+  // 出目をいつも1にして、倒れるまで手番の人の最初の技を出す
+  const fate = page.locator('.fate');
+  await fightOn(page, 0, '.fate');
+  await expect(fate).toContainText('リオ');
+  await shot(page, 'fate-1-roll.png');
+  // 判定の最中は、装備を付け替えられない
+  await openLicense(page, 'リオ');
+  await expect(page.getByRole('button', { name: /袋にしまう/ }).first()).toBeDisabled();
+  await putPlace(page, '手札に戻る');
+  await put(page, '生死の境');
+  await expect(fate).toContainText('届かなかった');
+  await shot(page, 'fate-2-retry.png');
+  await put(page, '運命の札');
+  // 助かったときの場面でなく、全滅の場面へ進む
+  await expect(page.getByRole('heading', { name: '狼の森から' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'もう一度' })).toHaveCount(0);
+  await shot(page, 'fate-3-end.png');
+  // 名簿から抜け、宿帳の「旅の終わり」で、冒険者証と冒険の記憶を見られる
+  await page.getByRole('button', { name: 'シナリオ選びへ' }).click();
+  await expect(page.getByRole('heading', { name: '旅の終わり' })).toBeVisible();
+  await page.reload();
+  await expect(licenseHead(page)).toContainText('リオ');
+  await expect(memories(page)).toHaveCount(1);
+  await shotFromTop(page, 'fate-4-gone.png');
+  // 新しい人を登録すると、宿帳から見に行ける
+  await putPlace(page, '新しく登録');
+  await page.getByRole('textbox').fill('ミオ');
+  await page.getByRole('button', { name: '登録用紙を出す' }).click();
+  await goInn(page, 'ledger');
+  await shot(page, 'fate-5-ledger.png');
+  await putPlace(page, '旅の終わり');
+  await expect(licenseHead(page)).toContainText('リオ');
+});
+
 test('冒険者証で装備を付け替える', async ({ page }) => {
   await makeCharacter(page);
-  await start(page, '森の狼退治');
+  await start(page, WOLVES);
   // 村長から鎖かたびらをもらう（袋に入る、#111）
   await put(page, '引き受ける');
   await openLicense(page, 'リオ');
@@ -553,20 +617,12 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   await putPlace(page, PARTY);
   await shot(page, 'escort-2-party.png');
   // 札を選んでいるあいだは隠れ、戻すとまた出る
-  await dockOf(page).locator('.slot button').first().click();
+  await firstCard(page).click();
   await expect(stripOf(page)).toBeHidden();
   await page.getByRole('button', { name: '戻す', exact: true }).click();
   await expect(stripOf(page)).toBeVisible();
   // 出目をいつも6にして、勝つまで手番の人の最初の技を出す
-  await page.evaluate(() => {
-    Math.random = () => 0.99;
-  });
-  const dock = dockOf(page);
-  for (let i = 0; i < 30 && (await page.locator('.end').count()) === 0; i++) {
-    await dock.locator('.slot button').first().click();
-    await page.getByRole('button', { name: /を出す$/ }).click();
-    await readThrough(page);
-  }
+  await fightOn(page, 0.99, '.end');
   // 勝ちの結末で、いっしょにいたカイが冒険者として酒場に登録される（#147）
   await expect(page.getByText('冒険者として酒場に登録された')).toBeVisible();
   // 誘ったときと縄を外したときに見つけた特徴が並び、手札に加えるかを選ぶ（#161）
@@ -578,6 +634,16 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   await page.getByRole('button', { name: '手札に加える' }).first().click();
   await expect(page.getByText(/の手札に入った$/)).toBeVisible();
   await shot(page, 'escort-3-joined.png');
+  // もう登録しているカイがまた加わっても、登録されたとは出さない（#209）
+  await page.getByRole('button', { name: 'もう一度' }).click();
+  await readThrough(page);
+  await put(page, '護衛を引き受ける');
+  await put(page, 'いっしょに行こうと誘う');
+  await put(page, 'カイに先を行かせる');
+  await put(page, '駆け抜ける');
+  await fightOn(page, 0.99, '.end');
+  await expect(page.getByRole('heading', { name: '足跡' })).toBeVisible();
+  await expect(page.getByText('冒険者として酒場に登録された')).toHaveCount(0);
   await page.getByRole('button', { name: 'シナリオ選びへ' }).click();
   await goInn(page, 'ledger');
   await expect(inParty(page)).toHaveCount(3);

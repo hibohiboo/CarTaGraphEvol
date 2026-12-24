@@ -1,6 +1,6 @@
-import { normalizeName } from '../card/character.ts';
-import type { Adventurer, CharacterBook } from '../card/types.ts';
-import type { Rule, ScenarioWithBook } from './check.ts';
+import { normalizeName } from '../../card/character.ts';
+import type { Adventurer, CharacterBook } from '../../card/types.ts';
+import type { Rule, ScenarioWithBook } from '../check.ts';
 
 /** 並びの数のいちばん小さいものと大きいもの */
 const span = (ns: number[]): [number, number] => [Math.min(...ns), Math.max(...ns)];

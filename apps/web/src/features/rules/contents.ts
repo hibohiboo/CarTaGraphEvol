@@ -27,6 +27,7 @@ export const contents: Section[] = [
       { id: 'play', title: 'シナリオを遊ぶ' },
       { id: 'roll', title: '判定' },
       { id: 'hurt', title: 'ダメージと HP' },
+      { id: 'fate', title: '生死判定' },
       { id: 'battle', title: '戦闘' },
       { id: 'blank', title: '白紙の札' },
     ],

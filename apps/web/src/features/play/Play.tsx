@@ -11,6 +11,16 @@ import type { Ending } from '../../lib/memories.ts';
 import { usePlay } from './usePlay.ts';
 import { useTextEdits } from './edit/useTextEdits.ts';
 
+/** 新しく名簿に入った仲間（#147）と、その遊びの回の番号 */
+export interface Newcomers {
+  run: string;
+  names: string[];
+}
+
+/** この回で新しく入った仲間の名前。前の回のものは出さない */
+const namesIn = (n: Newcomers | undefined, run: string | undefined) =>
+  n?.run === run ? n?.names : undefined;
+
 interface Props {
   book: CharacterBook;
   /** 遊ぶパーティー（#147）。先頭がリーダー */
@@ -18,11 +28,15 @@ interface Props {
   scenario: Scenario;
   onBack: () => void;
   /** 結末で、仲間を酒場に登録する（#147） */
-  onJoin: (joined: Joined[]) => void;
+  onJoin: (joined: Joined[], run: string) => void;
+  /** onJoin で、新しく名簿に入った仲間の名前。run は、その遊びの回 */
+  newcomers?: Newcomers | undefined;
   /** 結末で、見つけた特徴を、パーティーの by 番目の冒険者に付ける（#161） */
   onAdopt: (by: number, cards: Card[]) => void;
   /** 結末に着いたら（札を選んだあとも）、冒険の記憶に残す（#205）。描画のたびに作り直さない関数を渡す */
   onEnd: (ending: Ending) => void;
+  /** 結末に着いたとき、亡くなった人がいれば（#209）、名簿から「旅の終わり」に移す */
+  onDead: (ending: Ending) => void;
   /** 記憶に残せなかったときなどの、結末に出す知らせ */
   note?: string | undefined;
   /** デバッグモード（#165）。結末の足跡に、どの札で特徴が見つかったかを出す */
@@ -44,8 +58,10 @@ export function Play({
   scenario,
   onBack,
   onJoin,
+  newcomers,
   onAdopt,
   onEnd,
+  onDead,
   note,
   debug,
   SceneEditor,
@@ -56,11 +72,14 @@ export function Play({
   const { play, joined, ending } = p;
   // 結末に着いたら、いっしょにいた仲間を酒場に登録する（#147）。同じ仲間は名簿の側で重ねない
   useEffect(() => {
-    if (joined.length > 0) onJoin(joined);
-  }, [joined, onJoin]);
+    if (ending && joined.length > 0) onJoin(joined, ending.run);
+  }, [ending, joined, onJoin]);
   useEffect(() => {
     if (ending) onEnd(ending);
   }, [ending, onEnd]);
+  useEffect(() => {
+    if (ending && ending.dead.length > 0) onDead(ending);
+  }, [ending, onDead]);
   // 白紙の札を書いているか。場面を直す画面と行き来しても、書く欄に戻れるように、ここに持つ
   const [writing, setWriting] = useState(false);
   // 冒険者証は、遊んでいる途中でも手札の「パーティー」の札から開ける（#74・#197）
@@ -124,6 +143,7 @@ export function Play({
         onWriting={setWriting}
         onBack={onBack}
         onAdopt={onAdopt}
+        newcomers={namesIn(newcomers, ending?.run)}
         note={note}
         debug={debug}
         Editor={SceneEditor}

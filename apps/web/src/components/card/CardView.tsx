@@ -9,17 +9,19 @@ interface Props {
   onPlay?: () => void;
   /** 札の上の見出し。省くと系統 */
   label?: string;
+  /** 上の段の丸い印。省くと系統の印 */
+  mark?: string;
   note?: string;
   /** 選んでいる札（#201）。枠を太くして見分ける */
   chosen?: boolean;
 }
 
 /** 手札・場面の札 */
-export function CardView({ card, onPlay, label, note, chosen }: Props) {
+export function CardView({ card, onPlay, label, mark, note, chosen }: Props) {
   const body = (
     <>
       <span className="card-top">
-        <i>{GLYPH[card.kind]}</i>
+        <i>{mark ?? GLYPH[card.kind]}</i>
         {label ?? card.kind}
       </span>
       <span className="card-name">{card.name}</span>

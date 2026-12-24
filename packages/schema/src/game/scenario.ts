@@ -127,6 +127,16 @@ export const battleSchema = z.strictObject({
   win: z.string(),
   lose: z.string(),
   flee: z.string().optional(),
+  /** 生死判定（#209）でだれか亡くなったときの、終わり方ごとの行き先。書かなければ、ふつうの行き先へ */
+  dead: z
+    .strictObject({
+      win: z.string().optional(),
+      lose: z.string().optional(),
+      flee: z.string().optional(),
+    })
+    .optional(),
+  /** 全滅したとき（#209）の行き先 */
+  wiped: z.string().optional(),
   /** 戦闘の終わり方で見つける特徴（#201）。倒れている人も、パーティーの全員が見つける */
   feature: z
     .strictObject({ win: featureSchema, lose: featureSchema, flee: featureSchema })
@@ -208,8 +218,16 @@ export const scenarioSchema = z.strictObject({
   moods: moodsSchema,
   start: z.string(),
   beats: z.record(z.string(), beatSchema),
-  /** 倒れたとき（#42・#100）。HP が0になったら、to の場面へ行く */
-  limit: z.strictObject({ to: z.string() }).optional(),
+  /** 倒れたとき（#42・#100）。全員の HP が0以下になったら、to の場面へ行く。dead・wiped は戦闘と同じ（#209） */
+  limit: z
+    .strictObject({
+      to: z.string(),
+      dead: z.string().optional(),
+      wiped: z.string().optional(),
+    })
+    .optional(),
+  /** 命の危険があるか（#209）。あれば、倒れた人は生死判定をし、失敗すると亡くなる。貼り紙にも出る */
+  deadly: z.boolean().optional(),
   /** このシナリオで出会う仲間（#76）。仲間の札は companion で、ここの id を指す */
   companions: z.record(z.string(), companionSchema).optional(),
   /**

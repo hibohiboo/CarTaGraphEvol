@@ -22,6 +22,7 @@ import {
   type Frame,
 } from './battle.ts';
 import { metOf } from './companions.ts';
+import { FATE, pendingOf, rollFate, routeTo, type Route } from './fate/fate.ts';
 import { bonusOf, EQUIP_COUNT, startingGear, toggle, type Equip } from './gear.ts';
 import { rollDice, type Dice } from './dice.ts';
 import {
@@ -67,7 +68,7 @@ export interface Play {
   held: Dealt[];
   /** 冒険者の基本の値（#72・#100）。判定で、出した場面の札の系統の能力値を足す */
   stats: Stats;
-  /** いまの HP（#100）。受けたダメージだけ減り、0で倒れる */
+  /** いまの HP（#100）。受けたダメージだけ減り、0以下で倒れる。マイナスのまま持つ（#209） */
   hp: number;
   /** いまの MP（#100）。魔法に払う */
   mp: number;
@@ -80,6 +81,10 @@ export interface Play {
   focus?: string;
   /** 戦闘の最中なら、その状態（#102） */
   battle?: BattleState;
+  /** 生死判定の最中なら（#209）、終わったあとの行き先と、失敗して運命の札を待っているならその出目 */
+  trial?: { route: Route; failed?: Dice };
+  /** リーダーの生死（#209）。形は Member の fate */
+  fate?: NonNullable<Member['fate']>;
   /** リーダーの手札の札の id（#147）。パーティーで、だれの札かを見分けるのに使う */
   cards?: string[];
   /** パーティーで遊ぶとき（#147）、リーダーのほかの冒険者。リーダーの分は、このいちばん上に持つ */
@@ -204,14 +209,55 @@ function settle(play: Play, b: BattleState, lines: string[], frames: Frame[]): P
 function finish(play: Play, end: BattleEnd): Play {
   const spec = currentBeat(play).battle;
   const { battle: _, ...rest } = play;
-  const to = spec?.[end] ?? play.beatId;
   // 終わり方で見つかる特徴は、パーティーの全員が見つける（#201）
   const found = membersOf(play).reduce(
     (seen, _member, by) => findFeatures(seen, spec?.feature?.[end], by).found,
     play.found,
   );
   const lines = [...rest.lines, END_LINE[end]];
-  return enter({ ...rest, lines, ...(found ? { found } : {}) }, to);
+  return arrive(
+    { ...rest, lines, ...(found ? { found } : {}) },
+    { to: spec?.[end], dead: spec?.dead?.[end], wiped: spec?.wiped },
+  );
+}
+
+/**
+ * 続く場面へ移る。命の危険があるシナリオで、倒れて生死の決まっていない人がいれば、先に生死判定をする（#209）。
+ * 行き先が無いか今の場面なら、とどまる
+ */
+function arrive(play: Play, route: Route): Play {
+  const members = membersOf(play);
+  if (play.scenario.deadly && pendingOf(members) !== undefined) {
+    return { ...play, trial: { route } };
+  }
+  const to = routeTo(members, route);
+  return to === undefined || to === play.beatId ? play : enter(play, to);
+}
+
+/**
+ * 生死判定を1回振る（#209）。失敗しても、運命の札が残っていれば待つ。待っているところで振ると、運命の札を使う。
+ * 生死が決まったら、次の人の判定か、続く場面へ進む
+ */
+export function playFate(play: Play, dice: () => Dice = rollDice): Play {
+  const { trial, last: _, ...base } = play;
+  const members = membersOf(play);
+  const at = pendingOf(members);
+  const who = at === undefined ? undefined : members[at];
+  if (!trial || !who) return play;
+  const d = dice();
+  const rolled = rollFate(who, d, trial.failed !== undefined);
+  const next: Play = {
+    ...withMembers(
+      base,
+      members.map((m, i) => (i === at ? rolled.member : m)),
+    ),
+    footprints: [...play.footprints, stepOf(play, FATE, d)],
+    lines: rolled.lines,
+    frames: [],
+  };
+  return rolled.end === 'wait'
+    ? { ...next, trial: { ...trial, failed: d } }
+    : arrive(next, trial.route);
 }
 
 /** しぼりを外して、いつもの手札に戻る（#54） */
@@ -400,23 +446,21 @@ interface Wounded {
   /** ダメージを受けた人の位置 */
   hit: number[];
   fell: boolean;
-  to?: string | undefined;
+  route: Route;
 }
 
 /**
  * ダメージを受ける（#42・#100）。受ける人は hurtTargets で決める（#147）。
- * 全員の HP が0になったら倒れ（fell）、行き先はシナリオの決めた場面になる
+ * 全員の HP が0以下になったら倒れ（fell）、行き先はシナリオの決めた場面になる
  */
 function wound(play: Play, outcome: Outcome, actor: number, pick: PickOne): Wounded {
   const taken = outcome.hurt ?? 0;
   const before = membersOf(play);
   const hit = hurtTargets(before, outcome, actor, pick);
-  const members = before.map((m, i) =>
-    hit.includes(i) ? { ...m, hp: Math.max(m.hp - taken, 0) } : m,
-  );
+  const members = before.map((m, i) => (hit.includes(i) ? { ...m, hp: m.hp - taken } : m));
   const limit = play.scenario.limit;
-  const fell = limit !== undefined && taken > 0 && members.every((m) => m.hp === 0);
-  return { members, hit, fell, to: fell ? limit.to : outcome.to };
+  const fell = limit !== undefined && taken > 0 && members.every((m) => m.hp <= 0);
+  return { members, hit, fell, route: fell ? limit : { to: outcome.to } };
 }
 
 /** 直前に出した札の結果。値の無い項目は作らない。パーティーなら、出した人と受けた人の名前も（#147） */
@@ -435,11 +479,11 @@ function lastOf(card: Card, { outcome, at, roll }: Judged, w: Wounded, actor: nu
 }
 
 /** 行き先が無いか今の場面なら、とどまって出した札を覚える（しぼりも決め直す、#54）。ほかの場面なら移る */
-function land(play: Play, next: Play, card: Card, to: string | undefined): Play {
-  if (to !== undefined && to !== play.beatId) return enter(next, to);
+function land(play: Play, next: Play, card: Card, route: Route): Play {
+  if (route.to !== undefined && route.to !== play.beatId) return arrive(next, route);
   const focus = focusAfter(play, card);
   const stay = { ...unfocus(next), tried: [...play.tried, card.id] };
-  return focus === undefined ? stay : { ...stay, focus };
+  return arrive(focus === undefined ? stay : { ...stay, focus }, {});
 }
 
 /** 札を出した1手の足跡。判定の出目と、ランダムにダメージを受けた人を残す（気づきから作り直すため） */
@@ -460,7 +504,7 @@ export function playCard(
   dice: () => Dice = rollDice,
   pick: PickOne = pickAtRandom,
 ): Play {
-  if (play.battle) return play;
+  if (play.battle || play.trial) return play;
   const members = membersOf(play);
   const actor = actorOf(members, card);
   const who = actor === undefined ? undefined : members[actor];
@@ -477,7 +521,7 @@ export function playCard(
     gear: obtain(play.gear, judged.outcome.equip ?? []),
     ...findFeatures(play.found, judged.outcome.feature, actor),
   };
-  return land(play, next, card, w.to);
+  return land(play, next, card, w.route);
 }
 
 /**
@@ -604,7 +648,7 @@ export function playEquip(play: Play, id: string, on: boolean): Play {
   const g = play.gear.find((x) => x.id === id);
   const b = play.battle;
   // 装備は、いまはリーダーの分だけ付け外しする（#147）。戦闘ではリーダーの手番に
-  if (!gear || !g || (b && turnOf(b)?.key !== pcKey(0))) return play;
+  if (!gear || !g || play.trial || (b && turnOf(b)?.key !== pcKey(0))) return play;
   const { last: _, ...base } = play;
   const card: Card = { id: g.id, name: g.name, kind: '力', text: g.text };
   const step: Footprint = { ...stepOf(play, card), equip: on ? 'on' : 'off' };

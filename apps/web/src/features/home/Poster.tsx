@@ -19,6 +19,7 @@ export function Poster({
   kind,
   moods,
   facts,
+  deadly,
   why,
   onAccept,
   onClose,
@@ -30,6 +31,8 @@ export function Poster({
   moods?: string[] | undefined;
   /** 人数・戦闘・長さ（#187）。準備中なら空 */
   facts: Fact[];
+  /** 命の危険があるか（#209） */
+  deadly?: boolean | undefined;
   /** 受けられないわけ（short）と、？を押すと出る案内（help） */
   why?: { short: string; help: string } | undefined;
   onAccept: (() => void) | undefined;
@@ -67,6 +70,7 @@ export function Poster({
               ))}
             </dl>
           ) : null}
+          {deadly ? <p className="poster-deadly">命の危険あり</p> : null}
           {why ? (
             <details className="poster-why" onToggle={reveal}>
               <summary>

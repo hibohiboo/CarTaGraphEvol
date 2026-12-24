@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
-/** 酒場のページ：酒場の外（door。#195）・トップ・宿帳・掲示板（#183）・冒険者証・登録用紙（#195） */
-export type InnPage = 'door' | 'top' | 'ledger' | 'board' | 'license' | 'join';
+/** 酒場のページ：酒場の外（door。#195）・トップ・宿帳・掲示板（#183）・冒険者証・登録用紙（#195）・旅の終わり（#209） */
+export type InnPage = 'door' | 'top' | 'ledger' | 'board' | 'license' | 'join' | 'gone';
 
 /** ページの URL。スマホの「戻る」で前のページへ戻れるように、#/ の後ろで分ける */
 const HASH: Record<Exclude<InnPage, 'door'>, string> = {
@@ -10,10 +10,12 @@ const HASH: Record<Exclude<InnPage, 'door'>, string> = {
   board: '#/board',
   license: '#/license',
   join: '#/join',
+  gone: '#/gone',
 };
 
 const pageOf = (hash: string): InnPage =>
-  (['top', 'ledger', 'board', 'license', 'join'] as const).find((p) => HASH[p] === hash) ?? 'door';
+  (['top', 'ledger', 'board', 'license', 'join', 'gone'] as const).find((p) => HASH[p] === hash) ??
+  'door';
 
 /** いまの酒場のページ。URL が変わると追いかける */
 export function useInnPage(): InnPage {

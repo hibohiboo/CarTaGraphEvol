@@ -6,10 +6,11 @@ import { Create } from '../features/create/Create.tsx';
 import { Door } from '../features/home/inn/Door.tsx';
 import { goInn, leaveTo, useInnPage } from '../features/home/useInnPage.ts';
 import { Home } from '../features/home/Home.tsx';
-import { Play } from '../features/play/Play.tsx';
+import { Play, type Newcomers } from '../features/play/Play.tsx';
 import {
   adoptAt,
   addTo,
+  bury,
   currentOf,
   joinRoster,
   partyOf,
@@ -45,12 +46,11 @@ export function Adventure() {
   const { note, remember } = useRemember();
   const page = useInnPage();
   // 遊んでいるシナリオと、始めたときのパーティー（#147）。仲間が名簿に加わっても、遊んでいるあいだは替えない。
-  // at はパーティーの名簿の中の位置で、結末で特徴を付ける（#161）のに使う
   const [playing, setPlaying] = useState<{
     scenario: Scenario;
     party: Character[];
-    at: number[];
   }>();
+  const [newcomers, setNewcomers] = useState<Newcomers>();
   const character = currentOf(roster);
   const keep = (r: Roster) => {
     const named = withIds(r, newId);
@@ -65,19 +65,29 @@ export function Adventure() {
         party={playing.party}
         scenario={playing.scenario}
         onEnd={remember}
+        onDead={({ dead, title, end }) => {
+          const next = bury(roster, dead, { title, end, at: new Date().toISOString() });
+          if (next !== roster) keep(next);
+        }}
         note={note}
         debug={debugMode.load()}
         SceneEditor={gmMode.load() ? GmSceneEditor : undefined}
         onBack={() => {
           setPlaying(undefined);
+          window.scrollTo(0, 0);
         }}
-        onJoin={(joined) => {
+        newcomers={newcomers}
+        onJoin={(joined, run) => {
           const next = joinRoster(roster, joined);
-          if (next !== roster) keep(next);
+          if (next === roster) return;
+          keep(next);
+          setNewcomers({ run, names: next.list.slice(roster.list.length).map((c) => c.name) });
         }}
         onAdopt={(by, cards) => {
-          const i = playing.at[by];
-          if (i !== undefined) keep(adoptAt(roster, i, cards));
+          // 名簿の中の位置は、亡くなった人が抜けるとずれるので（#209）、番号で探す
+          const id = playing.party[by]?.id;
+          const i = roster.list.findIndex((c) => c.id === id);
+          if (i >= 0) keep(adoptAt(roster, i, cards));
           // 「もう一度」で、加えた札を持って遊べるように、遊んでいるパーティーにも加える（#201）
           const party = playing.party.map((c, j) => (j === by ? cards.reduce(adopt, c) : c));
           setPlaying({ ...playing, party });
@@ -94,7 +104,9 @@ export function Adventure() {
       />
     );
   }
-  if (!character || page === 'join') {
+  // みな旅を終えていて、名簿にだれもいなければ（#209）、「旅の終わり」を見せ、そこから登録する
+  const onlyGone = !character && roster.gone !== undefined;
+  if ((!character && !onlyGone) || page === 'join') {
     return (
       <Create
         book={book}
@@ -112,13 +124,13 @@ export function Adventure() {
   }
   return (
     <Home
-      page={page}
+      page={onlyGone ? 'gone' : page}
       book={book}
       roster={roster}
       scenarios={scenarios}
       coming={coming}
       onPlay={(s) => {
-        setPlaying({ scenario: s, party: partyOf(roster), at: roster.party });
+        setPlaying({ scenario: s, party: partyOf(roster) });
         window.scrollTo(0, 0);
       }}
       onToggle={(i) => {

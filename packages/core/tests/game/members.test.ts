@@ -72,7 +72,7 @@ describe('パーティーで札を出す（#147）', () => {
     expect(p.last?.fell).toBe(true);
     const one = hpOf(trap(), 'push', 'push', 'push');
     // 2枚目でミオが倒れたので、3枚目の押す札はリオが出す
-    expect(membersOf(one).map((m) => m.hp)).toEqual([1, 0]);
+    expect(membersOf(one).map((m) => m.hp)).toEqual([1, -1]);
     expect(one.last?.by).toBe('リオ');
     expect(one.beatId).toBe('a');
   });

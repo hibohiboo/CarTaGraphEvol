@@ -147,6 +147,13 @@ html:has(.poster[open]) body {
 .poster-facts dd {
   margin: 0;
 }
+/* 命の危険（#209） */
+.poster-deadly {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: #7d2614;
+}
 /* 受けられないわけ：ふだんは短く、？を押すと案内が出る（#185） */
 .poster-why {
   font-size: 0.85rem;

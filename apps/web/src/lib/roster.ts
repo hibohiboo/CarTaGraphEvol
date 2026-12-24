@@ -1,6 +1,7 @@
 import { PARTY_MAX } from '@cartagraph/core/game/party.ts';
 import { isJoined } from '@cartagraph/core/card/character.ts';
 import { adopt } from '@cartagraph/core/card/features.ts';
+import type { Gone } from '@cartagraph/schema/game/memory.ts';
 import type { Card, Character, Face, Joined } from '@cartagraph/core/card/types.ts';
 
 /**
@@ -11,6 +12,8 @@ import type { Card, Character, Face, Joined } from '@cartagraph/core/card/types.
 export interface Roster {
   list: Character[];
   party: number[];
+  /** 旅を終えた冒険者（#209）。新しい順 */
+  gone?: Gone[];
 }
 
 export const EMPTY_ROSTER: Roster = { list: [], party: [] };
@@ -31,6 +34,7 @@ export const partyOf = (r: Roster): Character[] =>
 
 /** 新しく登録した冒険者を名簿の最後に足す。パーティーに空きがあれば、パーティーにも入れる */
 export const addTo = (r: Roster, ch: Character): Roster => ({
+  ...r,
   list: [...r.list, ch],
   party: r.party.length < PARTY_MAX ? [...r.party, r.list.length] : r.party,
 });
@@ -41,10 +45,16 @@ const same = (a: Character, b: Joined): boolean =>
 
 /**
  * シナリオの仲間を、冒険者として名簿に登録する（#147）。パーティーに空きがあれば入り、無ければ控えになる。
- * もう登録している仲間（もう一度遊んで、また加わったときなど）は重ねない。何も足さなければ、同じ名簿を返す
+ * もう登録している仲間（もう一度遊んで、また加わったときなど）と、旅を終えた仲間（#209）は重ねない。何も足さなければ、同じ名簿を返す
  */
 export const joinRoster = (r: Roster, joined: Joined[]): Roster =>
-  joined.reduce((acc, j) => (acc.list.some((ch) => same(ch, j)) ? acc : addTo(acc, j)), r);
+  joined.reduce(
+    (acc, j) =>
+      [...acc.list, ...(acc.gone ?? []).map((g) => g.character)].some((ch) => same(ch, j))
+        ? acc
+        : addTo(acc, j),
+    r,
+  );
 
 /** 名簿の i 番目を、パーティーに入れられるか（入っていなくて、空きがある） */
 export const canJoin = (r: Roster, i: number): boolean =>
@@ -68,7 +78,7 @@ export function toggleMember(r: Roster, i: number): Roster {
 export function removeAt(r: Roster, gone: number): Roster {
   const list = r.list.filter((_, i) => i !== gone);
   const party = r.party.filter((i) => i !== gone).map((i) => (i > gone ? i - 1 : i));
-  return { list, party: party.length === 0 && list.length > 0 ? [0] : party };
+  return { ...r, list, party: party.length === 0 && list.length > 0 ? [0] : party };
 }
 
 /** パーティーでの役目（#147）：先頭がリーダー、ほかはパーティー、入っていなければ控え */
@@ -77,6 +87,18 @@ export const roleOf = (r: Roster, i: number): string => {
   if (at === 0) return 'リーダー';
   return at > 0 ? 'パーティー' : '控え';
 };
+
+/**
+ * 亡くなった冒険者（#209。ids は冒険者の番号で、パーティーの順）を、名簿から「旅の終わり」に移す。
+ * もう移していれば、同じ名簿を返す
+ */
+export const bury = (r: Roster, ids: string[], last: Omit<Gone, 'character'>): Roster =>
+  ids.reduceRight((acc, id) => {
+    const at = acc.list.findIndex((c) => c.id === id);
+    const character = acc.list[at];
+    if (!character) return acc;
+    return { ...removeAt(acc, at), gone: [{ character, ...last }, ...(acc.gone ?? [])] };
+  }, r);
 
 /** 名簿の i 番目の冒険者に、特徴の札を付ける（#161）。どれももう付けていれば、同じ名簿を返す */
 export function adoptAt(r: Roster, i: number, cards: Card[]): Roster {
