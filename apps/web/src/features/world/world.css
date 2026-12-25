@@ -121,3 +121,76 @@
   border-color: var(--line);
   font-size: 0.9rem;
 }
+/* 札を直すフォーム（#225） */
+.world-form {
+  scroll-margin-top: 1rem;
+  padding-top: 1rem;
+}
+.world-form > label:not(.check) {
+  display: block;
+  margin-bottom: 0.6rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.world-form input:not([type='checkbox']),
+.world-form textarea {
+  margin: 0;
+  font-size: 1rem;
+}
+.world-form textarea {
+  field-sizing: content;
+  min-height: 4rem;
+}
+.world-form select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  font-size: 1rem;
+}
+.world-link-form {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0 0 0.8rem;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+.world-link-ends {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.world-link-ends button {
+  padding: 0.3rem 0.8rem;
+}
+.world-add {
+  margin-top: 1rem;
+}
+.world-changes .problems {
+  color: var(--bad);
+}
+.world-form > .row {
+  margin-top: 1.2rem;
+}
+/* 向きは字の幅だけ取り、残りを相手の名前に使う */
+.world-link-ends select:first-child {
+  flex: none;
+  width: auto;
+}
+.world-link-ends select {
+  padding: 0.5rem 0.2rem;
+}
+/* 長い名前で札が大きくなり、つながりのことばを隠さないように、2行までにする */
+.world-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}

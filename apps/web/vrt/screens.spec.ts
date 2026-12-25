@@ -982,6 +982,11 @@ test('書くで、洞窟の実地試験の配る札と戦闘を直す', async ({
   await shot(page, 'write-3-battle.png');
 });
 
+/** 世界の札の図の、つながりのことば */
+const WORLD_LINK = '.world-link';
+/** 世界の札の図の、札 */
+const worldNode = (page: Page, name: string) => page.locator('.world-node', { hasText: name });
+
 test('世界の札（#221）', async ({ page }) => {
   // GM モードでなければ、どこにも出ない
   await page.goto('/#/world');
@@ -989,20 +994,59 @@ test('世界の札（#221）', async ({ page }) => {
   await expect(page.getByRole('link', { name: '世界' })).toHaveCount(0);
   await gmOn(page);
   await page.getByRole('link', { name: '世界' }).click();
-  await expect(page.locator('.world-link', { hasText: '友だち' })).toBeVisible();
+  await expect(page.locator(WORLD_LINK, { hasText: '友だち' })).toBeVisible();
   await shotFromTop(page, 'world-1-graph.png');
   // タグで目立たせる
   await page.getByRole('button', { name: '冒険者ギルド', exact: true }).click();
   await expect(page.locator('.world-node:not(.dim)')).toHaveCount(2);
   // 札を押すと、つながりと、出てくる話が見える。つながりから、相手の札へ移れる
-  await page.locator('.world-node', { hasText: 'ネル' }).click();
+  await worldNode(page, 'ネル').click();
   const detail = page.locator('.world-detail');
   await expect(detail).toContainText('納屋裏の冒険者ギルド（樽の受付・報告・依頼達成）');
   await shotFromTop(page, 'world-2-detail.png');
   await detail.getByRole('button', { name: 'トト' }).click();
   await expect(detail.getByRole('heading')).toHaveText('トト');
   // もう一度押すと、やめる
-  await page.locator('.world-node', { hasText: 'トト' }).click();
+  await worldNode(page, 'トト').click();
   await expect(detail).toHaveCount(0);
   await expect(page.locator('.world-node.dim')).toHaveCount(0);
+});
+
+test('世界の札を、図の画面から直す（#225）', async ({ page }) => {
+  await gmOn(page);
+  await page.goto('./#/world');
+  const node = (name: string) => worldNode(page, name);
+  await page.getByRole('button', { name: '札を足す' }).click();
+  await page.getByLabel('名前').fill('水車小屋');
+  await expect(node('水車小屋')).toBeVisible();
+  // 続けて足して1本消しても、図には1本だけ残る
+  await page.getByRole('button', { name: 'つながりを足す' }).click();
+  await page.getByRole('button', { name: 'つながりを足す' }).click();
+  const links = await page.locator(WORLD_LINK).count();
+  await page.locator('.world-link-form').first().getByRole('button', { name: '消す' }).click();
+  await expect(page.locator(WORLD_LINK)).toHaveCount(links - 1);
+  // ことばを書くまでは、PR にできない
+  const pr = page.getByRole('button', { name: '直しを PR にする' });
+  const edit = page.getByRole('button', { name: 'この札を直す' });
+  await expect(pr).toBeDisabled();
+  await page.getByLabel('相手').selectOption('庭');
+  await page.getByLabel('つながりのことば').fill('水路でつながる');
+  await expect(page.locator(WORLD_LINK, { hasText: '水路でつながる' })).toBeVisible();
+  await expect(pr).toBeEnabled();
+  await shotFromTop(page, 'world-3-form.png');
+  // 読み込み直しても、直しは残る。話に出てくる札は消せず、足した札は消せる
+  await page.reload();
+  await node('ネル').click();
+  await edit.click();
+  await expect(page.getByRole('button', { name: 'この札を消す' })).toBeDisabled();
+  await page.getByRole('button', { name: '直し終える' }).click();
+  await node('水車小屋').click();
+  await edit.click();
+  page.once('dialog', (d) => {
+    expect(d.message()).toContain('つながり1本も');
+    void d.accept();
+  });
+  await page.getByRole('button', { name: 'この札を消す' }).click();
+  await expect(node('水車小屋')).toHaveCount(0);
+  await expect(pr).toHaveCount(0);
 });

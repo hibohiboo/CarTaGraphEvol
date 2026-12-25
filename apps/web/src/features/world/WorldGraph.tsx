@@ -32,7 +32,7 @@ export function WorldGraph({
   const lines = world.links.flatMap((link, i) => {
     const [a, b] = [spots.get(link.from), spots.get(link.to)];
     const off = picked !== undefined && link.from !== picked && link.to !== picked;
-    const key = `${link.from}:${link.to}:${link.text}`;
+    const key = `${String(i)}:${link.from}:${link.to}:${link.text}`;
     const word = words[i] ?? 0.5;
     return a && b
       ? [{ key, link, a, b, word, name: classes(link.seed && 'seed', off && 'dim') }]
@@ -82,7 +82,7 @@ export function WorldGraph({
           }}
         >
           <small>{c.kind === 'place' ? '場所' : '人・生き物'}</small>
-          {c.name}
+          <span className="world-name">{c.name}</span>
         </button>
       ))}
     </div>

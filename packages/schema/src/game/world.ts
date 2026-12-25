@@ -8,7 +8,7 @@ import { read } from '../read.ts';
 export const worldCardSchema = z.strictObject({
   id: z.string(),
   kind: z.enum(['place', 'person']),
-  name: z.string().min(1),
+  name: z.string(),
   /** ひとこと */
   text: z.string(),
   /** 1語の目印。相手の札が決まっていない関わりは、つながりでなくタグで書く */
@@ -22,7 +22,7 @@ export type WorldCard = z.output<typeof worldCardSchema>;
 export const worldLinkSchema = z.strictObject({
   from: z.string(),
   to: z.string(),
-  text: z.string().min(1),
+  text: z.string(),
   /** 「友だち」「となり」のように、どちらから見ても同じ関係 */
   mutual: z.boolean().optional(),
   seed: z.boolean().optional(),

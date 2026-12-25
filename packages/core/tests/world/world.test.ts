@@ -29,7 +29,7 @@ describe('世界の札（#221）', () => {
       'world-in-beat-exists',
     ]);
   });
-  it('同じことを2回書いたら見つける。ことばの無いつながりは読めない', () => {
+  it('同じことを2回書いたり、ことばの無いつながりがあったりしたら見つける', () => {
     const [card] = world.cards;
     if (!card) throw new Error('札がありません');
     const twice = {
@@ -38,7 +38,7 @@ describe('世界の札（#221）', () => {
     };
     expect(rulesOf(twice)).toEqual(['world-no-repeat', 'world-no-repeat']);
     const silent = [{ from: 'nel', to: 'toto', text: '' }];
-    expect(() => parseWorld({ cards: world.cards, links: silent })).toThrow('links[0].text');
+    expect(rulesOf({ ...world, links: silent })).toEqual(['world-not-empty']);
   });
   it('つながっている札は、どちらの端からも引ける', () => {
     expect(linksOf(world, 'goose').map((l) => l.other.name)).toEqual(['ネル', 'トト', '庭']);
@@ -67,6 +67,11 @@ describe('世界の札（#221）', () => {
     );
     expect(clash).toEqual([]);
     expect(layoutOf(world)).toEqual(layoutOf(world));
+  });
+  it('ことばを書き直しても、札は動かない', () => {
+    const links = world.links.map((l) => ({ ...l, text: '' }));
+    const next = layoutOf({ ...world, links });
+    expect([next.spots, next.height]).toEqual([layoutOf(world).spots, layoutOf(world).height]);
   });
   it('札が無くても、1枚でも、図を作れる', () => {
     expect(layoutOf({ cards: [], links: [] }).spots.size).toBe(0);

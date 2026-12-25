@@ -1,0 +1,140 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Scenario } from '@cartagraph/core/scenario/types.ts';
+import { setOptional } from '@cartagraph/core/scenario/write.ts';
+import { tagsFrom, withCard, withLink, withoutCard } from '@cartagraph/core/world/edit.ts';
+import {
+  appearancesOf,
+  linksOf,
+  type World,
+  type WorldCard,
+} from '@cartagraph/core/world/world.ts';
+import { LinkFields } from './LinkFields.tsx';
+
+/** 選んだ世界の札を直すフォーム（#225）：名前・場所か人か・ひとこと・タグ・種の印と、つながり。直すと、すぐ図に出る */
+export function WorldForm({
+  card,
+  world,
+  scenarios,
+  onChange,
+  onRemove,
+  onClose,
+}: {
+  card: WorldCard;
+  world: World;
+  scenarios: Scenario[];
+  onChange: (world: World) => void;
+  onRemove: (world: World) => void;
+  onClose: () => void;
+}) {
+  // 区切りを書いている途中で消さないように、タグの欄の文はここに持つ
+  const [tags, setTags] = useState(card.tags.join('、'));
+  const top = useRef<HTMLElement>(null);
+  useEffect(() => {
+    top.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, []);
+  const set = (part: Partial<WorldCard>) => {
+    onChange(withCard(world, { ...card, ...part }));
+  };
+  const links = linksOf(world, card.id);
+  const others = world.cards.filter((c) => c.id !== card.id);
+  const [first] = others;
+  const used = appearancesOf(scenarios, card.id).length > 0;
+  return (
+    <section ref={top} className="world-detail world-form" aria-label={`${card.name}を直す`}>
+      <label>
+        名前
+        <input
+          value={card.name}
+          onChange={(e) => {
+            set({ name: e.target.value });
+          }}
+        />
+      </label>
+      <label>
+        種類
+        <select
+          value={card.kind}
+          onChange={(e) => {
+            set({ kind: e.target.value === 'place' ? 'place' : 'person' });
+          }}
+        >
+          <option value="place">場所</option>
+          <option value="person">人・生き物</option>
+        </select>
+      </label>
+      <label>
+        ひとこと
+        <textarea
+          value={card.text}
+          onChange={(e) => {
+            set({ text: e.target.value });
+          }}
+        />
+      </label>
+      <label>
+        タグ（「、」で区切る）
+        <input
+          value={tags}
+          onChange={(e) => {
+            setTags(e.target.value);
+            set({ tags: tagsFrom(e.target.value) });
+          }}
+        />
+      </label>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={card.seed ?? false}
+          onChange={(e) => {
+            onChange(withCard(world, setOptional(card, 'seed', e.target.checked || undefined)));
+          }}
+        />
+        種（まだ決めていない）
+      </label>
+      <p className="lbl">つながり</p>
+      {links.map(({ link }) => (
+        <LinkFields
+          key={world.links.indexOf(link)}
+          me={card.id}
+          link={link}
+          others={others}
+          onChange={(next) => {
+            onChange(withLink(world, link, next));
+          }}
+        />
+      ))}
+      {first ? (
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => {
+            const link = { from: card.id, to: first.id, text: '' };
+            onChange({ ...world, links: [...world.links, link] });
+          }}
+        >
+          つながりを足す
+        </button>
+      ) : null}
+      <div className="row">
+        <button type="button" onClick={onClose}>
+          直し終える
+        </button>
+        <button
+          type="button"
+          className="secondary"
+          disabled={used}
+          onClick={() => {
+            const also =
+              links.length > 0 ? `\nつながり${String(links.length)}本も、いっしょに消えます。` : '';
+            if (window.confirm(`「${card.name}」を消しますか？${also}`)) {
+              onRemove(withoutCard(world, card.id));
+            }
+          }}
+        >
+          この札を消す
+        </button>
+      </div>
+      {used ? <p className="world-key">話に出てくる札は消せない</p> : null}
+    </section>
+  );
+}

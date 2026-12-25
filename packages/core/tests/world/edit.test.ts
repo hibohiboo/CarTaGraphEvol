@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest';
+import {
+  draftWorldPr,
+  isWorldChanged,
+  newWorldCard,
+  rebase,
+  tagsFrom,
+  withCard,
+  withLink,
+  withoutCard,
+  worldChangesOf,
+} from '../../src/world/edit.ts';
+import type { World, WorldCard, WorldLink } from '../../src/world/world.ts';
+
+const card = (id: string, text = ''): WorldCard => ({
+  id,
+  kind: 'place',
+  name: id,
+  text,
+  tags: [],
+});
+const link = (from: string, to: string, text: string): WorldLink => ({ from, to, text });
+const ab = link('a', 'b', 'となり');
+const base: World = { cards: [card('a'), card('b')], links: [ab] };
+
+describe('世界の札を直す（#225）', () => {
+  it('別々に足した札は、どちらも残る。新しい札には、種の印が付く', () => {
+    const [mine, theirs] = [newWorldCard('0123456789'), newWorldCard('abcdefghij')];
+    expect(mine).toMatchObject({ id: 'card-01234567', seed: true });
+    const next = rebase(base, withCard(base, mine), withCard(base, theirs));
+    expect(next.cards.map((c) => c.id)).toEqual(['a', 'b', theirs.id, mine.id]);
+  });
+  it('名前を消しているあいだは、前の名前で知らせる', () => {
+    const blank = withCard(base, { ...card('a'), name: '' });
+    expect(worldChangesOf(base, blank).cards).toEqual(['a']);
+  });
+  it('札を消すと、その札へのつながりも消える', () => {
+    expect(withoutCard(base, 'b')).toEqual({ cards: [card('a')], links: [] });
+  });
+  it('つながりを差し替えるか、消す', () => {
+    const next = link('a', 'b', '遠い');
+    expect(withLink(base, ab, next).links).toEqual([next]);
+    expect(withLink(base, ab, undefined).links).toEqual([]);
+  });
+  it('タグは、区切りで分け、重ねない', () => {
+    expect(tagsFrom('農村、子供 農村・,')).toEqual(['農村', '子供']);
+  });
+  it('直しているあいだに main が変わっても、どちらの直しも残る', () => {
+    const mine = withLink(withCard(base, card('a', '直した')), ab, link('a', 'b', '遠い'));
+    const now: World = {
+      cards: [card('a'), card('b', 'main で直した'), card('c')],
+      links: [ab, link('b', 'c', '道')],
+    };
+    expect(rebase(base, mine, now)).toEqual({
+      cards: [card('a', '直した'), card('b', 'main で直した'), card('c')],
+      links: [link('b', 'c', '道'), link('a', 'b', '遠い')],
+    });
+    // 自分の直しがそのまま main に入っていれば、直したところは無くなる
+    expect(isWorldChanged(worldChangesOf(mine, rebase(base, mine, mine)))).toBe(false);
+  });
+  it('PR の本文に、直した札とつながりが並ぶ', () => {
+    const after = withoutCard(withCard(base, card('c')), 'b');
+    expect(draftWorldPr(worldChangesOf(base, after)).body.split('\n')).toEqual([
+      'アプリの「世界」から作った PR（#225）。',
+      '',
+      '足した・直した札：',
+      '- c',
+      '',
+      '消した札：',
+      '- b',
+      '',
+      '変わったつながり：',
+      '- （前）a → b：となり',
+    ]);
+  });
+});

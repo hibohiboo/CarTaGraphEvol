@@ -4,3 +4,5 @@ playwright-report
 test-results
 scenarios/*.json
 packages/schema/json
+# アプリの「世界」が書き出す形（#225）
+data/world.json
