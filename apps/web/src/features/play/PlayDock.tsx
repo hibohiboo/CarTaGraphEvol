@@ -1,5 +1,7 @@
 import type { Card } from '@cartagraph/core/card/types.ts';
 import { canFlee } from '@cartagraph/core/game/play.ts';
+import { canReplay } from '@cartagraph/core/scenario/ending.ts';
+import { gmMode } from '../../lib/mode-store.ts';
 import { AllyDock } from './battle/AllyDock.tsx';
 import { BattleDock } from './battle/BattleDock.tsx';
 import { HandDock } from './hand/HandDock.tsx';
@@ -33,8 +35,11 @@ export function PlayDock({
 }) {
   const { play, beat } = p;
   if (beat.end) {
+    // GM モードなら、結末カードは残さない（#211）
+    const gm = gmMode.load();
     return (
       <End
+        card={gm ? undefined : { end: beat.title, title: play.scenario.title }}
         trail={p.trail}
         joined={newcomers ?? []}
         lost={p.lost}
@@ -46,7 +51,8 @@ export function PlayDock({
           p.keep(by, cards);
           onAdopt(by, cards);
         }}
-        onAgain={p.again}
+        // GM モードなら、どの依頼もまた遊べる（#211）
+        onAgain={gm || canReplay(play.scenario, play.beatId) ? p.again : undefined}
         onBack={onBack}
       />
     );

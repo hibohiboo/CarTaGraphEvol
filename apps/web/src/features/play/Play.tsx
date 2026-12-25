@@ -35,8 +35,8 @@ interface Props {
   onAdopt: (by: number, cards: Card[]) => void;
   /** 結末に着いたら（札を選んだあとも）、冒険の記憶に残す（#205）。描画のたびに作り直さない関数を渡す */
   onEnd: (ending: Ending) => void;
-  /** 結末に着いたとき、亡くなった人がいれば（#209）、名簿から「旅の終わり」に移す */
-  onDead: (ending: Ending) => void;
+  /** 結末に着いたら、結末カードを酒場に残し（#211）、亡くなった人がいれば「旅の終わり」に移す（#209） */
+  onFinish: (ending: Ending) => void;
   /** 記憶に残せなかったときなどの、結末に出す知らせ */
   note?: string | undefined;
   /** デバッグモード（#165）。結末の足跡に、どの札で特徴が見つかったかを出す */
@@ -61,7 +61,7 @@ export function Play({
   newcomers,
   onAdopt,
   onEnd,
-  onDead,
+  onFinish,
   note,
   debug,
   SceneEditor,
@@ -78,8 +78,8 @@ export function Play({
     if (ending) onEnd(ending);
   }, [ending, onEnd]);
   useEffect(() => {
-    if (ending && ending.dead.length > 0) onDead(ending);
-  }, [ending, onDead]);
+    if (ending) onFinish(ending);
+  }, [ending, onFinish]);
   // 白紙の札を書いているか。場面を直す画面と行き来しても、書く欄に戻れるように、ここに持つ
   const [writing, setWriting] = useState(false);
   // 冒険者証は、遊んでいる途中でも手札の「パーティー」の札から開ける（#74・#197）

@@ -6,6 +6,7 @@
   "moods": [
     "ほのぼの"
   ],
+  "repeat": true,
   "start": "gate",
   "beats": {
     "gate": {

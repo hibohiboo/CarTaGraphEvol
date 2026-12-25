@@ -249,3 +249,9 @@
   flex: 1 1 0;
   min-width: 6rem;
 }
+/* 手に入った結末カード（#211） */
+.end-gain {
+  display: flex;
+  justify-content: center;
+  margin: 1rem 0;
+}

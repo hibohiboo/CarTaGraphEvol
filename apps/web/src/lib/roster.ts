@@ -1,7 +1,7 @@
 import { PARTY_MAX } from '@cartagraph/core/game/party.ts';
 import { isJoined } from '@cartagraph/core/card/character.ts';
 import { adopt } from '@cartagraph/core/card/features.ts';
-import type { Gone } from '@cartagraph/schema/game/memory.ts';
+import type { EndCard, Gone } from '@cartagraph/schema/game/memory.ts';
 import type { Card, Character, Face, Joined } from '@cartagraph/core/card/types.ts';
 
 /**
@@ -14,6 +14,8 @@ export interface Roster {
   party: number[];
   /** 旅を終えた冒険者（#209）。新しい順 */
   gone?: Gone[];
+  /** 結末カード（#211）。酒場が持つので、冒険者がいなくなっても残る。新しい順 */
+  endings?: EndCard[];
 }
 
 export const EMPTY_ROSTER: Roster = { list: [], party: [] };
@@ -99,6 +101,19 @@ export const bury = (r: Roster, ids: string[], last: Omit<Gone, 'character'>): R
     if (!character) return acc;
     return { ...removeAt(acc, at), gone: [{ character, ...last }, ...(acc.gone ?? [])] };
   }, r);
+
+/**
+ * 結末カードを酒場に残す（#211）。同じ結末のカードがもうあれば重ねず、着いた人だけを書き足す。
+ * 何も変わらなければ、同じ名簿を返す
+ */
+export function fileEnding(r: Roster, card: EndCard): Roster {
+  const cards = r.endings ?? [];
+  const old = cards.find((c) => c.scenario === card.scenario && c.beat === card.beat);
+  if (!old) return { ...r, endings: [card, ...cards] };
+  const who = [...new Set([...old.who, ...card.who])];
+  if (who.length === old.who.length) return r;
+  return { ...r, endings: cards.map((c) => (c === old ? { ...c, who } : c)) };
+}
 
 /** 名簿の i 番目の冒険者に、特徴の札を付ける（#161）。どれももう付けていれば、同じ名簿を返す */
 export function adoptAt(r: Roster, i: number, cards: Card[]): Roster {

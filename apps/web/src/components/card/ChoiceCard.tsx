@@ -5,7 +5,7 @@ interface Props {
   top?: string;
   name: string;
   text?: string;
-  note?: string;
+  note?: ReactNode;
   /** 省くと、選べない札になる */
   onChoose?: () => void;
   /** 選んでいる札（パーティーに入っている冒険者など。#139・#147）。枠を太くして見分ける。押せば onChoose */

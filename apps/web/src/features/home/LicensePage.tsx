@@ -1,16 +1,18 @@
 import type { CharacterBook, Face } from '@cartagraph/core/card/types.ts';
+import type { EndCard } from '@cartagraph/schema/game/memory.ts';
 import { License } from '../../components/license/License.tsx';
 import { LicenseSwitch } from '../../components/license/LicenseSwitch.tsx';
-import { Memories } from './memory/Memories.tsx';
+import { Past } from './memory/Past.tsx';
 import { roleOf, type Roster } from '../../lib/roster.ts';
 
 /**
  * 冒険者証のページ（#195）：1人ずつ見せ、ほかの人は顔の札で切り替える。パーティーの並びのあとに、控えを並べる。
- * いちばん下に、冒険の記憶（#205）を置く。顔（#193）を変えるのと、名簿から外すのは、ここで行う
+ * いちばん下に、終えた依頼の結末カード（#211）と冒険の記憶（#205）を置く。顔（#193）を変えるのと、名簿から外すのは、ここで行う
  */
 export function LicensePage({
   book,
   roster,
+  clears,
   who,
   onWho,
   onFace,
@@ -18,6 +20,8 @@ export function LicensePage({
 }: {
   book: CharacterBook;
   roster: Roster;
+  /** 終えた依頼の結末カード（#211）。だれの分も入っている */
+  clears: EndCard[];
   /** 名簿の何番目の冒険者証か */
   who: number;
   onWho: (i: number) => void;
@@ -51,7 +55,7 @@ export function LicensePage({
           onFace(who, f);
         }}
       >
-        {ch.id ? <Memories who={ch.id} /> : null}
+        <Past who={ch.id} clears={clears} />
       </License>
       <button
         type="button"

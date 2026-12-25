@@ -5,6 +5,7 @@
   --muted: #5c4220;
   --accent: #6b3f1d;
   --line: rgb(90 60 25 / 55%);
+  --card: #fffdf8;
   width: min(22rem, 88vw);
   max-height: none;
   margin: auto;
@@ -153,6 +154,36 @@ html:has(.poster[open]) body {
   font-size: 0.85rem;
   font-weight: bold;
   color: #7d2614;
+}
+/* 済んだ依頼の印（#211）：朱の判を、紙の右上に少し傾けて押す */
+.poster-done {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.1rem;
+  display: grid;
+  place-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  border: 3px double currentcolor;
+  border-radius: 50%;
+  color: #b3261e;
+  font-size: 1.3rem;
+  font-weight: bold;
+  line-height: 1;
+  transform: rotate(-12deg);
+}
+/* この依頼の結末カード（#211） */
+.poster-ends {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+/* 紙の上では、開いてすぐ見えるように、横に寝かせる */
+.poster-ends .end-card {
+  width: 9.5rem;
+  aspect-ratio: auto;
+  gap: 0;
+  padding: 0.4rem 0.6rem;
 }
 /* 受けられないわけ：ふだんは短く、？を押すと案内が出る（#185） */
 .poster-why {

@@ -6,6 +6,7 @@
   "moods": [
     "相棒"
   ],
+  "repeat": true,
   "start": "desk",
   "limit": {
     "to": "rescued"
@@ -878,7 +879,8 @@
       "sceneCards": [],
       "byCard": {},
       "byKind": {},
-      "end": true
+      "end": true,
+      "open": true
     }
   }
 }

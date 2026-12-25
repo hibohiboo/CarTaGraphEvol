@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import type { CharacterBook, Face } from '@cartagraph/core/card/types.ts';
 import type { ComingScenario, Scenario } from '@cartagraph/core/scenario/types.ts';
-import { fitsParty, PARTY_MAX } from '@cartagraph/core/game/party.ts';
+import { clearsIn } from '@cartagraph/core/scenario/ending.ts';
+import { PARTY_MAX } from '@cartagraph/core/game/party.ts';
 import { partyOf, type Roster } from '../../lib/roster.ts';
+import { openTo } from './open.ts';
 import { Board } from './Board.tsx';
 import { INN, type Place } from './inn/art.ts';
 import { InnHand } from './inn/InnHand.tsx';
@@ -47,7 +49,7 @@ const whoOf = (roster: Roster, picked: number | undefined): number =>
  * 冒険者の酒場：パーティーを組み、シナリオを選ぶところ。
  * シナリオと同じく、行き先の札を手札に持ち、押すと移る。下のメニューは出さない（#195）。
  * 宿帳では、名簿の札を押してパーティーに入れる・外す（4人まで。#147）・新しく登録する（#132・#139）。
- * 掲示板では、依頼の札を押すと貼り紙に広がり、人数が合えば受けられる（#147・#183）。
+ * 掲示板では、依頼の札を押すと貼り紙に広がり、人数が合い、済んでいなければ受けられる（#147・#183・#211）。
  * トップの「パーティー」の札を押すと顔ぶれが開き、冒険者の札からその人の冒険者証へ移る（#197）。
  * 亡くなった冒険者がいれば、宿帳から「旅の終わり」へ移れる（#209）。
  * 冒険者証（キャラカード）は1つのページで、1人ずつ見る（#195）
@@ -78,7 +80,8 @@ export function Home({
   // 冒険者証を見る人として選んだ、名簿の位置
   const [picked, setPicked] = useState<number>();
   const size = roster.party.length;
-  const playable = scenarios.filter((s) => fitsParty(s, size)).length;
+  const clears = clearsIn(scenarios, roster.endings);
+  const playable = openTo(scenarios, size, roster.endings).length;
   // 顔ぶれを開いているか。冒険者証を見て戻ったときは、開いたままにする
   const [open, setOpen] = useState(false);
   const put = (place: Place) => {
@@ -111,12 +114,19 @@ export function Home({
         </>
       ) : null}
       {page === 'board' ? (
-        <Board scenarios={scenarios} coming={coming} partySize={size} onPlay={onPlay} />
+        <Board
+          scenarios={scenarios}
+          coming={coming}
+          partySize={size}
+          endings={roster.endings}
+          onPlay={onPlay}
+        />
       ) : null}
       {page === 'license' ? (
         <LicensePage
           book={book}
           roster={roster}
+          clears={clears}
           who={whoOf(roster, picked)}
           onWho={setPicked}
           onFace={onFace}
@@ -125,7 +135,7 @@ export function Home({
           }}
         />
       ) : null}
-      {page === 'gone' ? <GonePage book={book} gone={roster.gone ?? []} /> : null}
+      {page === 'gone' ? <GonePage book={book} gone={roster.gone ?? []} clears={clears} /> : null}
       <InnHand
         places={handOf(page, roster)}
         low={page !== 'top'}

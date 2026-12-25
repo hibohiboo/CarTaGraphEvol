@@ -435,7 +435,8 @@
       "sceneCards": [],
       "byCard": {},
       "byKind": {},
-      "end": true
+      "end": true,
+      "open": true
     },
     "fled-grief": {
       "title": "呼んでも",
@@ -447,7 +448,8 @@
       "sceneCards": [],
       "byCard": {},
       "byKind": {},
-      "end": true
+      "end": true,
+      "open": true
     },
     "silence": {
       "title": "帰らない一行",

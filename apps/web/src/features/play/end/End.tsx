@@ -1,15 +1,17 @@
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Offer } from '@cartagraph/core/card/features.ts';
 import type { TrailScene } from '@cartagraph/core/game/trail.ts';
+import { EndCardView } from '../../../components/card/EndCardView.tsx';
 import { Pick } from './Pick.tsx';
 import { Trail } from '../../../components/trail/Trail.tsx';
 
 /**
- * 結末：場面ごとの足跡（#106）を見せ、もう一度かシナリオ選びへ。
+ * 結末：結末カード（#211）と、場面ごとの足跡（#106）を見せ、もう一度かシナリオ選びへ。
  * 仲間が冒険者として酒場に登録されたら（#147）、そう知らせる。
  * 特徴を見つけていたら（#161）、手札に加える札を、1人ずつ選ばせる（#201）
  */
 export function End({
+  card,
   trail,
   joined,
   lost,
@@ -21,6 +23,8 @@ export function End({
   onAgain,
   onBack,
 }: {
+  /** 結末カード（#211）：結末と依頼の題。酒場に残さないときは渡さない */
+  card: { end: string; title: string } | undefined;
   trail: TrailScene[];
   /** 新しく酒場に登録された仲間（#147）の名前。もう登録している仲間や、旅を終えた仲間は入れない */
   joined: string[];
@@ -35,11 +39,17 @@ export function End({
   /** デバッグモード（#165）なら、足跡に、どの札で特徴が見つかったかを出す */
   debug?: boolean;
   onAdopt: (by: number, cards: Card[]) => void;
-  onAgain: () => void;
+  /** また受けられないとき（#211）は渡さない */
+  onAgain: (() => void) | undefined;
   onBack: () => void;
 }) {
   return (
     <div className="end">
+      {card ? (
+        <div className="end-gain">
+          <EndCardView {...card} />
+        </div>
+      ) : null}
       {joined.length > 0 ? (
         <p className="joined">
           {joined.join('と')}
@@ -65,7 +75,7 @@ export function End({
       <h2>足跡</h2>
       <Trail trail={trail} debug={debug} />
       <div className="row">
-        {lost.length > 0 ? null : (
+        {lost.length > 0 || !onAgain ? null : (
           <button type="button" onClick={onAgain}>
             もう一度
           </button>
