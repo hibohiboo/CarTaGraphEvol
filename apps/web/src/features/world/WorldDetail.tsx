@@ -17,7 +17,6 @@ export function WorldDetail({
   onPick,
   onEdit,
   onGraph,
-  scroll,
 }: {
   card: WorldCard;
   world: World;
@@ -26,13 +25,12 @@ export function WorldDetail({
   onEdit: () => void;
   /** 「つながり」の図へ移る。もう図にいるなら無い */
   onGraph: (() => void) | undefined;
-  /** 出したときに、どこまで送るか。無ければ送らない */
-  scroll: 'start' | 'nearest' | undefined;
 }) {
   const top = useRef<HTMLElement>(null);
+  // 窓の中で別の札へ移ったときに、上から読めるようにする
   useEffect(() => {
-    if (scroll) top.current?.scrollIntoView({ block: scroll, behavior: 'smooth' });
-  }, [scroll]);
+    top.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, []);
   const links = linksOf(world, card.id);
   const seen = appearancesOf(scenarios, card.id);
   return (

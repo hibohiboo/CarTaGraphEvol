@@ -19,7 +19,7 @@ const VIEWS = [
 
 /**
  * 世界の札（#221）：話をまたいで使う場所と人を、カードプールか、つながりの図で見せる。次の話を考える人のためのもので、GM モードのときだけ出す。
- * 札を押すと、その札のことが出て、そこで直せる（#225）。カードプールでは窓を重ね、図では、強調と見比べられるように下に出す。
+ * 札を押すと、その札のことが出て、そこで直せる（#225）。窓を重ねて出し、見ていた位置は動かさない。
  * 直したものは、PR にするまで、この端末のブラウザに残す
  */
 export function World({ world: released, scenarios }: { world: WorldData; scenarios: Scenario[] }) {
@@ -34,7 +34,7 @@ export function World({ world: released, scenarios }: { world: WorldData; scenar
   };
   const [filter, setFilter] = useState<PoolFilter>({});
   const [focus, setFocus] = useState<Focus>({});
-  const { card: picked, tag, edit } = focus;
+  const { card: picked, tag } = focus;
   const card = world.cards.find((c) => c.id === picked);
   const pick = (id: string) => {
     setFocus(id === picked ? {} : { card: id });
@@ -55,8 +55,8 @@ export function World({ world: released, scenarios }: { world: WorldData; scenar
             onClick={() => {
               if (v.id === view) return;
               show(v.id);
-              // 図で選んでいた札の窓が、カードの並びをふさがないように外す。直している途中なら続ける
-              if (!edit) setFocus({});
+              // 図で選んでいた札の窓が、カードの並びをふさがないように外す
+              setFocus({});
             }}
           >
             {v.name}
@@ -101,25 +101,23 @@ export function World({ world: released, scenarios }: { world: WorldData; scenar
           onChange={change}
           onGraph={() => {
             show('graph');
-            setFocus({ card: card.id, arrived: true });
+            setFocus({ card: card.id });
           }}
         />
       ) : null}
-      {edit ? null : (
-        <button
-          type="button"
-          className="secondary world-add"
-          onClick={() => {
-            const made = newWorldCard(newId());
-            change(withCard(world, made));
-            // 絞り込んだままだと、足した札が隠れる
-            setFilter({});
-            setFocus({ card: made.id, edit: true });
-          }}
-        >
-          札を足す
-        </button>
-      )}
+      <button
+        type="button"
+        className="secondary world-add"
+        onClick={() => {
+          const made = newWorldCard(newId());
+          change(withCard(world, made));
+          // 絞り込んだままだと、足した札が隠れる
+          setFilter({});
+          setFocus({ card: made.id, edit: true });
+        }}
+      >
+        札を足す
+      </button>
       <WorldChanges
         released={released}
         world={world}

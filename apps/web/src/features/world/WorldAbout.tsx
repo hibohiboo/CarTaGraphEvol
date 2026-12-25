@@ -3,18 +3,19 @@ import type { World, WorldCard } from '@cartagraph/core/world/world.ts';
 import { WorldForm } from './edit/WorldForm.tsx';
 import { WorldDetail } from './WorldDetail.tsx';
 import { WorldModal } from './WorldModal.tsx';
+import { WorldPeek } from './WorldPeek.tsx';
 
 /** 目立たせているもの。札かタグの、どちらか1つ */
 export interface Focus {
   card?: string;
   tag?: string;
+  /** 図の上に、詳しい窓を出しているか。カードプールでは、選んだらいつも出す */
+  open?: boolean;
   /** 札を直すフォームを出しているか */
   edit?: boolean;
-  /** カードプールの窓から、図へ移ってきたところか */
-  arrived?: boolean;
 }
 
-/** 選んだ札のこと：詳しい欄か、直すフォーム。カードプールでは窓を重ね、図では下に出す（#228） */
+/** 選んだ札のこと：詳しい欄か、直すフォーム。カードプールでは窓を重ねる。図では、強調を隠さないように短い説明だけを浮かべ、「くわしく」で窓を出す（#228）。どちらも、見ていた位置は動かさない */
 export function WorldAbout({
   card,
   world,
@@ -35,6 +36,20 @@ export function WorldAbout({
   /** 図へ移る */
   onGraph: () => void;
 }) {
+  if (!inPool && !focus.open && !focus.edit) {
+    return (
+      <WorldPeek
+        key={card.id}
+        card={card}
+        onMore={() => {
+          onFocus({ card: card.id, open: true });
+        }}
+        onClose={() => {
+          onFocus({});
+        }}
+      />
+    );
+  }
   const about = focus.edit ? (
     <WorldForm
       key={card.id}
@@ -47,7 +62,7 @@ export function WorldAbout({
         onFocus({});
       }}
       onClose={() => {
-        onFocus({ card: card.id });
+        onFocus({ card: card.id, open: true });
       }}
     />
   ) : (
@@ -57,22 +72,20 @@ export function WorldAbout({
       world={world}
       scenarios={scenarios}
       onPick={(id) => {
-        onFocus({ card: id });
+        onFocus({ card: id, open: true });
       }}
       onEdit={() => {
         onFocus({ card: card.id, edit: true });
       }}
       onGraph={inPool ? onGraph : undefined}
-      // 窓の中では上から。図の下では、隠れない所まで。図へ移ってきたときは、図のほうを見せる
-      scroll={inPool ? 'start' : focus.arrived ? undefined : 'nearest'}
     />
   );
-  if (!inPool) return about;
   return (
     <WorldModal
       label={card.name}
       onClose={() => {
-        onFocus({});
+        // 図では、札を選んだままにする
+        onFocus(inPool ? {} : { card: card.id });
       }}
     >
       {about}

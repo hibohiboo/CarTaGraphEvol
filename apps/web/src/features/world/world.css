@@ -96,8 +96,6 @@
   border: 1px solid var(--line);
   border-radius: 0.6rem;
   background: var(--card);
-  /* 下のメニューに隠れないように */
-  scroll-margin-bottom: 5rem;
 }
 .world-detail p {
   margin: 0.3rem 0;
@@ -253,7 +251,7 @@
 .world-pool .world-seed {
   margin-left: auto;
 }
-/* カードプールの上に重ねる窓。後ろのページは動かさない */
+/* カードプールや図の上に重ねる窓。後ろのページは動かさない */
 .world-modal {
   width: min(34rem, calc(100vw - 2rem));
   max-height: 86vh;
@@ -305,4 +303,57 @@ html:has(.world-modal[open]) {
 .world-modal .row button {
   padding-inline: 0.6rem;
   white-space: nowrap;
+}
+/* 図で選んだ札の短い説明。下のメニューの上に浮かべ、図は動かさない */
+.world-peek {
+  position: fixed;
+  right: 0.8rem;
+  bottom: calc(4.2rem + env(safe-area-inset-bottom));
+  left: 0.8rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--card);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 20%);
+}
+.world-peek.high {
+  top: calc(1.1rem + env(safe-area-inset-top));
+  bottom: auto;
+}
+.world-peek > div {
+  flex: 1;
+  min-width: 0;
+}
+.world-peek p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.world-peek button {
+  flex: none;
+  padding: 0.5rem 0.8rem;
+}
+/* 浮かべた説明が、いちばん下のボタンに重ならないように、いつも空けておく */
+.world:has(.world-graph) {
+  padding-bottom: 6rem;
+}
+/* 文の幅を減らさないように、角に掛ける */
+.world-peek .world-close {
+  position: absolute;
+  top: -0.9rem;
+  right: -0.5rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  background: var(--card);
 }

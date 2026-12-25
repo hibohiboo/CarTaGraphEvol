@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 
-/** 札のことを、カードの並びの上に重ねて出す窓（#228）。閉じると、押したカードの所に戻る */
+/** 札のことを、カードの並びや図の上に重ねて出す窓（#228）。閉じると、見ていた所に戻る */
 export function WorldModal({
   label,
   onClose,

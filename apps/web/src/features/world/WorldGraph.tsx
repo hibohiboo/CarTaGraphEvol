@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { between, layoutOf, type Spot } from '@cartagraph/core/world/layout.ts';
 import { linksOf, WORLD_KINDS, type World, type WorldCard } from '@cartagraph/core/world/world.ts';
 
@@ -27,7 +27,7 @@ export function WorldGraph({
   const { spots, height, words } = useMemo(() => layoutOf(world), [world]);
   const graph = useRef<HTMLDivElement>(null);
   // 札を選んだまま図へ移ってきたら、その札が見える所から始める
-  useEffect(() => {
+  useLayoutEffect(() => {
     graph.current?.querySelector("[aria-pressed='true']")?.scrollIntoView({ block: 'center' });
   }, []);
   const near = new Set(picked ? linksOf(world, picked).map((l) => l.other.id) : []);
