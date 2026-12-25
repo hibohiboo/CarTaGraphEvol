@@ -9,6 +9,7 @@ import {
   type PoolFilter,
   type World,
 } from '@cartagraph/core/world/world.ts';
+import { WorldArt } from '../../components/world/WorldArt.tsx';
 import { Chips } from './Chips.tsx';
 import '../../components/card/card.css';
 
@@ -88,6 +89,7 @@ export function WorldPool({
               {card.seed ? <span className="world-seed">種</span> : null}
             </span>
             <span className="card-name">{card.name}</span>
+            <WorldArt card={card} />
             <span className="card-text">{card.text}</span>
             <span className="card-note">
               {beats.length > 0 ? beats.join('・') : card.tags.join('・')}

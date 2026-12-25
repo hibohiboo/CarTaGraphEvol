@@ -1,0 +1,22 @@
+/* 世界の札の絵（#231）。どの明るさの画面でも、明るい紙の枠に入れる */
+.world-art {
+  display: block;
+  flex: none;
+  width: 5rem;
+  aspect-ratio: 1;
+  margin: 0.2rem auto;
+  border: 1px solid #cdbf9f;
+  border-radius: 0.2rem;
+  background: #f6ecd2;
+  overflow: hidden;
+}
+.world-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* 縦長の絵でも、顔が切れないようにする */
+.world-art.person img {
+  object-position: top;
+}

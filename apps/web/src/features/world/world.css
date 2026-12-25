@@ -222,7 +222,8 @@
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5;
+  /* 絵を入れても白銀比に近いように、3行まで。続きは、押すと読める */
+  -webkit-line-clamp: 3;
 }
 /* 見え方の切り替え（#228） */
 .world-views {
