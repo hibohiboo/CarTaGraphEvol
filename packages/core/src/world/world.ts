@@ -24,8 +24,16 @@ export const appearancesOf = (
 /** 使われているタグ。書かれた順で、重ねない */
 export const tagsOf = (w: World): string[] => [...new Set(w.cards.flatMap((c) => c.tags))];
 
-/** 札の種類の呼び名（#228） */
-export const WORLD_KINDS = { place: 'ロケーション', person: 'NPC' } as const;
+/** 札の種類の呼び名（#228・#234）。画面には、この順に並べる */
+export const WORLD_KINDS: Record<WorldCard['kind'], string> = {
+  place: 'ロケーション',
+  person: 'NPC',
+  object: 'オブジェクト',
+  info: '情報',
+};
+
+const isKind = (k: string): k is WorldCard['kind'] => k in WORLD_KINDS;
+export const WORLD_KIND_IDS: WorldCard['kind'][] = Object.keys(WORLD_KINDS).filter(isKind);
 
 /** ロケーションによく付けるタグ（#228）。フォームに並べ、押すだけで付ける */
 export const PLACE_TAGS: string[] = ['建物', '室内', '屋外', '道', '街'];

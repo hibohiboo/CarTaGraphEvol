@@ -6,6 +6,7 @@ import {
   appearancesOf,
   linksOf,
   PLACE_TAGS,
+  WORLD_KIND_IDS,
   WORLD_KINDS,
   type World,
   type WorldCard,
@@ -58,11 +59,15 @@ export function WorldForm({
         <select
           value={card.kind}
           onChange={(e) => {
-            set({ kind: e.target.value === 'place' ? 'place' : 'person' });
+            const kind = WORLD_KIND_IDS.find((k) => k === e.target.value);
+            if (kind) set({ kind });
           }}
         >
-          <option value="place">{WORLD_KINDS.place}</option>
-          <option value="person">{WORLD_KINDS.person}</option>
+          {WORLD_KIND_IDS.map((k) => (
+            <option key={k} value={k}>
+              {WORLD_KINDS[k]}
+            </option>
+          ))}
         </select>
       </label>
       <label>

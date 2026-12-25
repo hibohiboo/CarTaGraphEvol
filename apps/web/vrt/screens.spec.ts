@@ -1089,7 +1089,7 @@ test('世界の札を、カードプールとして見る（#228）', async ({ p
   await shotFromTop(page, 'world-4-pool.png');
   // 種類とシナリオを重ねて絞る。シナリオで絞ると、出る場面が見える
   await page.getByRole('button', { name: 'NPC', exact: true }).click();
-  await expect(cards).toHaveCount(4);
+  await expect(cards).toHaveCount(3);
   const story = page.getByLabel('シナリオ');
   await story.selectOption('納屋裏の冒険者ギルド');
   await expect(cards.filter({ hasText: 'ネル' })).toContainText('樽の受付・報告・依頼達成');
@@ -1115,6 +1115,9 @@ test('世界の札を、カードプールとして見る（#228）', async ({ p
   await page.getByRole('button', { name: '札を足す' }).click();
   await modal.getByRole('button', { name: '建物' }).click();
   await expect(modal.getByLabel(/^タグ/)).toHaveValue('建物');
+  // 種類は4つから選べる
+  await modal.getByLabel('種類').selectOption('情報');
+  await expect(page.locator('.world-pool .card.info')).toHaveCount(1);
   // 窓の高さは画面に合わせて変わるので、見えているところだけを撮る
   await expect(page).toHaveScreenshot('world-6-modal.png');
   await modal.getByRole('button', { name: '直し終える' }).click();

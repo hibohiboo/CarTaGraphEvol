@@ -58,6 +58,16 @@ describe('世界の札を直す（#225）', () => {
     // 自分の直しがそのまま main に入っていれば、直したところは無くなる
     expect(isWorldChanged(worldChangesOf(mine, rebase(base, mine, mine)))).toBe(false);
   });
+  it('同じ札をどちらも直していたら、直した項目だけを当てる（#234）', () => {
+    const mine = withCard(base, { ...card('a', '直した'), seed: true });
+    const now = withCard(base, { ...card('a'), kind: 'object', tags: ['動物'] });
+    expect(rebase(base, mine, now).cards[0]).toEqual({
+      ...card('a', '直した'),
+      kind: 'object',
+      tags: ['動物'],
+      seed: true,
+    });
+  });
   it('PR の本文に、直した札とつながりが並ぶ', () => {
     const after = withoutCard(withCard(base, card('c')), 'b');
     expect(draftWorldPr(worldChangesOf(base, after)).body.split('\n')).toEqual([

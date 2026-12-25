@@ -1,3 +1,4 @@
+import { setOptional } from '../scenario/write.ts';
 import type { World, WorldCard, WorldLink } from './world.ts';
 
 /** 世界の札を、図の画面から直すための小道具（#225）。どれも元の World は変えない */
@@ -48,16 +49,30 @@ export const tagsFrom = (text: string): string[] => [
   ...new Set(text.split(/[\s、,・]+/).filter((t) => t !== '')),
 ];
 
+/** old から next へ直した項目だけを、now の札に当てる */
+function mergeCard(old: WorldCard, next: WorldCard, now: WorldCard): WorldCard {
+  const pick = <K extends keyof WorldCard>(k: K): WorldCard[K] =>
+    same(old[k], next[k]) ? now[k] : next[k];
+  const card: WorldCard = {
+    id: now.id,
+    kind: pick('kind'),
+    name: pick('name'),
+    text: pick('text'),
+    tags: pick('tags'),
+  };
+  return setOptional(card, 'seed', pick('seed'));
+}
+
 /**
  * before から after への直しを、いまの世界の札（now）に当て直す。
- * 直しているあいだに、ほかの札が変わっていても消さない。同じ札をどちらも直していたら、after のほうにする
+ * 直しているあいだに、ほかの札が変わっていても消さない。同じ札をどちらも直していたら、直した項目だけを after のほうにする
  */
 export function rebase(before: World, after: World, now: World): World {
   const cards = now.cards.flatMap((c) => {
     const [old, next] = [byId(before.cards, c.id), byId(after.cards, c.id)];
     if (!old) return [next ?? c];
     if (!next) return [];
-    return [same(old, next) ? c : next];
+    return [mergeCard(old, next, c)];
   });
   const added = after.cards.filter((c) => !byId(before.cards, c.id) && !byId(now.cards, c.id));
   return {

@@ -5,6 +5,7 @@ import {
   storiesOf,
   tagsOf,
   UNUSED,
+  WORLD_KIND_IDS,
   WORLD_KINDS,
   type PoolFilter,
   type World,
@@ -13,7 +14,7 @@ import { WorldArt } from '../../components/world/WorldArt.tsx';
 import { Chips } from './Chips.tsx';
 import '../../components/card/card.css';
 
-const KINDS = (['place', 'person'] as const).map((id) => ({ id, name: WORLD_KINDS[id] }));
+const KINDS = WORLD_KIND_IDS.map((id) => ({ id, name: WORLD_KINDS[id] }));
 
 /** カードプール（#228）：世界の札を1枚ずつのカードで並べ、種類・シナリオ・タグで絞る。シナリオで絞ると、出る場面も添える */
 export function WorldPool({
