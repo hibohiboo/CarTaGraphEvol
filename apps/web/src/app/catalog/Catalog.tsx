@@ -1,3 +1,4 @@
+import { WORLD_KIND_IDS } from '@cartagraph/core/world/world.ts';
 import { WORLD_ARTS } from '../../components/world/arts.ts';
 import { WorldArt } from '../../components/world/WorldArt.tsx';
 import { BlankFace } from '../../components/card/BlankFace.tsx';
@@ -161,10 +162,11 @@ export function Catalog() {
       <Credits credits={FACE_IDS.map((f) => FACES[f].credit)} />
 
       <h2>世界の札の絵</h2>
-      <p className="lead">ロケーションと NPC。札ごとの絵が無いときに出す：</p>
+      <p className="lead">札の種類ごとに1つ。札ごとの絵が無いときに出す：</p>
       <div className="catalog-kinds">
-        <WorldArt card={{ id: '', kind: 'place' }} />
-        <WorldArt card={{ id: '', kind: 'person' }} />
+        {WORLD_KIND_IDS.map((kind) => (
+          <WorldArt key={kind} card={{ id: '', kind }} />
+        ))}
       </div>
       <CreditList credits={Object.values(WORLD_ARTS).map((a) => a.credit)} />
 

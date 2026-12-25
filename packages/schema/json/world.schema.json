@@ -14,7 +14,9 @@
             "type": "string",
             "enum": [
               "place",
-              "person"
+              "person",
+              "object",
+              "info"
             ]
           },
           "name": {

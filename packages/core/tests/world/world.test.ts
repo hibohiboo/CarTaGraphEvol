@@ -61,7 +61,7 @@ describe('世界の札（#221）', () => {
     const idsOf = (filter: Parameters<typeof poolOf>[2]) =>
       poolOf(world, [barn], filter).map((c) => c.card.id);
     expect(idsOf({})).toEqual(world.cards.map((c) => c.id));
-    expect(idsOf({ kind: 'person', tag: '動物' })).toEqual(['goose']);
+    expect(idsOf({ kind: 'object', tag: '動物' })).toEqual(['goose']);
     expect(idsOf({ tag: 'もう無いタグ' })).toEqual(idsOf({}));
     expect(idsOf({ story: barn.id, tag: '冒険者ギルド' })).toEqual(['barn-back']);
     expect(poolOf(world, [barn], { story: barn.id })[0]?.beats).toContain('樽の受付');
