@@ -96,14 +96,6 @@
             ],
             "to": "yard-hay",
             "from": "seed",
-            "feature": [
-              {
-                "id": "dragon-broom",
-                "name": "竜払い",
-                "kind": "力",
-                "text": "ドラゴンの前で、ほうきを構えて引かなかった。"
-              }
-            ],
             "flip": [
               {
                 "id": "dragon",
@@ -120,23 +112,35 @@
                 ],
                 "to": "yard-hay",
                 "from": "seed",
-                "feature": [
-                  {
-                    "id": "dragon-legs",
-                    "name": "逃げ足",
-                    "kind": "身軽",
-                    "text": "ドラゴンに追われて、庭を二周しても、つかまらなかった。"
-                  }
-                ],
                 "flip": [
                   {
                     "id": "dragon",
                     "name": "怒ったガチョウ",
                     "text": "息を切らして、庭のまん中に座りこんでいる。"
                   }
+                ],
+                "feature": [
+                  "dodge"
+                ],
+                "keepsake": [
+                  {
+                    "id": "dragon-legs",
+                    "name": "逃げ足",
+                    "text": "ドラゴンに追われて、庭を二周しても、つかまらなかった。"
+                  }
                 ]
               }
-            }
+            },
+            "feature": [
+              "stand"
+            ],
+            "keepsake": [
+              {
+                "id": "dragon-broom",
+                "name": "竜払い",
+                "text": "ドラゴンの前で、ほうきを構えて引かなかった。"
+              }
+            ]
           }
         },
         {
@@ -153,14 +157,6 @@
             ],
             "to": "yard-hay",
             "from": "seed",
-            "feature": [
-              {
-                "id": "dragon-bait",
-                "name": "気をそらす",
-                "kind": "知恵",
-                "text": "相手がよそを見ているあいだに、することをする。"
-              }
-            ],
             "flip": [
               {
                 "id": "dragon",
@@ -177,23 +173,35 @@
                 ],
                 "to": "yard-hay",
                 "from": "seed",
-                "feature": [
-                  {
-                    "id": "dragon-calm",
-                    "name": "なだめ声",
-                    "kind": "話術",
-                    "text": "気の立った相手にも、ゆっくり話しかけられる。"
-                  }
-                ],
                 "flip": [
                   {
                     "id": "dragon",
                     "name": "食いしんぼうのガチョウ",
                     "text": "靴のひもが気に入ったらしい。"
                   }
+                ],
+                "feature": [
+                  "soothe"
+                ],
+                "keepsake": [
+                  {
+                    "id": "dragon-laces",
+                    "name": "つつかれた靴ひも",
+                    "text": "ドラゴンにつつかれながら、じっと話しかけつづけた。"
+                  }
                 ]
               }
-            }
+            },
+            "feature": [
+              "dragon-bait"
+            ],
+            "keepsake": [
+              {
+                "id": "dragon-snack",
+                "name": "竜のおやつ",
+                "text": "パンくずをまいて、ドラゴンの横を通った。"
+              }
+            ]
           }
         },
         {
@@ -225,19 +233,21 @@
             ],
             "to": "yard-hay",
             "from": "seed",
-            "feature": [
-              {
-                "id": "dragon-wide",
-                "name": "遠回り",
-                "kind": "観察",
-                "text": "近づいてはいけない相手を、見分けたことがある。"
-              }
-            ],
             "flip": [
               {
                 "id": "dragon",
                 "name": "ガチョウの母さん",
                 "text": "草むらに、ひなが三羽いる。"
+              }
+            ],
+            "feature": [
+              "wary"
+            ],
+            "keepsake": [
+              {
+                "id": "dragon-wide",
+                "name": "遠回り",
+                "text": "草むらに近づかずに、庭のへりを歩いた。"
               }
             ]
           },
@@ -253,19 +263,21 @@
           ],
           "to": "yard-hay",
           "from": "seed",
-          "feature": [
-            {
-              "id": "dragon-bait",
-              "name": "気をそらす",
-              "kind": "知恵",
-              "text": "相手がよそを見ているあいだに、することをする。"
-            }
-          ],
           "flip": [
             {
               "id": "dragon",
               "name": "怒ったガチョウ",
               "text": "口に合わなかったらしい。"
+            }
+          ],
+          "feature": [
+            "dragon-bait"
+          ],
+          "keepsake": [
+            {
+              "id": "dragon-bite",
+              "name": "歯形の冒険者証",
+              "text": "ドラゴンがくわえて、まずい、という顔で吐いた。"
             }
           ]
         }
@@ -278,19 +290,21 @@
           ],
           "to": "yard-hay",
           "from": "seed",
-          "feature": [
-            {
-              "id": "dragon-stand",
-              "name": "仁王立ち",
-              "kind": "力",
-              "text": "ドラゴンに鳴かれても、一歩も引かなかった。"
-            }
-          ],
           "flip": [
             {
               "id": "dragon",
               "name": "怒ったガチョウ",
               "text": "庭のすみで、まだぶつぶつ言っている。"
+            }
+          ],
+          "feature": [
+            "stand"
+          ],
+          "keepsake": [
+            {
+              "id": "dragon-stand",
+              "name": "仁王立ち",
+              "text": "ドラゴンに鳴かれても、一歩も引かなかった。"
             }
           ]
         },
@@ -301,19 +315,21 @@
           ],
           "to": "yard-hay",
           "from": "seed",
-          "feature": [
-            {
-              "id": "dragon-around",
-              "name": "回りこみ",
-              "kind": "身軽",
-              "text": "正面がだめなら、横がある。"
-            }
-          ],
           "flip": [
             {
               "id": "dragon",
               "name": "怒ったガチョウ",
               "text": "目を回して、ふらふらしている。"
+            }
+          ],
+          "feature": [
+            "feint"
+          ],
+          "keepsake": [
+            {
+              "id": "dragon-around",
+              "name": "回りこみ",
+              "text": "ドラゴンの白い首が、ぐるんと空振りした。"
             }
           ]
         },
@@ -324,19 +340,21 @@
           ],
           "to": "yard-hay",
           "from": "seed",
-          "feature": [
-            {
-              "id": "dragon-calm",
-              "name": "なだめ声",
-              "kind": "話術",
-              "text": "気の立った相手にも、ゆっくり話しかけられる。"
-            }
-          ],
           "flip": [
             {
               "id": "dragon",
               "name": "すましたガチョウ",
               "text": "羽をつくろっている。"
+            }
+          ],
+          "feature": [
+            "soothe"
+          ],
+          "keepsake": [
+            {
+              "id": "dragon-calm",
+              "name": "なだめ声",
+              "text": "しゅう、しゅう、が、くう、くう、に変わるまで話しかけた。"
             }
           ]
         },
@@ -347,19 +365,21 @@
           ],
           "to": "yard-hay",
           "from": "seed",
-          "feature": [
-            {
-              "id": "dragon-bait",
-              "name": "気をそらす",
-              "kind": "知恵",
-              "text": "相手がよそを見ているあいだに、することをする。"
-            }
-          ],
           "flip": [
             {
               "id": "dragon",
               "name": "怒ったガチョウ",
               "text": "小石に向かって怒っている。"
+            }
+          ],
+          "feature": [
+            "dragon-bait"
+          ],
+          "keepsake": [
+            {
+              "id": "dragon-pebble",
+              "name": "転がる小石",
+              "text": "小石の音で、ドラゴンをよそへ向かせた。"
             }
           ]
         }
@@ -398,19 +418,18 @@
             ],
             "to": "desk-again",
             "from": "seed",
-            "feature": [
-              {
-                "id": "hay-dig",
-                "name": "かき分け",
-                "kind": "力",
-                "text": "見つかるまで、手を止めない。"
-              }
-            ],
             "flip": [
               {
                 "id": "treasure",
                 "name": "藁の山",
                 "text": "半分になって、庭に散らばっている。"
+              }
+            ],
+            "keepsake": [
+              {
+                "id": "hay-dig",
+                "name": "かき分け",
+                "text": "髪まで藁だらけにして、王冠を掘りだした。"
               }
             ]
           }
@@ -430,14 +449,6 @@
             ],
             "to": "desk-again",
             "from": "seed",
-            "feature": [
-              {
-                "id": "hay-dive",
-                "name": "飛びこみ",
-                "kind": "身軽",
-                "text": "藁の山のてっぺんから、頭から飛んだ。"
-              }
-            ],
             "flip": [
               {
                 "id": "treasure",
@@ -455,23 +466,29 @@
                 ],
                 "to": "desk-again",
                 "from": "seed",
-                "feature": [
-                  {
-                    "id": "hay-dive",
-                    "name": "飛びこみ",
-                    "kind": "身軽",
-                    "text": "藁の山のてっぺんから、頭から飛んだ。"
-                  }
-                ],
                 "flip": [
                   {
                     "id": "treasure",
                     "name": "藁の山",
                     "text": "まん中に、頭の形の穴があいている。"
                   }
+                ],
+                "keepsake": [
+                  {
+                    "id": "hay-dive",
+                    "name": "飛びこみ",
+                    "text": "藁の山のてっぺんから、頭から飛んだ。"
+                  }
                 ]
               }
-            }
+            },
+            "keepsake": [
+              {
+                "id": "hay-dive",
+                "name": "飛びこみ",
+                "text": "藁の山のてっぺんから、頭から飛んだ。"
+              }
+            ]
           }
         },
         {
@@ -487,8 +504,12 @@
               "右のほうのすきまから、赤いものが、ほんの少しだけ見えている。"
             ],
             "from": "seed",
-            "feature": [
-              "curious"
+            "keepsake": [
+              {
+                "id": "hay-peek",
+                "name": "藁のすきま",
+                "text": "顔を近づけて、赤いものを見つけた。"
+              }
             ]
           }
         },
@@ -512,6 +533,13 @@
                 "name": "藁の山",
                 "text": "どこもくずれていない。トトが、よりかかって休んでいる。"
               }
+            ],
+            "keepsake": [
+              {
+                "id": "hay-pull",
+                "name": "赤い端",
+                "text": "山をくずさずに、王冠を引きだした。"
+              }
             ]
           },
           "after": "look-hay"
@@ -527,19 +555,18 @@
           ],
           "to": "desk-again",
           "from": "seed",
-          "feature": [
-            {
-              "id": "hay-dig",
-              "name": "かき分け",
-              "kind": "力",
-              "text": "見つかるまで、手を止めない。"
-            }
-          ],
           "flip": [
             {
               "id": "treasure",
               "name": "藁の山",
               "text": "半分になって、庭に散らばっている。"
+            }
+          ],
+          "keepsake": [
+            {
+              "id": "hay-unload",
+              "name": "三度目のどさり",
+              "text": "藁を上から下ろして、王冠を見つけた。"
             }
           ]
         },
@@ -551,19 +578,18 @@
           ],
           "to": "desk-again",
           "from": "seed",
-          "feature": [
-            {
-              "id": "hay-dive",
-              "name": "飛びこみ",
-              "kind": "身軽",
-              "text": "藁の山のてっぺんから、頭から飛んだ。"
-            }
-          ],
           "flip": [
             {
               "id": "treasure",
               "name": "藁の山",
               "text": "まん中に、人の形の穴があいている。"
+            }
+          ],
+          "keepsake": [
+            {
+              "id": "hay-dive",
+              "name": "飛びこみ",
+              "text": "藁の山のてっぺんから、頭から飛んだ。"
             }
           ]
         },
@@ -576,19 +602,18 @@
           ],
           "to": "desk-again",
           "from": "seed",
-          "feature": [
-            {
-              "id": "hay-flatter",
-              "name": "おだて上手",
-              "kind": "話術",
-              "text": "いばっている人ほど、頼られるとよく動く。"
-            }
-          ],
           "flip": [
             {
               "id": "treasure",
               "name": "藁の山",
               "text": "トトが、半分にした。"
+            }
+          ],
+          "keepsake": [
+            {
+              "id": "hay-flatter",
+              "name": "おだて上手",
+              "text": "先輩のトトに、宝の山を半分にしてもらった。"
             }
           ]
         },
@@ -605,6 +630,13 @@
               "id": "treasure",
               "name": "藁の山",
               "text": "きれいに、すきならされている。"
+            }
+          ],
+          "keepsake": [
+            {
+              "id": "hay-rake",
+              "name": "四回目の熊手",
+              "text": "端から順にすいて、王冠を引っかけた。"
             }
           ]
         }
@@ -644,8 +676,12 @@
             ],
             "to": "done",
             "from": "seed",
-            "feature": [
-              "caring"
+            "keepsake": [
+              {
+                "id": "crown-back",
+                "name": "王冠のお返し",
+                "text": "ひざをついて、ネルにリボンを差し出した。"
+              }
             ]
           }
         },
@@ -665,12 +701,11 @@
             ],
             "to": "done",
             "from": "seed",
-            "feature": [
+            "keepsake": [
               {
-                "id": "hay-flatter",
-                "name": "おだて上手",
-                "kind": "話術",
-                "text": "いばっている人ほど、頼られるとよく動く。"
+                "id": "toto-mark",
+                "name": "トトの丸",
+                "text": "トトの手柄も、ちゃんと報告した。"
               }
             ]
           }

@@ -6,7 +6,7 @@ import { LoseField } from './LoseField.tsx';
 
 /**
  * 結果で手に入れる札（gain）と手放す札（lose）（#168）。たいていの結果には無いので、畳んでおく。
- * 装備・特徴は、このフォームでは直さず、そのまま残す
+ * 装備・特徴・思い出札は、このフォームでは直さず、そのまま残す
  */
 export function HoldingsForm<T extends Roll['failure']>({
   value,
@@ -19,7 +19,11 @@ export function HoldingsForm<T extends Roll['failure']>({
 }) {
   const gain = value.gain ?? [];
   const lose = value.lose ?? [];
-  const kept = [value.equip ? '装備' : '', value.feature ? '特徴' : ''].filter(Boolean);
+  const kept = [
+    value.equip ? '装備' : '',
+    value.feature ? '特徴' : '',
+    value.keepsake ? '思い出札' : '',
+  ].filter(Boolean);
   return (
     <details className="holdings" open={gain.length + lose.length > 0}>
       <summary>手に入れる・手放す札（{gain.length + lose.length}）</summary>

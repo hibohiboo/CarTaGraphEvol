@@ -8,6 +8,7 @@ import {
   decideFinds,
   EMPTY_ROSTER,
   joinRoster,
+  keepKeepsakes,
   partyOf,
   removeAt,
   roleOf,
@@ -114,9 +115,16 @@ describe('特徴を付ける（#161）', () => {
     members: [{ ...a, id: 'a' }],
     dead: [],
     offers: [{ by: 0, name: 'a', cards: [big, small] }],
+    keepings: [{ by: 0, name: 'a', cards: [{ id: 'k', name: '竜払い', text: '' }] }],
     kept,
   });
   const start = addTo(EMPTY_ROSTER, { ...a, id: 'a' });
+  test('思い出札は、選ばなくても残り、重ならない（#222）', () => {
+    const next = keepKeepsakes(start, ending('r1'));
+    expect(next.list[0]?.keepsakes?.map((k) => k.name)).toEqual(['竜払い']);
+    expect(next.list[0]?.features).toBeUndefined();
+    expect(keepKeepsakes(next, ending('r2'))).toBe(next);
+  });
   test('結末で決めていない札を、1回だけ持たせる。もう決めていれば足さない（#220）', () => {
     const held = holdFinds(start, ending('r1'));
     expect(held.list[0]?.finds).toEqual([{ id: 'r1:a', title: '納屋裏', cards: [big, small] }]);

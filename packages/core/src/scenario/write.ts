@@ -1,5 +1,5 @@
 import { isObject } from '../shape.ts';
-import { dealtIn, featuresIn } from './dealt.ts';
+import { dealtIn, featuresIn, keepsakesIn } from './dealt.ts';
 import type { Beat, Foe, Scenario } from './types.ts';
 
 /**
@@ -67,6 +67,7 @@ export function newCardId(s: Scenario, beatId: string): string {
     ...Object.values(s.beats).flatMap((b) => b.sceneCards.map((c) => c.card.id)),
     ...dealtIn(s).map((d) => d.card.id),
     ...featuresIn(s).flatMap((f) => (typeof f === 'string' ? [] : [f.id])),
+    ...keepsakesIn(s).map((k) => k.id),
   ]);
   return nextId(used, beatId);
 }

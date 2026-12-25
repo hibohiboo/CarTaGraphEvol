@@ -141,7 +141,7 @@ async function makeCharacter(page: Page) {
 }
 
 /** 結末で見せる、見つけた札 */
-const PICKS = '.picks .card';
+const PICKS = '.picks button.card';
 /** 冒険者証の、冒険者デッキの札 */
 const deckOf = (page: Page) => page.locator('.license .hand').first();
 /** 選んだ札を冒険者デッキに加えるボタン（#220） */
@@ -237,9 +237,9 @@ test('GM モードの登録', async ({ page }) => {
 });
 
 /** 1話目で、横を走り抜けたときに見つかる札 */
-const AROUND = '回りこみ';
-/** トトに頼んだときに見つかる札 */
-const FLATTER = 'おだて上手';
+const FEINT = '裏をかく';
+/** 思い出札（#222） */
+const KEEPSAKES = '.keepsakes .card';
 
 /** 1話目を、ガチョウの横を走り抜け、藁の山に飛びこんで終える（#218） */
 async function playBarn(page: Page) {
@@ -265,14 +265,10 @@ test('1話目を通しで遊び、済んだ依頼になる', async ({ page }) =>
   await readThrough(page);
   await put(page, 'おしゃべり');
   await put(page, '王冠をお返しする');
-  // どう切り抜けたかで見つかった札だけが並ぶ
-  await expect(page.locator(PICKS)).toHaveText([
-    new RegExp(AROUND),
-    new RegExp(FLATTER),
-    /世話焼き/,
-  ]);
+  // デッキに入れるか選ぶ札は1枚。したことは、思い出札として並ぶ（#222）
+  await expect(page.locator(PICKS)).toHaveText([new RegExp(FEINT)]);
+  await expect(page.locator(KEEPSAKES)).toHaveText([/回りこみ/, /おだて上手/, /王冠のお返し/]);
   await expect(page.locator('.trail .field-card')).toHaveText([/怒ったガチョウ/, /藁の山/]);
-  await card(page, '世話焼き').click();
   await page.getByRole('button', { name: ADD }).click();
   await expect(page.locator(TAKEN)).toContainText('デッキに入った');
   await expect(page.locator('.end-gain')).toContainText('依頼達成');
@@ -300,7 +296,7 @@ test('1話目を通しで遊び、済んだ依頼になる', async ({ page }) =>
   await page.setViewportSize({ width: 390, height: 664 });
   await page.getByRole('button', { name: '掲示板に戻す' }).click();
   await goInn(page, 'license');
-  await expect(deckOf(page)).toContainText(AROUND);
+  await expect(deckOf(page)).toContainText(FEINT);
   await expect(memories(page)).toHaveCount(1);
   // 1話目が済んでいても、次に始める子供は1話目から始まる
   await goInn(page, 'ledger');
@@ -316,21 +312,20 @@ test('1話目を通しで遊び、済んだ依頼になる', async ({ page }) =>
   // 札を選ばずに読み込み直しても、冒険者証で選べる。冒険の記憶にも、加えた札として出る（#220）
   await page.reload();
   await goInn(page, 'license');
-  await expect(page.locator(PICKS)).toHaveCount(3);
+  await expect(page.locator(PICKS)).toHaveCount(1);
   await expect(memories(page)).not.toContainText('加えなかった札');
   await shot(page, 'home-license-finds.png');
   // すべて外すと、どれも加えずに決められる
   const finds = page.locator(PICKS);
-  await finds.nth(0).click();
-  await finds.nth(1).click();
-  await finds.nth(2).click();
+  await finds.click();
   await expect(page.getByRole('button', { name: 'どれも加えない' })).toBeVisible();
-  await finds.filter({ hasText: FLATTER }).click();
+  await finds.click();
   await page.getByRole('button', { name: ADD }).click();
   await expect(page.locator(PICKS)).toHaveCount(0);
-  await expect(deckOf(page)).toContainText(FLATTER);
+  await expect(deckOf(page)).toContainText(FEINT);
+  await expect(page.locator(KEEPSAKES)).toHaveCount(3);
   await memories(page).locator('summary').click();
-  await expect(memories(page)).toContainText('デッキに加えた札：「おだて上手」');
+  await expect(memories(page)).toContainText('デッキに加えた札：「裏をかく」');
   await goInn(page, 'board');
   await expect(card(page, BARN)).toHaveCount(0);
   await goInn(page, 'ledger');

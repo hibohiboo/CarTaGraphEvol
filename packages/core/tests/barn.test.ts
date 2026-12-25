@@ -17,15 +17,20 @@ const waysOut = (beat: string) =>
 /** 依頼を受けて庭に出てから、札を順に出す */
 const plays = (dice: Dice, ...ids: string[]) =>
   ['take-quest', ...ids].reduce((p, id) => put(p, id, dice), beginPlay(barn, book, child));
-/** ほうきを構えたときに見つかる札 */
-const broomed = (dice: Dice) =>
-  plays(dice, 'hold-broom').found?.map((f) => featureOf(book, f.feature).name);
+/** ほうきを構えたときに見つかる、デッキの札と思い出札 */
+const broomed = (dice: Dice) => {
+  const { found = [], keepsakes = [] } = plays(dice, 'hold-broom');
+  return [
+    ...found.map((f) => featureOf(book, f.feature).name),
+    ...keepsakes.map((k) => k.card.name),
+  ];
+};
 
 describe('1話目「納屋裏の冒険者ギルド」（#218）', () => {
   it('検査に通る', () => {
     expect(checkScenario(barn, book)).toEqual([]);
   });
-  it('ドラゴンをどう切り抜けても、本当の面に裏返り、そのやり方の札が見つかる', () => {
+  it('ドラゴンをどう切り抜けても、本当の面に裏返り、できるようになったことの札が1枚見つかる', () => {
     const ways = waysOut('yard');
     expect(ways.length).toBeGreaterThan(5);
     for (const o of ways) {
@@ -47,8 +52,17 @@ describe('1話目「納屋裏の冒険者ギルド」（#218）', () => {
       '藁の山',
     ]);
   });
+  it('デッキの札はドラゴンの庭でだけ見つかるので、1回の冒険で1枚になる（#222）', () => {
+    const spots = outcomesOf(barn).filter((o) => o.outcome.feature);
+    expect(spots.every((o) => o.beat === 'yard' && o.outcome.to)).toBe(true);
+  });
+  it('先へ進む手には、どれも思い出札が付く（#222）', () => {
+    for (const beat of ['yard', 'yard-hay', 'desk-again']) {
+      expect(waysOut(beat).filter((o) => o.keepsake?.length !== 1)).toEqual([]);
+    }
+  });
   it('ほうきの判定に失敗すると、追い払った札でなく、逃げた札が見つかる', () => {
-    expect(broomed([6, 6])).toEqual(['竜払い']);
-    expect(broomed([1, 1])).toEqual(['逃げ足']);
+    expect(broomed([6, 6])).toEqual(['一歩も引かない', '竜払い']);
+    expect(broomed([1, 1])).toEqual(['逃げまわる', '逃げ足']);
   });
 });

@@ -80,7 +80,7 @@ export function LicensePage({
           onFace(who, f);
         }}
       >
-        <Past key={noted} who={ch.id} clears={clears} />
+        <Past key={noted} who={ch} clears={clears} />
       </License>
       <button
         type="button"

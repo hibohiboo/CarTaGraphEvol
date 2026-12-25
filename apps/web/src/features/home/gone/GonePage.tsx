@@ -36,7 +36,7 @@ export function GonePage({
         {dayOf(g.at)}　{g.title}「{g.end}」
       </p>
       <License key={ch.id ?? at} book={book} character={ch}>
-        <Past who={ch.id} clears={clears} />
+        <Past who={ch} clears={clears} />
       </License>
     </>
   );

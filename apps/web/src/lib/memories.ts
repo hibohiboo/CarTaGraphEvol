@@ -1,5 +1,6 @@
 import type { Card, Character } from '@cartagraph/core/card/types.ts';
 import type { Offer } from '@cartagraph/core/card/features.ts';
+import type { Keeping } from '@cartagraph/core/card/keepsakes.ts';
 import type { Memory, TrailScene } from '@cartagraph/schema/game/memory.ts';
 
 /** 結末に着いた冒険（#205） */
@@ -16,6 +17,8 @@ export interface Ending {
   /** 亡くなった人（#209）の番号 */
   dead: string[];
   offers: Offer[];
+  /** 見つけた思い出札（#222） */
+  keepings: Keeping[];
   /** 決めた人が、冒険者デッキに加えた札。人の位置で引く */
   kept: Partial<Record<number, Card[]>>;
 }

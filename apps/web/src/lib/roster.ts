@@ -1,6 +1,7 @@
 import { PARTY_MAX } from '@cartagraph/core/game/party.ts';
 import { isJoined } from '@cartagraph/core/card/character.ts';
 import { adopt } from '@cartagraph/core/card/features.ts';
+import { addKeepsakes } from '@cartagraph/core/card/keepsakes.ts';
 import type { EndCard, Gone } from '@cartagraph/schema/game/memory.ts';
 import type { Card, Character, Face, Joined } from '@cartagraph/core/card/types.ts';
 import { leftOf, memoryId, type Ending } from './memories.ts';
@@ -147,6 +148,18 @@ export const holdFinds = (r: Roster, e: Ending): Roster =>
       return fresh.length === 0
         ? ch
         : { ...ch, finds: [...held, { id, title: e.title, cards: fresh }] };
+    });
+  }, r);
+
+/** 見つけた思い出札を、冒険者に残す（#222）。もう持っている札は重ねない。何も足さなければ、同じ名簿を返す */
+export const keepKeepsakes = (r: Roster, e: Ending): Roster =>
+  e.keepings.reduce((acc, { by, cards }) => {
+    const who = e.members[by]?.id;
+    if (!who) return acc;
+    return change(acc, who, (ch) => {
+      const have = ch.keepsakes ?? [];
+      const keepsakes = addKeepsakes(have, cards);
+      return keepsakes === have ? ch : { ...ch, keepsakes };
     });
   }, r);
 

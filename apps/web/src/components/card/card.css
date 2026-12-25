@@ -123,3 +123,8 @@ button.card:disabled {
   min-height: 0;
   aspect-ratio: 1 / 1.414;
 }
+/* 思い出札（#222）。手札の札と違い、系統の色を持たない */
+.card.keepsake {
+  --kc: #7a6a86;
+  min-height: 0;
+}

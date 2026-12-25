@@ -1,5 +1,5 @@
 import type { Rule, ScenarioWithBook } from '../check.ts';
-import { featuresIn } from '../dealt.ts';
+import { featuresIn, keepsakesIn } from '../dealt.ts';
 
 /** シナリオの特徴（#161）の検査 */
 export const featureRules: Rule<ScenarioWithBook>[] = [
@@ -17,5 +17,27 @@ export const featureRules: Rule<ScenarioWithBook>[] = [
           ? [`シナリオだけの特徴「${f.name}」の id "${f.id}" が、ほかの札と重なっています`]
           : [];
       }),
+  },
+  {
+    id: 'keepsakes-distinct',
+    description: '思い出札（#222）は、id が同じなら名前と文も同じで、id がほかの札と重ならない',
+    origin: 222,
+    check: ({ scenario: s, book }) => {
+      const cards = keepsakesIn(s);
+      const own = featuresIn(s).flatMap((f) => (typeof f === 'string' ? [] : [f.id]));
+      const taken = new Set([
+        ...Object.keys(book.cards),
+        ...Object.keys(book.features ?? {}),
+        ...own,
+      ]);
+      return cards.flatMap((c) => {
+        const first = cards.find((x) => x.id === c.id) ?? c;
+        if (taken.has(c.id))
+          return [`思い出札「${c.name}」の id "${c.id}" が、ほかの札と重なっています`];
+        return first.name === c.name && first.text === c.text
+          ? []
+          : [`思い出札「${first.name}」と「${c.name}」の id が、同じ "${c.id}" です`];
+      });
+    },
   },
 ];

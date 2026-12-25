@@ -1,4 +1,4 @@
-import type { Card } from '../card/types.ts';
+import type { Card, Keepsake } from '../card/types.ts';
 import type { Beat, Dealt, Outcome, Scenario } from './types.ts';
 
 const outcomesIn = (b: Beat): Outcome[] =>
@@ -26,6 +26,10 @@ export const featuresIn = (s: Scenario): (string | Card)[] => [
     (c.battle?.moves ?? []).flatMap((m) => m.feature ?? []),
   ),
 ];
+
+/** シナリオに書かれた思い出札（#222） */
+export const keepsakesIn = (s: Scenario): Keepsake[] =>
+  Object.values(s.beats).flatMap((b) => outcomesIn(b).flatMap((o) => o.keepsake ?? []));
 
 export type Found = { beat: string; label: string; outcome: Outcome };
 

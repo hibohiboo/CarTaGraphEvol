@@ -1,6 +1,7 @@
 import { BlankFace } from '../../components/card/BlankFace.tsx';
 import { CardView } from '../../components/card/CardView.tsx';
 import { EndCardView } from '../../components/card/EndCardView.tsx';
+import { KeepsakeView } from '../../components/card/KeepsakeView.tsx';
 import { ChoiceCard } from '../../components/card/ChoiceCard.tsx';
 import { CreditList } from '../../components/credit/CreditList.tsx';
 import { Credits } from '../../components/credit/Credits.tsx';
@@ -131,6 +132,13 @@ export function Catalog() {
         <EndCardView end="合格" title={sampleScenario.title} note="2026/12/24" />
       </div>
 
+      <p className="lead">思い出札（結末と冒険者証に出す）：</p>
+      <div className="hand">
+        <KeepsakeView
+          card={{ id: 'k', name: '初めての洞窟', text: '灯りを持って、奥まで歩いた。' }}
+        />
+      </div>
+
       <h2>依頼の種別</h2>
       <p className="lead">白黒2色のアイコン。貼り紙の題の下と、依頼の札の上の段に出す：</p>
       <div className="catalog-kinds">
@@ -211,6 +219,7 @@ export function Catalog() {
         joined={[]}
         lost={[]}
         offers={[]}
+        keepings={[]}
         kept={{}}
         onAdopt={noop}
         onAgain={noop}

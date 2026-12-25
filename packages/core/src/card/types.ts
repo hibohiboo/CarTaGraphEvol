@@ -11,6 +11,7 @@ export type {
   Finds,
   Job,
   Joined,
+  Keepsake,
   Kind,
   Made,
   Trait,
