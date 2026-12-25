@@ -879,7 +879,8 @@
       "sceneCards": [],
       "byCard": {},
       "byKind": {},
-      "end": true
+      "end": true,
+      "open": true
     }
   }
 }

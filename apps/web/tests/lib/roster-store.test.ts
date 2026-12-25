@@ -37,7 +37,14 @@ describe('名簿の保存（#132）', () => {
     expect(loadRoster(book)).toEqual({ list: [{ ...a, face: 'woman' }, b], party: [0] });
   });
   test('結末カード（#211）も読む。形が違うものは無かったことにする', () => {
-    const card = { scenario: 's', beat: 'won', title: '狼退治', end: '退治', at: '2026-12-24' };
+    const card = {
+      scenario: 's',
+      beat: 'won',
+      title: '狼退治',
+      end: '退治',
+      at: '2026-12-24',
+      who: ['a'],
+    };
     const stay = { list: [], party: [], endings: [card, { scenario: 's' }] };
     stored.set('cartagraph.roster', JSON.stringify(stay));
     expect(loadRoster(book)).toEqual({ list: [], party: [], endings: [card] });

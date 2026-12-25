@@ -134,7 +134,14 @@ describe('旅の終わり（#209）', () => {
 });
 
 test('結末カード（#211）は1枚ずつ残り、名簿が空になっても消えない', () => {
-  const card = { scenario: 's', beat: 'won', title: '狼退治', end: '退治', at: '2026-12-24' };
+  const card = {
+    scenario: 's',
+    beat: 'won',
+    title: '狼退治',
+    end: '退治',
+    at: '2026-12-24',
+    who: ['a'],
+  };
   const one = fileEnding({ list: [a], party: [0] }, card);
   expect(fileEnding(one, { ...card, at: '2026-12-25' })).toBe(one);
   const two = fileEnding(one, { ...card, beat: 'fled' });
@@ -143,4 +150,19 @@ test('結末カード（#211）は1枚ずつ残り、名簿が空になっても
     party: [],
     endings: [{ ...card, beat: 'fled' }, card],
   });
+});
+
+test('同じ結末に別の人も着いたら、結末カードに書き足す（#211）', () => {
+  const card = {
+    scenario: 's',
+    beat: 'won',
+    title: '',
+    end: '',
+    at: '2026-12-24',
+    who: ['a', 'b'],
+  };
+  const one = fileEnding({ list: [a], party: [0] }, card);
+  const more = fileEnding(one, { ...card, at: '2026-12-25', who: ['b', 'c'] });
+  expect(more.endings).toEqual([{ ...card, who: ['a', 'b', 'c'] }]);
+  expect(fileEnding(more, { ...card, who: ['c'] })).toBe(more);
 });

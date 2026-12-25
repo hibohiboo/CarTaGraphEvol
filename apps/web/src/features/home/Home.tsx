@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { CharacterBook, Face } from '@cartagraph/core/card/types.ts';
 import type { ComingScenario, Scenario } from '@cartagraph/core/scenario/types.ts';
+import { clearsIn } from '@cartagraph/core/scenario/ending.ts';
 import { PARTY_MAX } from '@cartagraph/core/game/party.ts';
 import { partyOf, type Roster } from '../../lib/roster.ts';
 import { openTo } from './open.ts';
@@ -79,6 +80,7 @@ export function Home({
   // 冒険者証を見る人として選んだ、名簿の位置
   const [picked, setPicked] = useState<number>();
   const size = roster.party.length;
+  const clears = clearsIn(scenarios, roster.endings);
   const playable = openTo(scenarios, size, roster.endings).length;
   // 顔ぶれを開いているか。冒険者証を見て戻ったときは、開いたままにする
   const [open, setOpen] = useState(false);
@@ -124,6 +126,7 @@ export function Home({
         <LicensePage
           book={book}
           roster={roster}
+          clears={clears}
           who={whoOf(roster, picked)}
           onWho={setPicked}
           onFace={onFace}
@@ -132,7 +135,7 @@ export function Home({
           }}
         />
       ) : null}
-      {page === 'gone' ? <GonePage book={book} gone={roster.gone ?? []} /> : null}
+      {page === 'gone' ? <GonePage book={book} gone={roster.gone ?? []} clears={clears} /> : null}
       <InnHand
         places={handOf(page, roster)}
         low={page !== 'top'}

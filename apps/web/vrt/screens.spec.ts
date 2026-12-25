@@ -579,6 +579,7 @@ test('冒険者証で装備を付け替える', async ({ page }) => {
 });
 
 test('街道の護衛をパーティーで遊び、仲間が酒場に加わる', async ({ page }) => {
+  await page.clock.setFixedTime(TODAY);
   // 保存できる量（#205）は環境で変わるので、決めた値にする
   await page.addInitScript(() => {
     navigator.storage.estimate = () => Promise.resolve({ usage: 1.2e6, quota: 10.7e9 });
@@ -666,6 +667,16 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   await page.setViewportSize({ width: 375, height: 667 });
   await expect(posterEnd(page)).toBeInViewport({ ratio: 1 });
   await page.setViewportSize({ width: 390, height: 664 });
+  await page.getByRole('button', { name: '掲示板に戻す' }).click();
+  // 行った人の冒険者証に、終えた依頼の結末カードが並ぶ。結末で加わったカイには無い
+  await goInn(page, 'license');
+  const clears = page.locator('.clears');
+  await expect(clears).toContainText('隣町');
+  await expect(memories(page)).toHaveCount(1);
+  await shotFromTop(page, 'home-license-clears.png');
+  await page.locator(SWITCH).getByRole('button', { name: /カイ/ }).click();
+  await expect(licenseHead(page)).toContainText('カイ');
+  await expect(clears).toHaveCount(0);
   // GM モードなら、済んだ依頼も受けられる。もう登録しているカイがまた加わっても、登録されたとは出さない（#209）
   await gmOn(page);
   await start(page, ESCORT);

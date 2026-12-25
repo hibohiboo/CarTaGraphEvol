@@ -54,3 +54,8 @@
 .memory-end time {
   white-space: nowrap;
 }
+/* 終えた依頼の結末カード（#211）：手札の札と同じ幅に並べる */
+.clears .end-card {
+  width: auto;
+  aspect-ratio: auto;
+}

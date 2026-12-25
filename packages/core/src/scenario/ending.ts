@@ -15,3 +15,7 @@ export function endingsOf(s: Scenario, cards: EndCard[]): EndCard[] {
 /** 済んだ依頼か（#211）：終わる結末のカードが、酒場にある */
 export const isDone = (s: Scenario, cards: EndCard[]): boolean =>
   endingsOf(s, cards).some((c) => !canReplay(s, c.beat));
+
+/** 終えた依頼のカード（#211。冒険者証に並べる）：話が残る結末のものを除く */
+export const clearsIn = (all: Scenario[], cards: EndCard[] = []): EndCard[] =>
+  cards.filter((c) => !all.find((s) => s.id === c.scenario)?.beats[c.beat]?.open);

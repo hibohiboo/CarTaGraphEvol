@@ -157,7 +157,7 @@ export const beatSchema = z.strictObject({
   /** 系統に応じた結果 */
   byKind: z.partialRecord(kindSchema, outcomeSchema),
   end: z.boolean().optional(),
-  /** 話が残る結末か（#211）。付けると、この結末のあとも、また受けられる */
+  /** 話が残る結末か（#211）。付けると、この結末のあとも、また受けられる。冒険者証の「終えた依頼」にも出ない */
   open: z.boolean().optional(),
   /** この場面に入ったときに配られる札（#42） */
   deal: z.array(dealtSchema).optional(),
