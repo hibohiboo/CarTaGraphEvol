@@ -6,6 +6,7 @@ import {
   drawCharacter,
   handOf,
   normalizeName,
+  profileOf,
   randomName,
   statsOf,
 } from '../../src/card/character.ts';
@@ -45,6 +46,13 @@ describe('キャラクター', () => {
     });
   });
 
+  it('子供（#218）は、生まれも職業も持たず、子供の札と共通の札で始める', () => {
+    const child = { name: 'リオ' };
+    expect(handOf(book, child).map((c) => c.id)).toEqual(['push', 'peek']);
+    expect(statsOf(book, child)).toMatchObject({ hp: 2, speed: 5 });
+    expect(profileOf(book, child)).toBe('農村の子供');
+    expect(profileOf(book, character)).toBe('村生まれの剣士');
+  });
   it('札は、重ならずに引く。並びが短ければ、ある分だけ（#132）', () => {
     expect(dealFrom(['a', 'b', 'c'], 2, first)).toEqual(['a', 'b']);
     expect(dealFrom(['a', 'b', 'c'], 2, () => 0.99)).toEqual(['c', 'b']);

@@ -48,6 +48,11 @@ describe('「書く」でしたこと（#168）', () => {
       '「試しの道」を「テスト」のコピーから作る（アプリの「書く」から）',
     );
   });
+  it('隠した依頼（#218）のコピーは、隠さない', () => {
+    expect(copyScenario({ ...scenario(), hidden: true }, 'trial', '試し')).not.toHaveProperty(
+      'hidden',
+    );
+  });
   it('PR の本文に、直した場面と消した場面を書く', () => {
     const pr = draftScenarioPr('テスト', { beats: ['a', 'c'], removed: ['d'], head: false });
     expect(pr.title).toBe('「テスト」を直す（アプリの「書く」から）');

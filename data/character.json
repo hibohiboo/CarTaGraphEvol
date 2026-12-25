@@ -89,6 +89,18 @@
       "name": "縄さばき",
       "kind": "力",
       "text": "結ぶ、引く、吊るす。縄があれば、たいていは何とかなる。"
+    },
+    "run": {
+      "id": "run",
+      "name": "かけっこ",
+      "kind": "身軽",
+      "text": "村の中なら、だれよりも速い。"
+    },
+    "chat": {
+      "id": "chat",
+      "name": "おしゃべり",
+      "kind": "話術",
+      "text": "だれとでも、すぐに話しこんでしまう。"
     }
   },
   "acts": {
@@ -288,6 +300,24 @@
       "equips": ["axe", "buckler", "iron-helm"]
     }
   ],
+  "child": {
+    "origin": {
+      "id": "farm",
+      "name": "農村",
+      "text": "畑と納屋にかこまれて育った。",
+      "cards": []
+    },
+    "job": {
+      "id": "child",
+      "name": "子供",
+      "text": "冒険者になりたい。",
+      "hp": 3,
+      "mp": 0,
+      "speed": 5,
+      "acts": ["bash"],
+      "cards": ["run", "chat"]
+    }
+  },
   "common": ["look"],
   "names": [
     "リオ",

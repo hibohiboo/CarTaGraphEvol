@@ -6,6 +6,7 @@
   "moods": [
     "道連れ"
   ],
+  "hidden": true,
   "start": "gate",
   "party": {
     "min": 2,

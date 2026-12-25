@@ -6,6 +6,7 @@
   "moods": [
     "共闘"
   ],
+  "hidden": true,
   "start": "village",
   "deadly": true,
   "companions": {

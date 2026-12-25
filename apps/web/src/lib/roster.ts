@@ -41,6 +41,13 @@ export const addTo = (r: Roster, ch: Character): Roster => ({
   party: r.party.length < PARTY_MAX ? [...r.party, r.list.length] : r.party,
 });
 
+/** 新しく始める子供（#218）を名簿に足し、その子一人のパーティーにする。キャンペーンの話は1人で受けるため */
+export const startWith = (r: Roster, child: Character): Roster => ({
+  ...r,
+  list: [...r.list, child],
+  party: [r.list.length],
+});
+
 /** 同じ仲間か：同じシナリオで加わった、同じ名前の冒険者 */
 const same = (a: Character, b: Joined): boolean =>
   isJoined(a) && a.name === b.name && a.from === b.from;

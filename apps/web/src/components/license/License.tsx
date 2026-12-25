@@ -2,6 +2,7 @@ import {
   abilitiesOf,
   handOf,
   isJoined,
+  isChild,
   jobOf,
   originOf,
   profileOf,
@@ -47,6 +48,14 @@ const vitals = (now: Props['now'], max: { hp: number; mp: number }) =>
 const creditsOf = (ch: Character, met: Met[] = []) =>
   [ch.face, ...met.map((m) => m.companion.face)].map((f) => FACES[f ?? NO_FACE].credit);
 
+/** 名前の下の素性。生まれと職業を1行ずつ。仲間から加わった冒険者（#147）と子供（#218）は、ひと続きで */
+const metaOf = (book: CharacterBook, ch: Character) =>
+  isJoined(ch) || isChild(ch)
+    ? profileOf(book, ch)
+    : [`生まれ：${originOf(book, ch).name}`, `職業：${jobOf(book, ch).name}`].map((t) => (
+        <span key={t}>{t}</span>
+      ));
+
 /**
  * 冒険者証（キャラクターシート）：名前・生まれ・職業と、HP・MP（#100）・能力値（#72）・手札・装備と袋（#111）。
  * 顔（#193）は名前の横に貼り、使っている絵の「利用素材」をいちばん下に置く。
@@ -63,13 +72,7 @@ export function License({ book, character: ch, during, now, gear, onFace, childr
       <LicenseHead
         top="冒険者証"
         name={ch.name}
-        meta={
-          isJoined(ch)
-            ? profileOf(book, ch)
-            : [`生まれ：${originOf(book, ch).name}`, `職業：${job.name}`].map((t) => (
-                <span key={t}>{t}</span>
-              ))
-        }
+        meta={metaOf(book, ch)}
         face={ch.face}
         onFace={onFace}
       />

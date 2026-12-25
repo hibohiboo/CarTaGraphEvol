@@ -339,7 +339,7 @@ export const bookRules: Rule<CharacterBook>[] = [
     description: '職業の技は、技の一覧（acts）にある',
     origin: 102,
     check: (book) =>
-      book.jobs.flatMap((j) =>
+      [...book.jobs, book.child.job].flatMap((j) =>
         j.acts
           .filter((a) => !book.acts[a])
           .map((a) => `職業「${j.name}」の技 "${a}" が、技の一覧にありません`),
@@ -352,7 +352,9 @@ export const bookRules: Rule<CharacterBook>[] = [
     check: (book) =>
       [
         ...book.origins.flatMap((t) => t.cards.map((c) => ({ where: `生まれ「${t.name}」`, c }))),
-        ...book.jobs.flatMap((t) => t.cards.map((c) => ({ where: `職業「${t.name}」`, c }))),
+        ...[...book.jobs, book.child.job].flatMap((t) =>
+          t.cards.map((c) => ({ where: `職業「${t.name}」`, c })),
+        ),
         ...book.common.map((c) => ({ where: '共通', c })),
       ]
         .filter(({ c }) => !book.cards[c])

@@ -16,7 +16,9 @@ const files = import.meta.glob<unknown>('../../../../scenarios/*.json', {
   eager: true,
   import: 'default',
 });
-const FIRST = ['exam', 'cave', 'village', 'wolves', 'escort'];
+/** キャンペーンの1話目（#218）。新しく始めると、登録からそのまま始まる */
+const OPENING = 'barn';
+const FIRST = [OPENING, 'exam', 'cave', 'village', 'wolves', 'escort'];
 const all = Object.entries(files).map(([path, json]) =>
   parseScenario(json, path.replace(/^(\.\.\/)+/, '')),
 );
@@ -24,5 +26,9 @@ export const scenarios: Scenario[] = [
   ...FIRST.flatMap((id) => all.filter((s) => s.id === id)),
   ...all.filter((s) => !FIRST.includes(s.id)),
 ];
+
+const first = scenarios.find((s) => s.id === OPENING);
+if (!first) throw new Error(`1話目のシナリオ "${OPENING}" がありません`);
+export const opening: Scenario = first;
 
 export const coming: ComingScenario[] = parseComing(comingJson, 'data/scenarios.json');

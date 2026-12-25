@@ -64,12 +64,11 @@ export function draftScenarioPr(title: string, c: Changes): { title: string; bod
 export const isNewScenarioId = (ids: string[], id: string): boolean =>
   /^[a-z][a-z0-9-]*$/.test(id) && !ids.includes(id);
 
-/** シナリオをコピーして、新しい id と題を付ける。中身はそのまま */
-export const copyScenario = (s: Scenario, id: string, title: string): Scenario => ({
-  ...s,
-  id,
-  title,
-});
+/** シナリオをコピーして、新しい id と題を付ける。中身はそのまま。隠した依頼（hidden。#218）のコピーは、隠さない */
+export function copyScenario(s: Scenario, id: string, title: string): Scenario {
+  const { hidden: _, ...rest } = s;
+  return { ...rest, id, title };
+}
 
 /** 場面を消す。始まりの場面は消さない。その場面へ行く結果は、そのまま残す（検査が問題として出す） */
 export function withoutBeat(s: Scenario, id: string): Scenario {

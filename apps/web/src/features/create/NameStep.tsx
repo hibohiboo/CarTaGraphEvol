@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { dealFrom, NAME_MAX, normalizeName, randomName } from '@cartagraph/core/card/character.ts';
+import { dealFrom, normalizeName } from '@cartagraph/core/card/character.ts';
 import type { CharacterBook, Face } from '@cartagraph/core/card/types.ts';
 import { FacePicker } from '../../components/face/FacePicker.tsx';
 import { FACE_IDS, NO_FACE } from '../../components/face/faces.ts';
-import './create.css';
+import { NAME_ERROR, NameField } from './NameField.tsx';
 
 const LEAD =
   '受付で、登録用紙を渡された。名前を書いて、顔を選ぶ。ここに書いた名前で、ギルドに呼ばれる。';
@@ -30,30 +30,18 @@ export function NameStep({
     <section>
       <h1>冒険者の登録</h1>
       <p className="lead">{lead}</p>
-      <div className="name-row">
-        <input
-          type="text"
-          maxLength={20}
-          placeholder={`名前（${String(NAME_MAX)}文字まで）`}
-          aria-label="名前"
-          value={raw}
-          onChange={(e) => {
-            setRaw(e.target.value);
-            setError('');
-          }}
-        />
-        <button
-          type="button"
-          className="secondary"
-          onClick={() => {
-            setRaw(randomName(book));
-            if (!picked) setFace(dealFrom(FACE_IDS, 1)[0] ?? NO_FACE);
-            setError('');
-          }}
-        >
-          おまかせ
-        </button>
-      </div>
+      <NameField
+        book={book}
+        name={raw}
+        error={error}
+        onName={(name) => {
+          setRaw(name);
+          setError('');
+        }}
+        onDraw={() => {
+          if (!picked) setFace(dealFrom(FACE_IDS, 1)[0] ?? NO_FACE);
+        }}
+      />
       <FacePicker
         face={face}
         onPick={(f) => {
@@ -66,12 +54,11 @@ export function NameStep({
         onClick={() => {
           const name = normalizeName(raw);
           if (name) onDone(name, face);
-          else setError(`名前は1〜${String(NAME_MAX)}文字で書いてください`);
+          else setError(NAME_ERROR);
         }}
       >
         登録用紙を出す
       </button>
-      <p className="status">{error}</p>
     </section>
   );
 }

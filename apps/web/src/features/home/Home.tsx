@@ -4,7 +4,7 @@ import type { ComingScenario, Scenario } from '@cartagraph/core/scenario/types.t
 import { clearsIn } from '@cartagraph/core/scenario/ending.ts';
 import { PARTY_MAX } from '@cartagraph/core/game/party.ts';
 import { partyOf, type Roster } from '../../lib/roster.ts';
-import { openTo } from './open.ts';
+import { openTo, postedIn } from './open.ts';
 import { Board } from './Board.tsx';
 import { INN, type Place } from './inn/art.ts';
 import { InnHand } from './inn/InnHand.tsx';
@@ -81,7 +81,9 @@ export function Home({
   const [picked, setPicked] = useState<number>();
   const size = roster.party.length;
   const clears = clearsIn(scenarios, roster.endings);
-  const playable = openTo(scenarios, size, roster.endings).length;
+  const who = partyOf(roster).map((c) => c.id ?? '');
+  const posted = postedIn(scenarios);
+  const playable = openTo(posted, who, roster.endings).length;
   // 顔ぶれを開いているか。冒険者証を見て戻ったときは、開いたままにする
   const [open, setOpen] = useState(false);
   const put = (place: Place) => {
@@ -115,9 +117,9 @@ export function Home({
       ) : null}
       {page === 'board' ? (
         <Board
-          scenarios={scenarios}
+          scenarios={posted}
           coming={coming}
-          partySize={size}
+          who={who}
           endings={roster.endings}
           onPlay={onPlay}
         />
