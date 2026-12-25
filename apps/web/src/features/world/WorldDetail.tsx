@@ -6,10 +6,13 @@ import {
   type World,
   type WorldCard,
 } from '@cartagraph/core/world/world.ts';
+import { Credits } from '../../components/credit/Credits.tsx';
+import { artOf } from '../../components/world/arts.ts';
+import { WorldArt } from '../../components/world/WorldArt.tsx';
 
 const SEED = <span className="world-seed">種</span>;
 
-/** 選んだ世界の札：ひとこと・タグ・つながっている札と、出てくる話と場面 */
+/** 選んだ世界の札：絵・ひとこと・タグ・つながっている札と、出てくる話と場面 */
 export function WorldDetail({
   card,
   world,
@@ -39,6 +42,7 @@ export function WorldDetail({
         {card.name}
         {card.seed ? SEED : null}
       </h2>
+      <WorldArt card={card} />
       <p>{card.text}</p>
       {card.tags.length > 0 ? <p className="world-key">タグ：{card.tags.join('・')}</p> : null}
       <p className="lbl">つながり</p>
@@ -85,6 +89,7 @@ export function WorldDetail({
           </button>
         ) : null}
       </div>
+      <Credits credits={[artOf(card).credit]} />
     </section>
   );
 }

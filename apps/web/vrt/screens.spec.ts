@@ -1105,6 +1105,9 @@ test('世界の札を、カードプールとして見る（#228）', async ({ p
   await cards.filter({ hasText: 'トト' }).dispatchEvent('click');
   const modal = page.getByRole('dialog');
   await expect(modal).toContainText('友だち');
+  await expect(modal.locator('.world-art')).toBeVisible();
+  await modal.getByText('利用素材').click();
+  await expect(modal).toContainText('人の影絵');
   await page.getByRole('button', { name: CLOSE }).click();
   await expect(modal).toHaveCount(0);
   expect(await page.evaluate(() => window.scrollY)).toBe(at);
