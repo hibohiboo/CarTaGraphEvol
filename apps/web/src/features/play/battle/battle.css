@@ -234,6 +234,15 @@ span.count-icon {
 .battle-scene {
   display: contents;
 }
+/* 上にタブが付いたぶん（#213）、題のまわりを詰めて、狭い画面でも盤が手札に隠れないようにする */
+.battle-scene h1 {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+.battle-scene .battle {
+  margin-top: 0.1rem;
+}
 .battle-modal {
   position: fixed;
   inset: 0;

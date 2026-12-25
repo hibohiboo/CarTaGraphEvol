@@ -50,6 +50,10 @@ describe('装備（#111）', () => {
     expect(off.hp).toBe(6);
     expect(off.lines).toEqual(['「鉄の兜」を袋にしまった']);
     expect(playEquip(play, 'buckler', true)).toBe(play);
+    // 出した札と見分けられるように残す（#213）
+    expect(trailOf(off, book)[0]?.cards).toMatchObject([
+      { card: { id: 'iron-helm' }, equip: 'off' },
+    ]);
   });
   it('戦闘の中では、冒険者の手番にカウントを払って付け替える。足跡からも作り直せる', () => {
     let play = beginPlay(cave, book, warrior);

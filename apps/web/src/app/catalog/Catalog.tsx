@@ -19,7 +19,8 @@ import { LicenseHead } from '../../components/license/LicenseHead.tsx';
 import { LicenseSwitch } from '../../components/license/LicenseSwitch.tsx';
 import { PartyStrip } from '../../components/party/PartyStrip.tsx';
 import { Trail } from '../../components/trail/Trail.tsx';
-import { TrailSceneView } from '../../components/trail/TrailSceneView.tsx';
+import { TrailDetail } from '../../components/trail/TrailDetail.tsx';
+import { TrailStop } from '../../components/trail/TrailStop.tsx';
 import { FateLines } from '../../components/trail/FateLines.tsx';
 import { BattleRounds } from '../../components/trail/BattleRounds.tsx';
 import { PlaceCard } from '../../components/party/PlaceCard.tsx';
@@ -195,7 +196,7 @@ export function Catalog() {
         <Prose lines={currentBeat(firstStep).text} fill={fill} />
       </div>
 
-      <h2>結末と足跡</h2>
+      <h2>結末と道のり</h2>
       <End
         card={{ end: '合格', title: '洞窟の実地試験' }}
         trail={finishedTrail}
@@ -209,10 +210,15 @@ export function Catalog() {
       />
 
       <p className="lead">
-        足跡だけ（冒険者証の「冒険の記憶」でも使う）と、その1場面、戦闘のラウンド：
+        道のりだけ（「冒険の記憶」でも使う）と、いまいる場所、そこで起きたこと、戦闘のラウンド：
       </p>
       <Trail trail={finishedTrail} />
-      {finishedTrail[0] ? <TrailSceneView scene={finishedTrail[0]} /> : null}
+      {finishedTrail[0] ? (
+        <>
+          <TrailStop scene={finishedTrail[0]} here open={false} onOpen={noop} />
+          <TrailDetail scene={finishedTrail[0]} />
+        </>
+      ) : null}
       <BattleRounds
         rounds={[{ round: 1, lines: ['リオの殴る！', '狼に3のダメージ'] }]}
         features=""

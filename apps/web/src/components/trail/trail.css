@@ -1,32 +1,154 @@
-/* 足跡（#106）：場面ごとの札を縦に並べ、開くと詳しく */
+/* 道のり（#106・#213）：場所の札を3つずつ、段ごとに向きを変えて並べ、線でつなぐ */
 .trail {
+  --gap: 1rem;
+  --place: 4rem;
+  --road: color-mix(in srgb, var(--muted) 45%, var(--bg));
   list-style: none;
   padding: 0;
-  margin: 0.4rem 0 1rem;
+  margin: 0.6rem 0 1.2rem;
   display: grid;
-  gap: 0.4rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem var(--gap);
   text-align: left;
 }
-.trail-scene {
+.trail-stop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+/* 道：次の場所まで引く。場所の札の高さ（--place）の真ん中を通る */
+.trail-stop::before {
+  content: none;
+  position: absolute;
+  border: 0 dashed var(--road);
+}
+.to-right::before,
+.to-left::before {
+  content: '';
+  top: calc(var(--place) / 2);
+  width: var(--gap);
+  border-top-width: 3px;
+}
+.to-right::before {
+  left: 100%;
+}
+.to-left::before {
+  right: 100%;
+}
+.to-down::before {
+  content: '';
+  top: var(--place);
+  /* あいだに、開いた中身を置く段（ふだんは空）があるので、すき間2つ分 */
+  bottom: -1.5rem;
+  left: 50%;
+  border-left-width: 3px;
+}
+.trail-place {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: var(--place);
+  padding: 0.3rem 0.1rem;
   border: 1px solid var(--line);
   border-radius: 0.5rem;
   background: var(--card);
-  padding: 0.4rem 0.7rem;
+  color: var(--fg);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
+  font-size: 0.8rem;
+  font-weight: bold;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
 }
-.trail-scene.trail-battle {
-  border-left: 3px solid var(--accent);
+.trail-place[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
 }
-.trail-scene summary {
-  cursor: pointer;
+/* いまいる場所：枠を太くし、駒を札の角に置く */
+.trail-place.is-here {
+  border: 2px solid var(--accent);
+}
+.trail-place img {
+  position: absolute;
+  bottom: calc(100% - 0.45rem);
+  right: 0.2rem;
+  width: 1.7rem;
+  height: 1.7rem;
+}
+@media (prefers-color-scheme: dark) {
+  .trail-place img {
+    filter: invert(1);
+  }
+}
+/* そこで出した札。道の上に重ねて置く */
+.trail-card {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.6rem;
-  align-items: baseline;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.2rem;
+  padding: 0.15rem 0.3rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--kc, var(--accent));
+  border-radius: 0.3rem;
+  background: var(--card);
+  color: var(--fg);
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+.trail-card abbr {
+  font-weight: bold;
+  text-decoration: none;
+}
+.trail-ok {
+  color: var(--accent);
+}
+.trail-ng {
+  color: var(--bad);
+}
+/* 道の終わりの結末カード */
+.trail .end-card {
+  width: 100%;
+  min-height: var(--place);
+  aspect-ratio: auto;
+  padding: 0.35rem 0.25rem;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+.trail .end-card .card-top {
+  gap: 0.2rem;
+  font-size: 0.55rem;
+  white-space: nowrap;
+}
+.trail .end-card .card-top i {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+/* 押した場所で起きたこと：段の下に、幅いっぱいに開く */
+.trail-detail {
+  position: relative;
+  z-index: 1;
+  grid-column: 1 / -1;
+  /* 手札の高さだけ空ける */
+  scroll-margin: 0.5rem 0 9rem;
+  color: var(--fg);
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
+}
+/* 結末では、下に手札が無い */
+.end .trail-detail {
+  scroll-margin-bottom: 0.5rem;
+}
+.trail-detail p {
+  margin: 0;
 }
 .trail-title {
   font-weight: bold;
 }
-.trail-gist,
 .trail-dealt,
 .trail-none,
 .trail-note {
@@ -37,7 +159,7 @@
 .trail-rounds {
   list-style: none;
   margin: 0.4rem 0 0.2rem;
-  padding-left: 1.2rem;
+  padding-left: 0.4rem;
 }
 .trail-note {
   display: block;

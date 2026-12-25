@@ -9,6 +9,9 @@ import type { TextEdits } from './edit/useTextEdits.ts';
 import { PlayDock } from './PlayDock.tsx';
 import { PlayLicense } from './head/PlayLicense.tsx';
 import type { PartySheet } from './head/usePartySheet.ts';
+import { RoadScene } from './view/RoadScene.tsx';
+import { usePlayView } from './view/usePlayView.ts';
+import { ViewTabs } from './view/ViewTabs.tsx';
 import { PlayStage } from './scene/PlayStage.tsx';
 import type { usePlay } from './usePlay.ts';
 
@@ -22,7 +25,7 @@ export type SceneEditor = ComponentType<{
 
 /**
  * 帯の下に見せるもの。場面を直しているあいだは場面のフォーム（#168）、冒険者証を開いているあいだは冒険者証（#74）、
- * それ以外は物語と手札を見せる。
+ * それ以外は、物語か道のり（#213）と、手札を見せる。
  */
 export function PlayBody({
   p,
@@ -66,6 +69,11 @@ export function PlayBody({
   Editor: SceneEditor | undefined;
 }) {
   const { play } = p;
+  // 結末では、終わり方の下に道のりが出る
+  const view = usePlayView({
+    busy: listening || writing,
+    storyOnly: ed.editing || Boolean(p.beat.end),
+  });
   if (scene && Editor) {
     return <Editor original={scenario} draft={draft} at={play.beatId} onChange={onDraft} />;
   }
@@ -76,7 +84,6 @@ export function PlayBody({
           book={book}
           character={play.character}
           play={play}
-          trail={p.trail}
           at={sheet.at}
           onWho={sheet.look}
           onEquip={(id, on) => {
@@ -102,7 +109,12 @@ export function PlayBody({
         onToggle={ed.toggle}
         onSent={ed.sent}
       />
-      <PlayStage p={p} ed={ed} listening={listening} fill={fill} />
+      <ViewTabs {...view} />
+      {view.view === 'road' ? (
+        <RoadScene trail={p.trail} debug={debug} />
+      ) : (
+        <PlayStage p={p} ed={ed} listening={listening} fill={fill} />
+      )}
       {listening ? null : (
         <PlayDock
           p={p}

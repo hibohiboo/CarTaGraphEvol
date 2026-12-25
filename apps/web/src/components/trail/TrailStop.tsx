@@ -1,0 +1,54 @@
+import { endWord, type TrailScene } from '@cartagraph/core/game/trail.ts';
+import { EndCardView } from '../card/EndCardView.tsx';
+import piece from './piece.svg';
+
+/** 道のりの1つの場所（#213）：場所の札と、そこで出した札。結末なら、結末カードを置く */
+export function TrailStop({
+  scene: s,
+  here,
+  open,
+  onOpen,
+}: {
+  scene: TrailScene;
+  /** いまいる場所なら、駒を置く */
+  here: boolean;
+  open: boolean;
+  onOpen: () => void;
+}) {
+  if (s.end) return <EndCardView end={s.title} />;
+  return (
+    <>
+      <button
+        type="button"
+        className={here ? 'trail-place is-here' : 'trail-place'}
+        aria-expanded={open}
+        onClick={onOpen}
+      >
+        {here ? <img src={piece} alt="いまここ" /> : null}
+        {/* 全角の空白で折れると、次の行が右にずれる */}
+        {s.title.replaceAll('　', ' ')}
+      </button>
+      {s.battle ? (
+        <span className="trail-card">
+          {s.battle.rounds.length}ラウンド・{endWord(s.battle.end)}
+        </span>
+      ) : null}
+      {/* 装備の付け外しは、出した札ではないので、押したときだけ見せる */}
+      {s.cards.map((c, i) =>
+        c.equip ? null : (
+          <span key={`${String(i)}:${c.card.id}`} className={`trail-card k-${c.card.kind}`}>
+            {c.card.name}
+            {c.roll ? (
+              <abbr
+                className={c.roll.ok ? 'trail-ok' : 'trail-ng'}
+                title={c.roll.ok ? '成功' : '失敗'}
+              >
+                {c.roll.ok ? '○' : '✕'}
+              </abbr>
+            ) : null}
+          </span>
+        ),
+      )}
+    </>
+  );
+}

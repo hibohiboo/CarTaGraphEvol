@@ -1,0 +1,26 @@
+/* 物語と道のりのタブ（#213） */
+.view-tabs {
+  display: flex;
+  margin: 0.4rem 0 0.2rem;
+  border-bottom: 1px solid var(--line);
+}
+.view-tabs button {
+  flex: 1;
+  padding: 0.2rem;
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+.view-tabs button[aria-pressed='true'] {
+  border-bottom-color: var(--accent);
+  color: var(--fg);
+  font-weight: bold;
+}
+/* 駒が上にはみ出すぶんを空ける */
+.road {
+  padding: 1rem 0.2rem 0;
+}
