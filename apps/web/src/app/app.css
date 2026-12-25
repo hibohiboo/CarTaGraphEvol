@@ -109,7 +109,9 @@ a {
 .tabbar a {
   text-decoration: none;
   color: var(--muted);
-  padding: 0.3rem 0.8rem;
+  /* 狭い画面で6つ並んでも、字の途中で折り返さない */
+  padding: 0.3rem min(0.8rem, 1.5vw);
+  white-space: nowrap;
 }
 .tabbar a[aria-current='page'] {
   color: var(--accent);

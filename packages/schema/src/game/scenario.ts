@@ -174,6 +174,8 @@ export const beatSchema = z.strictObject({
   deal: z.array(dealtSchema).optional(),
   /** この場面にある場の札（#216） */
   field: z.array(fieldSchema).optional(),
+  /** この場面に出る世界の札（#221）の id。遊ぶ画面には出さず、世界の札の図で、どの話に出るかを数える */
+  world: z.array(z.string()).optional(),
   /** この場面に入ると始まる戦闘（#102）。終わると、勝敗の行き先へ移る */
   battle: battleSchema.optional(),
   /** 結末の場面で、酒場に登録する仲間の id（#147）。この場面に着いたとき、いっしょにいる仲間だけ */

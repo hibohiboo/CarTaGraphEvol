@@ -1,0 +1,123 @@
+.world-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.world-tags button {
+  padding: 0.2rem 0.7rem;
+  border-color: var(--line);
+  border-radius: 1rem;
+  font-size: 0.85rem;
+}
+.world-tags button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: bold;
+}
+/* 札は位置を中心に置くので、札の半分だけ、まわりを空ける */
+.world-graph {
+  position: relative;
+  margin: 3.2rem 3rem 2.5rem;
+}
+.world-graph svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.world-graph line {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+.world-graph .seed line:first-child {
+  stroke-dasharray: 5 4;
+}
+.world-graph marker path {
+  fill: var(--muted);
+}
+.world-node,
+.world-link {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.world-node {
+  width: 6rem;
+  padding: 0.3rem 0.5rem;
+  border-color: var(--line);
+  border-top: 4px solid #6b7f3a;
+  font-size: 0.85rem;
+  font-weight: bold;
+  line-height: 1.4;
+}
+.world-node.person {
+  border-top-color: #a8672a;
+}
+.world-node.seed {
+  border-style: dashed;
+}
+.world-node[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.world-node small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.65rem;
+  font-weight: normal;
+}
+.world-link {
+  padding: 0 0.2rem;
+  background: var(--bg);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+.world-graph g.dim {
+  opacity: 0.3;
+}
+/* 後ろの線が透けないように、薄くせずに色を弱める */
+.world-link.dim {
+  color: color-mix(in srgb, var(--fg) 40%, var(--bg));
+}
+.world-node.dim {
+  border-top-color: var(--line);
+  color: color-mix(in srgb, var(--fg) 40%, var(--card));
+}
+.world-key {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.world-detail {
+  padding: 0.2rem 1rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--card);
+  /* 下のメニューに隠れないように */
+  scroll-margin-bottom: 5rem;
+}
+.world-detail p {
+  margin: 0.3rem 0;
+}
+.world-seed {
+  margin-left: 0.5rem;
+  padding: 0 0.5rem;
+  border: 1px dashed var(--muted);
+  border-radius: 1rem;
+  font-size: 0.75rem;
+}
+.world-links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.world-links li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.4rem 0;
+}
+.world-links button {
+  padding: 0.3rem 0.7rem;
+  border-color: var(--line);
+  font-size: 0.9rem;
+}

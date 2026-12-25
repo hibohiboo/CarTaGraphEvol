@@ -4,6 +4,7 @@
  * 中身はシナリオの検査（core の check.ts）と、専用のリントのルール（packages/lint）が正で、ここは読んで並べるだけ
  */
 import { bookRules, scenarioRules } from '@cartagraph/core/scenario/check.ts';
+import { worldRules } from '@cartagraph/core/world/check.ts';
 import { issueUrl } from '@cartagraph/lint/issue.ts';
 import { rules as lintRules } from '@cartagraph/lint';
 
@@ -31,8 +32,8 @@ export function checkSections(): CheckSection[] {
   return [
     {
       title: 'シナリオと札の検査',
-      lead: 'scenarios/ と data/character.json を、次の決まりで検査している（npm run check:scenarios）。',
-      lines: [...scenarioRules, ...bookRules].map((r) => ({
+      lead: 'scenarios/ と data/character.json・data/world.json を、次の決まりで検査している（npm run check:scenarios）。',
+      lines: [...scenarioRules, ...bookRules, ...worldRules].map((r) => ({
         description: r.description,
         origin: r.origin,
       })),

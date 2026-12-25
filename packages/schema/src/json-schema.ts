@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { characterBookSchema } from './game/card.ts';
 import { comingListSchema, scenarioSchema } from './game/scenario.ts';
+import { worldSchema } from './game/world.ts';
 
 /**
  * エディタで JSON を書くときの補完と誤りの表示に使う JSON Schema（#70）。
@@ -10,6 +11,7 @@ import { comingListSchema, scenarioSchema } from './game/scenario.ts';
 export const jsonSchemas = (): Record<string, unknown> => ({
   'scenario.schema.json': z.toJSONSchema(scenarioSchema),
   'character.schema.json': z.toJSONSchema(characterBookSchema),
+  'world.schema.json': z.toJSONSchema(worldSchema),
   'coming.schema.json': z.toJSONSchema(comingListSchema),
 });
 

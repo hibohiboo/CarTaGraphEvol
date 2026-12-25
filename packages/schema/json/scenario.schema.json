@@ -1743,6 +1743,12 @@
               "additionalProperties": false
             }
           },
+          "world": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "battle": {
             "type": "object",
             "properties": {

@@ -5,6 +5,7 @@
       "fileMatch": ["/data/character.json"],
       "url": "./packages/schema/json/character.schema.json"
     },
+    { "fileMatch": ["/data/world.json"], "url": "./packages/schema/json/world.schema.json" },
     { "fileMatch": ["/data/scenarios.json"], "url": "./packages/schema/json/coming.schema.json" }
   ]
 }

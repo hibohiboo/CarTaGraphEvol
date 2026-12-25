@@ -1,0 +1,119 @@
+{
+  "cards": [
+    {
+      "id": "nel",
+      "kind": "person",
+      "name": "ネル",
+      "text": "納屋裏の冒険者ギルドの受付嬢。帳面をつけるときは、まじめな顔になる。",
+      "tags": ["農村", "子供"]
+    },
+    {
+      "id": "toto",
+      "kind": "person",
+      "name": "トト",
+      "text": "先輩の冒険者を名のる。いつも、うしろを守っている。",
+      "tags": ["農村", "子供"]
+    },
+    {
+      "id": "goose",
+      "kind": "person",
+      "name": "ガチョウの母さん",
+      "text": "庭でひなを育てている。近づく者には、羽を広げて向かってくる。",
+      "tags": ["農村", "動物"]
+    },
+    {
+      "id": "barn-back",
+      "kind": "place",
+      "name": "納屋の裏",
+      "text": "ひっくり返した樽が受付の、子供たちの冒険者ギルド。",
+      "tags": ["農村", "冒険者ギルド"]
+    },
+    {
+      "id": "yard",
+      "kind": "place",
+      "name": "庭",
+      "text": "納屋の角を曲がった先。奥に、藁の山がある。",
+      "tags": ["農村"]
+    },
+    {
+      "id": "traveler",
+      "kind": "person",
+      "name": "旅の人",
+      "text": "日が落ちるころ、村の道を通っていった。腰に、長いものを下げていた。なぜ来たのかは、まだ決めていない。",
+      "tags": ["よそ者"],
+      "seed": true
+    },
+    {
+      "id": "road",
+      "kind": "place",
+      "name": "村の道",
+      "text": "納屋の裏からも見える道。どこへ続くのかは、まだ決めていない。",
+      "tags": ["農村"],
+      "seed": true
+    },
+    {
+      "id": "town",
+      "kind": "place",
+      "name": "ギルドのある街",
+      "text": "本物の冒険者ギルドがあるらしい。",
+      "tags": ["冒険者ギルド"],
+      "seed": true
+    }
+  ],
+  "links": [
+    {
+      "from": "nel",
+      "to": "toto",
+      "text": "友だち",
+      "mutual": true
+    },
+    {
+      "from": "nel",
+      "to": "barn-back",
+      "text": "受付をしている"
+    },
+    {
+      "from": "goose",
+      "to": "nel",
+      "text": "追いかけた"
+    },
+    {
+      "from": "toto",
+      "to": "goose",
+      "text": "苦手"
+    },
+    {
+      "from": "goose",
+      "to": "yard",
+      "text": "ひなを守っている"
+    },
+    {
+      "from": "barn-back",
+      "to": "yard",
+      "text": "となり",
+      "mutual": true
+    },
+    {
+      "from": "traveler",
+      "to": "road",
+      "text": "通りかかった"
+    },
+    {
+      "from": "road",
+      "to": "barn-back",
+      "text": "近くを通る"
+    },
+    {
+      "from": "road",
+      "to": "town",
+      "text": "続く先は？",
+      "seed": true
+    },
+    {
+      "from": "toto",
+      "to": "traveler",
+      "text": "あこがれる？",
+      "seed": true
+    }
+  ]
+}
