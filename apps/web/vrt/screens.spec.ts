@@ -142,6 +142,12 @@ async function makeCharacter(page: Page) {
 
 /** 結末で見せる、見つけた札 */
 const PICKS = '.picks .card';
+/** 冒険者証の、冒険者デッキの札 */
+const deckOf = (page: Page) => page.locator('.license .hand').first();
+/** 選んだ札を冒険者デッキに加えるボタン（#220） */
+const ADD = 'デッキに加える';
+/** 決めたあとの知らせ */
+const TAKEN = '.found-taken';
 /** 旅路ボードのタブ（#213） */
 const ROAD = '旅路ボード';
 /** 旅路ボードの場所を押すと開く、そこで起きたこと */
@@ -199,7 +205,7 @@ test('キャラクター作り', async ({ page }) => {
   await shot(page, 'barn-1-desk.png');
   await openLicense(page, 'リオ');
   await expect(licenseHead(page)).toContainText('農村の子供');
-  await expect(page.locator('.license .hand').first().locator('.card')).toHaveCount(3);
+  await expect(deckOf(page).locator('.card')).toHaveCount(3);
   await shot(page, 'barn-1-license.png');
 });
 
@@ -230,6 +236,8 @@ test('GM モードの登録', async ({ page }) => {
 
 /** 1話目で、横を走り抜けたときに見つかる札 */
 const AROUND = '回りこみ';
+/** トトに頼んだときに見つかる札 */
+const FLATTER = 'おだて上手';
 
 /** 1話目を、ガチョウの横を走り抜け、藁の山に飛びこんで終える（#218） */
 async function playBarn(page: Page) {
@@ -256,11 +264,15 @@ test('1話目を通しで遊び、済んだ依頼になる', async ({ page }) =>
   await put(page, 'おしゃべり');
   await put(page, '王冠をお返しする');
   // どう切り抜けたかで見つかった札だけが並ぶ
-  await expect(page.locator(PICKS)).toHaveText([new RegExp(AROUND), /おだて上手/, /世話焼き/]);
+  await expect(page.locator(PICKS)).toHaveText([
+    new RegExp(AROUND),
+    new RegExp(FLATTER),
+    /世話焼き/,
+  ]);
   await expect(page.locator('.trail .field-card')).toHaveText([/怒ったガチョウ/, /藁の山/]);
   await card(page, AROUND).click();
-  await page.getByRole('button', { name: '手札に加える' }).click();
-  await expect(page.getByText('リオの手札に入った')).toBeVisible();
+  await page.getByRole('button', { name: ADD }).click();
+  await expect(page.locator(TAKEN)).toContainText('デッキに入った');
   await expect(page.locator('.end-gain')).toContainText('依頼達成');
   await expect(page.getByRole('button', { name: AGAIN })).toHaveCount(0);
   await shot(page, 'barn-3-end.png');
@@ -286,7 +298,7 @@ test('1話目を通しで遊び、済んだ依頼になる', async ({ page }) =>
   await page.setViewportSize({ width: 390, height: 664 });
   await page.getByRole('button', { name: '掲示板に戻す' }).click();
   await goInn(page, 'license');
-  await expect(page.locator('.license .hand').first()).toContainText(AROUND);
+  await expect(deckOf(page)).toContainText(AROUND);
   await expect(memories(page)).toHaveCount(1);
   // 1話目が済んでいても、次に始める子供は1話目から始まる
   await goInn(page, 'ledger');
@@ -299,8 +311,19 @@ test('1話目を通しで遊び、済んだ依頼になる', async ({ page }) =>
   await page.getByRole('button', { name: ACCEPT }).click();
   await playBarn(page);
   await expect(page.locator('.end-gain')).toContainText('依頼達成');
-  await page.getByRole('button', { name: 'シナリオ選びへ' }).click();
-  await expect(page.getByRole('heading', { name: '掲示板' })).toBeVisible();
+  // 札を選ばずに読み込み直しても、冒険者証で選べる。冒険の記憶にも、加えた札として出る（#220）
+  await page.reload();
+  await goInn(page, 'license');
+  await expect(page.locator(PICKS)).toHaveCount(3);
+  await expect(memories(page)).not.toContainText('加えなかった札');
+  await shot(page, 'home-license-finds.png');
+  await page.locator(PICKS).filter({ hasText: FLATTER }).click();
+  await page.getByRole('button', { name: ADD }).click();
+  await expect(page.locator(PICKS)).toHaveCount(0);
+  await expect(deckOf(page)).toContainText(FLATTER);
+  await memories(page).locator('summary').click();
+  await expect(memories(page)).toContainText('デッキに加えた札：「おだて上手」');
+  await goInn(page, 'board');
   await expect(card(page, BARN)).toHaveCount(0);
   await goInn(page, 'ledger');
   await expect(inParty(page)).toHaveCount(1);
@@ -577,20 +600,20 @@ test('森の狼退治で、仲間に指示する', async ({ page }) => {
   // ギルの手番。かばうと、カードに「かばう」が付く
   await put(page, 'かばう');
   await shot(page, 'wolves-2-guard.png');
-  // どう行動したかで見つかった札から、気に入ったものを何枚でも手札に加えられる（#201）
+  // どう行動したかで見つかった札から、気に入ったものを何枚でもデッキに加えられる（#201）
   await put(page, '逃げる');
   await expect(page.locator('.picks')).not.toContainText('踏ん張り');
   await card(page, '号令').click();
   await card(page, '引き際').click();
   await shot(page, 'wolves-3-growth.png');
-  await page.getByRole('button', { name: '手札に加える' }).click();
-  await expect(page.getByText('リオの手札に入った')).toBeVisible();
+  await page.getByRole('button', { name: ADD }).click();
+  await expect(page.locator(TAKEN)).toContainText('デッキに入った');
   // 知らせを読み返しても、選び直せない
   await page.getByText('メニュー').click();
   await page.getByRole('button', { name: '読み返す' }).click();
   await readThrough(page);
-  await expect(page.getByText('リオの手札に入った')).toBeVisible();
-  await expect(page.getByRole('button', { name: '手札に加える' })).toHaveCount(0);
+  await expect(page.locator(TAKEN)).toContainText('デッキに入った');
+  await expect(page.getByRole('button', { name: ADD })).toHaveCount(0);
   // 「もう一度」遊ぶと、加えた札を持っている
   await page.getByRole('button', { name: AGAIN }).click();
   await readThrough(page);
@@ -649,7 +672,7 @@ test('結末まで来た冒険を、冒険者証の「冒険の記憶」で振�
   await start(page, WOLVES);
   await fleeWolves(page);
   await card(page, '引き際').click();
-  await page.getByRole('button', { name: '手札に加える' }).click();
+  await page.getByRole('button', { name: ADD }).click();
   // 残せないときは、黙って捨てずに知らせる
   await page.evaluate(() => {
     const real = Object.getOwnPropertyDescriptor(IDBObjectStore.prototype, 'put') ?? {};
@@ -678,12 +701,12 @@ test('結末まで来た冒険を、冒険者証の「冒険の記憶」で振�
   await page.reload();
   await expect(page.getByText(/少なくなってきた/)).toHaveCount(0);
   await expect(memories(page)).toHaveCount(2);
-  const first = memories(page).filter({ hasText: '手札に加えた札：「引き際」' });
+  const first = memories(page).filter({ hasText: 'デッキに加えた札：「引き際」' });
   await first.locator('summary').first().click();
   await expect(first).toContainText('加えなかった札：「獣の気配」');
   await expect(first.locator('.trail')).toContainText('窪地の戦い');
   await shotFromTop(page, 'home-license-memory.png');
-  // 選んだものだけが消え、手札に加えた札は残る
+  // 選んだものだけが消え、デッキに加えた札は残る
   await page.getByRole('button', { name: '記憶を選んで消す' }).click();
   const last = memories(page).last();
   await last.click();
@@ -841,15 +864,15 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   await fightOn(page, 0.99, '.end');
   // 勝ちの結末で、いっしょにいたカイが冒険者として酒場に登録される（#147）
   await expect(page.getByText('冒険者として酒場に登録された')).toBeVisible();
-  // 誘ったときと縄を外したときに見つけた特徴が並び、手札に加えるかを選ぶ（#161）
+  // 誘ったときと縄を外したときに見つけた特徴が並び、デッキに加えるかを選ぶ（#161）
   await expect(page.locator(PICKS)).toHaveCount(2);
   // デバッグモードなら、旅路ボードの場所を押すと、どの札で特徴が見つかったかが出る（#165）
   await page.getByRole('button', { name: '街道', exact: true }).click();
   await expect(page.locator(DETAIL)).toContainText('特徴：');
   await expect(page.locator(DETAIL)).toBeInViewport({ ratio: 1 });
   await page.locator(PICKS).first().click();
-  await page.getByRole('button', { name: '手札に加える' }).first().click();
-  await expect(page.getByText(/の手札に入った$/)).toBeVisible();
+  await page.getByRole('button', { name: ADD }).first().click();
+  await expect(page.locator(TAKEN)).toContainText('デッキに入った');
   await shot(page, 'escort-3-joined.png');
   // 依頼が終わる結末なので、もう受けられない（#211）
   await expect(page.locator('.end-gain')).toContainText('隣町');

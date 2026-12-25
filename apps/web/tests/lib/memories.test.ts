@@ -33,6 +33,10 @@ describe('冒険の記憶（#205）', () => {
     expect(rio).toMatchObject({ who: 'x', kept: [card('b')], left: [card('a')] });
     expect(mio).toMatchObject({ who: 'y', title: '狼退治', end: '逃げ帰る', kept: [], left: [] });
   });
+  test('まだ決めていなければ、加えたとも加えなかったとも書かない（#220）', () => {
+    expect(memoriesOf({ ...ending, kept: {} }, '')[0]).toMatchObject({ kept: [], left: [] });
+    expect(memoriesOf({ ...ending, kept: { 0: [] } }, '')[0]?.left).toHaveLength(2);
+  });
   test('同じ回なら同じ id になり、遊び直すと別の id になる', () => {
     expect(ids({ ...ending, kept: {} })).toEqual(ids(ending));
     expect(ids({ ...ending, run: 'r2' })).not.toEqual(ids(ending));

@@ -53,7 +53,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
   // 戦闘で狙う敵（#104）。倒れた敵を選んでいたら、core が残りの前の敵を狙う
   const [target, setTarget] = useState<string>();
 
-  // 結末で手札に加えた札（#161・#201）。人の位置で引く。
+  // 結末で冒険者デッキに加えた札（#161・#201）。人の位置で引く。
   // 知らせを読み返して結末が作り直されても、選び直せないように、ここに持つ
   const [kept, setKept] = useState<Partial<Record<number, Card[]>>>({});
 
@@ -61,7 +61,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
   const trail = useMemo(() => trailOf(play, book), [play, book]);
   // 亡くなった人（#209）。並びはパーティーと同じ
   const fallen = useMemo(() => membersOf(play).map(isDead), [play]);
-  // 結末で手札に加えるか選ぶ特徴（#161・#201）。遊び始めたときのパーティーで決めるので、加えたあとも変わらない。亡くなった人の分は出さない
+  // 結末で冒険者デッキに加えるか選ぶ特徴（#161・#201）。遊び始めたときのパーティーで決めるので、加えたあとも変わらない。亡くなった人の分は出さない
   const offers = useMemo(
     () =>
       offersOf(

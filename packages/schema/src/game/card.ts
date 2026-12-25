@@ -91,9 +91,23 @@ const faceField = { face: faceSchema.optional().catch(undefined) };
 
 /**
  * 冒険者に付けた特徴の札（#161）。シナリオで見つけ、結末で遊ぶ人が採ったもの。
- * シナリオだけの特徴もあるので、id でなく札そのものを持つ。手札に入り、能力値にも数える
+ * シナリオだけの特徴もあるので、id でなく札そのものを持つ。冒険者デッキに入り、能力値にも数える
  */
 const featuresField = { features: z.array(cardSchema).optional() };
+
+/**
+ * 見つけたが、冒険者デッキに加えるかをまだ決めていない札（#220）。冒険1回ごと。
+ * id は「冒険の記憶」と同じで、title はシナリオの題
+ */
+const findsSchema = z.strictObject({
+  id: z.string(),
+  title: z.string(),
+  cards: z.array(cardSchema),
+});
+export type Finds = z.output<typeof findsSchema>;
+
+/** 読めなければ、冒険者ごと捨てずに、無いことにする */
+const findsField = { finds: z.array(findsSchema).optional().catch(undefined) };
 
 /** 冒険者を見分ける番号（#205）。名前は重なることがあるので、冒険の記憶はこれで引く。画面には出さない */
 const idField = { id: z.string().optional() };
@@ -106,6 +120,7 @@ export const madeSchema = z.strictObject({
   job: z.string().optional(),
   ...faceField,
   ...featuresField,
+  ...findsField,
 });
 export type Made = z.output<typeof madeSchema>;
 
@@ -135,6 +150,7 @@ export const joinedSchema = z.strictObject({
   adventurer: adventurerSchema,
   ...faceField,
   ...featuresField,
+  ...findsField,
 });
 export type Joined = z.output<typeof joinedSchema>;
 

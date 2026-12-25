@@ -25,7 +25,7 @@ export function MemoryList({
   const [failed, setFailed] = useState(false);
   const remove = async (ids: string[]) => {
     const sure = window.confirm(
-      `選んだ${String(ids.length)}件の記憶を消しますか？ 元には戻せません。手札に加えた札は残ります。`,
+      `選んだ${String(ids.length)}件の記憶を消しますか？ 元には戻せません。デッキに加えた札は残ります。`,
     );
     if (!sure) return;
     try {

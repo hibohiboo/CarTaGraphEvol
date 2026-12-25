@@ -43,30 +43,6 @@
 .end h2 {
   margin-top: 2rem;
 }
-.end-note {
-  font-size: 0.8rem;
-}
-.growth + .growth {
-  margin-top: 2rem;
-}
-.picks {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.6rem;
-  margin: 0.6rem 0 1rem;
-  text-align: left;
-}
-/* スマホでも3枚が1段に並ぶ幅 */
-.picks > .card {
-  width: calc((100% - 1.2rem) / 3);
-  max-width: 7rem;
-}
-.found-taken {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--accent);
-}
 .play-head {
   display: flex;
   flex-wrap: wrap;

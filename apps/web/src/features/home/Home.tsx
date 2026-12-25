@@ -9,7 +9,7 @@ import { Board } from './Board.tsx';
 import { INN, type Place } from './inn/art.ts';
 import { InnHand } from './inn/InnHand.tsx';
 import { GonePage } from './gone/GonePage.tsx';
-import { LicensePage } from './LicensePage.tsx';
+import { LicensePage, type Decide } from './LicensePage.tsx';
 import { PartyStrip } from '../../components/party/PartyStrip.tsx';
 import { RosterPanel } from './RosterPanel.tsx';
 import { goInn, type InnPage } from './useInnPage.ts';
@@ -63,6 +63,7 @@ export function Home({
   onPlay,
   onToggle,
   onFace,
+  onDecide,
   onRemove,
 }: {
   page: Inside;
@@ -74,6 +75,7 @@ export function Home({
   onToggle: (i: number) => void;
   /** 名簿の i 番目の顔を変える（#193） */
   onFace: (i: number, face: Face) => void;
+  onDecide: Decide;
   /** 名簿の i 番目を外す。取りやめたら false を返す */
   onRemove: (i: number) => boolean;
 }) {
@@ -132,6 +134,7 @@ export function Home({
           who={whoOf(roster, picked)}
           onWho={setPicked}
           onFace={onFace}
+          onDecide={onDecide}
           onRemove={(i) => {
             if (onRemove(i)) setPicked(undefined);
           }}

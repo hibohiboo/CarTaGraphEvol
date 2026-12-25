@@ -1,6 +1,7 @@
 import { memorySchema, type Memory } from '@cartagraph/schema/game/memory.ts';
 import { readEach } from '@cartagraph/schema/read.ts';
-import type { StorageUse } from './memories.ts';
+import type { Card } from '@cartagraph/core/card/types.ts';
+import { leftOf, type StorageUse } from './memories.ts';
 
 /**
  * 冒険の記憶（#205）を、ブラウザの IndexedDB に残す。名簿（localStorage）とは分け、
@@ -73,6 +74,13 @@ export const saveMemories = (list: Memory[]): Promise<void> =>
 export async function loadMemories(who: string): Promise<Memory[]> {
   const store = (await open()).transaction(STORE).objectStore(STORE);
   return readEach(memorySchema, await done(store.index(BY_WHO).getAll(who))) ?? [];
+}
+
+/** 冒険者証であとから決めた札（#220）を、記憶に書き足す。記憶を消していれば、何もしない */
+export async function noteKept(id: string, found: Card[], kept: Card[]): Promise<void> {
+  const store = (await open()).transaction(STORE).objectStore(STORE);
+  const old = readEach(memorySchema, [await done(store.get(id))])?.[0];
+  if (old) await saveMemories([{ ...old, kept, left: leftOf(found, kept) }]);
 }
 
 /** 選んだ記憶を消す */

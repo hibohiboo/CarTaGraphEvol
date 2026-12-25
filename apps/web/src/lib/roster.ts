@@ -3,6 +3,7 @@ import { isJoined } from '@cartagraph/core/card/character.ts';
 import { adopt } from '@cartagraph/core/card/features.ts';
 import type { EndCard, Gone } from '@cartagraph/schema/game/memory.ts';
 import type { Card, Character, Face, Joined } from '@cartagraph/core/card/types.ts';
+import { leftOf, memoryId, type Ending } from './memories.ts';
 
 /**
  * 冒険者の名簿（#132）：登録した冒険者と、パーティー（#147）。
@@ -122,13 +123,45 @@ export function fileEnding(r: Roster, card: EndCard): Roster {
   return { ...r, endings: cards.map((c) => (c === old ? { ...c, who } : c)) };
 }
 
-/** 名簿の i 番目の冒険者に、特徴の札を付ける（#161）。どれももう付けていれば、同じ名簿を返す */
-export function adoptAt(r: Roster, i: number, cards: Card[]): Roster {
-  const ch = r.list[i];
-  if (!ch) return r;
-  const next = cards.reduce(adopt, ch);
-  return next === ch ? r : { ...r, list: r.list.map((c, j) => (j === i ? next : c)) };
+/** 番号が id の冒険者を、f で変える。変わらなければ、同じ名簿を返す */
+function change(r: Roster, id: string, f: (ch: Character) => Character): Roster {
+  const list = r.list.map((ch) => (ch.id === id ? f(ch) : ch));
+  return list.every((ch, i) => ch === r.list[i]) ? r : { ...r, list };
 }
+
+/**
+ * 結末で見つけた札を、加えるかをまだ決めていない札として持たせる（#220）。決めずに離れても、冒険者証で選べる。
+ * もう決めた人には足さず、前の冒険から持っている札は重ねない。何も足さなければ、同じ名簿を返す
+ */
+export const holdFinds = (r: Roster, e: Ending): Roster =>
+  e.offers.reduce((acc, { by, cards }) => {
+    const who = e.members[by]?.id;
+    if (!who || e.kept[by]) return acc;
+    const id = memoryId(e.run, who);
+    return change(acc, who, (ch) => {
+      const held = ch.finds ?? [];
+      const fresh = leftOf(
+        cards,
+        held.flatMap((f) => f.cards),
+      );
+      return fresh.length === 0
+        ? ch
+        : { ...ch, finds: [...held, { id, title: e.title, cards: fresh }] };
+    });
+  }, r);
+
+/**
+ * 見せた札（shown）のうち、picked を冒険者デッキに加える（#161・#220）。picked が空なら、どれも加えない。
+ * 見せた札は決めたことにし、前の冒険から持っている同じ札も、もう選ばせない
+ */
+export const decideFinds = (r: Roster, who: string, shown: Card[], picked: Card[]): Roster =>
+  change(r, who, (ch) => {
+    const { finds = [], ...rest } = picked.reduce(adopt, ch);
+    const left = finds
+      .map((f) => ({ ...f, cards: leftOf(f.cards, shown) }))
+      .filter((f) => f.cards.length > 0);
+    return left.length > 0 ? { ...rest, finds: left } : rest;
+  });
 
 /** 名簿の i 番目の冒険者の顔を変える（#193） */
 export const withFace = (r: Roster, i: number, face: Face): Roster => ({

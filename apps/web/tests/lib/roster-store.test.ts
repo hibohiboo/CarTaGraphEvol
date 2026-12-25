@@ -28,6 +28,13 @@ describe('名簿の保存（#132）', () => {
     saveRoster({ list: [a, child], party: [1] });
     expect(loadRoster(book)).toEqual({ list: [a, child], party: [1] });
   });
+  test('まだ決めていない札（#220）も残す。形が違えば、札だけ無かったことにする', () => {
+    const finds = [{ id: 'r:a', title: '納屋裏', cards: [] }];
+    saveRoster({ list: [{ ...a, finds }], party: [0] });
+    expect(loadRoster(book).list).toEqual([{ ...a, finds }]);
+    stored.set('cartagraph.roster', JSON.stringify({ list: [{ ...a, finds: [1] }], party: [0] }));
+    expect(loadRoster(book).list).toEqual([a]);
+  });
   test('選んだ顔も残す。知らない顔なら、冒険者は残して、選んでいないことにする（#193）', () => {
     stored.set(
       'cartagraph.roster',

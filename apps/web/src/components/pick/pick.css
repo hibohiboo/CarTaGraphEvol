@@ -1,0 +1,40 @@
+.end-note {
+  font-size: 0.8rem;
+}
+/* 冒険者証では、すぐ下に冒険者証が続く */
+.growth {
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+.growth + .growth {
+  margin-top: 2rem;
+}
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0.6rem 0 1rem;
+  text-align: left;
+}
+/* スマホでも3枚が1段に並ぶ幅 */
+.picks > .card {
+  width: calc((100% - 1.2rem) / 3);
+  max-width: 7rem;
+}
+.found-taken {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--accent);
+}
+.pick-decide {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+/* 狭い画面では、字の途中で折り返さずに、縦に並べる */
+.pick-decide button {
+  margin: 0;
+  white-space: nowrap;
+}
