@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { read } from '../read.ts';
 
 /**
- * 世界の札（#221）：話をまたいで使う、場所か人。
+ * 世界の札（#221）：話をまたいで使う、場所（ロケーション）か人（NPC）。
  * その場面だけでの見え方は、場の札（scenario.ts の field）に書く
  */
 export const worldCardSchema = z.strictObject({

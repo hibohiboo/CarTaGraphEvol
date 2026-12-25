@@ -994,6 +994,7 @@ test('世界の札（#221）', async ({ page }) => {
   await expect(page.getByRole('link', { name: '世界' })).toHaveCount(0);
   await gmOn(page);
   await page.getByRole('link', { name: '世界' }).click();
+  await page.getByRole('button', { name: 'つながり', exact: true }).click();
   await expect(page.locator(WORLD_LINK, { hasText: '友だち' })).toBeVisible();
   await shotFromTop(page, 'world-1-graph.png');
   // タグで目立たせる
@@ -1015,6 +1016,7 @@ test('世界の札（#221）', async ({ page }) => {
 test('世界の札を、図の画面から直す（#225）', async ({ page }) => {
   await gmOn(page);
   await page.goto('./#/world');
+  await page.getByRole('button', { name: 'つながり', exact: true }).click();
   const node = (name: string) => worldNode(page, name);
   await page.getByRole('button', { name: '札を足す' }).click();
   await page.getByLabel('名前').fill('水車小屋');
@@ -1036,6 +1038,7 @@ test('世界の札を、図の画面から直す（#225）', async ({ page }) =>
   await shotFromTop(page, 'world-3-form.png');
   // 読み込み直しても、直しは残る。話に出てくる札は消せず、足した札は消せる
   await page.reload();
+  await page.getByRole('button', { name: 'つながり', exact: true }).click();
   await node('ネル').click();
   await edit.click();
   await expect(page.getByRole('button', { name: 'この札を消す' })).toBeDisabled();
@@ -1049,4 +1052,27 @@ test('世界の札を、図の画面から直す（#225）', async ({ page }) =>
   await page.getByRole('button', { name: 'この札を消す' }).click();
   await expect(node('水車小屋')).toHaveCount(0);
   await expect(pr).toHaveCount(0);
+});
+
+test('世界の札を、カードプールとして見る（#228）', async ({ page }) => {
+  await gmOn(page);
+  await page.goto('./#/world');
+  const cards = page.locator('.world-pool .card');
+  await expect(cards).toHaveCount(8);
+  await shotFromTop(page, 'world-4-pool.png');
+  // 種類とシナリオを重ねて絞る。シナリオで絞ると、出る場面が見える
+  await page.getByRole('button', { name: 'NPC', exact: true }).click();
+  await expect(cards).toHaveCount(4);
+  const story = page.getByLabel('シナリオ');
+  await story.selectOption('納屋裏の冒険者ギルド');
+  await expect(cards.filter({ hasText: 'ネル' })).toContainText('樽の受付・報告・依頼達成');
+  await shotFromTop(page, 'world-5-story.png');
+  await story.selectOption('まだどの話にも出ていない');
+  await expect(cards.filter({ hasText: 'ネル' })).toHaveCount(0);
+  await story.selectOption('すべてのシナリオ');
+  // 押すと詳しく見え、つながりに切り替えても、同じ札が選ばれている
+  await cards.filter({ hasText: 'トト' }).click();
+  await expect(page.locator('.world-detail')).toContainText('友だち');
+  await page.getByRole('button', { name: 'つながり', exact: true }).click();
+  await expect(worldNode(page, 'トト')).toHaveAttribute('aria-pressed', 'true');
 });

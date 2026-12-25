@@ -23,3 +23,37 @@ export const appearancesOf = (
 
 /** 使われているタグ。書かれた順で、重ねない */
 export const tagsOf = (w: World): string[] => [...new Set(w.cards.flatMap((c) => c.tags))];
+
+/** 札の種類の呼び名（#228） */
+export const WORLD_KINDS = { place: 'ロケーション', person: 'NPC' } as const;
+
+/** カードプールの絞り込み（#228）。書いたものすべてに合う札だけを残す */
+export interface PoolFilter {
+  kind?: WorldCard['kind'];
+  tag?: string;
+  /** シナリオの id。UNUSED なら、まだどの話にも出ていない札 */
+  story?: string;
+}
+
+export const UNUSED = '-';
+
+/** 絞り込んだ札。beats は、シナリオで絞ったときの、その話で出る場面の題 */
+export function poolOf(
+  w: World,
+  scenarios: Scenario[],
+  { kind, tag, story }: PoolFilter,
+): { card: WorldCard; beats: string[] }[] {
+  // 札を直して、どの札にも無くなったタグでは絞らない（0枚のまま、戻せなくなる）
+  const live = tag !== undefined && tagsOf(w).includes(tag) ? tag : undefined;
+  return w.cards.flatMap((card) => {
+    if ((kind && card.kind !== kind) || (live && !card.tags.includes(live))) return [];
+    if (!story) return [{ card, beats: [] }];
+    const seen = appearancesOf(scenarios, card.id);
+    if (story === UNUSED) return seen.length === 0 ? [{ card, beats: [] }] : [];
+    return seen.flatMap((s) => (s.id === story ? [{ card, beats: s.beats }] : []));
+  });
+}
+
+/** 世界の札が出てくる話 */
+export const storiesOf = (w: World, scenarios: Scenario[]): Scenario[] =>
+  scenarios.filter((s) => poolOf(w, scenarios, { story: s.id }).length > 0);

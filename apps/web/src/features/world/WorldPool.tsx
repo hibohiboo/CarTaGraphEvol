@@ -1,0 +1,93 @@
+import type { Scenario } from '@cartagraph/core/scenario/types.ts';
+import {
+  poolOf,
+  storiesOf,
+  tagsOf,
+  UNUSED,
+  WORLD_KINDS,
+  type PoolFilter,
+  type World,
+} from '@cartagraph/core/world/world.ts';
+import { Chips } from './Chips.tsx';
+import '../../components/card/card.css';
+
+const KINDS = (['place', 'person'] as const).map((id) => ({ id, name: WORLD_KINDS[id] }));
+
+/** カードプール（#228）：世界の札を1枚ずつのカードで並べ、種類・シナリオ・タグで絞る。シナリオで絞ると、出る場面も添える */
+export function WorldPool({
+  world,
+  scenarios,
+  filter,
+  picked,
+  onFilter,
+  onPick,
+}: {
+  world: World;
+  scenarios: Scenario[];
+  filter: PoolFilter;
+  picked: string | undefined;
+  onFilter: (filter: PoolFilter) => void;
+  onPick: (id: string) => void;
+}) {
+  const pool = poolOf(world, scenarios, filter);
+  return (
+    <>
+      <Chips
+        label="種類"
+        items={KINDS}
+        value={filter.kind}
+        onChange={(kind) => {
+          onFilter({ ...filter, kind });
+        }}
+      />
+      <Chips
+        label="タグ"
+        items={tagsOf(world).map((t) => ({ id: t, name: t }))}
+        value={filter.tag}
+        onChange={(tag) => {
+          onFilter({ ...filter, tag });
+        }}
+      />
+      <select
+        className="world-story"
+        aria-label="シナリオ"
+        value={filter.story ?? ''}
+        onChange={(e) => {
+          onFilter({ ...filter, story: e.target.value || undefined });
+        }}
+      >
+        <option value="">すべてのシナリオ</option>
+        {storiesOf(world, scenarios).map((s) => (
+          <option key={s.id} value={s.id}>
+            {s.title}
+          </option>
+        ))}
+        <option value={UNUSED}>まだどの話にも出ていない</option>
+      </select>
+      <p className="world-key">{pool.length}枚</p>
+      <div className="world-pool">
+        {pool.map(({ card, beats }) => (
+          <button
+            key={card.id}
+            type="button"
+            className={`card ${card.kind}${card.seed ? ' seed' : ''}${card.id === picked ? ' chosen' : ''}`}
+            aria-pressed={card.id === picked}
+            onClick={() => {
+              onPick(card.id);
+            }}
+          >
+            <span className="card-top">
+              {WORLD_KINDS[card.kind]}
+              {card.seed ? <span className="world-seed">種</span> : null}
+            </span>
+            <span className="card-name">{card.name}</span>
+            <span className="card-text">{card.text}</span>
+            <span className="card-note">
+              {beats.length > 0 ? beats.join('・') : card.tags.join('・')}
+            </span>
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}

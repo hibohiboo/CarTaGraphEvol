@@ -1,15 +1,19 @@
-.world-tags {
+.world-chips {
+  margin: 0 0 0.6rem;
+  padding: 0;
+  border: 0;
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
 }
-.world-tags button {
+.world-chips button {
   padding: 0.2rem 0.7rem;
   border-color: var(--line);
   border-radius: 1rem;
   font-size: 0.85rem;
 }
-.world-tags button[aria-pressed='true'] {
+.world-chips button[aria-pressed='true'] {
   border-color: var(--accent);
   color: var(--accent);
   font-weight: bold;
@@ -141,6 +145,7 @@
   field-sizing: content;
   min-height: 4rem;
 }
+.world-story,
 .world-form select {
   width: 100%;
   min-width: 0;
@@ -193,4 +198,58 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+/* カードプール（#228）。ほかの札と同じ白銀比で並べる */
+.world-pool {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(9rem, 45%), 1fr));
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+.world-pool .card {
+  --kc: #6b7f3a;
+  min-width: 0;
+  /* 文が入りきらない札は、枠からはみ出さずに伸びる */
+  min-height: auto;
+  aspect-ratio: 1 / 1.414;
+}
+.world-pool .card.person {
+  --kc: #a8672a;
+}
+.world-pool .card.seed {
+  border-style: dashed;
+}
+.world-pool .card-text {
+  flex: none;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+/* 見え方の切り替え（#228） */
+.world-views {
+  display: flex;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.world-views button {
+  flex: 1;
+  text-align: center;
+  padding: 0.5rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+}
+.world-views button[aria-pressed='true'] {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+  font-weight: bold;
+}
+.world-pool .card-top {
+  white-space: nowrap;
+}
+.world-pool .world-seed {
+  margin-left: auto;
 }

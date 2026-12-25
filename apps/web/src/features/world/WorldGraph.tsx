@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { between, layoutOf, type Spot } from '@cartagraph/core/world/layout.ts';
-import { linksOf, type World, type WorldCard } from '@cartagraph/core/world/world.ts';
+import { linksOf, WORLD_KINDS, type World, type WorldCard } from '@cartagraph/core/world/world.ts';
 
 const pct = (v: number): string => `${String(v * 100)}%`;
 const placeOf = ({ x, y }: Spot) => ({ left: pct(x), top: pct(y) });
@@ -81,7 +81,7 @@ export function WorldGraph({
             onPick(c.id);
           }}
         >
-          <small>{c.kind === 'place' ? '場所' : '人・生き物'}</small>
+          <small>{WORLD_KINDS[c.kind]}</small>
           <span className="world-name">{c.name}</span>
         </button>
       ))}
