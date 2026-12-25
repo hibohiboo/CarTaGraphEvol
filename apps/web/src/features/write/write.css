@@ -76,7 +76,7 @@
 .write .problems {
   color: var(--danger, #b3261e);
 }
-.write-bar {
+.write .pr-bar {
   margin: 1rem 0 2rem;
 }
 /* 数の欄は狭くてよいので、1行に3つまで並べる */

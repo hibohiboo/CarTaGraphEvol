@@ -34,21 +34,18 @@ const WORD = 1.4;
 
 /**
  * 札どうしが重ならず、つながりのことばが札に隠れないように、縦にずらす（rem）。
- * words は、札の組（「小さいほうの番号:大きいほうの番号」）ごとの、ことばの字数
+ * linked は、つながっている札の組（「小さいほうの番号:大きいほうの番号」）。
+ * ことばを書き直しているあいだに図が動かないように、ことばの長さは見ない
  */
-function part(spots: Spot[], words: Map<string, number>): Spot[] {
+function part(spots: Spot[], linked: Set<string>): Spot[] {
   const at = spots.map((p) => ({ ...p }));
   for (let step = 0; step < STEPS; step += 1) {
     for (const [i, a] of at.entries()) {
       for (const [j, b] of at.entries()) {
         if (j <= i) continue;
-        const word = words.get(`${String(i)}:${String(j)}`);
-        const need = {
-          x: CARD.x + (word ?? 0) * LETTER,
-          y: CARD.y + (word === undefined ? 0 : WORD),
-        };
-        const short = need.y - Math.abs(a.y - b.y);
-        if (Math.abs(a.x - b.x) >= need.x || short <= 0) continue;
+        const near = linked.has(`${String(i)}:${String(j)}`);
+        const short = CARD.y + (near ? WORD : 0) - Math.abs(a.y - b.y);
+        if (short <= 0 || (!near && Math.abs(a.x - b.x) >= CARD.x)) continue;
         const push = ((a.y <= b.y ? 1 : -1) * short) / 2;
         a.y -= push;
         b.y += push;
@@ -129,14 +126,14 @@ export function layoutOf({ cards, links }: World): Layout {
   }
   const xs = spread(spots.map((p) => p.x));
   const ys = spread(spots.map((p) => p.y));
-  const words = new Map(
+  const linked = new Set(
     links.map((l) => {
       const [a, b] = [at.get(l.from) ?? 0, at.get(l.to) ?? 0];
-      return [`${String(Math.min(a, b))}:${String(Math.max(a, b))}`, l.text.length] as const;
+      return `${String(Math.min(a, b))}:${String(Math.max(a, b))}`;
     }),
   );
   const start = xs.map((x, i) => ({ x: x * WIDTH, y: (ys[i] ?? 0) * n * CARD.y * 0.85 }));
-  const placed = part(start, words);
+  const placed = part(start, linked);
   const tall = placed.map((p) => p.y);
   const fit = spread(tall);
   return {

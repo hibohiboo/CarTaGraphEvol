@@ -18,8 +18,7 @@
             ]
           },
           "name": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "text": {
             "type": "string"
@@ -56,8 +55,7 @@
             "type": "string"
           },
           "text": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "mutual": {
             "type": "boolean"

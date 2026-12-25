@@ -35,6 +35,7 @@ import { NumberField } from '../../components/form/NumberField.tsx';
 import { cardOf } from '@cartagraph/core/card/character.ts';
 import { currentBeat, fillText } from '@cartagraph/core/game/play.ts';
 import { BlankCard } from '../../features/play/hand/BlankCard.tsx';
+import { PrBar } from '../../components/form/PrBar.tsx';
 import { Pick } from '../../components/pick/Pick.tsx';
 import { End } from '../../features/play/end/End.tsx';
 import { Outcome } from '../../features/play/scene/Outcome.tsx';
@@ -208,6 +209,15 @@ export function Catalog() {
       <div className="text">
         <Prose lines={currentBeat(firstStep).text} fill={fill} />
       </div>
+
+      <h2>直したものを PR にする</h2>
+      <PrBar
+        label="直しを PR にする"
+        changed={false}
+        content={{}}
+        blocked={0}
+        open={() => Promise.reject(new Error())}
+      />
 
       <h2>見つけた札を選ぶ</h2>
       <Pick name="見本" cards={sampleHand.slice(0, 2)} kept={undefined} onKeep={noop} />

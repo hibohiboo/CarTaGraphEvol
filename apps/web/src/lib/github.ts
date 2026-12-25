@@ -11,6 +11,14 @@ import {
 } from '@cartagraph/core/scenario/edit.ts';
 import { changesOf, draftScenarioPr } from '@cartagraph/core/scenario/changes.ts';
 import { keepOrder } from '@cartagraph/core/scenario/write.ts';
+import {
+  draftWorldPr,
+  isWorldChanged,
+  rebase,
+  WORLD_FILE,
+  worldChangesOf,
+} from '@cartagraph/core/world/edit.ts';
+import { parseWorld, type World } from '@cartagraph/schema/game/world.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 import {
@@ -139,11 +147,10 @@ async function commitPr(
   });
 }
 
-/** いまの main のシナリオのファイル：読んだままの JSON と、書き換えに要る sha */
-async function mainScenario(id: string, token: string): Promise<{ data: unknown; sha: string }> {
-  const path = scenarioFile(id);
+/** いまの main のファイル：読んだままの JSON と、書き換えに要る sha */
+async function mainFile(path: string, token: string): Promise<{ data: unknown; sha: string }> {
   const file = await call(
-    'シナリオを読むところ',
+    `${path} を読むところ`,
     `${API}/contents/${path}?ref=main`,
     token,
     fileSchema,
@@ -164,7 +171,7 @@ export async function openTextPr(
   token: string,
 ): Promise<Created> {
   const path = scenarioFile(scenario.id);
-  const main = await mainScenario(scenario.id, token);
+  const main = await mainFile(path, token);
   const next = applyTextEdits(main.data, edits);
   parseScenario(next, path); // 形がくずれていないことを、送る前に確かめる
   return commitPr(
@@ -198,7 +205,7 @@ export async function openScenarioPr(
   after: Scenario,
   token: string,
 ): Promise<Created> {
-  const main = await mainScenario(before.id, token);
+  const main = await mainFile(scenarioFile(before.id), token);
   if (
     JSON.stringify(parseScenario(main.data, scenarioFile(before.id))) !== JSON.stringify(before)
   ) {
@@ -218,6 +225,28 @@ export async function openScenarioPr(
     },
     `write/${after.id}-${stampOf()}`,
     draftScenarioPr(after.title, changesOf(before, after)),
+    token,
+  );
+}
+
+/**
+ * 「世界」で直した世界の札を、main から切ったブランチにコミットし、PR を作る（#225）。
+ * いまの main に直しを当て直すので、ほかの札の変更は消さない
+ */
+export async function openWorldPr(before: World, after: World, token: string): Promise<Created> {
+  const main = await mainFile(WORLD_FILE, token);
+  const now = parseWorld(main.data, WORLD_FILE);
+  const next = rebase(before, after, now);
+  const changes = worldChangesOf(now, next);
+  if (!isWorldChanged(changes)) throw new Error('この直しは、もう main に入っています');
+  return commitPr(
+    {
+      path: WORLD_FILE,
+      sha: main.sha,
+      content: formatScenarioJson(keepOrder(main.data, next)),
+    },
+    `world/${stampOf()}`,
+    draftWorldPr(changes),
     token,
   );
 }

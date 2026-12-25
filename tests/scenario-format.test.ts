@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { formatScenarioJson } from '@cartagraph/core/scenario/edit.ts';
 import { keepOrder } from '@cartagraph/core/scenario/write.ts';
+import { parseWorld } from '@cartagraph/schema/game/world.ts';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 
 // アプリから文を直して PR にする（#29）。アプリが書き出す形と、ファイルの形をそろえておく
@@ -19,5 +20,12 @@ describe('シナリオのファイルの形', () => {
     const text = readFileSync(`scenarios/${file}`, 'utf8');
     const data: unknown = JSON.parse(text);
     expect(formatScenarioJson(keepOrder(data, parseScenario(data, file)))).toBe(text);
+  });
+
+  // 「世界」（#225）も、直していないところは差分にならない
+  it('data/world.json は、読み込んで並びをそろえると、元のファイルと同じ文字になる', () => {
+    const text = readFileSync('data/world.json', 'utf8');
+    const data: unknown = JSON.parse(text);
+    expect(formatScenarioJson(keepOrder(data, parseWorld(data)))).toBe(text);
   });
 });

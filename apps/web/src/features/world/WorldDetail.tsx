@@ -15,11 +15,13 @@ export function WorldDetail({
   world,
   scenarios,
   onPick,
+  onEdit,
 }: {
   card: WorldCard;
   world: World;
   scenarios: Scenario[];
   onPick: (id: string) => void;
+  onEdit: () => void;
 }) {
   const top = useRef<HTMLElement>(null);
   // スマホでは図の下に隠れるので、見える所まで送る
@@ -40,7 +42,7 @@ export function WorldDetail({
       {links.length > 0 ? (
         <ul className="world-links">
           {links.map(({ link, other }) => (
-            <li key={`${link.from}:${link.to}:${link.text}`}>
+            <li key={world.links.indexOf(link)}>
               <button
                 type="button"
                 onClick={() => {
@@ -70,6 +72,9 @@ export function WorldDetail({
       ) : (
         <p>まだ無い</p>
       )}
+      <button type="button" className="secondary" onClick={onEdit}>
+        この札を直す
+      </button>
     </section>
   );
 }
