@@ -23,6 +23,11 @@ describe('名簿の保存（#132）', () => {
     saveRoster({ list: [a, mina, odd], party: [0, 1, 2] });
     expect(loadRoster(book)).toEqual({ list: [a, mina], party: [0, 1] });
   });
+  test('子供（#218）と、前に作った冒険者を、いっしょに読む', () => {
+    const child = { name: 'リオ', features: [] };
+    saveRoster({ list: [a, child], party: [1] });
+    expect(loadRoster(book)).toEqual({ list: [a, child], party: [1] });
+  });
   test('選んだ顔も残す。知らない顔なら、冒険者は残して、選んでいないことにする（#193）', () => {
     stored.set(
       'cartagraph.roster',

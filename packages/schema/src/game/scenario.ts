@@ -229,6 +229,8 @@ export const scenarioSchema = z.strictObject({
   /** 依頼の種別（#185） */
   kind: scenarioKindSchema,
   moods: moodsSchema,
+  /** ふだんの掲示板に出さない依頼か（#218）。GM モードのときだけ出る */
+  hidden: z.boolean().optional(),
   start: z.string(),
   beats: z.record(z.string(), beatSchema),
   /** 倒れたとき（#42・#100）。全員の HP が0以下になったら、to の場面へ行く。dead・wiped は戦闘と同じ（#209） */
@@ -243,6 +245,8 @@ export const scenarioSchema = z.strictObject({
   deadly: z.boolean().optional(),
   /** 何度でも受けられるか（#211）。書かなければ、話が残る結末（open）のほかは、結末に着いたらもう受けられない */
   repeat: z.boolean().optional(),
+  /** 済んだかを、人ごとに見るか（#218）。キャンペーンの話に付ける。ほかの人が終えていても、終えていない人なら受けられる */
+  each: z.boolean().optional(),
   /** このシナリオで出会う仲間（#76）。仲間の札は companion で、ここの id を指す */
   companions: z.record(z.string(), companionSchema).optional(),
   /**

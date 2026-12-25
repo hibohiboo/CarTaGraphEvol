@@ -28,6 +28,19 @@ export const book: CharacterBook = {
   jobs: [
     { id: 'f', name: '剣士', text: '', hp: 3, mp: 0, speed: 6, acts: ['hit'], cards: ['talk'] },
   ],
+  child: {
+    origin: { id: 'field', name: '農村', text: '', cards: [] },
+    job: {
+      id: 'child',
+      name: '子供',
+      text: '',
+      hp: 2,
+      mp: 0,
+      speed: 5,
+      acts: ['hit'],
+      cards: ['push'],
+    },
+  },
   common: ['peek'],
   names: ['リオ', 'テラス'],
 };

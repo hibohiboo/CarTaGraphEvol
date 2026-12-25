@@ -70,6 +70,8 @@ export const characterBookSchema = z.strictObject({
   features: z.record(z.string(), cardSchema).optional(),
   origins: z.array(traitSchema),
   jobs: z.array(jobSchema),
+  /** 子供（#218）：生まれも職業もまだ持たない冒険者の、育ったところと、職業の代わりの値 */
+  child: z.strictObject({ origin: traitSchema, job: jobSchema }),
   /** だれでも持つ札 */
   common: z.array(z.string()),
   /** 「おまかせ」で選ぶ名前の候補（#52） */
@@ -96,12 +98,12 @@ const featuresField = { features: z.array(cardSchema).optional() };
 /** 冒険者を見分ける番号（#205）。名前は重なることがあるので、冒険の記憶はこれで引く。画面には出さない */
 const idField = { id: z.string().optional() };
 
-/** 酒場で作った冒険者。生まれと職業は、その id */
+/** 作った冒険者。生まれと職業は、その id。どちらも無ければ、子供（#218） */
 export const madeSchema = z.strictObject({
   ...idField,
   name: z.string(),
-  origin: z.string(),
-  job: z.string(),
+  origin: z.string().optional(),
+  job: z.string().optional(),
   ...faceField,
   ...featuresField,
 });

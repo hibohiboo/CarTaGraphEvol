@@ -28,6 +28,13 @@ describe('済んだ依頼（#211）', () => {
     const cards = ['fled', 'won', 'saved'].map((b) => card('wolves', b));
     expect(endingsOf(wolves, cards).map((c) => c.beat)).toEqual(['won', 'fled', 'saved']);
   });
+  it('人ごとに見る依頼（each。#218）は、パーティーのだれかが終えていれば済む', () => {
+    const each = { ...wolves, each: true };
+    const cards = [{ ...card('wolves', 'won'), who: ['a'] }];
+    expect(isDone(each, cards, ['a'])).toBe(true);
+    expect(isDone(each, cards, ['b'])).toBe(false);
+    expect(endingsOf(each, cards, ['b'])).toEqual([]);
+  });
   it('ほかの依頼のカードでは済まない', () => {
     expect(isDone(wolves, [card('escort', 'won')])).toBe(false);
     expect(endingsOf(wolves, [card('escort', 'won')])).toEqual([]);

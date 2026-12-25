@@ -22,25 +22,32 @@ export const vitalsLabel = (t: Trait | Job): string =>
 /** シナリオの仲間から加わった冒険者か（#147） */
 export const isJoined = (ch: Character): ch is Joined => 'adventurer' in ch;
 
-/** 冒険者の生まれ。仲間から加わった冒険者（#147）は、シナリオに書いた生まれ（#159） */
-export const originOf = (book: CharacterBook, ch: Character): Trait =>
-  traitOf(book.origins, isJoined(ch) ? ch.adventurer.origin : ch.origin);
+/** 子供か（#218）：生まれも職業も、まだ持たない */
+export const isChild = (ch: Character): boolean =>
+  !isJoined(ch) && ch.origin === undefined && ch.job === undefined;
 
-/** 冒険者の職業（#100）。仲間から加わった冒険者（#147）は、シナリオに書いた冒険者の値を「仲間」の職業とみる */
+/** 冒険者の生まれ。仲間から加わった冒険者（#147）は、シナリオに書いた生まれ（#159）。子供（#218）は、育ったところ */
+export function originOf(book: CharacterBook, ch: Character): Trait {
+  const id = isJoined(ch) ? ch.adventurer.origin : ch.origin;
+  return id === undefined ? book.child.origin : traitOf(book.origins, id);
+}
+
+/** 冒険者の職業（#100）。子供（#218）は、職業の代わりの値。仲間から加わった冒険者（#147）は、シナリオに書いた冒険者の値を「仲間」の職業とみる */
 export function jobOf(book: CharacterBook, ch: Character): Job {
-  if (!isJoined(ch)) return traitOf(book.jobs, ch.job);
+  if (!isJoined(ch)) return ch.job === undefined ? book.child.job : traitOf(book.jobs, ch.job);
   const { origin: _, ...values } = ch.adventurer;
   return { id: '', name: '仲間', text: ch.text, ...values };
 }
 
 /**
  * 冒険者の素性の1行：「港町生まれの剣士」。
- * 仲間から加わった冒険者は「山の村生まれ、街道の護衛で加わった仲間」（#147・#159）
+ * 仲間から加わった冒険者は「山の村生まれ、街道の護衛で加わった仲間」（#147・#159）、子供は「農村の子供」（#218）
  */
-export const profileOf = (book: CharacterBook, ch: Character): string =>
-  isJoined(ch)
-    ? `${originOf(book, ch).name}生まれ、${ch.from}で加わった仲間`
-    : `${originOf(book, ch).name}生まれの${jobOf(book, ch).name}`;
+export function profileOf(book: CharacterBook, ch: Character): string {
+  const from = originOf(book, ch).name;
+  if (isJoined(ch)) return `${from}生まれ、${ch.from}で加わった仲間`;
+  return `${from}${isChild(ch) ? '' : '生まれ'}の${jobOf(book, ch).name}`;
+}
 
 export function cardOf(book: CharacterBook, id: string): Card {
   const c = book.cards[id];

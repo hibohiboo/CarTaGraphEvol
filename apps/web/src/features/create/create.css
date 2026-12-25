@@ -16,5 +16,6 @@
 }
 /* 登録をやめる：幅いっぱいに広げない */
 .create-cancel {
+  margin-top: 0.8rem;
   align-self: flex-start;
 }

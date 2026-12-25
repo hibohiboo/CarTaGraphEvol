@@ -7,6 +7,7 @@
     "相棒"
   ],
   "repeat": true,
+  "hidden": true,
   "start": "desk",
   "limit": {
     "to": "rescued"

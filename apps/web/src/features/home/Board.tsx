@@ -16,7 +16,7 @@ type Picked = { scenario: Scenario } | { coming: ComingScenario };
 /** 選んだ依頼の貼り紙に書くこと。人数が合わない依頼は、短いわけと、押すと出る案内を書く */
 function posterOf(
   picked: Picked,
-  partySize: number,
+  who: string[],
   endings: EndCard[],
   onPlay: (s: Scenario) => void,
 ) {
@@ -24,11 +24,11 @@ function posterOf(
     return { ...picked.coming, top: '準備中', facts: [], onAccept: undefined };
   }
   const s = picked.scenario;
-  const fits = fitsParty(s, partySize);
-  const closed = isClosed(s, endings);
+  const fits = fitsParty(s, who.length);
+  const closed = isClosed(s, endings, who);
   return {
-    done: isDone(s, endings),
-    endings: endingsOf(s, endings),
+    done: isDone(s, endings, who),
+    endings: endingsOf(s, endings, who),
     top: '依頼',
     title: s.title,
     summary: s.summary,
@@ -43,7 +43,7 @@ function posterOf(
         ? undefined
         : {
             short: '人数が合わない',
-            help: `いまのパーティーは${String(partySize)}人。宿帳で人数を合わせると受けられる。`,
+            help: `いまのパーティーは${String(who.length)}人。宿帳で人数を合わせると受けられる。`,
           },
     onAccept:
       fits && !closed
@@ -63,13 +63,14 @@ function posterOf(
 export function Board({
   scenarios,
   coming,
-  partySize,
+  who,
   endings = [],
   onPlay,
 }: {
   scenarios: Scenario[];
   coming: ComingScenario[];
-  partySize: number;
+  /** パーティーの冒険者の番号 */
+  who: string[];
   /** 酒場にある結末カード（#211） */
   endings?: EndCard[] | undefined;
   onPlay: (s: Scenario) => void;
@@ -77,7 +78,7 @@ export function Board({
   const [picked, setPicked] = useState<Picked>();
   const [all, setAll] = useState(false);
   const total = scenarios.length + coming.length;
-  const open = openTo(scenarios, partySize, endings);
+  const open = openTo(scenarios, who, endings);
   const shown = all ? scenarios : open;
   return (
     <>
@@ -92,7 +93,7 @@ export function Board({
               icon={KINDS[s.kind].icon}
               name={s.title}
               text={s.summary}
-              note={isDone(s, endings) ? <b className="done-mark">済</b> : label}
+              note={isDone(s, endings, who) ? <b className="done-mark">済</b> : label}
               tone={open.includes(s) ? undefined : 'off'}
               onChoose={() => {
                 setPicked({ scenario: s });
@@ -126,7 +127,7 @@ export function Board({
       </button>
       {picked ? (
         <Poster
-          {...posterOf(picked, partySize, endings, onPlay)}
+          {...posterOf(picked, who, endings, onPlay)}
           onClose={() => {
             setPicked(undefined);
           }}

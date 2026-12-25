@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { adopt } from '@cartagraph/core/card/features.ts';
 import type { Character } from '@cartagraph/core/card/types.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
-import { Create } from '../features/create/Create.tsx';
 import { Door } from '../features/home/inn/Door.tsx';
 import { goInn, leaveTo, useInnPage } from '../features/home/useInnPage.ts';
 import { Home } from '../features/home/Home.tsx';
@@ -16,6 +15,7 @@ import {
   joinRoster,
   partyOf,
   removeAt,
+  startWith,
   toggleMember,
   withFace,
   withIds,
@@ -25,9 +25,10 @@ import { newId } from '../lib/id.ts';
 import { forget } from '../lib/memory-store.ts';
 import { debugMode, gmMode } from '../lib/mode-store.ts';
 import { loadRoster, saveRoster } from '../lib/roster-store.ts';
-import { book, coming, scenarios } from './data.ts';
+import { book, coming, opening, scenarios } from './data.ts';
 import { useRemember } from './useRemember.ts';
 import { GmSceneEditor } from './GmSceneEditor.tsx';
+import { Join } from './Join.tsx';
 
 /** 名簿を読む。番号の無い冒険者（#205 より前に登録した人）がいれば、番号を付けて残す */
 function loadNamed(): Roster {
@@ -115,12 +116,18 @@ export function Adventure() {
   const onlyGone = !character && roster.gone !== undefined;
   if ((!character && !onlyGone) || page === 'join') {
     return (
-      <Create
-        book={book}
+      <Join
         deal={Boolean(character)}
         onDone={(made) => {
           keep(addTo(roster, made));
           leaveTo(character ? 'ledger' : 'top');
+        }}
+        onStart={(child) => {
+          const made = { ...child, id: newId() };
+          keep(startWith(roster, made));
+          // 話を終えるかやめたら、シナリオ選び（掲示板）に出る
+          leaveTo('board');
+          setPlaying({ scenario: opening, party: [made] });
         }}
         onCancel={() => {
           // 一人目の登録をやめたら、酒場の外へ戻る
