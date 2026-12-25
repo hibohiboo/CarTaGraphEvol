@@ -1,10 +1,12 @@
 import type { Message } from '@cartagraph/core/game/messages.ts';
+import { flipsOf } from '@cartagraph/core/game/trail.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
 import { BattleScene } from '../battle/BattleScene.tsx';
 import type { TextEdits } from '../edit/useTextEdits.ts';
 import type { usePlay } from '../usePlay.ts';
 import { FateScene } from '../fate/FateScene.tsx';
 import { EditScene } from './EditScene.tsx';
+import { FlipCutIn } from '../flip/FlipCutIn.tsx';
 import { ListenScene } from './ListenScene.tsx';
 import { StoryScene } from './StoryScene.tsx';
 
@@ -53,6 +55,7 @@ export function PlayStage({
   return (
     <>
       <h1>{playedAt(play)}</h1>
+      <FlipCutIn flips={flipsOf(play)} />
       {listen}
     </>
   );

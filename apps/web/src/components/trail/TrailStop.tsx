@@ -1,5 +1,6 @@
 import { endWord, type TrailScene } from '@cartagraph/core/game/trail.ts';
 import { EndCardView } from '../card/EndCardView.tsx';
+import { FieldCard } from '../field/FieldCard.tsx';
 import { PlayedCard } from './PlayedCard.tsx';
 import piece from './piece.svg';
 
@@ -29,6 +30,11 @@ export function TrailStop({
         {/* 全角の空白で折れると、次の行が右にずれる */}
         {s.title.replaceAll('　', ' ')}
       </button>
+      {(s.field ?? []).map((f) => (
+        <div key={f.id} className="trail-card tall">
+          <FieldCard face={f.back ?? f.front} back={Boolean(f.back)} />
+        </div>
+      ))}
       {s.battle ? (
         <span className="trail-battle">
           <span>{s.battle.rounds.length}ラウンド・</span>

@@ -1,0 +1,22 @@
+/* 場の札（#216）。裏返ると、地と字の色が入れ替わる */
+.field-card {
+  --kc: var(--muted);
+}
+.field-card.is-back {
+  background: color-mix(in srgb, var(--fg) 85%, var(--bg));
+  color: var(--bg);
+}
+.field-card.is-back .card-text {
+  color: inherit;
+  opacity: 0.8;
+}
+.trail-arrow {
+  color: var(--muted);
+}
+/* 幅が足りなければ、文を札の下へ回す */
+.trail-played .field-line {
+  flex-wrap: wrap;
+}
+.field-line .trail-note {
+  flex: 1 1 7rem;
+}

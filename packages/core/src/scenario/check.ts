@@ -4,8 +4,9 @@ import { partyProblems } from '../game/party.ts';
 import type { CharacterBook } from '../card/types.ts';
 import { battleRules, battleTargets } from './rules/battle-check.ts';
 import { deadlyRules, limitTargets } from './rules/deadly-check.ts';
-import { dealtIn, featuresIn } from './dealt.ts';
+import { dealtIn, featuresIn, outcomesOf } from './dealt.ts';
 import { endingRules } from './rules/ending-check.ts';
+import { fieldRules } from './rules/field-check.ts';
 import { featureRules } from './rules/feature-check.ts';
 import { joinRules } from './rules/join-check.ts';
 import type { Outcome, Scenario } from './types.ts';
@@ -28,27 +29,6 @@ export interface Rule<T> {
 export interface ScenarioWithBook {
   scenario: Scenario;
   book: CharacterBook;
-}
-
-export type Found = { beat: string; label: string; outcome: Outcome };
-
-/** 場面ごとの、札を出した結果をすべて並べる。判定に失敗したときの結果も入れる（#42） */
-export function outcomesOf(s: Scenario): Found[] {
-  const withFailure = (f: Found): Found[] =>
-    f.outcome.roll
-      ? [f, { ...f, label: `${f.label}（判定に失敗）`, outcome: f.outcome.roll.failure }]
-      : [f];
-  return Object.entries(s.beats).flatMap(([beat, b]) =>
-    [
-      ...b.sceneCards.map((c) => ({
-        beat,
-        label: `場面の札「${c.card.name}」`,
-        outcome: c.outcome,
-      })),
-      ...Object.entries(b.byCard).map(([id, outcome]) => ({ beat, label: `札 ${id}`, outcome })),
-      ...Object.entries(b.byKind).map(([k, outcome]) => ({ beat, label: `系統 ${k}`, outcome })),
-    ].flatMap(withFailure),
-  );
 }
 
 /** 場面から行ける場面：結果の行き先と、ダメージを受ける結果があれば倒れたときの行き先（#42）、戦闘の勝敗の行き先（#102） */
@@ -320,6 +300,7 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
   ...battleRules,
   ...deadlyRules,
   ...endingRules,
+  ...fieldRules,
   ...joinRules,
   ...featureRules,
 ];

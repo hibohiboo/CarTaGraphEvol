@@ -1,4 +1,4 @@
-import { outcomesOf } from './check.ts';
+import { outcomesOf } from './dealt.ts';
 import type { Scenario } from './types.ts';
 
 /**

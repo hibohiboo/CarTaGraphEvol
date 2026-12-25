@@ -1,4 +1,9 @@
-import type { TrailCard, TrailRound, TrailScene } from '@cartagraph/schema/game/memory.ts';
+import type {
+  TrailCard,
+  TrailField,
+  TrailRound,
+  TrailScene,
+} from '@cartagraph/schema/game/memory.ts';
 import { featureOf } from '../card/features.ts';
 import type { Card, CharacterBook } from '../card/types.ts';
 import { roundLine, type BattleEnd } from './battle.ts';
@@ -20,7 +25,7 @@ import {
 } from './play.ts';
 
 /** 足跡の形の正は @cartagraph/schema の game/memory.ts（冒険の記憶として残すので。#205） */
-export type { TrailCard, TrailRound, TrailScene };
+export type { TrailCard, TrailField, TrailRound, TrailScene };
 
 /**
  * 足跡を場面ごとにまとめる（#106）。足跡に残すのは冒険者の手だけで、
@@ -52,6 +57,24 @@ function dealtOn(beat: Beat, before: Play | undefined): Card[] {
     .map((d) => d.card);
 }
 
+/** 場面の場の札（#216）を、表で並べる */
+const fieldOf = (beat: Beat): TrailField[] =>
+  (beat.field ?? []).map(({ id, ...front }) => ({ id, front }));
+
+/** 札を出した結果で、場の札を裏返す（#216） */
+const flipped = (field: TrailField[], last: Last | undefined): TrailField[] =>
+  field.map((f) => {
+    const to = last?.outcome.flip?.find((x) => x.id === f.id);
+    return to ? { ...f, back: { name: to.name, text: to.text } } : f;
+  });
+
+/** 直前に出した札で裏返った場の札（#216）。応えを読むあいだに、裏返るところを見せる */
+export function flipsOf(play: Play): TrailField[] {
+  const at = play.footprints.at(-1)?.beatId;
+  const beat = at === undefined ? undefined : play.scenario.beats[at];
+  return beat ? flipped(fieldOf(beat), play.last).filter((f) => f.back) : [];
+}
+
 /** 場面に入ったところ。戦闘の場面なら、始まりの知らせから1ラウンド目を作る */
 function sceneOf(p: Play, before: Play | undefined, lines: string[]): TrailScene {
   const beat = currentBeat(p);
@@ -61,6 +84,7 @@ function sceneOf(p: Play, before: Play | undefined, lines: string[]): TrailScene
     dealt: dealtOn(beat, before),
     cards: [],
     ...(beat.end ? { end: true } : {}),
+    ...(beat.field ? { field: fieldOf(beat) } : {}),
   };
   if (beat.battle) {
     scene.battle = { rounds: [{ round: 1, lines: [] }] };
@@ -111,6 +135,12 @@ function cardOf(p: Play, last: Last, book: CharacterBook): TrailCard {
   };
 }
 
+/** 出した札を場面に書き足し、裏返る場の札（#216）があれば裏返す */
+function addCard(scene: TrailScene, next: Play, last: Last, book: CharacterBook): void {
+  scene.cards.push(cardOf(next, last, book));
+  if (scene.field) scene.field = flipped(scene.field, last);
+}
+
 /**
  * 1手を、いまの場面に書き足す。場面を移ったら、次の場面を返す。
  * 移った先で戦闘が始まったら、始まりの知らせからあとは次の場面のもの
@@ -129,7 +159,7 @@ function record(
     addLines(scene, lines);
     addFeatures(scene, p, next, book);
   } else if (f.equip) scene.cards.push({ card: f.card, equip: f.equip, notes: next.lines });
-  else if (next.last) scene.cards.push(cardOf(next, next.last, book));
+  else if (next.last) addCard(scene, next, next.last, book);
   return moved ? sceneOf(next, p, at < 0 ? [] : next.lines.slice(at)) : undefined;
 }
 
@@ -141,7 +171,11 @@ export function trailOf(play: Play, book: CharacterBook): TrailScene[] {
     const next = stepOn(p, f, book);
     const scene = scenes.at(-1);
     const fresh = scene && record(scene, [p, next], f, book);
-    if (fresh) scenes.push(fresh);
+    if (fresh) {
+      // 同じ場面に戻ってきたら、場の札は、前に裏返したままにする（#216）
+      const been = scenes.filter((s) => s.beatId === fresh.beatId).at(-1);
+      scenes.push(been?.field ? { ...fresh, field: been.field } : fresh);
+    }
     p = next;
   }
   return scenes;

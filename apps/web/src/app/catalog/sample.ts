@@ -92,3 +92,10 @@ export const duringSample: { met: Met[]; items: Card[] } = {
   met: metOf(withCompanions, dealtSample),
   items: dealtSample.filter((d) => d.group === '持ち物').map((d) => d.card),
 };
+
+/** 場の札（#216） */
+export const fieldSample = {
+  id: 'swordsman',
+  front: { name: '座りこむ剣士', text: '道ばたの石で、剣を抱えている。' },
+  back: { name: 'カイ', text: '馬車の後ろを、ついてくる。' },
+};
