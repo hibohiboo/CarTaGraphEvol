@@ -87,7 +87,6 @@ export function World({ world: released, scenarios }: { world: WorldData; scenar
             }}
           />
           <WorldGraph world={world} picked={picked} tag={tag} onPick={pick} />
-          <p className="world-key">点線は、まだ決めていない「種」</p>
         </>
       )}
       {card ? (

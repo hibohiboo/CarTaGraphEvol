@@ -1047,9 +1047,10 @@ test('世界の札を、図の画面から直す（#225）', async ({ page }) =>
   // 続けて足して1本消しても、図には1本だけ残る
   await page.getByRole('button', { name: 'つながりを足す' }).click();
   await page.getByRole('button', { name: 'つながりを足す' }).click();
-  const links = await page.locator(WORLD_LINK).count();
+  const lines = page.locator('.world-graph svg > g');
+  const links = await lines.count();
   await page.locator('.world-link-form').first().getByRole('button', { name: '消す' }).click();
-  await expect(page.locator(WORLD_LINK)).toHaveCount(links - 1);
+  await expect(lines).toHaveCount(links - 1);
   // ことばを書くまでは、PR にできない
   const pr = page.getByRole('button', { name: '直しを PR にする' });
   const edit = page.getByRole('button', { name: 'この札を直す' });
