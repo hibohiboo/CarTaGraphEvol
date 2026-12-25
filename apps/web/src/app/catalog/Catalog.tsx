@@ -20,6 +20,7 @@ import { LicenseSwitch } from '../../components/license/LicenseSwitch.tsx';
 import { PartyStrip } from '../../components/party/PartyStrip.tsx';
 import { Trail } from '../../components/trail/Trail.tsx';
 import { TrailDetail } from '../../components/trail/TrailDetail.tsx';
+import { PlayedCard } from '../../components/trail/PlayedCard.tsx';
 import { TrailStop } from '../../components/trail/TrailStop.tsx';
 import { FateLines } from '../../components/trail/FateLines.tsx';
 import { BattleRounds } from '../../components/trail/BattleRounds.tsx';
@@ -219,6 +220,7 @@ export function Catalog() {
           <TrailDetail scene={finishedTrail[0]} />
         </>
       ) : null}
+      {sampleHand[1] ? <PlayedCard card={sampleHand[1]} /> : null}
       <BattleRounds
         rounds={[{ round: 1, lines: ['リオの殴る！', '狼に3のダメージ'] }]}
         features=""

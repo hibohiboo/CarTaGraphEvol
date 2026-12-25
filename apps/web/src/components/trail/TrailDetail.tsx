@@ -1,5 +1,6 @@
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { TrailCard, TrailScene } from '@cartagraph/core/game/trail.ts';
+import { PlayedCard } from './PlayedCard.tsx';
 import { FateLines } from './FateLines.tsx';
 import { BattleRounds } from './BattleRounds.tsx';
 
@@ -29,20 +30,29 @@ export function TrailDetail({ scene: s, debug }: { scene: TrailScene; debug?: bo
     <>
       <p className="trail-title">{s.title}</p>
       {s.dealt.length > 0 ? (
-        <p className="trail-dealt">配られた札：{s.dealt.map((c) => `「${c.name}」`).join('')}</p>
+        <>
+          <p className="trail-dealt">配られた札</p>
+          <div className="trail-hand">
+            {s.dealt.map((c) => (
+              <PlayedCard key={c.id} card={c} />
+            ))}
+          </div>
+        </>
       ) : null}
       {s.cards.length > 0 ? (
-        <ul className="trail-cards">
+        <ul className="trail-played">
           {s.cards.map((c, i) => (
             <li key={`${String(i)}:${c.card.id}`}>
-              「{c.card.name}」（{c.card.kind}）
-              {[rollText(c), ...c.notes, debug ? featureText(c) : '']
-                .filter((t) => t)
-                .map((t) => (
-                  <span key={t} className="trail-note">
-                    {t}
-                  </span>
-                ))}
+              <PlayedCard card={c.card} roll={c.roll} />
+              <div>
+                {[rollText(c), ...c.notes, debug ? featureText(c) : '']
+                  .filter((t) => t)
+                  .map((t) => (
+                    <span key={t} className="trail-note">
+                      {t}
+                    </span>
+                  ))}
+              </div>
             </li>
           ))}
         </ul>

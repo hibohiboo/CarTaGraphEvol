@@ -3,6 +3,8 @@
   --gap: 1rem;
   --place: 4rem;
   --road: color-mix(in srgb, var(--muted) 45%, var(--bg));
+  /* 中の重なりを道の中だけにとどめ、下の手札にかぶさらないようにする */
+  isolation: isolate;
   list-style: none;
   padding: 0;
   margin: 0.6rem 0 1.2rem;
@@ -81,24 +83,55 @@
     filter: invert(1);
   }
 }
-/* そこで出した札。道の上に重ねて置く */
-.trail-card {
+/* 戦闘のラウンドと勝敗 */
+.trail-battle {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.2rem;
-  padding: 0.15rem 0.3rem;
+  padding: 0.15rem 0;
   border: 1px solid var(--line);
-  border-left: 3px solid var(--kc, var(--accent));
   border-radius: 0.3rem;
   background: var(--card);
   color: var(--fg);
   font-size: 0.68rem;
+  text-align: center;
+}
+/* 幅が足りなければ、ラウンドと勝敗のあいだで折る */
+.trail-battle span {
+  display: inline-block;
+}
+/* そこで出した札（#215）。道の上に重ねて置く。2枚目からは、前の札の名前（3行まで）が見えるだけずらして重ねる */
+.trail-card {
+  /* 幅320の「冒険の記憶」でも、場所の札からはみ出さない幅 */
+  --w: 4.6rem;
+  --h: calc(var(--w) * 1.414);
+  position: relative;
+  flex: none;
+  align-self: center;
+  width: var(--w);
+}
+.trail-stop .trail-card + .trail-card {
+  margin-top: calc(4.5rem - var(--h));
+}
+.trail-card .card {
+  gap: 0.1rem;
+  height: var(--h);
+  padding: 0.25rem 0.35rem;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
+  font-size: 0.68rem;
   line-height: 1.35;
 }
+.trail-card .card-top i {
+  width: 1.15rem;
+  height: 1.15rem;
+  font-size: 0.65rem;
+}
+.trail-card .card-text {
+  display: none;
+}
 .trail-card abbr {
+  margin-left: auto;
+  font-size: 0.95rem;
   font-weight: bold;
+  line-height: 1;
   text-decoration: none;
 }
 .trail-ok {
@@ -145,6 +178,25 @@
 }
 .trail-detail p {
   margin: 0;
+}
+.trail-hand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.2rem 0 0.5rem;
+}
+/* 出した札と、その右に起きたこと */
+.trail-played {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.4rem 0 0.2rem;
+  padding: 0;
+  list-style: none;
+}
+.trail-played li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
 }
 .trail-title {
   font-weight: bold;

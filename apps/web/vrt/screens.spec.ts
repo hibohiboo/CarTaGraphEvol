@@ -40,8 +40,11 @@ async function readThrough(page: Page) {
 /** 酒場のページへ（#183・#195）。スマホの「戻る」と同じく、URL の # だけを替える */
 const goInn = (page: Page, to: 'inn' | 'ledger' | 'board' | 'license') => page.goto(`./#/${to}`);
 
+/** 画面の下に持つ手札 */
+const DOCK = '.hand-dock';
+
 /** 画面の下の手札 */
-const dockOf = (page: Page) => page.locator('.hand-dock');
+const dockOf = (page: Page) => page.locator(DOCK);
 
 /** 宿帳のページの見出し */
 const ledgerHead = (page: Page) => page.getByRole('heading', { name: '宿帳' });
@@ -297,6 +300,8 @@ test('冒険者試験を通しで遊ぶ', async ({ page }) => {
   await shot(page, 'exam-1-chosen.png');
   await page.getByRole('button', { name: /を出す$/ }).click();
   await shot(page, 'exam-2-message.png');
+  // 出した札は「道のり」に残るので、物語には出さない（#215）
+  await expect(page.locator('.play .card')).toHaveCount(0);
   // 「とばす」で閉じられることは、ここで確かめる
   await skip(page);
   await shot(page, 'exam-3-cart.png');
@@ -319,6 +324,23 @@ test('冒険者試験を通しで遊ぶ', async ({ page }) => {
   await page.locator('.trail-place').first().click();
   await expect(page.locator(DETAIL)).toContainText('よろしくお願いします');
   await shot(page, 'exam-4-road.png');
+  // 低い画面でいちばん上まで戻しても、開いた中身は手札にかぶさらない（#215）
+  await page.setViewportSize({ width: 390, height: 480 });
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+  });
+  const covered = await page.evaluate(
+    ([detail, dock]) => {
+      const hand = document.querySelector(dock)?.getBoundingClientRect();
+      const road = document.querySelector(detail)?.getBoundingClientRect();
+      if (!hand || !road || road.bottom <= hand.top) return '重なっていない';
+      const top = document.elementFromPoint(200, Math.max(hand.top, road.top) + 5);
+      return top?.closest(dock) ? '手札が上' : '中身が上';
+    },
+    [DETAIL, DOCK] as const,
+  );
+  expect(covered).toBe('手札が上');
+  await page.setViewportSize({ width: 390, height: 664 });
   // 道のりからも札を出せて、応えは物語で読む。読み終えるまで、道のりは押せない
   await card(page, '足跡読み').click();
   await page.getByRole('button', { name: /を出す$/ }).click();
