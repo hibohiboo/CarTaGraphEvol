@@ -10,7 +10,7 @@ import { FateDock } from './fate/FateDock.tsx';
 import { End } from './end/End.tsx';
 import type { usePlay } from './usePlay.ts';
 
-/** 画面の下：生死判定ならその札（#209）、結末なら道のりと終わり方、戦闘なら技の札（#104）か指示する仲間の行動（#109）、ほかは手札（#11） */
+/** 画面の下：生死判定ならその札（#209）、結末なら旅路ボードと終わり方、戦闘なら技の札（#104）か指示する仲間の行動（#109）、ほかは手札（#11） */
 export function PlayDock({
   p,
   writing,

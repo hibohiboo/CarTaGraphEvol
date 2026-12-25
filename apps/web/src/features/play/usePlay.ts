@@ -57,7 +57,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
   // 知らせを読み返して結末が作り直されても、選び直せないように、ここに持つ
   const [kept, setKept] = useState<Partial<Record<number, Card[]>>>({});
 
-  // 足跡を場面ごとにまとめたもの（#106）。道のり（#213）・結末・提案と気づきの本文で使う
+  // 足跡を場面ごとにまとめたもの（#106）。旅路ボード（#213）・結末・提案と気づきの本文で使う
   const trail = useMemo(() => trailOf(play, book), [play, book]);
   // 亡くなった人（#209）。並びはパーティーと同じ
   const fallen = useMemo(() => membersOf(play).map(isDead), [play]);

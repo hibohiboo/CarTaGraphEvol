@@ -23,7 +23,7 @@ function placeOf(i: number) {
 const reveal = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest' });
 
 /**
- * 道のり（#106・#213）：通った場面が場所の札になり、道のように順につながる。出した札は、その場所のそばに残る。
+ * 旅路ボード（#106・#213）：通った場面が場所の札になり、道のように順につながる。出した札は、その場所のそばに残る。
  * 場所を押すと、そこで起きたことが段の下に開く。here なら、いちばん新しい場所に駒を置く。debug はデバッグモード（#165）
  */
 export function Trail({

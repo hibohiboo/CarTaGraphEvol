@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-/** 遊んでいる画面の見せ方（#213）：物語を読むか、道のりを眺めるか */
+/** 遊んでいる画面の見せ方（#213）：物語を読むか、旅路ボードを眺めるか */
 export type PlayView = 'story' | 'road';
 
 /**

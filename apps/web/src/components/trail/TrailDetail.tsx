@@ -21,7 +21,7 @@ const featureText = ({ features: f }: TrailCard): string =>
   f ? `${names(f.cards)}（${f.by}）` : '';
 
 /**
- * 道のりの1つの場所で起きたこと（#106・#213）：配られた札・出した札と結果、戦闘ならラウンド、生死判定（#209）ならその結果。
+ * 旅路ボードの1つの場所で起きたこと（#106・#213）：配られた札・出した札と結果、戦闘ならラウンド、生死判定（#209）ならその結果。
  * デバッグモード（debug、#165）なら、どの札の結果に特徴が書かれていたかも見せる
  */
 export function TrailDetail({ scene: s, debug }: { scene: TrailScene; debug?: boolean }) {

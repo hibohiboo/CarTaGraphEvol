@@ -25,7 +25,7 @@ export type SceneEditor = ComponentType<{
 
 /**
  * 帯の下に見せるもの。場面を直しているあいだは場面のフォーム（#168）、冒険者証を開いているあいだは冒険者証（#74）、
- * それ以外は、物語か道のり（#213）と、手札を見せる。
+ * それ以外は、物語か旅路ボード（#213）と、手札を見せる。
  */
 export function PlayBody({
   p,
@@ -69,7 +69,7 @@ export function PlayBody({
   Editor: SceneEditor | undefined;
 }) {
   const { play } = p;
-  // 結末では、終わり方の下に道のりが出る
+  // 結末では、終わり方の下に旅路ボードが出る
   const view = usePlayView({
     busy: listening || writing,
     storyOnly: ed.editing || Boolean(p.beat.end),

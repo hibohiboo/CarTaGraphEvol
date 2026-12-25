@@ -6,7 +6,7 @@ import { Pick } from './Pick.tsx';
 import { Trail } from '../../../components/trail/Trail.tsx';
 
 /**
- * 結末：結末カード（#211）と、道のり（#213）を見せ、もう一度かシナリオ選びへ。
+ * 結末：結末カード（#211）と、旅路ボード（#213）を見せ、もう一度かシナリオ選びへ。
  * 仲間が冒険者として酒場に登録されたら（#147）、そう知らせる。
  * 特徴を見つけていたら（#161）、手札に加える札を、1人ずつ選ばせる（#201）
  */
@@ -36,7 +36,7 @@ export function End({
   kept: Partial<Record<number, Card[]>>;
   /** 冒険の記憶（#205）に残せなかったときや、残りが少ないときの知らせ */
   note?: string | undefined;
-  /** デバッグモード（#165）なら、道のりに、どの札で特徴が見つかったかを出す */
+  /** デバッグモード（#165）なら、旅路ボードに、どの札で特徴が見つかったかを出す */
   debug?: boolean;
   onAdopt: (by: number, cards: Card[]) => void;
   /** また受けられないとき（#211）は渡さない */
@@ -72,7 +72,7 @@ export function End({
         </section>
       ))}
       {note ? <p className="end-note">{note}</p> : null}
-      <h2>道のり</h2>
+      <h2>旅路ボード</h2>
       <Trail trail={trail} debug={debug} />
       <div className="row">
         {lost.length > 0 || !onAgain ? null : (

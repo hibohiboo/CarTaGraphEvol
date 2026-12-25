@@ -3,7 +3,7 @@ import { EndCardView } from '../card/EndCardView.tsx';
 import { PlayedCard } from './PlayedCard.tsx';
 import piece from './piece.svg';
 
-/** 道のりの1つの場所（#213）：場所の札と、そこで出した札。結末なら、結末カードを置く */
+/** 旅路ボードの1つの場所（#213）：場所の札と、そこで出した札。結末なら、結末カードを置く */
 export function TrailStop({
   scene: s,
   here,

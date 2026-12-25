@@ -197,7 +197,7 @@ export function Catalog() {
         <Prose lines={currentBeat(firstStep).text} fill={fill} />
       </div>
 
-      <h2>結末と道のり</h2>
+      <h2>結末と旅路ボード</h2>
       <End
         card={{ end: '合格', title: '洞窟の実地試験' }}
         trail={finishedTrail}
@@ -211,7 +211,7 @@ export function Catalog() {
       />
 
       <p className="lead">
-        道のりだけ（「冒険の記憶」でも使う）と、いまいる場所、そこで起きたこと、戦闘のラウンド：
+        旅路ボードだけ（「冒険の記憶」でも使う）と、いまいる場所、そこで起きたこと、戦闘のラウンド：
       </p>
       <Trail trail={finishedTrail} />
       {finishedTrail[0] ? (

@@ -110,9 +110,9 @@ async function makeCharacter(page: Page) {
   await page.getByRole('button', { name: '登録用紙を出す' }).click();
 }
 
-/** 道のりのタブ（#213） */
-const ROAD = '道のり';
-/** 道のりの場所を押すと開く、そこで起きたこと */
+/** 旅路ボードのタブ（#213） */
+const ROAD = '旅路ボード';
+/** 旅路ボードの場所を押すと開く、そこで起きたこと */
 const DETAIL = '.trail-detail';
 
 /** よく遊ぶ依頼と、いつも同じにする日時 */
@@ -300,7 +300,7 @@ test('冒険者試験を通しで遊ぶ', async ({ page }) => {
   await shot(page, 'exam-1-chosen.png');
   await page.getByRole('button', { name: /を出す$/ }).click();
   await shot(page, 'exam-2-message.png');
-  // 出した札は「道のり」に残るので、物語には出さない（#215）
+  // 出した札は「旅路ボード」に残るので、物語には出さない（#215）
   await expect(page.locator('.play .card')).toHaveCount(0);
   // 「とばす」で閉じられることは、ここで確かめる
   await skip(page);
@@ -317,7 +317,7 @@ test('冒険者試験を通しで遊ぶ', async ({ page }) => {
   await expect(page.locator(MESSAGE)).toBeVisible();
   await readThrough(page);
   await shot(page, 'exam-4-search.png');
-  // 道のり（#213）に、通った場所と出した札が残る。いまの場所には駒がある
+  // 旅路ボード（#213）に、通った場所と出した札が残る。いまの場所には駒がある
   await page.getByRole('button', { name: ROAD }).click();
   await expect(page.locator('.trail-stop')).toHaveCount(3);
   await expect(page.locator('.is-here').getByAltText('いまここ')).toBeVisible();
@@ -341,7 +341,7 @@ test('冒険者試験を通しで遊ぶ', async ({ page }) => {
   );
   expect(covered).toBe('手札が上');
   await page.setViewportSize({ width: 390, height: 664 });
-  // 道のりからも札を出せて、応えは物語で読む。読み終えるまで、道のりは押せない
+  // 旅路ボードからも札を出せて、応えは物語で読む。読み終えるまで、旅路ボードは押せない
   await card(page, '足跡読み').click();
   await page.getByRole('button', { name: /を出す$/ }).click();
   await expect(page.locator(MESSAGE)).toBeVisible();
@@ -531,7 +531,7 @@ test('結末まで来た冒険を、冒険者証の「冒険の記憶」で振�
   await page.getByRole('button', { name: 'シナリオ選びへ' }).click();
   await goInn(page, 'license');
   await expect(page.getByText(/少なくなってきた/)).toBeVisible();
-  // 読み込み直しても残り、道のりと、加えた札・加えなかった札が見える
+  // 読み込み直しても残り、旅路ボードと、加えた札・加えなかった札が見える
   await page.reload();
   await expect(page.getByText(/少なくなってきた/)).toHaveCount(0);
   await expect(memories(page)).toHaveCount(2);
@@ -678,7 +678,7 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   await expect(page.getByText('冒険者として酒場に登録された')).toBeVisible();
   // 誘ったときと縄を外したときに見つけた特徴が並び、手札に加えるかを選ぶ（#161）
   await expect(page.locator('.picks .card')).toHaveCount(2);
-  // デバッグモードなら、道のりの場所を押すと、どの札で特徴が見つかったかが出る（#165）
+  // デバッグモードなら、旅路ボードの場所を押すと、どの札で特徴が見つかったかが出る（#165）
   await page.getByRole('button', { name: '街道', exact: true }).click();
   await expect(page.locator(DETAIL)).toContainText('特徴：');
   await expect(page.locator(DETAIL)).toBeInViewport({ ratio: 1 });
