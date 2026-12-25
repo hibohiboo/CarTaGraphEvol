@@ -1,4 +1,3 @@
-import { CardView } from '../../../components/card/CardView.tsx';
 import type { ReactNode } from 'react';
 import { damageNote, FELL_NOTE } from '@cartagraph/core/game/messages.ts';
 import type { Last } from '@cartagraph/core/game/play.ts';
@@ -7,17 +6,13 @@ import { issueUrl } from '../../../lib/github.ts';
 import '../play.css';
 
 /**
- * 場に置いた札と、場面の結果（children に文を渡す）。判定の出目と足した能力値（#72）・ダメージも見せる（#42・#100）。
+ * 札を出した結果（children に文を渡す）。出した札そのものは「旅路ボード」に残るので、ここには出さない（#215）。判定の出目と足した能力値（#72）・ダメージも見せる（#42・#100）。
  * 提案から足された結果なら、そう見せる。Issue の番号はデバッグモードのときだけ（#167）
  */
 export function Outcome({ last, children }: { last: Last; children?: ReactNode }) {
   const { card, outcome, roll } = last;
   return (
     <div className="outcome">
-      <div className="field">
-        <CardView card={card} />
-        <p className="played">「{card.name}」を出した</p>
-      </div>
       {roll ? (
         <p className={roll.ok ? 'roll is-ok' : 'roll is-ng'}>
           判定 2d6＋{card.kind}：{roll.dice[0]}＋{roll.dice[1]}＋{roll.bonus}＝

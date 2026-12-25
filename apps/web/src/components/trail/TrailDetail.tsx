@@ -1,5 +1,6 @@
 import type { Card } from '@cartagraph/core/card/types.ts';
-import { endWord, type TrailCard, type TrailScene } from '@cartagraph/core/game/trail.ts';
+import type { TrailCard, TrailScene } from '@cartagraph/core/game/trail.ts';
+import { PlayedCard } from './PlayedCard.tsx';
 import { FateLines } from './FateLines.tsx';
 import { BattleRounds } from './BattleRounds.tsx';
 
@@ -19,40 +20,39 @@ const names = (cards: Card[] = []): string =>
 const featureText = ({ features: f }: TrailCard): string =>
   f ? `${names(f.cards)}（${f.by}）` : '';
 
-/** 閉じたときに見せる、場面のまとめ */
-function gist(s: TrailScene): string {
-  if (s.battle) return `${String(s.battle.rounds.length)}ラウンド・${endWord(s.battle.end)}`;
-  if (s.end) return '結末';
-  return s.cards.map((c) => `「${c.card.name}」`).join('');
-}
-
 /**
- * 足跡の1場面（#106）。開くと、配られた札・出した札と結果、戦闘ならラウンド、生死判定（#209）ならその結果が見える。
+ * 旅路ボードの1つの場所で起きたこと（#106・#213）：配られた札・出した札と結果、戦闘ならラウンド、生死判定（#209）ならその結果。
  * デバッグモード（debug、#165）なら、どの札の結果に特徴が書かれていたかも見せる
  */
-export function TrailSceneView({ scene: s, debug }: { scene: TrailScene; debug?: boolean }) {
-  const empty = s.dealt.length === 0 && s.cards.length === 0 && !s.battle && !s.end;
+export function TrailDetail({ scene: s, debug }: { scene: TrailScene; debug?: boolean }) {
+  const empty = s.dealt.length === 0 && s.cards.length === 0 && !s.battle;
   return (
-    <details className={s.battle ? 'trail-scene trail-battle' : 'trail-scene'}>
-      <summary>
-        <span className="trail-title">{s.title}</span>
-        <span className="trail-gist">{gist(s)}</span>
-      </summary>
+    <>
+      <p className="trail-title">{s.title}</p>
       {s.dealt.length > 0 ? (
-        <p className="trail-dealt">配られた札：{s.dealt.map((c) => `「${c.name}」`).join('')}</p>
+        <>
+          <p className="trail-dealt">配られた札</p>
+          <div className="trail-hand">
+            {s.dealt.map((c) => (
+              <PlayedCard key={c.id} card={c} />
+            ))}
+          </div>
+        </>
       ) : null}
       {s.cards.length > 0 ? (
-        <ul className="trail-cards">
+        <ul className="trail-played">
           {s.cards.map((c, i) => (
             <li key={`${String(i)}:${c.card.id}`}>
-              「{c.card.name}」（{c.card.kind}）
-              {[rollText(c), ...c.notes, debug ? featureText(c) : '']
-                .filter((t) => t)
-                .map((t) => (
-                  <span key={t} className="trail-note">
-                    {t}
-                  </span>
-                ))}
+              <PlayedCard card={c.card} roll={c.roll} />
+              <div>
+                {[rollText(c), ...c.notes, debug ? featureText(c) : '']
+                  .filter((t) => t)
+                  .map((t) => (
+                    <span key={t} className="trail-note">
+                      {t}
+                    </span>
+                  ))}
+              </div>
             </li>
           ))}
         </ul>
@@ -62,6 +62,6 @@ export function TrailSceneView({ scene: s, debug }: { scene: TrailScene; debug?:
       ) : null}
       <FateLines lines={s.fates} />
       {empty ? <p className="trail-none">札は出していない</p> : null}
-    </details>
+    </>
   );
 }

@@ -13,6 +13,8 @@ const rollSchema = z.strictObject({
 const trailCardSchema = z.strictObject({
   card: cardSchema,
   roll: rollSchema.optional(),
+  /** 札を出したのではなく、装備を付け外しした（#213） */
+  equip: z.enum(['on', 'off']).optional(),
   /** 札の出入り・ダメージ・倒れた */
   notes: z.array(z.string()),
   /** 結果に書かれた特徴と、札を出した人の名前（#165）。デバッグモードのときだけ見せる */

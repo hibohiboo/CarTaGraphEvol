@@ -6,18 +6,15 @@ import { pcKey, turnOf } from '@cartagraph/core/game/battle.ts';
 import { EQUIP_COUNT } from '@cartagraph/core/game/gear.ts';
 import { membersOf } from '@cartagraph/core/game/members.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
-import type { TrailScene } from '@cartagraph/core/game/trail.ts';
-import { Trail } from '../../../components/trail/Trail.tsx';
 
 /**
- * 遊んでいる途中に開く冒険者証（#74）。出会った仲間・持ち物と、いまの HP・MP（#100）、ここまでの足跡（#106）も見せる。
+ * 遊んでいる途中に開く冒険者証（#74）。出会った仲間・持ち物と、いまの HP・MP（#100）も見せる。
  * 装備はここで付け外しする（#111）。パーティーで遊んでいるときは、1人ずつ見て、顔の札で切り替える（#195）
  */
 export function PlayLicense({
   book,
   character,
   play,
-  trail,
   at,
   onWho,
   onEquip,
@@ -25,7 +22,6 @@ export function PlayLicense({
   book: CharacterBook;
   character: Character;
   play: Play;
-  trail: TrailScene[];
   /** パーティーの何番目の冒険者証か */
   at: number;
   onWho: (at: number) => void;
@@ -73,8 +69,6 @@ export function PlayLicense({
           }}
         />
       )}
-      <h3 className="lbl">足跡</h3>
-      <Trail trail={trail} />
     </div>
   );
 }

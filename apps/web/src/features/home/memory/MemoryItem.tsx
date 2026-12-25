@@ -7,7 +7,7 @@ const WHEN = new Intl.DateTimeFormat('ja-JP', { dateStyle: 'medium', timeStyle: 
 
 const names = (cards: Card[]): string => cards.map((c) => `「${c.name}」`).join('');
 
-/** 1つの冒険の記憶（#205）：題と結末と日付。開くと、札と足跡が見える。picked があれば、消すために選べる */
+/** 1つの冒険の記憶（#205）：題と結末と日付。開くと、札と旅路ボードが見える。picked があれば、消すために選べる */
 export function MemoryItem({
   memory: m,
   picked,

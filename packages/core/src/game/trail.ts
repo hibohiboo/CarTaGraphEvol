@@ -128,7 +128,7 @@ function record(
   else if (p.battle) {
     addLines(scene, lines);
     addFeatures(scene, p, next, book);
-  } else if (f.equip) scene.cards.push({ card: f.card, notes: next.lines });
+  } else if (f.equip) scene.cards.push({ card: f.card, equip: f.equip, notes: next.lines });
   else if (next.last) scene.cards.push(cardOf(next, next.last, book));
   return moved ? sceneOf(next, p, at < 0 ? [] : next.lines.slice(at)) : undefined;
 }

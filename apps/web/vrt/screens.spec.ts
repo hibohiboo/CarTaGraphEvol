@@ -20,13 +20,16 @@ async function put(page: Page, name: string) {
   await readThrough(page);
 }
 
+/** 応えを読むメッセージの窓 */
+const MESSAGE = 'button.message';
+
 /**
  * メッセージの窓を、人と同じく1通ずつ押して読み終える（#127）。
  * とばすだけのテストでは、1通ずつ送ると戦闘に入るときに窓が1通目へ戻り続ける不具合を見逃した（#125）。
  * 読み終えずに上限まで押したら落とす
  */
 async function readThrough(page: Page) {
-  const window = page.locator('button.message');
+  const window = page.locator(MESSAGE);
   for (let i = 0; i < 50; i++) {
     if ((await window.count()) === 0) return;
     await window.click();
@@ -37,8 +40,11 @@ async function readThrough(page: Page) {
 /** 酒場のページへ（#183・#195）。スマホの「戻る」と同じく、URL の # だけを替える */
 const goInn = (page: Page, to: 'inn' | 'ledger' | 'board' | 'license') => page.goto(`./#/${to}`);
 
+/** 画面の下に持つ手札 */
+const DOCK = '.hand-dock';
+
 /** 画面の下の手札 */
-const dockOf = (page: Page) => page.locator('.hand-dock');
+const dockOf = (page: Page) => page.locator(DOCK);
 
 /** 宿帳のページの見出し */
 const ledgerHead = (page: Page) => page.getByRole('heading', { name: '宿帳' });
@@ -103,6 +109,11 @@ async function makeCharacter(page: Page) {
   await fixLots(page);
   await page.getByRole('button', { name: '登録用紙を出す' }).click();
 }
+
+/** 旅路ボードのタブ（#213） */
+const ROAD = '旅路ボード';
+/** 旅路ボードの場所を押すと開く、そこで起きたこと */
+const DETAIL = '.trail-detail';
 
 /** よく遊ぶ依頼と、いつも同じにする日時 */
 const WOLVES = '森の狼退治';
@@ -289,6 +300,8 @@ test('冒険者試験を通しで遊ぶ', async ({ page }) => {
   await shot(page, 'exam-1-chosen.png');
   await page.getByRole('button', { name: /を出す$/ }).click();
   await shot(page, 'exam-2-message.png');
+  // 出した札は「旅路ボード」に残るので、物語には出さない（#215）
+  await expect(page.locator('.play .card')).toHaveCount(0);
   // 「とばす」で閉じられることは、ここで確かめる
   await skip(page);
   await shot(page, 'exam-3-cart.png');
@@ -301,10 +314,39 @@ test('冒険者試験を通しで遊ぶ', async ({ page }) => {
   await rope.click();
   await page.waitForTimeout(400);
   await rope.click();
-  await expect(page.locator('button.message')).toBeVisible();
+  await expect(page.locator(MESSAGE)).toBeVisible();
   await readThrough(page);
   await shot(page, 'exam-4-search.png');
-  await put(page, '足跡読み');
+  // 旅路ボード（#213）に、通った場所と出した札が残る。いまの場所には駒がある
+  await page.getByRole('button', { name: ROAD }).click();
+  await expect(page.locator('.trail-stop')).toHaveCount(3);
+  await expect(page.locator('.is-here').getByAltText('いまここ')).toBeVisible();
+  await page.locator('.trail-place').first().click();
+  await expect(page.locator(DETAIL)).toContainText('よろしくお願いします');
+  await shot(page, 'exam-4-road.png');
+  // 低い画面でいちばん上まで戻しても、開いた中身は手札にかぶさらない（#215）
+  await page.setViewportSize({ width: 390, height: 480 });
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+  });
+  const covered = await page.evaluate(
+    ([detail, dock]) => {
+      const hand = document.querySelector(dock)?.getBoundingClientRect();
+      const road = document.querySelector(detail)?.getBoundingClientRect();
+      if (!hand || !road || road.bottom <= hand.top) return '重なっていない';
+      const top = document.elementFromPoint(200, Math.max(hand.top, road.top) + 5);
+      return top?.closest(dock) ? '手札が上' : '中身が上';
+    },
+    [DETAIL, DOCK] as const,
+  );
+  expect(covered).toBe('手札が上');
+  await page.setViewportSize({ width: 390, height: 664 });
+  // 旅路ボードからも札を出せて、応えは物語で読む。読み終えるまで、旅路ボードは押せない
+  await card(page, '足跡読み').click();
+  await page.getByRole('button', { name: /を出す$/ }).click();
+  await expect(page.locator(MESSAGE)).toBeVisible();
+  await expect(page.getByRole('button', { name: ROAD })).toBeDisabled();
+  await readThrough(page);
   await shot(page, 'exam-5-duel.png');
   await put(page, '薪割り');
   await shot(page, 'exam-6-pass.png');
@@ -489,7 +531,7 @@ test('結末まで来た冒険を、冒険者証の「冒険の記憶」で振�
   await page.getByRole('button', { name: 'シナリオ選びへ' }).click();
   await goInn(page, 'license');
   await expect(page.getByText(/少なくなってきた/)).toBeVisible();
-  // 読み込み直しても残り、足跡と、加えた札・加えなかった札が見える
+  // 読み込み直しても残り、旅路ボードと、加えた札・加えなかった札が見える
   await page.reload();
   await expect(page.getByText(/少なくなってきた/)).toHaveCount(0);
   await expect(memories(page)).toHaveCount(2);
@@ -617,6 +659,9 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   await expect(stripOf(page)).toHaveCount(0);
   await put(page, '崖の上を見る');
   await put(page, '仕掛けの縄を外す');
+  await page.getByRole('button', { name: ROAD }).click();
+  await shot(page, 'escort-2-road.png');
+  await page.getByRole('button', { name: '物語' }).click();
   // 冒険者はみな戦い、だれの手番でも技を選ぶ（#147）
   await shot(page, 'escort-2-battle.png');
   // 戦闘中も、同じ札から顔ぶれを開ける（#197）
@@ -633,15 +678,18 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   await expect(page.getByText('冒険者として酒場に登録された')).toBeVisible();
   // 誘ったときと縄を外したときに見つけた特徴が並び、手札に加えるかを選ぶ（#161）
   await expect(page.locator('.picks .card')).toHaveCount(2);
-  // デバッグモードなら、足跡を開くと、どの札で特徴が見つかったかが出る（#165）
-  await expect(page.getByText(/^特徴：/)).toHaveCount(2);
-  await page.locator('.trail-scene summary', { hasText: '街道' }).click();
+  // デバッグモードなら、旅路ボードの場所を押すと、どの札で特徴が見つかったかが出る（#165）
+  await page.getByRole('button', { name: '街道', exact: true }).click();
+  await expect(page.locator(DETAIL)).toContainText('特徴：');
+  await expect(page.locator(DETAIL)).toBeInViewport({ ratio: 1 });
   await page.locator('.picks .card').first().click();
   await page.getByRole('button', { name: '手札に加える' }).first().click();
   await expect(page.getByText(/の手札に入った$/)).toBeVisible();
   await shot(page, 'escort-3-joined.png');
   // 依頼が終わる結末なので、もう受けられない（#211）
-  await expect(page.locator('.end-card')).toContainText('隣町');
+  await expect(page.locator('.end-gain')).toContainText('隣町');
+  // 道の終わりにも置かれる（#213）
+  await expect(page.locator('.trail-stop').last()).toContainText('結末カード');
   await expect(page.getByRole('button', { name: AGAIN })).toHaveCount(0);
   await page.getByRole('button', { name: 'シナリオ選びへ' }).click();
   await goInn(page, 'ledger');
@@ -687,7 +735,9 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   await put(page, '駆け抜ける');
   await fightOn(page, 0.99, '.end');
   await expect(page.getByRole('button', { name: AGAIN })).toBeVisible();
-  await expect(page.locator('.end-card')).toHaveCount(0);
+  await expect(page.locator('.end-gain')).toHaveCount(0);
+  // 判定をした札には、成功か失敗の印が付く
+  await expect(page.locator('.trail').getByTitle(/^(成功|失敗)$/)).not.toHaveCount(0);
   await expect(page.getByText('冒険者として酒場に登録された')).toHaveCount(0);
 });
 

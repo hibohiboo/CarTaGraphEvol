@@ -76,7 +76,7 @@ export function Settings() {
       </ModeCheck>
       <h2>デバッグモード</h2>
       <ModeCheck on={debug} onChange={debugMode.save}>
-        作る人向けの表示を出す：結末の足跡に、どこで特徴が見つかったか。提案から足された結果に、その
+        作る人向けの表示を出す：旅路ボードの場所を押したとき、どこで特徴が見つかったか。提案から足された結果に、その
         Issue の番号。下に、開発向けのページへのリンク。
       </ModeCheck>
       {debug ? <DevLinks /> : null}
