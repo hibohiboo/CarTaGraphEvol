@@ -2,10 +2,11 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react
 import { Proposals } from '../features/proposals/Proposals.tsx';
 import { Rules } from '../features/rules/Rules.tsx';
 import { Settings } from '../features/settings/Settings.tsx';
+import { World } from '../features/world/World.tsx';
 import { Write } from '../features/write/Write.tsx';
 import { Adventure } from './Adventure.tsx';
 import { Catalog } from './catalog/Catalog.tsx';
-import { book, scenarios } from './data.ts';
+import { book, scenarios, world } from './data.ts';
 import { gmMode, subscribeModes } from '../lib/mode-store.ts';
 import './app.css';
 
@@ -14,6 +15,11 @@ const routes: Record<string, { label?: string; gm?: boolean; page: () => ReactNo
   '#/': { label: '遊ぶ', page: () => <Adventure /> },
   '#/proposals': { label: '提案', page: () => <Proposals /> },
   '#/write': { label: '書く', gm: true, page: () => <Write book={book} scenarios={scenarios} /> },
+  '#/world': {
+    label: '世界',
+    gm: true,
+    page: () => <World world={world} scenarios={scenarios} />,
+  },
   '#/rules': { label: 'ルール', page: () => <Rules book={book} /> },
   '#/settings': { label: '設定', page: () => <Settings /> },
   '#/catalog': { page: () => <Catalog /> },

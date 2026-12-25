@@ -1,8 +1,10 @@
 import bookJson from '../../../../data/character.json';
 import comingJson from '../../../../data/scenarios.json';
+import worldJson from '../../../../data/world.json';
 import { parseCharacterBook } from '@cartagraph/schema/game/card.ts';
 import type { CharacterBook } from '@cartagraph/core/card/types.ts';
 import { parseComing, parseScenario } from '@cartagraph/schema/game/scenario.ts';
+import { parseWorld, type World } from '@cartagraph/schema/game/world.ts';
 import type { ComingScenario, Scenario } from '@cartagraph/core/scenario/types.ts';
 
 /** JSON を読むのは app だけ。機能（features）には props で渡す */
@@ -32,3 +34,6 @@ if (!first) throw new Error(`1話目のシナリオ "${OPENING}" がありませ
 export const opening: Scenario = first;
 
 export const coming: ComingScenario[] = parseComing(comingJson, 'data/scenarios.json');
+
+/** 世界の札（#221） */
+export const world: World = parseWorld(worldJson, 'data/world.json');

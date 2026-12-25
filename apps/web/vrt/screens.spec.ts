@@ -981,3 +981,28 @@ test('書くで、洞窟の実地試験の配る札と戦闘を直す', async ({
   await expect(page.getByLabel('勝ったら')).toHaveValue('fought');
   await shot(page, 'write-3-battle.png');
 });
+
+test('世界の札（#221）', async ({ page }) => {
+  // GM モードでなければ、どこにも出ない
+  await page.goto('/#/world');
+  await expect(page.locator('.world')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: '世界' })).toHaveCount(0);
+  await gmOn(page);
+  await page.getByRole('link', { name: '世界' }).click();
+  await expect(page.locator('.world-link', { hasText: '友だち' })).toBeVisible();
+  await shotFromTop(page, 'world-1-graph.png');
+  // タグで目立たせる
+  await page.getByRole('button', { name: '冒険者ギルド', exact: true }).click();
+  await expect(page.locator('.world-node:not(.dim)')).toHaveCount(2);
+  // 札を押すと、つながりと、出てくる話が見える。つながりから、相手の札へ移れる
+  await page.locator('.world-node', { hasText: 'ネル' }).click();
+  const detail = page.locator('.world-detail');
+  await expect(detail).toContainText('納屋裏の冒険者ギルド（樽の受付・報告・依頼達成）');
+  await shotFromTop(page, 'world-2-detail.png');
+  await detail.getByRole('button', { name: 'トト' }).click();
+  await expect(detail.getByRole('heading')).toHaveText('トト');
+  // もう一度押すと、やめる
+  await page.locator('.world-node', { hasText: 'トト' }).click();
+  await expect(detail).toHaveCount(0);
+  await expect(page.locator('.world-node.dim')).toHaveCount(0);
+});

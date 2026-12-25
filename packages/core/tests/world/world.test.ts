@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest';
+import barnJson from '../../../../scenarios/barn.json';
+import worldJson from '../../../../data/world.json';
+import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
+import { parseWorld } from '@cartagraph/schema/game/world.ts';
+import { checkWorld } from '../../src/world/check.ts';
+import { layoutOf } from '../../src/world/layout.ts';
+import { appearancesOf, linksOf, tagsOf } from '../../src/world/world.ts';
+
+const world = parseWorld(worldJson);
+const barn = parseScenario(barnJson);
+const rulesOf = (w: typeof world) => checkWorld(w, [barn]).map((p) => p.rule);
+
+describe('世界の札（#221）', () => {
+  it('検査に通る', () => {
+    expect(checkWorld(world, [barn])).toEqual([]);
+  });
+  it('id の重なり・相手の無いつながり・場面の書き間違いを見つける', () => {
+    const [first] = world.cards;
+    if (!first) throw new Error('札がありません');
+    const { id } = first;
+    expect(rulesOf({ ...world, cards: [...world.cards, first] })).toEqual(['world-id-unique']);
+    const links = [
+      { from: id, to: 'nobody', text: '？' },
+      { from: id, to: id, text: '自分' },
+    ];
+    expect(rulesOf({ ...world, links })).toEqual(['world-links-exist', 'world-links-exist']);
+    expect(rulesOf({ cards: world.cards.filter((c) => c.id !== 'road'), links: [] })).toEqual([
+      'world-in-beat-exists',
+    ]);
+  });
+  it('同じことを2回書いたら見つける。ことばの無いつながりは読めない', () => {
+    const [card] = world.cards;
+    if (!card) throw new Error('札がありません');
+    const twice = {
+      cards: world.cards.map((c) => (c === card ? { ...c, tags: ['農村', '農村'] } : c)),
+      links: [...world.links, ...world.links.slice(0, 1)],
+    };
+    expect(rulesOf(twice)).toEqual(['world-no-repeat', 'world-no-repeat']);
+    const silent = [{ from: 'nel', to: 'toto', text: '' }];
+    expect(() => parseWorld({ cards: world.cards, links: silent })).toThrow('links[0].text');
+  });
+  it('つながっている札は、どちらの端からも引ける', () => {
+    expect(linksOf(world, 'goose').map((l) => l.other.name)).toEqual(['ネル', 'トト', '庭']);
+    expect(linksOf(world, 'town').map((l) => l.other.name)).toEqual(['村の道']);
+  });
+  it('出てくる話と場面を、場面から数える', () => {
+    expect(appearancesOf([barn], 'nel')).toEqual([
+      { id: 'barn', title: barn.title, beats: ['樽の受付', '報告', '依頼達成'] },
+    ]);
+    expect(appearancesOf([barn], 'town')).toEqual([]);
+  });
+  it('タグは重ねずに並べる', () => {
+    expect(tagsOf(world)).toHaveLength(new Set(tagsOf(world)).size);
+  });
+  it('図は枠に収まり、札どうしも、つながりのことばも隠れず、いつも同じになる', () => {
+    const { spots, height } = layoutOf(world);
+    const all = [...spots.entries()];
+    expect(all.every(([, { x, y }]) => x >= 0 && x <= 1 && y >= 0 && y <= 1)).toBe(true);
+    // 320px の画面での図の横幅（11rem）で、札は 6×4rem。つながっていれば、ことばの高さ（1rem）も空ける
+    const clash = all.flatMap(([from, a], i) =>
+      all.slice(i + 1).flatMap(([to, b]) => {
+        const link = linksOf(world, from).find((l) => l.other.id === to)?.link;
+        const [dx, dy] = [Math.abs(a.x - b.x) * 11, Math.abs(a.y - b.y) * height];
+        return dx < 6 + (link?.text.length ?? 0) * 0.7 && dy < (link ? 5 : 4) ? [[from, to]] : [];
+      }),
+    );
+    expect(clash).toEqual([]);
+    expect(layoutOf(world)).toEqual(layoutOf(world));
+  });
+  it('札が無くても、1枚でも、図を作れる', () => {
+    expect(layoutOf({ cards: [], links: [] }).spots.size).toBe(0);
+    const one = { cards: world.cards.slice(0, 1), links: [] };
+    expect([...layoutOf(one).spots.values()]).toEqual([{ x: 0.5, y: 0.5 }]);
+  });
+});

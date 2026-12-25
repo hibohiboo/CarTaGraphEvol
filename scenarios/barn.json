@@ -68,6 +68,11 @@
             "text": "ネルが彫ってくれた。字が、少し曲がっている。"
           }
         }
+      ],
+      "world": [
+        "barn-back",
+        "nel",
+        "toto"
       ]
     },
     "yard": {
@@ -390,6 +395,11 @@
           "name": "ドラゴン",
           "text": "白い首をもたげ、しゅうしゅうと息を吐いている。"
         }
+      ],
+      "world": [
+        "yard",
+        "goose",
+        "toto"
       ]
     },
     "yard-hay": {
@@ -647,6 +657,10 @@
           "name": "宝の山",
           "text": "金色に光っている。どこかに、王冠がある。"
         }
+      ],
+      "world": [
+        "yard",
+        "toto"
       ]
     },
     "desk-again": {
@@ -712,7 +726,12 @@
         }
       ],
       "byCard": {},
-      "byKind": {}
+      "byKind": {},
+      "world": [
+        "barn-back",
+        "nel",
+        "toto"
+      ]
     },
     "done": {
       "title": "依頼達成",
@@ -725,7 +744,14 @@
       "sceneCards": [],
       "byCard": {},
       "byKind": {},
-      "end": true
+      "end": true,
+      "world": [
+        "barn-back",
+        "nel",
+        "toto",
+        "traveler",
+        "road"
+      ]
     }
   }
 }

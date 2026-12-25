@@ -1,11 +1,13 @@
 /**
- * data/character.json と scenarios/ のシナリオをすべて検査する（CI でも流す）。
+ * data/character.json・data/world.json と scenarios/ のシナリオをすべて検査する（CI でも流す）。
  */
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkBook, checkScenario, type Problem } from '@cartagraph/core/scenario/check.ts';
 import { parseCharacterBook } from '@cartagraph/schema/game/card.ts';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
+import { checkWorld } from '@cartagraph/core/world/check.ts';
+import { parseWorld } from '@cartagraph/schema/game/world.ts';
 import { readJson, root } from './repo-files.ts';
 
 const lines = (file: string, problems: Problem[]): string[] =>
@@ -16,10 +18,18 @@ const book = parseCharacterBook(readJson(BOOK), BOOK);
 const scenarios = readdirSync(join(root, 'scenarios'))
   .filter((f) => f.endsWith('.json'))
   .map((f) => `scenarios/${f}`);
+const parsed = scenarios.map((path) => ({ path, scenario: parseScenario(readJson(path), path) }));
+const WORLD = 'data/world.json';
+const world = parseWorld(readJson(WORLD), WORLD);
 const found = [
   ...lines(BOOK, checkBook(book)),
-  ...scenarios.flatMap((path) =>
-    lines(path, checkScenario(parseScenario(readJson(path), path), book)),
+  ...parsed.flatMap(({ path, scenario }) => lines(path, checkScenario(scenario, book))),
+  ...lines(
+    WORLD,
+    checkWorld(
+      world,
+      parsed.map((p) => p.scenario),
+    ),
   ),
 ];
 
