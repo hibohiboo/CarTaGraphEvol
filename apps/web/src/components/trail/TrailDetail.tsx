@@ -1,6 +1,7 @@
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { TrailCard, TrailScene } from '@cartagraph/core/game/trail.ts';
 import { PlayedCard } from './PlayedCard.tsx';
+import { FieldLine } from '../field/FieldLine.tsx';
 import { FateLines } from './FateLines.tsx';
 import { BattleRounds } from './BattleRounds.tsx';
 
@@ -25,10 +26,17 @@ const featureText = ({ features: f }: TrailCard): string =>
  * デバッグモード（debug、#165）なら、どの札の結果に特徴が書かれていたかも見せる
  */
 export function TrailDetail({ scene: s, debug }: { scene: TrailScene; debug?: boolean }) {
-  const empty = s.dealt.length === 0 && s.cards.length === 0 && !s.battle;
+  const empty = s.dealt.length === 0 && s.cards.length === 0 && !s.battle && !s.field;
   return (
     <>
       <p className="trail-title">{s.title}</p>
+      {s.field ? (
+        <ul className="trail-played">
+          {s.field.map((f) => (
+            <FieldLine key={f.id} field={f} />
+          ))}
+        </ul>
+      ) : null}
       {s.dealt.length > 0 ? (
         <>
           <p className="trail-dealt">配られた札</p>

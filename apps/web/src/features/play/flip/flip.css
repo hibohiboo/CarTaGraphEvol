@@ -1,0 +1,63 @@
+/* 場の札が裏返るカットイン（#216）：表を少し見せてから、裏へ返す */
+.flip-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.8rem;
+  margin: 0.4rem 0 0.8rem;
+  perspective: 40rem;
+}
+.flip {
+  display: grid;
+  width: 6.6rem;
+  aspect-ratio: 1 / 1.414;
+  transform-style: preserve-3d;
+  transform: rotateY(180deg);
+  /* 薄さ（opacity）を flip に混ぜると、回るあいだ平らになり、表の字が鏡写しで見えてしまう */
+  animation:
+    flip 1.5s ease-in-out,
+    flip-in 0.3s ease-in-out;
+}
+.flip .card {
+  grid-area: 1 / 1;
+  min-height: 0;
+  padding: 0.4rem 0.5rem;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+  font-size: 0.85rem;
+}
+.flip .card-text {
+  font-size: 0.72rem;
+}
+.flip .is-back {
+  transform: rotateY(180deg);
+}
+@keyframes flip {
+  0% {
+    transform: translateY(1rem);
+  }
+  15%,
+  50% {
+    transform: none;
+  }
+}
+@keyframes flip-in {
+  from {
+    opacity: 0;
+  }
+}
+/* 低い画面では、札を題の右へ上げ、判定の出目をその左に置いて、窓に隠れないようにする */
+@media (max-height: 600px) {
+  .flip-row {
+    align-self: flex-end;
+    margin: -3.4rem 0 -5.9rem;
+  }
+  .flip-row + .outcome {
+    margin-right: 7.4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flip {
+    animation: none;
+  }
+}

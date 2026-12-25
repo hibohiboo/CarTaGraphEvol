@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { cardSchema, characterSchema } from './card.ts';
+import { fieldFaceSchema } from './scenario.ts';
 
 /** 判定：2d6 の出目・足した能力値・目標・成功したか（#42） */
 const rollSchema = z.strictObject({
@@ -26,6 +27,14 @@ export type TrailCard = z.output<typeof trailCardSchema>;
 const trailRoundSchema = z.strictObject({ round: z.number(), lines: z.array(z.string()) });
 export type TrailRound = z.output<typeof trailRoundSchema>;
 
+/** 場の札（#216）と、裏返っていれば、その面 */
+const trailFieldSchema = z.strictObject({
+  id: z.string(),
+  front: fieldFaceSchema,
+  back: fieldFaceSchema.optional(),
+});
+export type TrailField = z.output<typeof trailFieldSchema>;
+
 /** 足跡の1場面（#106） */
 const trailSceneSchema = z.strictObject({
   beatId: z.string(),
@@ -33,6 +42,7 @@ const trailSceneSchema = z.strictObject({
   /** 場面に入ったときに配られた札（仲間・持ち物） */
   dealt: z.array(cardSchema),
   cards: z.array(trailCardSchema),
+  field: z.array(trailFieldSchema).optional(),
   /** 戦闘の場面なら、ラウンドと勝敗（終わっていなければ end は無い）。features は戦闘で見つけた特徴（#201）で、デバッグモードのときだけ見せる */
   battle: z
     .strictObject({

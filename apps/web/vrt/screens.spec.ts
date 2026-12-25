@@ -643,7 +643,21 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   // 2〜4人のシナリオ（#152）。2人のパーティーで遊ぶ
   await start(page, ESCORT);
   await put(page, '護衛を引き受ける');
-  await put(page, 'いっしょに行こうと誘う');
+  // 誘うと、座りこむ剣士の札が裏返ってカイになる（#216）
+  await card(page, 'いっしょに行こうと誘う').click();
+  await page.getByRole('button', { name: /を出す$/ }).click();
+  await expect(page.locator('.flip .is-back')).toContainText('カイ');
+  await shot(page, 'escort-1-flip.png');
+  // 回転に薄さを混ぜると、裏返る途中で表の字が鏡写しに見える。止まった絵では分からない（#216）
+  const turning = await page.locator('.flip').evaluate((el) => {
+    const css = [...document.styleSheets].flatMap((s) => [...s.cssRules]);
+    const [name] = getComputedStyle(el).animationName.split(', ');
+    return css.find((r) => r instanceof CSSKeyframesRule && r.name === name)?.cssText;
+  });
+  expect(turning).toContain('transform');
+  expect(turning).not.toContain('opacity');
+  await readThrough(page);
+  await expect(page.locator('.field-card')).toHaveCount(0);
   // 全員の手札が1つにまとまり、札に持ち主の名前が付く（#147）
   await shot(page, 'escort-1-party-hand.png');
   // 冒険者証は1人ずつ見て、顔の札で切り替える（#195）
@@ -660,6 +674,11 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   await put(page, '崖の上を見る');
   await put(page, '仕掛けの縄を外す');
   await page.getByRole('button', { name: ROAD }).click();
+  await expect(page.locator('.trail .field-card')).toHaveText([
+    /カイ/,
+    /古い吊り橋/,
+    /外した仕掛け/,
+  ]);
   await shot(page, 'escort-2-road.png');
   await page.getByRole('button', { name: '物語' }).click();
   // 冒険者はみな戦い、だれの手番でも技を選ぶ（#147）

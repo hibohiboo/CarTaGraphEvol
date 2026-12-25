@@ -141,6 +141,13 @@
             ],
             "feature": [
               "caring"
+            ],
+            "flip": [
+              {
+                "id": "swordsman",
+                "name": "カイ",
+                "text": "馬車の後ろを、ついてくる。"
+              }
             ]
           }
         },
@@ -162,7 +169,14 @@
         }
       ],
       "byCard": {},
-      "byKind": {}
+      "byKind": {},
+      "field": [
+        {
+          "id": "swordsman",
+          "name": "座りこむ剣士",
+          "text": "道ばたの石で、剣を抱えている。"
+        }
+      ]
     },
     "bridge": {
       "title": "吊り橋",
@@ -196,7 +210,14 @@
                 "from": "seed",
                 "to": "cut",
                 "hurt": 1,
-                "hurtWho": "random"
+                "hurtWho": "random",
+                "flip": [
+                  {
+                    "id": "bridge",
+                    "name": "板の割れた橋",
+                    "text": "踏み抜いた穴が、口を開けている。"
+                  }
+                ]
               }
             }
           }
@@ -213,7 +234,14 @@
           "to": "cut"
         }
       },
-      "byKind": {}
+      "byKind": {},
+      "field": [
+        {
+          "id": "bridge",
+          "name": "古い吊り橋",
+          "text": "板が、ところどころ欠けている。"
+        }
+      ]
     },
     "cut": {
       "title": "切り通し",
@@ -247,9 +275,23 @@
                 "from": "seed",
                 "to": "ambush",
                 "hurt": 1,
-                "hurtWho": "all"
+                "hurtWho": "all",
+                "flip": [
+                  {
+                    "id": "rocks",
+                    "name": "落ちた岩",
+                    "text": "土砂といっしょに、切り通しをふさいでいる。"
+                  }
+                ]
               }
-            }
+            },
+            "flip": [
+              {
+                "id": "rocks",
+                "name": "落ちた岩",
+                "text": "土砂といっしょに、切り通しをふさいでいる。"
+              }
+            ]
           }
         },
         {
@@ -288,6 +330,13 @@
                 "kind": "観察",
                 "text": "街道の切り通しで、縄の仕掛けを見破ったことがある。"
               }
+            ],
+            "flip": [
+              {
+                "id": "rocks",
+                "name": "外した仕掛け",
+                "text": "ほどけた縄が、崖に垂れている。"
+              }
             ]
           }
         }
@@ -299,10 +348,24 @@
             "切り通しを抜けた。"
           ],
           "from": "seed",
-          "to": "ambush"
+          "to": "ambush",
+          "flip": [
+            {
+              "id": "rocks",
+              "name": "外した仕掛け",
+              "text": "ほどけた縄が、崖に垂れている。"
+            }
+          ]
         }
       },
-      "byKind": {}
+      "byKind": {},
+      "field": [
+        {
+          "id": "rocks",
+          "name": "崖の上の岩",
+          "text": "小石が、ぱらぱらと落ちてくる。"
+        }
+      ]
     },
     "ambush": {
       "title": "野盗",

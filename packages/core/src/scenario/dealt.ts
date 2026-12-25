@@ -26,3 +26,24 @@ export const featuresIn = (s: Scenario): (string | Card)[] => [
     (c.battle?.moves ?? []).flatMap((m) => m.feature ?? []),
   ),
 ];
+
+export type Found = { beat: string; label: string; outcome: Outcome };
+
+/** 場面ごとの、札を出した結果をすべて並べる。判定に失敗したときの結果も入れる（#42） */
+export function outcomesOf(s: Scenario): Found[] {
+  const withFailure = (f: Found): Found[] =>
+    f.outcome.roll
+      ? [f, { ...f, label: `${f.label}（判定に失敗）`, outcome: f.outcome.roll.failure }]
+      : [f];
+  return Object.entries(s.beats).flatMap(([beat, b]) =>
+    [
+      ...b.sceneCards.map((c) => ({
+        beat,
+        label: `場面の札「${c.card.name}」`,
+        outcome: c.outcome,
+      })),
+      ...Object.entries(b.byCard).map(([id, outcome]) => ({ beat, label: `札 ${id}`, outcome })),
+      ...Object.entries(b.byKind).map(([k, outcome]) => ({ beat, label: `系統 ${k}`, outcome })),
+    ].flatMap(withFailure),
+  );
+}

@@ -20,6 +20,8 @@ import { LicenseSwitch } from '../../components/license/LicenseSwitch.tsx';
 import { PartyStrip } from '../../components/party/PartyStrip.tsx';
 import { Trail } from '../../components/trail/Trail.tsx';
 import { TrailDetail } from '../../components/trail/TrailDetail.tsx';
+import { FieldCard } from '../../components/field/FieldCard.tsx';
+import { FieldLine } from '../../components/field/FieldLine.tsx';
 import { PlayedCard } from '../../components/trail/PlayedCard.tsx';
 import { TrailStop } from '../../components/trail/TrailStop.tsx';
 import { FateLines } from '../../components/trail/FateLines.tsx';
@@ -39,6 +41,7 @@ import { book, coming } from '../data.ts';
 import { HandDemo } from './HandDemo.tsx';
 import {
   cardsByKind,
+  fieldSample,
   finishedTrail,
   firstStep,
   duringSample,
@@ -221,6 +224,14 @@ export function Catalog() {
         </>
       ) : null}
       {sampleHand[1] ? <PlayedCard card={sampleHand[1]} /> : null}
+      <p className="lead">場の札。表と、裏返った面：</p>
+      <div className="hand">
+        <FieldCard face={fieldSample.front} />
+        <FieldCard face={fieldSample.back} back />
+      </div>
+      <ul className="trail-played">
+        <FieldLine field={fieldSample} />
+      </ul>
       <BattleRounds
         rounds={[{ round: 1, lines: ['リオの殴る！', '狼に3のダメージ'] }]}
         features=""

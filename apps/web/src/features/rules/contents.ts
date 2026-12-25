@@ -41,6 +41,7 @@ export const contents: Section[] = [
       { id: 'w-scene-cards', title: '場面の札と見る札' },
       { id: 'w-answers', title: '札に応じた結果' },
       { id: 'w-dealt', title: '仲間・持ち物' },
+      { id: 'w-field', title: '場の札（field・flip）' },
       { id: 'w-when', title: '持っている札で変わる場面' },
       { id: 'w-roll', title: '判定とダメージ' },
       { id: 'w-battle', title: '戦闘' },

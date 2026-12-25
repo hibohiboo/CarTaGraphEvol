@@ -31,6 +31,13 @@ export type Dealt = z.output<typeof dealtSchema>;
 /** 見つける特徴（#161）。id なら character.json の features（どのシナリオでも使える）、札ならこのシナリオだけの特徴 */
 const featureSchema = z.array(z.union([z.string(), cardSchema])).optional();
 
+/** 場の札（#216）の1つの面：名前と文 */
+export const fieldFaceSchema = z.strictObject({ name: z.string(), text: z.string() });
+export type FieldFace = z.output<typeof fieldFaceSchema>;
+
+/** 場の札（#216）：場面にある物や人。手札には入らず、旅路ボードに置く。id は、その場面の中で重ならない */
+const fieldSchema = fieldFaceSchema.extend({ id: z.string() });
+
 /** 判定のない結果。判定に失敗したときの結果も、この形（判定を重ねない） */
 const plainOutcomeSchema = z.strictObject({
   text: z.array(z.string()),
@@ -52,6 +59,8 @@ const plainOutcomeSchema = z.strictObject({
   equip: z.array(equipSchema).optional(),
   /** 見つける特徴（#161）。札を出した人が見つけ、結末で、手札に加えるかを遊ぶ人が選ぶ。遊んでいるあいだは知らせない */
   feature: featureSchema,
+  /** 裏返す場の札（#216）。id はその場面の field の札で、名前と文は裏返ったあとの面 */
+  flip: z.array(fieldSchema).optional(),
 });
 
 /** 判定（#42）。2d6 が target 以上なら成功でもとの結果、下回れば failure の結果になる */
@@ -161,6 +170,8 @@ export const beatSchema = z.strictObject({
   open: z.boolean().optional(),
   /** この場面に入ったときに配られる札（#42） */
   deal: z.array(dealtSchema).optional(),
+  /** この場面にある場の札（#216） */
+  field: z.array(fieldSchema).optional(),
   /** この場面に入ると始まる戦闘（#102）。終わると、勝敗の行き先へ移る */
   battle: battleSchema.optional(),
   /** 結末の場面で、酒場に登録する仲間の id（#147）。この場面に着いたとき、いっしょにいる仲間だけ */
