@@ -982,6 +982,11 @@ test('書くで、洞窟の実地試験の配る札と戦闘を直す', async ({
   await shot(page, 'write-3-battle.png');
 });
 
+/** 図で選んだ札の、短い説明 */
+const PEEK = '.world-peek';
+/** 世界の札の窓を開くボタンと、閉じるボタン */
+const MORE = 'くわしく';
+const CLOSE = '閉じる';
 /** 世界の札の図の、つながりのことば */
 const WORLD_LINK = '.world-link';
 /** 世界の札の図の、札 */
@@ -994,27 +999,47 @@ test('世界の札（#221）', async ({ page }) => {
   await expect(page.getByRole('link', { name: '世界' })).toHaveCount(0);
   await gmOn(page);
   await page.getByRole('link', { name: '世界' }).click();
+  await page.getByRole('button', { name: 'つながり', exact: true }).click();
   await expect(page.locator(WORLD_LINK, { hasText: '友だち' })).toBeVisible();
   await shotFromTop(page, 'world-1-graph.png');
   // タグで目立たせる
   await page.getByRole('button', { name: '冒険者ギルド', exact: true }).click();
   await expect(page.locator('.world-node:not(.dim)')).toHaveCount(2);
-  // 札を押すと、つながりと、出てくる話が見える。つながりから、相手の札へ移れる
-  await worldNode(page, 'ネル').click();
+  // 札を押しても画面は動かず、短い説明が浮かぶ
+  const y = await page.evaluate(() => window.scrollY);
+  await worldNode(page, 'ガチョウ').dispatchEvent('click');
+  await expect(page.locator(PEEK)).toContainText('庭でひなを育てている');
+  await expect(page).toHaveScreenshot('world-2-peek.png');
+  // 「くわしく」で、つながりと、出てくる話が見える。つながりから、相手の札へ移れる
+  await page.getByRole('button', { name: MORE }).click();
   const detail = page.locator('.world-detail');
+  await detail.getByRole('button', { name: 'ネル' }).click();
   await expect(detail).toContainText('納屋裏の冒険者ギルド（樽の受付・報告・依頼達成）');
-  await shotFromTop(page, 'world-2-detail.png');
   await detail.getByRole('button', { name: 'トト' }).click();
   await expect(detail.getByRole('heading')).toHaveText('トト');
-  // もう一度押すと、やめる
-  await worldNode(page, 'トト').click();
+  // 閉じると、図の見ていた位置のまま、札も選ばれたまま。もう一度押すと、やめる
+  await page.getByRole('button', { name: CLOSE }).click();
   await expect(detail).toHaveCount(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(y);
+  await expect(worldNode(page, 'トト')).toHaveAttribute('aria-pressed', 'true');
+  await worldNode(page, 'トト').click();
+  await expect(page.locator(PEEK)).toHaveCount(0);
+  // 低い画面で、下に出すと札を隠すときは、上に出す。× でもやめられる
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+  });
+  await worldNode(page, 'トト').dispatchEvent('click');
+  await expect(page.locator(`${PEEK}.high`)).toBeVisible();
+  await page.getByRole('button', { name: '選ぶのをやめる' }).click();
+  await expect(page.locator(PEEK)).toHaveCount(0);
   await expect(page.locator('.world-node.dim')).toHaveCount(0);
 });
 
 test('世界の札を、図の画面から直す（#225）', async ({ page }) => {
   await gmOn(page);
   await page.goto('./#/world');
+  await page.getByRole('button', { name: 'つながり', exact: true }).click();
   const node = (name: string) => worldNode(page, name);
   await page.getByRole('button', { name: '札を足す' }).click();
   await page.getByLabel('名前').fill('水車小屋');
@@ -1033,14 +1058,19 @@ test('世界の札を、図の画面から直す（#225）', async ({ page }) =>
   await page.getByLabel('つながりのことば').fill('水路でつながる');
   await expect(page.locator(WORLD_LINK, { hasText: '水路でつながる' })).toBeVisible();
   await expect(pr).toBeEnabled();
-  await shotFromTop(page, 'world-3-form.png');
+  await page.getByRole('button', { name: CLOSE }).click();
+  await shotFromTop(page, 'world-3-changed.png');
   // 読み込み直しても、直しは残る。話に出てくる札は消せず、足した札は消せる
   await page.reload();
+  await page.getByRole('button', { name: 'つながり', exact: true }).click();
   await node('ネル').click();
+  await page.getByRole('button', { name: MORE }).click();
   await edit.click();
   await expect(page.getByRole('button', { name: 'この札を消す' })).toBeDisabled();
   await page.getByRole('button', { name: '直し終える' }).click();
+  await page.getByRole('button', { name: CLOSE }).click();
   await node('水車小屋').click();
+  await page.getByRole('button', { name: MORE }).click();
   await edit.click();
   page.once('dialog', (d) => {
     expect(d.message()).toContain('つながり1本も');
@@ -1049,4 +1079,48 @@ test('世界の札を、図の画面から直す（#225）', async ({ page }) =>
   await page.getByRole('button', { name: 'この札を消す' }).click();
   await expect(node('水車小屋')).toHaveCount(0);
   await expect(pr).toHaveCount(0);
+});
+
+test('世界の札を、カードプールとして見る（#228）', async ({ page }) => {
+  await gmOn(page);
+  await page.goto('./#/world');
+  const cards = page.locator('.world-pool .card');
+  await expect(cards).toHaveCount(8);
+  await shotFromTop(page, 'world-4-pool.png');
+  // 種類とシナリオを重ねて絞る。シナリオで絞ると、出る場面が見える
+  await page.getByRole('button', { name: 'NPC', exact: true }).click();
+  await expect(cards).toHaveCount(4);
+  const story = page.getByLabel('シナリオ');
+  await story.selectOption('納屋裏の冒険者ギルド');
+  await expect(cards.filter({ hasText: 'ネル' })).toContainText('樽の受付・報告・依頼達成');
+  await shotFromTop(page, 'world-5-story.png');
+  await story.selectOption('まだどの話にも出ていない');
+  await expect(cards.filter({ hasText: 'ネル' })).toHaveCount(0);
+  await story.selectOption('すべてのシナリオ');
+  await page.getByRole('button', { name: 'NPC', exact: true }).click();
+  // 押すと、窓が重なって詳しく見える。閉じると、見ていた位置のまま
+  await cards.filter({ hasText: 'ギルドのある街' }).scrollIntoViewIfNeeded();
+  const at = await page.evaluate(() => window.scrollY);
+  // click() は押す前に自分で動かすので、押すことだけを送る
+  await cards.filter({ hasText: 'トト' }).dispatchEvent('click');
+  const modal = page.getByRole('dialog');
+  await expect(modal).toContainText('友だち');
+  await page.getByRole('button', { name: CLOSE }).click();
+  await expect(modal).toHaveCount(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(at);
+  // 窓の中で直せる。ロケーションには、決まったタグを押して付けられる
+  await page.getByRole('button', { name: '札を足す' }).click();
+  await modal.getByRole('button', { name: '建物' }).click();
+  await expect(modal.getByLabel(/^タグ/)).toHaveValue('建物');
+  // 窓の高さは画面に合わせて変わるので、見えているところだけを撮る
+  await expect(page).toHaveScreenshot('world-6-modal.png');
+  await modal.getByRole('button', { name: '直し終える' }).click();
+  // 図へ移っても、同じ札が選ばれている
+  await modal.getByRole('button', { name: 'つながりを見る' }).click();
+  await expect(worldNode(page, '新しい札')).toHaveAttribute('aria-pressed', 'true');
+  await expect(worldNode(page, '新しい札')).toBeInViewport();
+  // カードへ戻ると、窓は開かず、前に見ていた位置から始まる
+  await page.getByRole('button', { name: 'カード', exact: true }).click();
+  await expect(modal).toHaveCount(0);
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });

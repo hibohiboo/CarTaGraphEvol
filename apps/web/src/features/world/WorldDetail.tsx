@@ -16,17 +16,20 @@ export function WorldDetail({
   scenarios,
   onPick,
   onEdit,
+  onGraph,
 }: {
   card: WorldCard;
   world: World;
   scenarios: Scenario[];
   onPick: (id: string) => void;
   onEdit: () => void;
+  /** 「つながり」の図へ移る。もう図にいるなら無い */
+  onGraph: (() => void) | undefined;
 }) {
   const top = useRef<HTMLElement>(null);
-  // スマホでは図の下に隠れるので、見える所まで送る
+  // 窓の中で別の札へ移ったときに、上から読めるようにする
   useEffect(() => {
-    top.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    top.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }, []);
   const links = linksOf(world, card.id);
   const seen = appearancesOf(scenarios, card.id);
@@ -72,9 +75,16 @@ export function WorldDetail({
       ) : (
         <p>まだ無い</p>
       )}
-      <button type="button" className="secondary" onClick={onEdit}>
-        この札を直す
-      </button>
+      <div className="row">
+        <button type="button" className="secondary" onClick={onEdit}>
+          この札を直す
+        </button>
+        {onGraph ? (
+          <button type="button" className="secondary" onClick={onGraph}>
+            つながりを見る
+          </button>
+        ) : null}
+      </div>
     </section>
   );
 }

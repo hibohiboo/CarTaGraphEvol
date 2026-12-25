@@ -5,12 +5,15 @@ import { tagsFrom, withCard, withLink, withoutCard } from '@cartagraph/core/worl
 import {
   appearancesOf,
   linksOf,
+  PLACE_TAGS,
+  WORLD_KINDS,
   type World,
   type WorldCard,
 } from '@cartagraph/core/world/world.ts';
+import { Chips } from '../Chips.tsx';
 import { LinkFields } from './LinkFields.tsx';
 
-/** 選んだ世界の札を直すフォーム（#225）：名前・場所か人か・ひとこと・タグ・種の印と、つながり。直すと、すぐ図に出る */
+/** 選んだ世界の札を直すフォーム（#225）：名前・種類・ひとこと・タグ・種の印と、つながり。直すと、すぐ図に出る */
 export function WorldForm({
   card,
   world,
@@ -58,8 +61,8 @@ export function WorldForm({
             set({ kind: e.target.value === 'place' ? 'place' : 'person' });
           }}
         >
-          <option value="place">場所</option>
-          <option value="person">人・生き物</option>
+          <option value="place">{WORLD_KINDS.place}</option>
+          <option value="person">{WORLD_KINDS.person}</option>
         </select>
       </label>
       <label>
@@ -81,6 +84,18 @@ export function WorldForm({
           }}
         />
       </label>
+      {card.kind === 'place' ? (
+        <Chips
+          label="ロケーションのタグ"
+          items={PLACE_TAGS.map((t) => ({ id: t, name: t }))}
+          chosen={card.tags}
+          onChange={(t, on) => {
+            const next = on ? [...card.tags, t] : card.tags.filter((x) => x !== t);
+            setTags(next.join('、'));
+            set({ tags: next });
+          }}
+        />
+      ) : null}
       <label className="check">
         <input
           type="checkbox"

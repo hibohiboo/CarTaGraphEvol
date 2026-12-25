@@ -5,7 +5,14 @@ import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 import { parseWorld } from '@cartagraph/schema/game/world.ts';
 import { checkWorld } from '../../src/world/check.ts';
 import { layoutOf } from '../../src/world/layout.ts';
-import { appearancesOf, linksOf, tagsOf } from '../../src/world/world.ts';
+import {
+  appearancesOf,
+  linksOf,
+  poolOf,
+  storiesOf,
+  tagsOf,
+  UNUSED,
+} from '../../src/world/world.ts';
 
 const world = parseWorld(worldJson);
 const barn = parseScenario(barnJson);
@@ -49,6 +56,20 @@ describe('世界の札（#221）', () => {
       { id: 'barn', title: barn.title, beats: ['樽の受付', '報告', '依頼達成'] },
     ]);
     expect(appearancesOf([barn], 'town')).toEqual([]);
+  });
+  it('カードプールを、種類・タグ・シナリオで重ねて絞る（#228）', () => {
+    const idsOf = (filter: Parameters<typeof poolOf>[2]) =>
+      poolOf(world, [barn], filter).map((c) => c.card.id);
+    expect(idsOf({})).toEqual(world.cards.map((c) => c.id));
+    expect(idsOf({ kind: 'person', tag: '動物' })).toEqual(['goose']);
+    expect(idsOf({ tag: 'もう無いタグ' })).toEqual(idsOf({}));
+    expect(idsOf({ story: barn.id, tag: '冒険者ギルド' })).toEqual(['barn-back']);
+    expect(poolOf(world, [barn], { story: barn.id })[0]?.beats).toContain('樽の受付');
+    // どの札も、話に出ているか、まだ出ていないかの、どちらかに入る
+    const both = new Set([...idsOf({ story: barn.id }), ...idsOf({ story: UNUSED })]);
+    expect(both).toEqual(new Set(idsOf({})));
+    expect(idsOf({ story: UNUSED })).toContain('town');
+    expect(storiesOf(world, [barn, { ...barn, id: 'other', beats: {} }])).toEqual([barn]);
   });
   it('タグは重ねずに並べる', () => {
     expect(tagsOf(world)).toHaveLength(new Set(tagsOf(world)).size);
