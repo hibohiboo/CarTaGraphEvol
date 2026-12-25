@@ -1,14 +1,16 @@
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Offer } from '@cartagraph/core/card/features.ts';
+import type { Keeping } from '@cartagraph/core/card/keepsakes.ts';
 import type { TrailScene } from '@cartagraph/core/game/trail.ts';
 import { EndCardView } from '../../../components/card/EndCardView.tsx';
+import { KeepsakeView } from '../../../components/card/KeepsakeView.tsx';
 import { Pick } from '../../../components/pick/Pick.tsx';
 import { Trail } from '../../../components/trail/Trail.tsx';
 
 /**
  * 結末：結末カード（#211）と、旅路ボード（#213）を見せ、もう一度かシナリオ選びへ。
  * 仲間が冒険者として酒場に登録されたら（#147）、そう知らせる。
- * 特徴を見つけていたら（#161）、冒険者デッキに加える札を、1人ずつ選ばせる（#201）
+ * 特徴を見つけていたら（#161）、冒険者デッキに加える札を、1人ずつ選ばせる（#201）。思い出札（#222）は、見せるだけ
  */
 export function End({
   card,
@@ -16,6 +18,7 @@ export function End({
   joined,
   lost,
   offers,
+  keepings,
   kept,
   note,
   debug,
@@ -32,6 +35,8 @@ export function End({
   lost: string[];
   /** 見つけた特徴（#161）を、見つけた人ごとに */
   offers: Offer[];
+  /** 見つけた思い出札（#222）を、見つけた人ごとに */
+  keepings: Keeping[];
   /** もう決めた人が、冒険者デッキに加えた札。人の位置で引く */
   kept: Partial<Record<number, Card[]>>;
   /** 冒険の記憶（#205）に残せなかったときや、残りが少ないときの知らせ */
@@ -70,6 +75,17 @@ export function End({
               onAdopt(offer.by, cards);
             }}
           />
+        </section>
+      ))}
+      {keepings.length > 0 ? <h2>この冒険の思い出</h2> : null}
+      {keepings.map((k) => (
+        <section key={k.by} className="growth" aria-label={`${k.name}の思い出`}>
+          {keepings.length > 1 ? <p className="end-note">{k.name}</p> : null}
+          <div className="picks keepsakes">
+            {k.cards.map((c) => (
+              <KeepsakeView key={c.id} card={c} />
+            ))}
+          </div>
         </section>
       ))}
       {note ? <p className="end-note">{note}</p> : null}

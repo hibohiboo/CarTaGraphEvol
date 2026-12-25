@@ -14,6 +14,7 @@ import {
   fileEnding,
   holdFinds,
   joinRoster,
+  keepKeepsakes,
   partyOf,
   removeAt,
   startWith,
@@ -76,7 +77,8 @@ export function Adventure() {
           const filed = gmMode.load()
             ? roster
             : fileEnding(roster, { scenario, beat, who, ...last });
-          const next = holdFinds(bury(filed, dead, last), ending);
+          // 亡くなった人にも思い出札が残るように、「旅の終わり」に移す前に渡す（#222）
+          const next = holdFinds(bury(keepKeepsakes(filed, ending), dead, last), ending);
           if (next !== roster) keep(next);
         }}
         note={note}

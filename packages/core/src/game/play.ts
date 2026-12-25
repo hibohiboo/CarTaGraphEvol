@@ -1,4 +1,5 @@
 import { handOf, jobOf, originOf, statsOf, type Stats } from '../card/character.ts';
+import { findKeepsakes, type FoundKeepsake } from '../card/keepsakes.ts';
 import { findFeatures, type Found } from '../card/features.ts';
 import type { Act, Card, Character, CharacterBook } from '../card/types.ts';
 import type { Beat, Dealt, Outcome, Scenario, SceneCard } from '../scenario/types.ts';
@@ -91,6 +92,8 @@ export interface Play {
   followers?: Member[];
   /** 見つけた特徴（#161）。遊んでいるあいだは知らせず、結末で採るかを選ぶ */
   found?: Found[];
+  /** 見つけた思い出札（#222） */
+  keepsakes?: FoundKeepsake[];
   /** 直前の手から起きた戦闘の知らせ（#102）。メッセージの窓で読む */
   lines: string[];
   /** 知らせを読み進めたときの盤の様子（#115）。upto は lines の何行目までか */
@@ -520,6 +523,7 @@ export function playCard(
     held: exchange(play.held, judged.outcome),
     gear: obtain(play.gear, judged.outcome.equip ?? []),
     ...findFeatures(play.found, judged.outcome.feature, actor),
+    ...findKeepsakes(play.keepsakes, judged.outcome.keepsake, actor),
   };
   return land(play, next, card, w.route);
 }

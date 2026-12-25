@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { equipSchema } from './equip.ts';
-import { adventurerSchema, cardSchema, faceSchema, kindSchema } from './card.ts';
+import { adventurerSchema, cardSchema, faceSchema, kindSchema, keepsakeSchema } from './card.ts';
 import { read } from '../read.ts';
 
 /**
@@ -59,6 +59,8 @@ const plainOutcomeSchema = z.strictObject({
   equip: z.array(equipSchema).optional(),
   /** 見つける特徴（#161）。札を出した人が見つけ、結末で、冒険者デッキに加えるかを遊ぶ人が選ぶ。遊んでいるあいだは知らせない */
   feature: featureSchema,
+  /** 見つける思い出札（#222）。札を出した人が見つけ、結末で見せる。選ばなくても、冒険者証に残る */
+  keepsake: z.array(keepsakeSchema).optional(),
   /** 裏返す場の札（#216）。id はその場面の field の札で、名前と文は裏返ったあとの面 */
   flip: z.array(fieldSchema).optional(),
 });

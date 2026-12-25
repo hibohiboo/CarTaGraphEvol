@@ -109,6 +109,20 @@ export type Finds = z.output<typeof findsSchema>;
 /** 読めなければ、冒険者ごと捨てずに、無いことにする */
 const findsField = { finds: z.array(findsSchema).optional().catch(undefined) };
 
+/**
+ * 思い出札（#222）：冒険で何をしたかの札。見つけたら、選ばなくても冒険者に残る。
+ * 手札には入らず、能力値にも数えないので、系統は無い
+ */
+export const keepsakeSchema = z.strictObject({
+  id: z.string(),
+  name: z.string(),
+  text: z.string(),
+});
+export type Keepsake = z.output<typeof keepsakeSchema>;
+
+/** 読めなければ、冒険者ごと捨てずに、無いことにする */
+const keepsakesField = { keepsakes: z.array(keepsakeSchema).optional().catch(undefined) };
+
 /** 冒険者を見分ける番号（#205）。名前は重なることがあるので、冒険の記憶はこれで引く。画面には出さない */
 const idField = { id: z.string().optional() };
 
@@ -121,6 +135,7 @@ export const madeSchema = z.strictObject({
   ...faceField,
   ...featuresField,
   ...findsField,
+  ...keepsakesField,
 });
 export type Made = z.output<typeof madeSchema>;
 
@@ -151,6 +166,7 @@ export const joinedSchema = z.strictObject({
   ...faceField,
   ...featuresField,
   ...findsField,
+  ...keepsakesField,
 });
 export type Joined = z.output<typeof joinedSchema>;
 

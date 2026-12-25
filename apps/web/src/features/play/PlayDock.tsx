@@ -44,6 +44,7 @@ export function PlayDock({
         joined={newcomers ?? []}
         lost={p.lost}
         offers={p.offers}
+        keepings={p.keepings}
         kept={p.kept}
         note={note}
         debug={debug}

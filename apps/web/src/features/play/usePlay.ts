@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { handItems } from '../../components/hand/hand.tsx';
 import { jobOf } from '@cartagraph/core/card/character.ts';
 import { offersOf } from '@cartagraph/core/card/features.ts';
+import { keepingsOf } from '@cartagraph/core/card/keepsakes.ts';
 import { membersOf, partyHand } from '@cartagraph/core/game/members.ts';
 import { canUse, memberAt, turnOf } from '@cartagraph/core/game/battle.ts';
 import type { Act, Card, Character, CharacterBook } from '@cartagraph/core/card/types.ts';
@@ -72,6 +73,16 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     [play, book, fallen],
   );
 
+  // 結末で見せる思い出札（#222）
+  const keepings = useMemo(
+    () =>
+      keepingsOf(
+        play.keepsakes,
+        membersOf(play).map((m) => m.character),
+      ),
+    [play],
+  );
+
   const messages = messagesOf(play);
   const listening = reading && messages.length > 0;
 
@@ -88,6 +99,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     // 結末で酒場に登録する仲間（#147）。play が変わったときだけ作り直す（登録の知らせを何度も出さないため）
     joined: useMemo(() => joinersOf(play), [play]),
     offers,
+    keepings,
     // 冒険の記憶（#205）に残すもの。結末に着いたときと、札を選んだときだけ作り直す
     ending: useMemo((): Ending | undefined => {
       const { title, end } = currentBeat(play);
@@ -96,8 +108,8 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
       const dead = members.flatMap((m, i) => (fallen[i] && m.id ? [m.id] : []));
       const { id, title: of } = play.scenario;
       const where = { scenario: id, beat: play.beatId, title: of, end: title };
-      return { run, ...where, trail, members, dead, offers, kept };
-    }, [play, run, trail, offers, kept, fallen]),
+      return { run, ...where, trail, members, dead, offers, keepings, kept };
+    }, [play, run, trail, offers, keepings, kept, fallen]),
     kept,
     keep: (by: number, picked: Card[]) => {
       setKept((k) => ({ ...k, [by]: picked }));
