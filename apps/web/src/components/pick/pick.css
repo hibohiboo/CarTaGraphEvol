@@ -27,14 +27,8 @@
   font-size: 0.8rem;
   color: var(--accent);
 }
-.pick-decide {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.6rem;
-}
-/* 狭い画面では、字の途中で折り返さずに、縦に並べる */
-.pick-decide button {
-  margin: 0;
-  white-space: nowrap;
+/* 外した札。加える札と、ひと目で見分けられるようにする */
+.picks > button.card:not(.chosen) {
+  border-style: dashed;
+  opacity: 0.65;
 }

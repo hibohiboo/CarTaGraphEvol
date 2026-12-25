@@ -146,6 +146,8 @@ const PICKS = '.picks .card';
 const deckOf = (page: Page) => page.locator('.license .hand').first();
 /** 選んだ札を冒険者デッキに加えるボタン（#220） */
 const ADD = 'デッキに加える';
+/** 狼から逃げたときに見つかる、要らない札 */
+const SCENT = '獣の気配';
 /** 決めたあとの知らせ */
 const TAKEN = '.found-taken';
 /** 旅路ボードのタブ（#213） */
@@ -270,7 +272,7 @@ test('1話目を通しで遊び、済んだ依頼になる', async ({ page }) =>
     /世話焼き/,
   ]);
   await expect(page.locator('.trail .field-card')).toHaveText([/怒ったガチョウ/, /藁の山/]);
-  await card(page, AROUND).click();
+  await card(page, '世話焼き').click();
   await page.getByRole('button', { name: ADD }).click();
   await expect(page.locator(TAKEN)).toContainText('デッキに入った');
   await expect(page.locator('.end-gain')).toContainText('依頼達成');
@@ -317,7 +319,13 @@ test('1話目を通しで遊び、済んだ依頼になる', async ({ page }) =>
   await expect(page.locator(PICKS)).toHaveCount(3);
   await expect(memories(page)).not.toContainText('加えなかった札');
   await shot(page, 'home-license-finds.png');
-  await page.locator(PICKS).filter({ hasText: FLATTER }).click();
+  // すべて外すと、どれも加えずに決められる
+  const finds = page.locator(PICKS);
+  await finds.nth(0).click();
+  await finds.nth(1).click();
+  await finds.nth(2).click();
+  await expect(page.getByRole('button', { name: 'どれも加えない' })).toBeVisible();
+  await finds.filter({ hasText: FLATTER }).click();
   await page.getByRole('button', { name: ADD }).click();
   await expect(page.locator(PICKS)).toHaveCount(0);
   await expect(deckOf(page)).toContainText(FLATTER);
@@ -600,11 +608,11 @@ test('森の狼退治で、仲間に指示する', async ({ page }) => {
   // ギルの手番。かばうと、カードに「かばう」が付く
   await put(page, 'かばう');
   await shot(page, 'wolves-2-guard.png');
-  // どう行動したかで見つかった札から、気に入ったものを何枚でもデッキに加えられる（#201）
+  // どう行動したかで見つかった札が、結末に並ぶ（#201）
   await put(page, '逃げる');
   await expect(page.locator('.picks')).not.toContainText('踏ん張り');
-  await card(page, '号令').click();
-  await card(page, '引き際').click();
+  // 初めはすべて加える形で、要らない札を外す（#220）
+  await card(page, SCENT).click();
   await shot(page, 'wolves-3-growth.png');
   await page.getByRole('button', { name: ADD }).click();
   await expect(page.locator(TAKEN)).toContainText('デッキに入った');
@@ -620,7 +628,7 @@ test('森の狼退治で、仲間に指示する', async ({ page }) => {
   await openLicense(page, 'リオ');
   await expect(page.locator('.license').first()).toContainText('号令');
   await expect(page.locator('.license').first()).toContainText('引き際');
-  await expect(page.locator('.license').first()).not.toContainText('獣の気配');
+  await expect(page.locator('.license').first()).not.toContainText(SCENT);
 });
 
 /** 冒険者証の、冒険の記憶の並び（#205） */
@@ -671,7 +679,7 @@ test('結末まで来た冒険を、冒険者証の「冒険の記憶」で振�
   await expect(page.getByText('まだ無い')).toBeVisible();
   await start(page, WOLVES);
   await fleeWolves(page);
-  await card(page, '引き際').click();
+  await card(page, SCENT).click();
   await page.getByRole('button', { name: ADD }).click();
   // 残せないときは、黙って捨てずに知らせる
   await page.evaluate(() => {

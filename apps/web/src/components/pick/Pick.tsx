@@ -4,7 +4,7 @@ import { CardView } from '../card/CardView.tsx';
 import './pick.css';
 
 /**
- * 1人ぶん（#201）：気に入った札を何枚でも選んでから、「デッキに加える」で決める。要らなければ「どれも加えない」（#220）。
+ * 1人ぶん（#201）：初めはすべて加える形で、要らない札を外してから決める（#220）。
  * 決めると取り消せないので、2段にする（決定 0046）。決めたあとは、選んだ札だけを残す
  */
 export function Pick({
@@ -21,7 +21,7 @@ export function Pick({
   kept: Card[] | undefined;
   onKeep: (cards: Card[]) => void;
 }) {
-  const [chosen, setChosen] = useState<Card[]>([]);
+  const [chosen, setChosen] = useState(cards);
   const decide = useRef<HTMLButtonElement>(null);
   if (kept) {
     return (
@@ -39,7 +39,7 @@ export function Pick({
   }
   return (
     <>
-      <p className="end-note">{name}のデッキに加えたい札を、何枚でも選ぶ。</p>
+      <p className="end-note">{name}のデッキに加える札。要らない札は、押すと外せる。</p>
       <div className="picks">
         {cards.map((card) => (
           <CardView
@@ -55,28 +55,15 @@ export function Pick({
           />
         ))}
       </div>
-      <div className="pick-decide">
-        <button
-          ref={decide}
-          type="button"
-          disabled={chosen.length === 0}
-          onClick={() => {
-            onKeep(chosen);
-          }}
-        >
-          デッキに加える
-        </button>
-        <button
-          type="button"
-          className="secondary"
-          onClick={() => {
-            if (window.confirm('どれも加えませんか？ この冒険で見つけた札は、もう選べません。'))
-              onKeep([]);
-          }}
-        >
-          どれも加えない
-        </button>
-      </div>
+      <button
+        ref={decide}
+        type="button"
+        onClick={() => {
+          onKeep(chosen);
+        }}
+      >
+        {chosen.length > 0 ? 'デッキに加える' : 'どれも加えない'}
+      </button>
     </>
   );
 }
