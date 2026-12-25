@@ -8,6 +8,7 @@ export type {
   Character,
   CharacterBook,
   Face,
+  Finds,
   Job,
   Joined,
   Kind,

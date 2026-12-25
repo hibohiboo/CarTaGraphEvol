@@ -31,8 +31,8 @@ interface Props {
   onJoin: (joined: Joined[], run: string) => void;
   /** onJoin で、新しく名簿に入った仲間の名前。run は、その遊びの回 */
   newcomers?: Newcomers | undefined;
-  /** 結末で、見つけた特徴を、パーティーの by 番目の冒険者に付ける（#161） */
-  onAdopt: (by: number, cards: Card[]) => void;
+  /** 結末で、見つけた特徴を、パーティーの by 番目の冒険者のデッキに加える（#161）。shown は、見せた札のすべて */
+  onAdopt: (by: number, cards: Card[], shown: Card[]) => void;
   /** 結末に着いたら（札を選んだあとも）、冒険の記憶に残す（#205）。描画のたびに作り直さない関数を渡す */
   onEnd: (ending: Ending) => void;
   /** 結末に着いたら、結末カードを酒場に残し（#211）、亡くなった人がいれば「旅の終わり」に移す（#209） */
@@ -142,7 +142,9 @@ export function Play({
         writing={writing}
         onWriting={setWriting}
         onBack={onBack}
-        onAdopt={onAdopt}
+        onAdopt={(by, cards) => {
+          onAdopt(by, cards, p.offers.find((o) => o.by === by)?.cards ?? []);
+        }}
         newcomers={namesIn(newcomers, ending?.run)}
         note={note}
         debug={debug}

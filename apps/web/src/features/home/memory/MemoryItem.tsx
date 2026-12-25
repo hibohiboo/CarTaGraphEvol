@@ -41,7 +41,9 @@ export function MemoryItem({
     <li className="memory">
       <details>
         <summary>{head}</summary>
-        {m.kept.length > 0 ? <p className="memory-cards">手札に加えた札：{names(m.kept)}</p> : null}
+        {m.kept.length > 0 ? (
+          <p className="memory-cards">デッキに加えた札：{names(m.kept)}</p>
+        ) : null}
         {m.left.length > 0 ? <p className="memory-cards">加えなかった札：{names(m.left)}</p> : null}
         <Trail trail={m.trail} />
       </details>

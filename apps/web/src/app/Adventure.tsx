@@ -7,11 +7,12 @@ import { goInn, leaveTo, useInnPage } from '../features/home/useInnPage.ts';
 import { Home } from '../features/home/Home.tsx';
 import { Play, type Newcomers } from '../features/play/Play.tsx';
 import {
-  adoptAt,
   addTo,
   bury,
   currentOf,
+  decideFinds,
   fileEnding,
+  holdFinds,
   joinRoster,
   partyOf,
   removeAt,
@@ -22,7 +23,7 @@ import {
   type Roster,
 } from '../lib/roster.ts';
 import { newId } from '../lib/id.ts';
-import { forget } from '../lib/memory-store.ts';
+import { forget, noteKept } from '../lib/memory-store.ts';
 import { debugMode, gmMode } from '../lib/mode-store.ts';
 import { loadRoster, saveRoster } from '../lib/roster-store.ts';
 import { book, coming, opening, scenarios } from './data.ts';
@@ -67,14 +68,15 @@ export function Adventure() {
         party={playing.party}
         scenario={playing.scenario}
         onEnd={remember}
-        onFinish={({ dead, members, scenario, beat, title, end }) => {
+        onFinish={(ending) => {
+          const { dead, members, scenario, beat, title, end } = ending;
           const who = members.flatMap((m) => m.id ?? []);
           const last = { title, end, at: new Date().toISOString() };
           // GM モードで試したときや、場面を直して着いたときは、依頼を済ませない（#211）
           const filed = gmMode.load()
             ? roster
             : fileEnding(roster, { scenario, beat, who, ...last });
-          const next = bury(filed, dead, last);
+          const next = holdFinds(bury(filed, dead, last), ending);
           if (next !== roster) keep(next);
         }}
         note={note}
@@ -91,11 +93,9 @@ export function Adventure() {
           keep(next);
           setNewcomers({ run, names: next.list.slice(roster.list.length).map((c) => c.name) });
         }}
-        onAdopt={(by, cards) => {
-          // 名簿の中の位置は、亡くなった人が抜けるとずれるので（#209）、番号で探す
+        onAdopt={(by, cards, shown) => {
           const id = playing.party[by]?.id;
-          const i = roster.list.findIndex((c) => c.id === id);
-          if (i >= 0) keep(adoptAt(roster, i, cards));
+          if (id) keep(decideFinds(roster, id, shown, cards));
           // 「もう一度」で、加えた札を持って遊べるように、遊んでいるパーティーにも加える（#201）
           const party = playing.party.map((c, j) => (j === by ? cards.reduce(adopt, c) : c));
           setPlaying({ ...playing, party });
@@ -152,6 +152,11 @@ export function Adventure() {
       }}
       onFace={(i, face) => {
         keep(withFace(roster, i, face));
+      }}
+      onDecide={async (who, { id, cards }, picked) => {
+        keep(decideFinds(roster, who, cards, picked));
+        // 書き足せなくても、札はデッキに入っているので、知らせない
+        await noteKept(id, cards, picked).catch(() => undefined);
       }}
       onRemove={(i) => {
         const { name, id } = roster.list[i] ?? {};

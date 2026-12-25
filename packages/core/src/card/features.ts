@@ -38,7 +38,7 @@ export interface Offer {
   cards: Card[];
 }
 
-/** 結末で、手札に加えるか選ばせる特徴を、見つけた人ごとにまとめる（#161・#201）。もう持っている札は出さず、1枚も無い人は並べない */
+/** 結末で、冒険者デッキに加えるか選ばせる特徴を、見つけた人ごとにまとめる（#161・#201）。もう持っている札は出さず、1枚も無い人は並べない */
 export function offersOf(
   book: CharacterBook,
   found: Found[] | undefined,

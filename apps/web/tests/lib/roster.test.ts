@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import type { Character, Joined } from '@cartagraph/core/card/types.ts';
+import type { Ending } from '../../src/lib/memories.ts';
 import {
-  adoptAt,
   addTo,
   canJoin,
   currentOf,
+  decideFinds,
   EMPTY_ROSTER,
   joinRoster,
   partyOf,
@@ -14,6 +15,7 @@ import {
   withFace,
   bury,
   fileEnding,
+  holdFinds,
 } from '../../src/lib/roster.ts';
 
 const ch = (name: string): Character => ({ name, origin: 'port', job: 'sword' });
@@ -101,13 +103,37 @@ describe('シナリオの仲間を名簿に登録する（#147）', () => {
 
 describe('特徴を付ける（#161）', () => {
   const big = { id: 'big', name: '大柄', kind: '力', text: '' } as const;
-  test('名簿の i 番目に付け、二度は付けない。いない位置なら、そのまま', () => {
-    const r = [a, b].reduce(addTo, EMPTY_ROSTER);
-    const once = adoptAt(r, 1, [big]);
-    expect(once.list[1]?.features).toEqual([big]);
-    expect(once.list[0]).toBe(a);
-    expect(adoptAt(once, 1, [big])).toBe(once);
-    expect(adoptAt(r, 9, [big])).toBe(r);
+  const small = { ...big, id: 'small' };
+  const ending = (run: string, kept: Ending['kept'] = {}): Ending => ({
+    run,
+    scenario: 's',
+    beat: 'b',
+    title: '納屋裏',
+    end: '',
+    trail: [],
+    members: [{ ...a, id: 'a' }],
+    dead: [],
+    offers: [{ by: 0, name: 'a', cards: [big, small] }],
+    kept,
+  });
+  const start = addTo(EMPTY_ROSTER, { ...a, id: 'a' });
+  test('結末で決めていない札を、1回だけ持たせる。もう決めていれば足さない（#220）', () => {
+    const held = holdFinds(start, ending('r1'));
+    expect(held.list[0]?.finds).toEqual([{ id: 'r1:a', title: '納屋裏', cards: [big, small] }]);
+    expect(holdFinds(held, ending('r1'))).toBe(held);
+    expect(holdFinds(held, ending('r2'))).toBe(held);
+    expect(holdFinds(start, ending('r1', { 0: [] }))).toBe(start);
+  });
+  test('選んだ札だけがデッキに入り、見せた札はもう選べない。見せていない札は残る（#220）', () => {
+    const held = holdFinds(start, ending('r1'));
+    expect(decideFinds(held, 'a', [big, small], [big]).list[0]).toEqual({
+      ...start.list[0],
+      features: [big],
+    });
+    const next = decideFinds(held, 'a', [big], []).list[0];
+    expect(next?.features).toBeUndefined();
+    expect(next?.finds).toEqual([{ id: 'r1:a', title: '納屋裏', cards: [small] }]);
+    expect(decideFinds(held, 'nobody', [big], [big])).toBe(held);
   });
 });
 

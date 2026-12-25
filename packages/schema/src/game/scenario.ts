@@ -57,7 +57,7 @@ const plainOutcomeSchema = z.strictObject({
   lose: z.array(z.string()).optional(),
   /** 手に入れる装備の札（#111）。袋に入る */
   equip: z.array(equipSchema).optional(),
-  /** 見つける特徴（#161）。札を出した人が見つけ、結末で、手札に加えるかを遊ぶ人が選ぶ。遊んでいるあいだは知らせない */
+  /** 見つける特徴（#161）。札を出した人が見つけ、結末で、冒険者デッキに加えるかを遊ぶ人が選ぶ。遊んでいるあいだは知らせない */
   feature: featureSchema,
   /** 裏返す場の札（#216）。id はその場面の field の札で、名前と文は裏返ったあとの面 */
   flip: z.array(fieldSchema).optional(),

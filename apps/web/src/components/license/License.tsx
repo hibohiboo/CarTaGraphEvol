@@ -57,7 +57,7 @@ const metaOf = (book: CharacterBook, ch: Character) =>
       ));
 
 /**
- * 冒険者証（キャラクターシート）：名前・生まれ・職業と、HP・MP（#100）・能力値（#72）・手札・装備と袋（#111）。
+ * 冒険者証（キャラクターシート）：名前・生まれ・職業と、HP・MP（#100）・能力値（#72）・冒険者デッキ（持っている札のすべて。#220）・装備と袋（#111）。
  * 顔（#193）は名前の横に貼り、使っている絵の「利用素材」をいちばん下に置く。
  * 遊んでいる途中では、仲間（人ごとの冒険者証。#76）・持ち物と、いまの HP・MP も見せる（#74）
  */
@@ -80,7 +80,7 @@ export function License({ book, character: ch, during, now, gear, onFace, childr
         {KINDS.map((k) => `${k} ${String(abilities[k] ?? 0)}`).join('　')}
       </p>
       <p className="license-vitals">{vitals(now, max)}</p>
-      <p className="lbl">手札</p>
+      <p className="lbl">冒険者デッキ</p>
       <div className="hand">
         {handOf(book, ch).map((c) => (
           <CardView

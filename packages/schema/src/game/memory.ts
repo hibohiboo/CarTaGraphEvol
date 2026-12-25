@@ -73,7 +73,7 @@ export const memorySchema = z.strictObject({
   title: z.string(),
   end: z.string(),
   trail: z.array(trailSceneSchema),
-  /** 見つけた札のうち、手札に加えた札と、加えなかった札 */
+  /** 見つけた札のうち、冒険者デッキに加えた札と、加えなかった札。まだ決めていなければ、どちらも空（#220） */
   kept: z.array(cardSchema),
   left: z.array(cardSchema),
 });

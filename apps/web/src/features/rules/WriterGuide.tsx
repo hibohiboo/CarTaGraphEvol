@@ -133,7 +133,7 @@ export function WriterGuide() {
       <p>
         <b>特徴を見つける（feature）</b>
         ：結果に feature
-        を書くと、札を出した人がその特徴を見つける。遊ぶ人には結末まで知らせず、結末で手札に加えるかを選ばせる。character.json
+        を書くと、札を出した人がその特徴を見つける。遊ぶ人には結末まで知らせず、結末で冒険者デッキに加えるかを選ばせる。character.json
         の features にある特徴なら id
         を、このシナリオだけの特徴なら札（id・name・kind・text）を書く。シナリオだけの特徴の id
         は、ほかの札と重ねない（検査
