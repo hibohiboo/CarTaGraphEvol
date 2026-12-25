@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import {
   poolOf,
@@ -19,6 +20,7 @@ export function WorldPool({
   scenarios,
   filter,
   picked,
+  startAt,
   onFilter,
   onPick,
 }: {
@@ -26,26 +28,31 @@ export function WorldPool({
   scenarios: Scenario[];
   filter: PoolFilter;
   picked: string | undefined;
+  /** 出したときの、ページの位置 */
+  startAt: number;
   onFilter: (filter: PoolFilter) => void;
   onPick: (id: string) => void;
 }) {
+  useLayoutEffect(() => {
+    if (startAt > 0) window.scrollTo(0, startAt);
+  }, [startAt]);
   const pool = poolOf(world, scenarios, filter);
   return (
     <>
       <Chips
         label="種類"
         items={KINDS}
-        value={filter.kind}
-        onChange={(kind) => {
-          onFilter({ ...filter, kind });
+        chosen={filter.kind ? [filter.kind] : []}
+        onChange={(kind, on) => {
+          onFilter({ ...filter, kind: on ? kind : undefined });
         }}
       />
       <Chips
         label="タグ"
         items={tagsOf(world).map((t) => ({ id: t, name: t }))}
-        value={filter.tag}
-        onChange={(tag) => {
-          onFilter({ ...filter, tag });
+        chosen={filter.tag ? [filter.tag] : []}
+        onChange={(tag, on) => {
+          onFilter({ ...filter, tag: on ? tag : undefined });
         }}
       />
       <select

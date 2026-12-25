@@ -27,6 +27,9 @@ export const tagsOf = (w: World): string[] => [...new Set(w.cards.flatMap((c) =>
 /** 札の種類の呼び名（#228） */
 export const WORLD_KINDS = { place: 'ロケーション', person: 'NPC' } as const;
 
+/** ロケーションによく付けるタグ（#228）。フォームに並べ、押すだけで付ける */
+export const PLACE_TAGS: string[] = ['建物', '室内', '屋外', '道', '街'];
+
 /** カードプールの絞り込み（#228）。書いたものすべてに合う札だけを残す */
 export interface PoolFilter {
   kind?: WorldCard['kind'];

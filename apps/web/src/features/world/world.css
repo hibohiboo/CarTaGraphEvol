@@ -253,3 +253,56 @@
 .world-pool .world-seed {
   margin-left: auto;
 }
+/* カードプールの上に重ねる窓。後ろのページは動かさない */
+.world-modal {
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: 86vh;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 0.6rem;
+  background: var(--card);
+  color: var(--fg);
+}
+.world-modal::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+html:has(.world-modal[open]) {
+  overflow: hidden;
+}
+.world-modal .world-detail {
+  padding-top: 0;
+  border: 0;
+  scroll-margin-top: 4rem;
+}
+.world-modal h2 {
+  margin-top: 0;
+}
+/* 中身を送っても、閉じるボタンが字に重ならないように、帯にして残す */
+.world-modal-top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.4rem 0.4rem 0.2rem;
+  background: var(--card);
+}
+.world-close {
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0;
+  border-color: var(--line);
+  border-radius: 50%;
+  font-size: 1.3rem;
+  line-height: 1;
+  text-align: center;
+}
+.world-modal .row {
+  flex-wrap: wrap;
+}
+.world-modal .row button {
+  padding-inline: 0.6rem;
+  white-space: nowrap;
+}

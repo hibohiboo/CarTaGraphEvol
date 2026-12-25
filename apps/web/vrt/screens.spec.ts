@@ -1070,9 +1070,30 @@ test('世界の札を、カードプールとして見る（#228）', async ({ p
   await story.selectOption('まだどの話にも出ていない');
   await expect(cards.filter({ hasText: 'ネル' })).toHaveCount(0);
   await story.selectOption('すべてのシナリオ');
-  // 押すと詳しく見え、つながりに切り替えても、同じ札が選ばれている
-  await cards.filter({ hasText: 'トト' }).click();
-  await expect(page.locator('.world-detail')).toContainText('友だち');
-  await page.getByRole('button', { name: 'つながり', exact: true }).click();
-  await expect(worldNode(page, 'トト')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'NPC', exact: true }).click();
+  // 押すと、窓が重なって詳しく見える。閉じると、見ていた位置のまま
+  await cards.filter({ hasText: 'ギルドのある街' }).scrollIntoViewIfNeeded();
+  const at = await page.evaluate(() => window.scrollY);
+  // click() は押す前に自分で動かすので、押すことだけを送る
+  await cards.filter({ hasText: 'トト' }).dispatchEvent('click');
+  const modal = page.getByRole('dialog');
+  await expect(modal).toContainText('友だち');
+  await page.getByRole('button', { name: '閉じる' }).click();
+  await expect(modal).toHaveCount(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(at);
+  // 窓の中で直せる。ロケーションには、決まったタグを押して付けられる
+  await page.getByRole('button', { name: '札を足す' }).click();
+  await modal.getByRole('button', { name: '建物' }).click();
+  await expect(modal.getByLabel(/^タグ/)).toHaveValue('建物');
+  // 窓の高さは画面に合わせて変わるので、見えているところだけを撮る
+  await expect(page).toHaveScreenshot('world-6-modal.png');
+  await modal.getByRole('button', { name: '直し終える' }).click();
+  // 図へ移っても、同じ札が選ばれている
+  await modal.getByRole('button', { name: 'つながりを見る' }).click();
+  await expect(worldNode(page, '新しい札')).toHaveAttribute('aria-pressed', 'true');
+  await expect(worldNode(page, '新しい札')).toBeInViewport();
+  // カードへ戻ると、窓は開かず、前に見ていた位置から始まる
+  await page.getByRole('button', { name: 'カード', exact: true }).click();
+  await expect(modal).toHaveCount(0);
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });

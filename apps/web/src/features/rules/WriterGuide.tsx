@@ -122,7 +122,7 @@ export function WriterGuide() {
       <p>
         話をまたいで使う場所や人は、<code>data/world.json</code>
         に世界の札として書く。札（cards）には、ロケーションか NPC か（kind の
-        place・person）・名前・ひとこと（text）・タグ（tags）を、つながり（links）には、どの札からどの札へ（from・to）と、短いことば（text）を書く。友だちやとなりのように、どちらから見ても同じ関係には
+        place・person）・名前・ひとこと（text）・タグ（tags。ロケーションには、建物・室内・屋外・道・街など）を、つながり（links）には、どの札からどの札へ（from・to）と、短いことば（text）を書く。友だちやとなりのように、どちらから見ても同じ関係には
         mutual を付ける。
       </p>
       <p>
