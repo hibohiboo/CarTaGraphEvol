@@ -1,13 +1,14 @@
 import { Suspense, useState, useSyncExternalStore } from 'react';
 import { REPO } from '@cartagraph/lint/repo.ts';
 import { debugMode, gmMode, subscribeModes } from '../../lib/mode-store.ts';
+import { Help } from '../../components/guide/Help.tsx';
 import { DevLinks } from './DevLinks.tsx';
 import { ModeCheck } from './ModeCheck.tsx';
 import { storageUse } from '../../lib/memory-store.ts';
 import { StorageUse } from './StorageUse.tsx';
 import { clearToken, loadToken, saveToken } from '../../lib/token-store.ts';
 
-/** 提案をアプリから送るためのトークンと、GM モード（#168）・デバッグモード（#165）を入れる */
+/** 提案をアプリから送るためのトークンと、GM モード（#168）・デバッグモード（#165）を入れる。説明は「？」にしまい、よく使うものを上に置く（#241） */
 export function Settings() {
   const [token, setToken] = useState(loadToken);
   const debug = useSyncExternalStore(subscribeModes, debugMode.load);
@@ -19,20 +20,28 @@ export function Settings() {
   return (
     <section>
       <h1>設定</h1>
-      <p>
-        アプリから直に提案を送る・文を直して PR を作るための GitHub
-        のトークン。この端末のブラウザにだけ保存します。
-      </p>
-      <ul>
-        <li>Fine-grained personal access token で作る</li>
-        <li>Repository access：{REPO.name} だけ</li>
-        <li>Permissions：Issues を Read and write（提案を送る）</li>
-        <li>
-          文を直して PR を作るなら、Contents と Pull requests も Read and
-          write（作者だけ。ほかは無し）
-        </li>
-        <li>有効期限を付ける</li>
-      </ul>
+      <ModeCheck name="GM モード" on={gm} onChange={gmMode.save}>
+        シナリオを書く人向けの道具を出す：下のナビの「書く」「世界」と、遊んでいる途中のメニューの「場面を直す」。済んだ依頼も受けられ、結末カードは残らない。
+      </ModeCheck>
+      <ModeCheck name="デバッグモード" on={debug} onChange={debugMode.save}>
+        作る人向けの表示を出す：旅路ボードの場所を押したとき、どこで特徴が見つかったか。提案から足された結果に、その
+        Issue の番号。いちばん下に、開発向けのページへのリンク。
+      </ModeCheck>
+      <Help about="GitHub のトークン" head={<h2>GitHub のトークン</h2>}>
+        <p>
+          アプリから直に提案を送る・直したものの PR
+          を作るために使う。この端末のブラウザにだけ保存する。
+        </p>
+        <ul>
+          <li>Fine-grained personal access token で作る</li>
+          <li>Repository access：{REPO.name} だけ</li>
+          <li>Permissions：Issues を Read and write（提案を送る）</li>
+          <li>
+            PR を作るなら、Contents と Pull requests も Read and write（作者だけ。ほかは無し）
+          </li>
+          <li>有効期限を付ける</li>
+        </ul>
+      </Help>
       <input
         type="password"
         autoComplete="off"
@@ -66,19 +75,12 @@ export function Settings() {
         </button>
       </div>
       <p className="status">{status}</p>
-      <h2>保存できる量</h2>
+      <Help about="保存できる量" head={<h2>保存できる量</h2>}>
+        <p>冒険者証の「冒険の記憶」で、要らない記憶を消せる。</p>
+      </Help>
       <Suspense fallback={<p>調べています…</p>}>
         <StorageUse use={asked} />
       </Suspense>
-      <h2>GM モード</h2>
-      <ModeCheck on={gm} onChange={gmMode.save}>
-        シナリオを書く人向けの道具を出す：下のナビの「書く」と、遊んでいる途中のメニューの「場面を直す」。済んだ依頼も受けられ、結末カードは残らない。
-      </ModeCheck>
-      <h2>デバッグモード</h2>
-      <ModeCheck on={debug} onChange={debugMode.save}>
-        作る人向けの表示を出す：旅路ボードの場所を押したとき、どこで特徴が見つかったか。提案から足された結果に、その
-        Issue の番号。下に、開発向けのページへのリンク。
-      </ModeCheck>
       {debug ? <DevLinks /> : null}
     </section>
   );

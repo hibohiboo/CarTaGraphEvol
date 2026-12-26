@@ -546,7 +546,7 @@ const RETITLED = 'ギルドの受付（直した）';
 /** 設定で GM モードを入れる（#168） */
 async function gmOn(page: Page) {
   await page.goto('./#/settings');
-  await page.getByRole('checkbox', { name: /書く人向け/ }).check();
+  await page.getByRole('checkbox', { name: 'GM モード' }).check();
 }
 
 test('GM モードなら、遊びながら場面を直す', async ({ page }) => {
@@ -807,7 +807,7 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   await putPlace(page, BACK);
   await putPlace(page, '酒場を出る');
   await page.getByRole('link', { name: '設定' }).click();
-  await page.getByRole('checkbox', { name: /作る人向け/ }).check();
+  await page.getByRole('checkbox', { name: 'デバッグモード' }).check();
   // デバッグモードのときだけ、開発向けのページへのリンクが出る（#167）
   await expect(page.getByRole('link', { name: '検査の一覧' })).toBeVisible();
   await shot(page, 'settings-debug.png');
@@ -921,6 +921,13 @@ test('書くで、冒険者試験の場面を部品のフォームで直す', as
   // 「書く」は、設定で GM モードを入れたときだけナビに出る（#168）
   await page.goto('./#/settings');
   await expect(page.getByRole('link', { name: '書く' })).toHaveCount(0);
+  // 説明は「？」を押すと開き、もう一度押すと閉じる（#241）
+  const help = page.getByText('シナリオを書く人向けの道具を出す');
+  await expect(help).toBeHidden();
+  await page.getByRole('button', { name: 'GM モードの助け' }).click();
+  await expect(help).toBeVisible();
+  await page.getByRole('button', { name: 'GM モードの助け' }).click();
+  await expect(help).toBeHidden();
   await gmOn(page);
   await page.getByRole('link', { name: '書く' }).click();
   await card(page, '冒険者試験').click();
