@@ -1,5 +1,5 @@
 import type { Scenario } from '../scenario/types.ts';
-import { actsOf, pathsOf, type Act } from './act.ts';
+import { pathsOf, phasesOf, type Phase } from './phase.ts';
 
 /** 盤の寸法（rem）。いちばん狭い画面でも横に送らずに収まる幅に、1段に2枚まで並べる */
 export const BOARD = { width: 18, card: { w: 7, h: 9.9 } } as const;
@@ -10,7 +10,7 @@ const GAP = 2.2;
 const TIP = 0.7;
 /** 行って戻れる線と行くだけの線の、根元のずれ */
 const ROOT = 0.8;
-/** 区切りの帯：見出しの高さ・札の下の空き・帯と帯のあいだ */
+/** フェイズの帯：見出しの高さ・札の下の空き・帯と帯のあいだ */
 const HEAD = 2.3;
 const FOOT = 0.9;
 const BETWEEN = 0.5;
@@ -21,7 +21,7 @@ export interface Point {
 }
 export interface Board {
   height: number;
-  bands: { act: Act; y: number; h: number }[];
+  bands: { phase: Phase; y: number; h: number }[];
   /** 札の左上。row は上から何段目か */
   cards: { id: string; x: number; y: number; row: number }[];
   /** 行き先の線。both なら、行って戻れる */
@@ -72,7 +72,7 @@ function placeCards(s: Scenario) {
   const lanes: Lane[] = [];
   let y = 0;
   let row = 0;
-  for (const { act, steps } of actsOf(s)) {
+  for (const { phase, steps } of phasesOf(s)) {
     const top = y;
     y += HEAD;
     for (const [i, ids] of steps.flatMap(inPairs).entries()) {
@@ -86,7 +86,7 @@ function placeCards(s: Scenario) {
       row += 1;
     }
     y += FOOT;
-    bands.push({ act, y: top, h: y - top });
+    bands.push({ phase, y: top, h: y - top });
     y += BETWEEN;
   }
   lanes.push({ top: y - BETWEEN - FOOT, bottom: y - BETWEEN });
@@ -182,7 +182,7 @@ function linesOf(paths: Path[], lanes: Lane[]): Board['lines'] {
   });
 }
 
-/** シナリオを、場面の札の盤にする（#237）。区切りごとに、話の順に上から並べ、行き先を線で結ぶ */
+/** シナリオを、場面の札の盤にする（#237）。フェイズごとに、話の順に上から並べ、行き先を線で結ぶ */
 export function boardOf(s: Scenario): Board {
   const { bands, cards, lanes, height } = placeCards(s);
   return { height, bands, cards, lines: linesOf(joinsOf(s, cards), lanes) };

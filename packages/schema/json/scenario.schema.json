@@ -38,9 +38,6 @@
     "start": {
       "type": "string"
     },
-    "climax": {
-      "type": "string"
-    },
     "beats": {
       "type": "object",
       "propertyNames": {
@@ -59,6 +56,15 @@
               "choice",
               "explore",
               "obstacle"
+            ]
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "opening",
+              "middle",
+              "climax",
+              "ending"
             ]
           },
           "aim": {

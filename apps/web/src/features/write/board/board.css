@@ -3,7 +3,7 @@
   position: relative;
   margin: 0.6rem auto 1.2rem;
 }
-.scene-act,
+.scene-phase,
 .scene-board h2 {
   --band: color-mix(in srgb, var(--line) 55%, var(--bg));
   position: absolute;
@@ -12,7 +12,7 @@
 .scene-board .climax {
   --band: color-mix(in srgb, #c8873a 28%, var(--bg));
 }
-.scene-act {
+.scene-phase {
   width: 100%;
   border-radius: 0.6rem;
 }

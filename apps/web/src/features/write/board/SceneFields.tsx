@@ -1,12 +1,27 @@
-import { autoTypeOf, SCENE_TYPES } from '@cartagraph/core/board/act.ts';
+import {
+  autoTypeOf,
+  PHASE_IDS,
+  PHASES,
+  SCENE_TYPES,
+  type Phase,
+} from '@cartagraph/core/board/phase.ts';
 import type { Beat } from '@cartagraph/core/scenario/types.ts';
 import { withNote } from '@cartagraph/core/scenario/write.ts';
-import { beatTypeSchema } from '@cartagraph/schema/game/scenario.ts';
+import { beatTypeSchema, phaseSchema } from '@cartagraph/schema/game/scenario.ts';
 import { AimGuide } from '../../../components/guide/AimGuide.tsx';
 import { Help } from '../../../components/guide/Help.tsx';
 
-/** 場面の種別・目的・終わり条件（#237）。書く人のためのもので、遊ぶ画面には出さない。戦闘と結末の種別は自動で付き、選べばそちらを優先する */
-export function SceneFields({ beat, onChange }: { beat: Beat; onChange: (b: Beat) => void }) {
+/** 場面の種別・フェイズ・目的・終わり条件（#237）。書く人のためのもので、遊ぶ画面には出さない。戦闘と結末の種別と、フェイズは自動で付き、選べばそちらを優先する */
+export function SceneFields({
+  beat,
+  autoPhase,
+  onChange,
+}: {
+  beat: Beat;
+  /** フェイズを選ばないときの、この場面のフェイズ */
+  autoPhase: Phase;
+  onChange: (b: Beat) => void;
+}) {
   const auto = autoTypeOf(beat);
   return (
     <>
@@ -22,6 +37,22 @@ export function SceneFields({ beat, onChange }: { beat: Beat; onChange: (b: Beat
           {beatTypeSchema.options.map((t) => (
             <option key={t} value={t}>
               {SCENE_TYPES[t]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="field-block">
+        <span className="field-label">フェイズ</span>
+        <select
+          value={beat.phase ?? ''}
+          onChange={(e) => {
+            onChange(withNote(beat, { phase: phaseSchema.safeParse(e.target.value).data }));
+          }}
+        >
+          <option value="">{PHASES[autoPhase]}（自動）</option>
+          {PHASE_IDS.map((p) => (
+            <option key={p} value={p}>
+              {PHASES[p]}
             </option>
           ))}
         </select>

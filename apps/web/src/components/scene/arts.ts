@@ -1,4 +1,4 @@
-import { SCENE_TYPES, type SceneType } from '@cartagraph/core/board/act.ts';
+import { SCENE_TYPES, type SceneType } from '@cartagraph/core/board/phase.ts';
 import { type Art, own } from '../credit/credit.ts';
 import battle from './icons/battle.svg';
 import choice from './icons/choice.svg';
