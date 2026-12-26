@@ -946,13 +946,16 @@ test('書くで、冒険者試験の場面を部品のフォームで直す', as
   await page.getByLabel('場面の題').fill(RETITLED);
   await page.getByLabel(/^目的（/).fill('荷を運びきる');
   await page.getByLabel('場面の種別').selectOption('障害');
-  await page.getByLabel('クライマックスの場面にする').check();
+  // フェイズは、ふだんは自動。選べばそちらを優先する（#243）
+  const phase = page.getByLabel('フェイズ');
+  await expect(phase.locator('option:checked')).toHaveText('ミドル（自動）');
+  await phase.selectOption('クライマックス');
   await expect(page).toHaveScreenshot('write-1-scene.png');
   await page.getByRole('button', { name: CLOSE }).click();
   await expect(scene).toContainText(/障害.*直した.*荷を運びきる/);
   expect((await scene.boundingBox())?.x).toBe(spot?.x);
   await expect(page.getByRole('heading', { name: 'クライマックス' })).toBeVisible();
-  await expect(page.getByRole('button', { name: '1場面と見出しの直しを PR にする' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: '1場面の直しを PR にする' })).toBeEnabled();
   await scenes(page).first().click();
   // 場面の札を足すと、空の札のフォームが増える
   const names = page.getByLabel('札の名前');

@@ -71,7 +71,6 @@ export function ScenarioEditor({
         <SceneModal
           scenario={draft}
           at={at}
-          onChange={setDraft}
           onRemove={() => {
             if (!confirmRemove(draft, at)) return;
             setDraft(withoutBeat(draft, at));
