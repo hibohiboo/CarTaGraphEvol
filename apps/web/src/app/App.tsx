@@ -14,7 +14,11 @@ import './app.css';
 const routes: Record<string, { label?: string; gm?: boolean; page: () => ReactNode }> = {
   '#/': { label: '遊ぶ', page: () => <Adventure /> },
   '#/proposals': { label: '提案', page: () => <Proposals /> },
-  '#/write': { label: '書く', gm: true, page: () => <Write book={book} scenarios={scenarios} /> },
+  '#/write': {
+    label: '書く',
+    gm: true,
+    page: () => <Write book={book} world={world} scenarios={scenarios} />,
+  },
   '#/world': {
     label: '世界',
     gm: true,

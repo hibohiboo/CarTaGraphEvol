@@ -912,6 +912,11 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   await expect(page.getByText('冒険者として酒場に登録された')).toHaveCount(0);
 });
 
+/** 窓を閉じるボタン */
+const CLOSE = '閉じる';
+/** 「書く」の盤に並ぶ、場面の札（#237）。上から話の順 */
+const scenes = (page: Page) => page.locator('.scene-card');
+
 test('書くで、冒険者試験の場面を部品のフォームで直す', async ({ page }) => {
   // 「書く」は、設定で GM モードを入れたときだけナビに出る（#168）
   await page.goto('./#/settings');
@@ -919,16 +924,29 @@ test('書くで、冒険者試験の場面を部品のフォームで直す', as
   await gmOn(page);
   await page.getByRole('link', { name: '書く' }).click();
   await card(page, '冒険者試験').click();
-  await shot(page, 'write-1-beat.png');
+  await shot(page, 'write-1-board.png');
   // 雰囲気を足すと見出しの直しになり、元に戻すと直しなしに戻る（#187）
   await page.getByLabel('雰囲気3').fill('緊迫');
   await expect(page.getByRole('button', { name: '見出しの直しを PR にする' })).toBeEnabled();
   await page.getByLabel('雰囲気3').fill('');
   await expect(page.getByRole('button', { name: /の直しを PR にする/ })).toBeDisabled();
   // 場面の題を直すと、直した場面に印が付き、PR にできるようになる（#168）
+  // 盤の札を押すと、その場面を直す窓が開き、閉じても盤は動かない（#237）
+  const scene = scenes(page).nth(1);
+  await scene.scrollIntoViewIfNeeded();
+  const spot = await scene.boundingBox();
+  await scene.click();
   await page.getByLabel('場面の題').fill(RETITLED);
-  await expect(page.getByRole('option', { name: new RegExp(`^＊${RETITLED}`) })).toHaveCount(1);
-  await expect(page.getByRole('button', { name: '1場面の直しを PR にする' })).toBeEnabled();
+  await page.getByLabel(/^目的（/).fill('荷を運びきる');
+  await page.getByLabel('場面の種別').selectOption('障害');
+  await page.getByLabel('クライマックスの場面にする').check();
+  await expect(page).toHaveScreenshot('write-1-scene.png');
+  await page.getByRole('button', { name: CLOSE }).click();
+  await expect(scene).toContainText(/障害.*直した.*荷を運びきる/);
+  expect((await scene.boundingBox())?.x).toBe(spot?.x);
+  await expect(page.getByRole('heading', { name: 'クライマックス' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '1場面と見出しの直しを PR にする' })).toBeEnabled();
+  await scenes(page).first().click();
   // 場面の札を足すと、空の札のフォームが増える
   const names = page.getByLabel('札の名前');
   const before = await names.count();
@@ -943,7 +961,7 @@ test('書くで、冒険者試験をコピーして、場面を消す', async ({
   // コピーして新しいシナリオにすると、直していなくても PR にできる（#168）
   await page.getByText('コピーして新しいシナリオにする').click();
   await page.getByLabel(/新しいシナリオの id/).fill('exam-2');
-  await page.getByLabel('題', { exact: true }).first().fill('冒険者試験・裏');
+  await page.getByLabel('題', { exact: true }).last().fill('冒険者試験・裏');
   await page.getByRole('button', { name: 'コピーする' }).click();
   await expect(page.getByText('scenarios/exam-2.json を足します')).toBeVisible();
   const pr = page.getByRole('button', { name: '新しいシナリオとして PR にする' });
@@ -955,8 +973,10 @@ test('書くで、冒険者試験をコピーして、場面を消す', async ({
   await page.getByLabel('雰囲気1').fill('腕試し');
   await page.getByLabel('雰囲気3').fill('緊迫');
   // 始まりの場面は消せない。ほかの場面を消すと、そこへ行く結果が検査の問題になる
-  await expect(page.getByRole('button', { name: 'この場面を消す' })).toBeDisabled();
-  await page.getByLabel('直す場面').selectOption({ index: 1 });
+  await scenes(page).first().click();
+  await expect(page.getByRole('button', { name: 'この場面を消す' })).toHaveCount(0);
+  await page.getByRole('button', { name: CLOSE }).click();
+  await scenes(page).nth(1).click();
   page.once('dialog', (d) => void d.accept());
   await page.getByRole('button', { name: 'この場面を消す' }).click();
   await expect(page.locator('.problems li').first()).toBeVisible();
@@ -969,24 +989,24 @@ test('書くで、洞窟の実地試験の配る札と戦闘を直す', async ({
   await page.getByRole('link', { name: '書く' }).click();
   await card(page, '洞窟の実地試験').click();
   // 配る札は、まとまり・だれの札か・札の欄で直す（#168）
-  await page.getByLabel('直す場面').selectOption('interview');
+  await scenes(page).filter({ hasText: '面接' }).first().click();
   await expect(page.getByLabel('だれの札か').first()).toHaveValue('mina');
   // 戦闘の敵を複製すると、同じ敵が1体増える
-  await page.getByLabel('直す場面').selectOption('fight');
+  await page.getByRole('button', { name: CLOSE }).click();
+  await scenes(page).filter({ hasText: '広間の戦い' }).click();
   const foes = page.getByLabel(/^敵の名前/);
   await expect(foes).toHaveCount(3);
   await page.getByRole('button', { name: 'この敵を複製' }).first().click();
   await expect(foes).toHaveCount(4);
   await expect(foes.last()).toHaveValue('手下A');
   await expect(page.getByLabel('勝ったら')).toHaveValue('fought');
-  await shot(page, 'write-3-battle.png');
+  await expect(page).toHaveScreenshot('write-3-battle.png');
 });
 
 /** 図で選んだ札の、短い説明 */
 const PEEK = '.world-peek';
-/** 世界の札の窓を開くボタンと、閉じるボタン */
+/** 世界の札の窓を開くボタン */
 const MORE = 'くわしく';
-const CLOSE = '閉じる';
 /** 世界の札の図の、つながりのことば */
 const WORLD_LINK = '.world-link';
 /** 世界の札の図の、札 */

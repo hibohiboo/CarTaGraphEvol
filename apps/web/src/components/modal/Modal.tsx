@@ -1,7 +1,8 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import './modal.css';
 
-/** 札のことを、カードの並びや図の上に重ねて出す窓（#228）。閉じると、見ていた所に戻る */
-export function WorldModal({
+/** カードのことを、並びや図・盤の上に重ねて出す窓（#228・#237）。閉じると、見ていた所に戻る */
+export function Modal({
   label,
   onClose,
   children,
@@ -32,12 +33,11 @@ export function WorldModal({
     };
   }, []);
   return (
-    <dialog ref={ref} className="world-modal" aria-label={label} onClose={onClose}>
-      <div className="world-modal-top">
-        {' '}
+    <dialog ref={ref} className="modal" aria-label={label} onClose={onClose}>
+      <div className="modal-top">
         <button
           type="button"
-          className="world-close"
+          className="modal-close"
           aria-label="閉じる"
           onClick={() => {
             ref.current?.close();
@@ -45,7 +45,7 @@ export function WorldModal({
         >
           ×
         </button>
-      </div>{' '}
+      </div>
       {children}
     </dialog>
   );

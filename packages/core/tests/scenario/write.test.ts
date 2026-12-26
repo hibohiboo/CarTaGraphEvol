@@ -26,6 +26,13 @@ describe('「書く」で直す（#168）', () => {
     expect('to' in setOptional(o, 'to', undefined)).toBe(false);
     expect(setOptional(o, 'to', 'c').to).toBe('c');
   });
+  it('クライマックスの場面を結末にすると、クライマックスの印は消える（#237）', () => {
+    const s = { ...scenario(), climax: 'a' };
+    const a = s.beats.a;
+    if (!a) throw new Error('a');
+    expect(withBeat(s, 'a', { ...a, title: '直した' }).climax).toBe('a');
+    expect(withBeat(s, 'a', { ...a, end: true })).not.toHaveProperty('climax');
+  });
   it('書く欄の文は、1行が1段落。空の行と前後の空白は捨てる', () => {
     expect(linesOf(' 一つめ \n\n二つめ\n')).toEqual(['一つめ', '二つめ']);
   });

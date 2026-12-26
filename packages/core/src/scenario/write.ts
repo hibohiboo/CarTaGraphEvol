@@ -27,11 +27,11 @@ export function keepOrder(raw: unknown, next: unknown): unknown {
   return out;
 }
 
-/** 場面を差し替える（無ければ足す）。元のシナリオは変えない */
-export const withBeat = (s: Scenario, id: string, beat: Beat): Scenario => ({
-  ...s,
-  beats: { ...s.beats, [id]: beat },
-});
+/** 場面を差し替える（無ければ足す）。結末にしたら、クライマックスの印は消す（#237）。元のシナリオは変えない */
+export function withBeat(s: Scenario, id: string, beat: Beat): Scenario {
+  const next = { ...s, beats: { ...s.beats, [id]: beat } };
+  return beat.end && s.climax === id ? withClimax(next, undefined) : next;
+}
 
 /** 書く欄の文を、段落の並びにする：1行が1段落。空の行は捨てる */
 export const linesOf = (text: string): string[] =>
@@ -74,3 +74,21 @@ export function newCardId(s: Scenario, beatId: string): string {
 
 /** 敵の新しい id：その戦闘の敵と重ならない「foe-番号」（#168） */
 export const newFoeId = (foes: Foe[]): string => nextId(new Set(foes.map((f) => f.id)), 'foe');
+
+/** 場面の種別・目的・終わり条件（#237）を書く。空なら消す。JSON で題のすぐ下に並ぶようにする */
+export function withNote(beat: Beat, note: Partial<Pick<Beat, 'type' | 'aim' | 'until'>>): Beat {
+  const { title, type, aim, until, ...rest } = { ...beat, ...note };
+  return {
+    title,
+    ...(type ? { type } : {}),
+    ...(aim ? { aim } : {}),
+    ...(until ? { until } : {}),
+    ...rest,
+  };
+}
+
+/** クライマックスの場面（#237）を選ぶ。undefined なら、選んでいない形に戻す。JSON で始まり（start）のすぐ下に並ぶようにする */
+export function withClimax(s: Scenario, climax: string | undefined): Scenario {
+  const { beats, climax: _, ...rest } = s;
+  return { ...rest, ...(climax === undefined ? {} : { climax }), beats };
+}

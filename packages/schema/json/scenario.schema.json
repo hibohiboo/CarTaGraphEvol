@@ -38,6 +38,9 @@
     "start": {
       "type": "string"
     },
+    "climax": {
+      "type": "string"
+    },
     "beats": {
       "type": "object",
       "propertyNames": {
@@ -47,6 +50,21 @@
         "type": "object",
         "properties": {
           "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "talk",
+              "choice",
+              "explore",
+              "obstacle"
+            ]
+          },
+          "aim": {
+            "type": "string"
+          },
+          "until": {
             "type": "string"
           },
           "text": {

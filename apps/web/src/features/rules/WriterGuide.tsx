@@ -1,3 +1,5 @@
+import { AimGuide } from '../../components/guide/AimGuide.tsx';
+import { StoryGuide } from '../../components/guide/StoryGuide.tsx';
 import { Heading } from './Heading.tsx';
 
 /**
@@ -19,7 +21,7 @@ export function WriterGuide() {
       </p>
       <p>
         今あるシナリオは、アプリの「書く」で、JSON
-        を書かずに直せる。シナリオの題・種別・雰囲気・ひとことと、選んだ場面の、場面の文・配る札・戦闘・場面の札・札に応じた結果・系統に応じた結果・判定・手に入れる札・手放す札を、部品のフォームで直して
+        を書かずに直せる。場面が札で並び、行き先が線で結ばれるので、札を押して直す。直せるのは、シナリオの題・種別・雰囲気・ひとことと、場面の種別・目的・終わり条件・場面の文・配る札・戦闘・場面の札・札に応じた結果・系統に応じた結果・判定・手に入れる札・手放す札を、部品のフォームで直して
         PR
         にする（「設定」のトークンが要る）。場面を足す・消すこともできる。新しいシナリオは、今あるシナリオをコピーして（新しい
         id と題を付けて）作る。「書く」は、「設定」で GM モードを入れたときだけ出る。GM
@@ -31,10 +33,24 @@ export function WriterGuide() {
         は、遊んでいる冒険者のものに置き換わる。
       </p>
 
+      <Heading id="w-story" level={3} />
+      <StoryGuide />
+      <p>
+        「書く」の盤は、この4つに区切られる。選ぶのはクライマックスの場面（climax）だけで、始まりの場面がオープニング、結末とクライマックスより後の場面がエンディング、残りがミドルになる。
+      </p>
+      <p>
+        人物には、欲しいものを1つ決めておく。敵にも、そうする理由を置く。話は偶然で進めず、手がかりが次の場面を指す、前に会った人がまた出てくる、というようにつなげる。冒険者が依頼を受けるわけが報酬のほかにもあると、生まれや特徴の札が生きる。
+      </p>
+
       <Heading id="w-beat" level={3} />
       <ul className="list">
         <li>
           <b>題（title）</b>：遊ぶ画面の上に出る。
+        </li>
+        <li>
+          <b>種別（type）</b>
+          ：会話（talk）・選択（choice）・探索（explore）・障害（obstacle）。「書く」の盤に、種別の絵が出る。戦闘と結末は、書かなくても自動で付き、書けばそちらを優先する。場面ごとの絵を付けるときは、
+          <code>apps/web/src/components/scene/arts.ts</code> に書く。
         </li>
         <li>
           <b>説明（text）</b>
@@ -48,6 +64,10 @@ export function WriterGuide() {
           <b>結末（end）</b>：シナリオの終わりの場面。札も結果も置かない。
         </li>
       </ul>
+
+      <Heading id="w-aim" level={3} />
+      <AimGuide />
+      <p>JSON では、目的を aim、終わり条件を until に書く。</p>
 
       <Heading id="w-scene-cards" level={3} />
       <p>
