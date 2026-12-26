@@ -1,5 +1,6 @@
 import { handItems, type HandItem } from '../../components/hand/hand.tsx';
 import { handOf, jobOf } from '@cartagraph/core/card/character.ts';
+import type { Beat } from '@cartagraph/core/scenario/types.ts';
 import type { Card, Character } from '@cartagraph/core/card/types.ts';
 import { KINDS } from '@cartagraph/schema/game/card.ts';
 import {
@@ -26,6 +27,12 @@ const first = <T>(list: T[], what: string): T => {
 };
 
 export const sampleScenario = first(scenarios, 'シナリオ');
+
+/** 目的を書いた場面 */
+export const sampleBeat: Beat = {
+  ...first(Object.values(sampleScenario.beats), '場面'),
+  aim: '依頼を受ける',
+};
 
 export const sampleCharacter: Character = {
   name: '見本',

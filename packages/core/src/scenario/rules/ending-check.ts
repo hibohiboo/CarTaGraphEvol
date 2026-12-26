@@ -11,4 +11,13 @@ export const endingRules: Rule<ScenarioWithBook>[] = [
         b.open && !b.end ? [`場面 "${id}" は結末ではないのに、open があります`] : [],
       ),
   },
+  {
+    id: 'climax-is-scene',
+    description: 'クライマックス（climax）は、始まりでも結末でもない、いまある場面にする',
+    origin: 237,
+    check: ({ scenario: { beats, start, climax } }) =>
+      climax === undefined || (climax !== start && beats[climax] && !beats[climax].end)
+        ? []
+        : [`クライマックス "${climax}" が無いか、始まりか結末の場面です`],
+  },
 ];

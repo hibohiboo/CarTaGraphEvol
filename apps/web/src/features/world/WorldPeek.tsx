@@ -28,7 +28,7 @@ export function WorldPeek({
       <button type="button" onClick={onMore}>
         くわしく
       </button>
-      <button type="button" className="world-close" aria-label="選ぶのをやめる" onClick={onClose}>
+      <button type="button" className="modal-close" aria-label="選ぶのをやめる" onClick={onClose}>
         ×
       </button>
     </aside>

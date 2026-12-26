@@ -1,8 +1,8 @@
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import type { World, WorldCard } from '@cartagraph/core/world/world.ts';
+import { Modal } from '../../components/modal/Modal.tsx';
 import { WorldForm } from './edit/WorldForm.tsx';
 import { WorldDetail } from './WorldDetail.tsx';
-import { WorldModal } from './WorldModal.tsx';
 import { WorldPeek } from './WorldPeek.tsx';
 
 /** 目立たせているもの。札かタグの、どちらか1つ */
@@ -81,7 +81,7 @@ export function WorldAbout({
     />
   );
   return (
-    <WorldModal
+    <Modal
       label={card.name}
       onClose={() => {
         // 図では、札を選んだままにする
@@ -89,6 +89,6 @@ export function WorldAbout({
       }}
     >
       {about}
-    </WorldModal>
+    </Modal>
   );
 }

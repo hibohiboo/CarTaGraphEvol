@@ -8,10 +8,15 @@ import {
   withoutBeat,
 } from '@cartagraph/core/scenario/changes.ts';
 import { scenarioFile } from '@cartagraph/core/scenario/edit.ts';
+import type { World } from '@cartagraph/core/world/world.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
-import { withBeat } from '@cartagraph/core/scenario/write.ts';
-import { BeatEditor } from './BeatEditor.tsx';
-import { BeatPicker } from './BeatPicker.tsx';
+import { isNewBeatId, withBeat } from '@cartagraph/core/scenario/write.ts';
+import { Help } from '../../components/guide/Help.tsx';
+import { StoryGuide } from '../../components/guide/StoryGuide.tsx';
+import { SceneBoard } from './board/SceneBoard.tsx';
+import { SceneModal } from './board/SceneModal.tsx';
+import { BeatPart } from './BeatPart.tsx';
+import { DraftBar } from './DraftBar.tsx';
 import { IdTitleForm } from './IdTitleForm.tsx';
 import { ScenarioHead } from './ScenarioHead.tsx';
 
@@ -26,23 +31,26 @@ function confirmRemove(s: Scenario, id: string): boolean {
 }
 
 /**
- * シナリオを部品のフォームで直す（#168）：場面を選び、その場面を BeatEditor で直す。場面を足す・消す、
+ * シナリオを直す（#168）：場面を札の盤で見渡し、札を押すと、その場面を窓で直す（#237）。場面を足す・消す、
  * シナリオをコピーして新しいシナリオにする、もできる。直したものは、PR にするまでこの画面に持つ
  */
 export function ScenarioEditor({
   book,
+  world,
   original,
   ids,
   onBack,
 }: {
   book: CharacterBook;
+  world: World;
   original: Scenario;
   /** 今あるシナリオの id。コピーするとき、重ならない id にする */
   ids: string[];
   onBack: () => void;
 }) {
   const [draft, setDraft] = useState(original);
-  const [at, setAt] = useState(original.start);
+  /** 窓で直している場面 */
+  const [at, setAt] = useState<string>();
   const copied = draft.id !== original.id;
   return (
     <section className="write">
@@ -50,6 +58,44 @@ export function ScenarioEditor({
         シナリオ選びへ
       </button>
       <h1>{draft.title}</h1>
+      <Help about="話の組み立て">
+        <StoryGuide />
+      </Help>
+      <SceneBoard
+        scenario={draft}
+        world={world}
+        changed={changesOf(original, draft).beats}
+        onPick={setAt}
+      />
+      {at === undefined ? null : (
+        <SceneModal
+          scenario={draft}
+          at={at}
+          onChange={setDraft}
+          onRemove={() => {
+            if (!confirmRemove(draft, at)) return;
+            setDraft(withoutBeat(draft, at));
+            setAt(undefined);
+          }}
+          onClose={() => {
+            setAt(undefined);
+          }}
+        >
+          <BeatPart book={book} draft={draft} at={at} onChange={setDraft} />
+        </SceneModal>
+      )}
+      <IdTitleForm
+        summary="場面を足す"
+        idLabel="id（英小文字・数字・ハイフン）"
+        button="足す"
+        valid={(id) => isNewBeatId(draft, id)}
+        onSubmit={(id, title) => {
+          setDraft(
+            withBeat(draft, id, { title, text: [], sceneCards: [], byCard: {}, byKind: {} }),
+          );
+          setAt(id);
+        }}
+      />
       {copied ? (
         <p className="status">
           「{original.title}」のコピー。PR で {scenarioFile(draft.id)} を足します
@@ -66,24 +112,7 @@ export function ScenarioEditor({
         />
       )}
       <ScenarioHead scenario={draft} onChange={setDraft} />
-      <BeatPicker
-        scenario={draft}
-        at={at}
-        changed={changesOf(original, draft).beats}
-        onPick={setAt}
-        onAdd={(id, title) => {
-          setDraft(
-            withBeat(draft, id, { title, text: [], sceneCards: [], byCard: {}, byKind: {} }),
-          );
-          setAt(id);
-        }}
-        onRemove={() => {
-          if (!confirmRemove(draft, at)) return;
-          setDraft(withoutBeat(draft, at));
-          setAt(draft.start);
-        }}
-      />
-      <BeatEditor book={book} original={original} draft={draft} at={at} onChange={setDraft} />
+      <DraftBar book={book} original={original} draft={draft} />
     </section>
   );
 }

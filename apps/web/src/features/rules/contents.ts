@@ -37,7 +37,9 @@ export const contents: Section[] = [
     title: 'シナリオを書く人へ',
     children: [
       { id: 'w-outline', title: 'シナリオのつくり' },
+      { id: 'w-story', title: '話の組み立て' },
       { id: 'w-beat', title: '場面' },
+      { id: 'w-aim', title: '場面の目的と終わり条件' },
       { id: 'w-scene-cards', title: '場面の札と見る札' },
       { id: 'w-answers', title: '札に応じた結果' },
       { id: 'w-dealt', title: '仲間・持ち物' },

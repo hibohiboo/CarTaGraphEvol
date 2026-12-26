@@ -1,5 +1,11 @@
 import { WORLD_KIND_IDS } from '@cartagraph/core/world/world.ts';
 import { WORLD_ARTS } from '../../components/world/arts.ts';
+import { AimGuide } from '../../components/guide/AimGuide.tsx';
+import { Help } from '../../components/guide/Help.tsx';
+import { StoryGuide } from '../../components/guide/StoryGuide.tsx';
+import { SCENE_ARTS } from '../../components/scene/arts.ts';
+import { SceneCard } from '../../components/scene/SceneCard.tsx';
+import { ModalDemo } from './ModalDemo.tsx';
 import { WorldArt } from '../../components/world/WorldArt.tsx';
 import { BlankFace } from '../../components/card/BlankFace.tsx';
 import { CardView } from '../../components/card/CardView.tsx';
@@ -43,7 +49,7 @@ import { Pick } from '../../components/pick/Pick.tsx';
 import { End } from '../../features/play/end/End.tsx';
 import { Outcome } from '../../features/play/scene/Outcome.tsx';
 import { Prose } from '../../features/play/scene/Prose.tsx';
-import { book, coming } from '../data.ts';
+import { book, coming, world } from '../data.ts';
 import { HandDemo } from './HandDemo.tsx';
 import {
   cardsByKind,
@@ -55,6 +61,7 @@ import {
   sampleHand,
   sampleScenario,
   startedPlay,
+  sampleBeat,
 } from './sample.ts';
 
 const fill = (t: string) => fillText(t, book, sampleCharacter);
@@ -169,6 +176,31 @@ export function Catalog() {
         ))}
       </div>
       <CreditList credits={Object.values(WORLD_ARTS).map((a) => a.credit)} />
+
+      <h2>場面の札</h2>
+      <p className="lead">「書く」の盤に並ぶ。絵は、場面の種別ごとに1つ：</p>
+      <div className="catalog-kinds">
+        <SceneCard id="" beat={sampleBeat} cast={world.cards.slice(0, 7)} changed onPick={noop} />
+        <SceneCard
+          id=""
+          beat={{ ...sampleBeat, end: true }}
+          cast={[]}
+          changed={false}
+          onPick={noop}
+        />
+      </div>
+      <CreditList credits={Object.values(SCENE_ARTS).map((a) => a.credit)} />
+      <p className="lead">書くときの助け：</p>
+      <Help about="話の組み立て">
+        <StoryGuide />
+      </Help>
+      <Help about="目的と終わり条件">
+        <AimGuide />
+      </Help>
+
+      <h2>窓</h2>
+      {/* components/modal/Modal.tsx の見本 */}
+      <ModalDemo />
 
       <h2>パーティー</h2>
       <p className="lead">「パーティー」の札を押すと、顔ぶれが開く：</p>

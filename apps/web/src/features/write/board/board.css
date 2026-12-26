@@ -1,0 +1,49 @@
+/* 書くの盤（#237）。位置と寸法は core の board/board.ts が決める */
+.scene-board {
+  position: relative;
+  margin: 0.6rem auto 1.2rem;
+}
+.scene-act,
+.scene-board h2 {
+  --band: color-mix(in srgb, var(--line) 55%, var(--bg));
+  position: absolute;
+  background: var(--band);
+}
+.scene-board .climax {
+  --band: color-mix(in srgb, #c8873a 28%, var(--bg));
+}
+.scene-act {
+  width: 100%;
+  border-radius: 0.6rem;
+}
+.scene-board svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.scene-board svg > path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 0.09;
+  stroke-linejoin: round;
+}
+.scene-board marker path {
+  fill: var(--muted);
+}
+/* 線が通っても読めるように、字の後ろも帯の色で塗る */
+.scene-board h2 {
+  /* 左の空きを縦に通る線をよける */
+  left: 1.15rem;
+  margin: 0.3rem 0 0;
+  padding: 0 0.1rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.scene-place {
+  position: absolute;
+}
+.scene-modal {
+  padding: 0 1rem 1rem;
+}
