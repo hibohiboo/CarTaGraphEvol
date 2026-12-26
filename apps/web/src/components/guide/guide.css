@@ -1,18 +1,21 @@
-.help summary {
-  display: grid;
-  place-items: center;
+.help-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.help-head button {
+  flex: none;
   width: 2.2rem;
   height: 2.2rem;
+  padding: 0;
   border: 1px solid var(--line);
   border-radius: 50%;
   background: var(--card);
   color: var(--accent);
   font-weight: bold;
-  list-style: none;
-  cursor: pointer;
-}
-.help summary::-webkit-details-marker {
-  display: none;
+  line-height: 1;
+  text-align: center;
 }
 .help-body {
   margin: 0.4rem 0 0.8rem;
@@ -25,4 +28,13 @@
 }
 .help-body > :last-child {
   margin-bottom: 0;
+}
+/* 行のどこを押しても切り替わるように、「？」の手前まで広げる */
+.help-head label.check {
+  flex: 1;
+  align-items: center;
+  padding: 0.5rem 0;
+}
+.help-head label.check input {
+  margin: 0;
 }

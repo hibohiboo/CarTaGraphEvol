@@ -7,8 +7,7 @@ export function StorageUse({ use: asked }: { use: Promise<Use | undefined> }) {
   if (!u) return <p>このブラウザでは、量を調べられない。</p>;
   return (
     <p>
-      約{sizeText(u.quota)}のうち、{sizeText(u.usage)}（{shareText(u)}
-      ）を使っている。冒険者証の「冒険の記憶」で、要らない記憶を消せる。
+      {sizeText(u.usage)}を使用（約{sizeText(u.quota)}のうち{shareText(u)}）
     </p>
   );
 }
