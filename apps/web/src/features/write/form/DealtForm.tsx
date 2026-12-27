@@ -6,8 +6,8 @@ import { blankCard, type FormContext } from './context.ts';
 const GROUPS = ['持ち物', '仲間'] as const;
 
 /**
- * 仲間・持ち物の札の並び（#168）：場面で配る札（deal）と、結果で手に入れる札（gain）。
- * 札ごとに、まとまり（仲間か持ち物か）と、仲間の札ならだれの札かを選ぶ。足す・消すもできる
+ * 仲間・持ち物のカードの並び（#168）：シーンで配るカード（deal）と、結果で手に入れるカード（gain）。
+ * カードごとに、区分（仲間か持ち物か）と、仲間のカードならだれのカードかを選ぶ。足す・消すもできる
  */
 export function DealtForm({
   title,
@@ -30,7 +30,7 @@ export function DealtForm({
         <div key={d.card.id} className="part-item">
           <div className="field-row">
             <label>
-              まとまり
+              区分
               <select
                 value={d.group}
                 onChange={(e) => {
@@ -45,14 +45,14 @@ export function DealtForm({
             </label>
             {d.group === '仲間' ? (
               <label>
-                だれの札か
+                カードの持ち主
                 <select
                   value={d.companion ?? ''}
                   onChange={(e) => {
                     put(i, setOptional(d, 'companion', e.target.value || undefined));
                   }}
                 >
-                  <option value="">だれでもない</option>
+                  <option value="">なし</option>
                   {ctx.companions.map((c) => (
                     <option key={c.key} value={c.key}>
                       {c.label}

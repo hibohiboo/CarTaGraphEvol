@@ -7,7 +7,7 @@ import type { CharacterBook } from '../../src/card/types.ts';
 import type { Outcome, Scenario } from '../../src/scenario/types.ts';
 import { beat, book, card, character, ending } from '@cartagraph/schema/tests/fixtures.ts';
 
-// 力の札を2枚持つ生まれ。この生まれの冒険者は、力の能力値が2になる
+// 力のカードを2枚持つ生まれ。この生まれの冒険者は、力の能力値が2になる
 const party: CharacterBook = {
   ...book,
   cards: { ...book.cards, shove: { id: 'shove', name: '突き飛ばす', kind: '力', text: '' } },
@@ -23,7 +23,7 @@ const hurt = (extra: Partial<Outcome> = {}): Outcome => ({
   ...extra,
 });
 
-/** a で、力の札を出すとダメージを受ける。倒れたら fell へ */
+/** a で、力のカードを出すとダメージを受ける。倒れたら fell へ */
 const trap = (extra: Partial<Outcome> = {}): Scenario => ({
   id: 't',
   title: 'て',
@@ -47,14 +47,14 @@ const hpOf = (s: Scenario, ...cards: string[]) => {
   return p;
 };
 
-describe('パーティーで札を出す（#147）', () => {
-  it('同じ札を何人も持つときは、その系統の能力値がいちばん高い人が出す', () => {
+describe('パーティーでカードを出す（#147）', () => {
+  it('同じカードを何人も持つときは、その種類の能力値がいちばん高い人が出す', () => {
     const members = membersOf(beginParty(trap(), party, [rio, mio]));
     expect(actorOf(members, card('push'))).toBe(1);
-    // 話す札は、リオだけが持つ（ミオも剣士なので持つ。どちらも話術1なので、先に並ぶリオ）
+    // 話すカードは、リオだけが持つ（ミオも剣士なので持つ。どちらも話術1なので、先に並ぶリオ）
     expect(actorOf(members, card('talk'))).toBe(0);
   });
-  it('ダメージは、書かなければ札を出した人が受ける', () => {
+  it('ダメージは、書かなければカードを出した人が受ける', () => {
     const p = hpOf(trap(), 'push');
     expect(membersOf(p).map((m) => m.hp)).toEqual([3, 1]);
     expect(p.last?.by).toBe('ミオ');
@@ -66,17 +66,17 @@ describe('パーティーで札を出す（#147）', () => {
     expect(membersOf(r).map((m) => m.hp)).toEqual([3, 1]);
     expect(r.footprints.at(-1)?.who).toBe(1);
   });
-  it('倒れた人は札を出せず、全員が倒れたら、シナリオの決めた場面へ行く', () => {
+  it('倒れた人はカードを出せず、全員が倒れたら、シナリオの決めたシーンへ行く', () => {
     const p = hpOf(trap({ hurtWho: 'all' }), 'push', 'push');
     expect(p.beatId).toBe('fell');
     expect(p.last?.fell).toBe(true);
     const one = hpOf(trap(), 'push', 'push', 'push');
-    // 2枚目でミオが倒れたので、3枚目の押す札はリオが出す
+    // 2枚目でミオが倒れたので、3枚目の押すカードはリオが出す
     expect(membersOf(one).map((m) => m.hp)).toEqual([1, -1]);
     expect(one.last?.by).toBe('リオ');
     expect(one.beatId).toBe('a');
   });
-  it('気づきの状態から、パーティーの場面を作り直せる', () => {
+  it('気づきの状態から、パーティーのシーンを作り直せる', () => {
     const p = hpOf(trap({ hurtWho: 'random' }), 'push');
     const again = replay(p.scenario, party, reportState(p));
     expect(membersOf(again).map((m) => m.hp)).toEqual(membersOf(p).map((m) => m.hp));

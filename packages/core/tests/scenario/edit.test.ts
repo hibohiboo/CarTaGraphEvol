@@ -11,7 +11,7 @@ const data = {
 
 // アプリの中で文を直す（#29）
 describe('文を直す', () => {
-  it('場面の文と結果の文を直せ、元のデータは変えない', () => {
+  it('シーンの描写と結果の文を直せ、元のデータは変えない', () => {
     const next = applyTextEdits(data, [
       { path: ['beats', 'desk', 'text', 1], before: '二つめ', after: '2つめ' },
       { path: ['beats', 'desk', 'byKind', '話術', 'text', 0], before: '結果', after: '返事' },
@@ -23,7 +23,7 @@ describe('文を直す', () => {
     });
     expect(data.beats.desk.text[1]).toBe('二つめ');
   });
-  it('いまの状況の文も直せる（#50）', () => {
+  it('状況の文も直せる（#50）', () => {
     const withSituation = { beats: { desk: { ...data.beats.desk, situation: ['受付'] } } };
     const next = applyTextEdits(withSituation, [
       { path: ['beats', 'desk', 'situation', 0], before: '受付', after: '受付の前' },

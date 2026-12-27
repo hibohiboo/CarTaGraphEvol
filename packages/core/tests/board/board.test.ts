@@ -31,7 +31,7 @@ const partsOf = (line: Board['lines'][number]) =>
     const a = line.points[i - 1];
     return a ? [{ a, b: p }] : [];
   });
-/** 区間が、札の中を通るか。札の上下の端に付くのはよい */
+/** 区間が、カードの中を通るか。カードの上下の端に付くのはよい */
 const crosses = ({ a, b }: { a: Point; b: Point }, c: Point) =>
   Math.max(a.x, b.x) > c.x &&
   Math.min(a.x, b.x) < c.x + BOARD.card.w &&
@@ -41,7 +41,7 @@ const crosses = ({ a, b }: { a: Point; b: Point }, c: Point) =>
 describe.each(scenarios.map((s) => [s.title, s] as const))('盤（#237）：%s', (_, s) => {
   const board = boardOf(s);
 
-  it('すべての場面が1枚ずつ並び、幅に収まる', () => {
+  it('すべてのシーンが1枚ずつ並び、幅に収まる', () => {
     expect(board.cards).toHaveLength(Object.keys(s.beats).length);
     expect(new Set(board.cards.map((c) => c.id))).toEqual(new Set(Object.keys(s.beats)));
     for (const c of board.cards) {
@@ -58,7 +58,7 @@ describe.each(scenarios.map((s) => [s.title, s] as const))('盤（#237）：%s',
     expect(drawn).toHaveLength(paths.length);
     expect(new Set(drawn)).toEqual(new Set(paths));
   });
-  it('線は札の下を通らず、盤からはみ出さない', () => {
+  it('線はカードの下を通らず、盤からはみ出さない', () => {
     const under = board.lines.flatMap((l) =>
       partsOf(l).flatMap((p) =>
         board.cards.filter((c) => crosses(p, c)).map((c) => `${l.from}>${l.to} が ${c.id} の下`),
@@ -98,7 +98,7 @@ describe('盤の線（#237）', () => {
   ]);
 
   it.each(cases.map((c) => [c.name, c.s] as const))(
-    '出る札も行き先も違う線は、重ならない：%s',
+    '出るカードも行き先も違う線は、重ならない：%s',
     (_name, s) => {
       const { lines } = boardOf(s);
       const clash = lines.flatMap((l, i) =>
@@ -149,8 +149,8 @@ describe('フェイズ（#243）', () => {
     expect(autoPhaseOf(s, 'yard-hay')).toBe('middle');
     expect(autoPhaseOf(s, 'desk-again')).toBe('ending');
   });
-  it('どこからも行けない場面も、ミドルの後ろに並ぶ', () => {
-    const extra = { title: '足した場面', text: [], sceneCards: [], byCard: {}, byKind: {} };
+  it('どこからも行けないシーンも、ミドルの後ろに並ぶ', () => {
+    const extra = { title: '足したシーン', text: [], sceneCards: [], byCard: {}, byKind: {} };
     const s = { ...first, beats: { extra, ...first.beats } };
     expect(phasesOf(s)[1]).toEqual({ phase: 'middle', steps: [['yard'], ['extra']] });
   });
@@ -159,7 +159,7 @@ describe('フェイズ（#243）', () => {
     expect(sceneTypeOf(beat)).toBe('end');
     expect(sceneTypeOf({ ...beat, type: 'talk' })).toBe('talk');
   });
-  it('行って戻れる場面は、1本の線にまとまる', () => {
+  it('行って戻れるシーンは、1本の線にまとまる', () => {
     const lines = boardOf(find('village')).lines.filter((l) => l.both);
     expect(lines.map((l) => `${l.from}>${l.to}`)).toEqual([
       'square>mill',

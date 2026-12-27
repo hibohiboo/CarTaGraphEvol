@@ -21,7 +21,7 @@ import type { ReportState } from '@cartagraph/schema/game/report.ts';
 
 /**
  * 気づき（#58）：遊んでいる画面から、気づいたことを状態ごと Issue にする。
- * 状態の並び（steps）を、AI が replay で同じ場面に作り直して直す。
+ * 状態の並び（steps）を、AI が replay で同じシーンに作り直して直す。
  * 状態の形（ReportState）の正は @cartagraph/schema の game/report.ts。
  */
 
@@ -52,7 +52,7 @@ export const reportState = (play: Play): ReportState => ({
   focused: play.focus !== undefined,
 });
 
-/** その場面で出せた札を id から引く：場面の札・配られた札・自分の札の順 */
+/** そのシーンで出せたカードを id から引く：シーンのカード・配られたカード・自分のカードの順 */
 function cardIn(play: Play, book: CharacterBook, id: string): Card {
   const scene = currentBeat(play).sceneCards.find((c) => c.card.id === id);
   if (scene) return scene.card;
@@ -61,7 +61,7 @@ function cardIn(play: Play, book: CharacterBook, id: string): Card {
   return cardOf(book, id);
 }
 
-/** 1手をなぞる。戦闘の最中なら技か、指示した仲間の行動（#109）を出し（#102）、そうでなければ札を出す */
+/** 1手をなぞる。戦闘の最中なら技か、指示した仲間の行動（#109）を出し（#102）、そうでなければカードを出す */
 function replayStep(p: Play, book: CharacterBook, step: Step): Play {
   const { card, dice, target, by, equip } = step;
   const fixed = dice && (() => dice);
@@ -74,7 +74,7 @@ function replayStep(p: Play, book: CharacterBook, step: Step): Play {
   return playAct(p, act, target, fixed);
 }
 
-/** 状態の並びをなぞって、送ったときの場面を作り直す */
+/** 状態の並びをなぞって、送ったときのシーンを作り直す */
 export function replay(scenario: Scenario, book: CharacterBook, state: ReportState): Play {
   const start = beginParty(scenario, book, [state.character, ...(state.followers ?? [])]);
   const play = state.steps.reduce((p, step) => replayStep(p, book, step), start);
@@ -91,7 +91,7 @@ function hpLines(play: Play): string[] {
   });
 }
 
-/** 気づきの Issue の中身。足跡は場面ごとにまとめて書く（#106） */
+/** 気づきの Issue の中身。足跡はシーンごとにまとめて書く（#106） */
 export function draftReport(
   play: Play,
   hand: Card[],
@@ -101,7 +101,9 @@ export function draftReport(
 ): IssueDraft {
   const trimmed = note.trim();
   const beat = currentBeat(play);
-  const shown = where.reading ? '札を出した結果を、窓で読んでいるところ' : '札を選んでいるところ';
+  const shown = where.reading
+    ? 'カードを出した結果を、窓で読んでいるところ'
+    : 'カードを選んでいるところ';
   return {
     title: `気づき：${play.scenario.title}／${beat.title}：${headline(trimmed)}`,
     body: [
@@ -112,8 +114,8 @@ export function draftReport(
       '## どこで',
       '',
       `- シナリオ：${play.scenario.title}（${play.scenario.id}）`,
-      `- 場面：${beat.title}（${play.beatId}）・${shown}`,
-      ...(play.last ? [`- 直前に出した札：${play.last.card.name}`] : []),
+      `- シーン：${beat.title}（${play.beatId}）・${shown}`,
+      ...(play.last ? [`- 直前に出したカード：${play.last.card.name}`] : []),
       ...characterLines(play),
       `- 手札：${hand.map((c) => `${c.name}（${c.kind}）`).join('、')}`,
       ...(play.held.length > 0

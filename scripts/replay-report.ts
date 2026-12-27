@@ -1,5 +1,5 @@
 /**
- * 気づき（#58）の Issue の本文から、送ったときの場面を作り直して見せる。
+ * 気づき（#58）の Issue の本文から、送ったときのシーンを作り直して見せる。
  * 使い方：gh api repos/<owner>/<repo>/issues/<番号> --jq .body | npx tsx scripts/replay-report.ts
  */
 import { readFileSync } from 'node:fs';
@@ -27,25 +27,25 @@ const mark = (card: Card, group: string, held: boolean): string => {
     ? '・もう出した'
     : answers(currentBeat(play), card, held)
       ? ''
-      : '・この場面では出せない';
+      : '・このシーンでは出せない';
   return `  ${card.name}（${group}）${why}`;
 };
 const beat = currentBeat(play);
 const out = [
   `シナリオ：${scenario.title}（${scenario.id}）`,
-  `場面：${beat.title}（${play.beatId}）${entered(play) ? '・入ったところ' : '・とどまっている'}`,
+  `シーン：${beat.title}（${play.beatId}）${entered(play) ? '・入ったところ' : '・とどまっている'}`,
   ...(play.last
-    ? [`直前の札：${play.last.card.name}`, ...play.last.outcome.text.map((t) => `  ${t}`)]
+    ? [`直前のカード：${play.last.card.name}`, ...play.last.outcome.text.map((t) => `  ${t}`)]
     : []),
   '画面の文：',
   ...(entered(play) || !beat.situation ? beat.text : beat.situation).map((t) => `  ${t}`),
-  '手札（画面と同じ並び。しぼっているときは、出てきた札と白紙の札だけ）：',
+  '手札（画面と同じ並び。しぼっているときは、出てきたカードと白紙のカードだけ）：',
   ...beat.sceneCards
     .filter((c) => isOpen(c, play.tried, havingOf(play.held)))
     .filter((c) => play.focus === undefined || c.after === play.focus)
     .map(
       (c) =>
-        `  ${c.card.name}（この場面の札）${play.tried.includes(c.card.id) ? '・もう出した' : ''}`,
+        `  ${c.card.name}（このシーンのカード）${play.tried.includes(c.card.id) ? '・もう出した' : ''}`,
     ),
   ...(play.focus === undefined
     ? [
@@ -53,6 +53,6 @@ const out = [
         ...handOf(book, play.character).map((c) => mark(c, '手札', false)),
       ]
     : []),
-  '  白紙の札',
+  '  白紙のカード',
 ];
 process.stdout.write(`${out.join('\n')}\n`);

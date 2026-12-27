@@ -15,7 +15,7 @@ export function traitOf<T extends Trait>(list: T[], id: string): T {
   return t;
 }
 
-/** 職業なら HP・MP を「HP 6・MP 2・」の形で、生まれなら空で返す（ルールブックと登録の札で使う。#100） */
+/** 職業なら HP・MP を「HP 6・MP 2・」の形で、生まれなら空で返す（ルールブックと登録のカードで使う。#100） */
 export const vitalsLabel = (t: Trait | Job): string =>
   'hp' in t ? `HP ${String(t.hp)}${t.mp > 0 ? `・MP ${String(t.mp)}` : ''}・` : '';
 
@@ -51,11 +51,11 @@ export function profileOf(book: CharacterBook, ch: Character): string {
 
 export function cardOf(book: CharacterBook, id: string): Card {
   const c = book.cards[id];
-  if (!c) throw new Error(`札 "${id}" がありません`);
+  if (!c) throw new Error(`カード "${id}" がありません`);
   return c;
 }
 
-/** キャラクターの手札：生まれ・職業・共通の札と、付けた特徴の札（#161） */
+/** キャラクターの手札：生まれ・職業・共通のカードと、付けた特徴のカード（#161） */
 export function handOf(book: CharacterBook, ch: Character): Card[] {
   const ids = [...originOf(book, ch).cards, ...jobOf(book, ch).cards, ...book.common];
   return [...ids.map((id) => cardOf(book, id)), ...(ch.features ?? [])];
@@ -74,7 +74,7 @@ export const randomName = (book: CharacterBook, rnd: () => number = Math.random)
 
 /**
  * 名前だけで冒険者を作る（#52）。生まれと職業は、ランダムに決める。
- * 一人目の登録に使う。二人目からは、配った札から選ぶ（dealChoices。#132）
+ * 一人目の登録に使う。二人目からは、配ったカードから選ぶ（dealChoices。#132）
  */
 export const drawCharacter = (
   book: CharacterBook,
@@ -96,10 +96,10 @@ export function dealFrom<T>(list: readonly T[], n: number, rnd: () => number = M
   return out;
 }
 
-/** 二人目からの登録で、生まれ・職業の札を何枚ずつ配るか（#132） */
+/** 二人目からの登録で、生まれ・職業のカードを何枚ずつ配るか（#132） */
 export const DEAL_SIZE = 2;
 
-/** 二人目からの登録（#132）：生まれと職業の札を DEAL_SIZE 枚ずつ配る。それぞれから1枚選ぶ */
+/** 二人目からの登録（#132）：生まれと職業のカードを DEAL_SIZE 枚ずつ配る。それぞれから1枚選ぶ */
 export const dealChoices = (
   book: CharacterBook,
   rnd: () => number = Math.random,
@@ -108,21 +108,21 @@ export const dealChoices = (
   jobs: dealFrom(book.jobs, DEAL_SIZE, rnd),
 });
 
-/** 系統ごとの能力値（#72）。書いていない系統は 0 */
+/** 種類ごとの能力値（#72）。書いていない種類は 0 */
 export type Abilities = Partial<Record<Kind, number>>;
 
 /**
- * 能力値（#72）：手札（生まれ・職業・共通の札）にある、その系統の札の枚数。
- * 判定では、出した場面の札の系統の能力値を 2d6 に足す。データには書かず、手札から数える。
+ * 能力値（#72）：手札（生まれ・職業・共通のカード）にある、その種類のカードの枚数。
+ * 判定では、出したシーンのカードの種類の能力値を 2d6 に足す。データには書かず、手札から数える。
  */
 export function abilitiesOf(book: CharacterBook, ch: Character): Abilities {
   return kindsOf(handOf(book, ch));
 }
 
-/** 能力値の上限（#161、仮）。特徴の札を集めても、これより上がらない */
+/** 能力値の上限（#161、仮）。特徴のカードを集めても、これより上がらない */
 export const ABILITY_MAX = 4;
 
-/** 札を系統ごとに数える。仲間の冒険者証では、その仲間の札から数える（#76）。上限は ABILITY_MAX */
+/** カードを種類ごとに数える。仲間の冒険者証では、その仲間のカードから数える（#76）。上限は ABILITY_MAX */
 export function kindsOf(cards: Card[]): Abilities {
   const out: Abilities = {};
   for (const c of cards) out[c.kind] = Math.min((out[c.kind] ?? 0) + 1, ABILITY_MAX);

@@ -1,9 +1,9 @@
 import { checkSections, checksPage } from '../../scripts/checks/page.ts';
 
 describe('検査の一覧のページ（#167）', () => {
-  it('シナリオと札の検査と、コードの検査を、きっかけの Issue へのリンクを付けて並べる', () => {
+  it('シナリオとカードの検査と、コードの検査を、きっかけの Issue へのリンクを付けて並べる', () => {
     const sections = checkSections();
-    expect(sections.map((s) => s.title)).toEqual(['シナリオと札の検査', 'コードの検査']);
+    expect(sections.map((s) => s.title)).toEqual(['シナリオとカードの検査', 'コードの検査']);
     expect(sections.every((s) => s.lines.length > 0 && s.lines.every((l) => l.origin > 0))).toBe(
       true,
     );

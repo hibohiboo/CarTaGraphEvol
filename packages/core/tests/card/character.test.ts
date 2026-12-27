@@ -17,7 +17,7 @@ import { book, character } from '@cartagraph/schema/tests/fixtures.ts';
 const first = () => 0;
 
 describe('キャラクター', () => {
-  it('手札は、生まれ・職業・共通の札', () => {
+  it('手札は、生まれ・職業・共通のカード', () => {
     expect(handOf(book, character).map((c) => c.id)).toEqual(['push', 'talk', 'peek']);
   });
   it('名前は前後の空白を除いて1〜10文字（見た目の1文字で数える）', () => {
@@ -46,19 +46,19 @@ describe('キャラクター', () => {
     });
   });
 
-  it('子供（#218）は、生まれも職業も持たず、子供の札と共通の札で始める', () => {
+  it('子供（#218）は、生まれも職業も持たず、子供のカードと共通のカードで始める', () => {
     const child = { name: 'リオ' };
     expect(handOf(book, child).map((c) => c.id)).toEqual(['push', 'peek']);
     expect(statsOf(book, child)).toMatchObject({ hp: 2, speed: 5 });
     expect(profileOf(book, child)).toBe('農村の子供');
     expect(profileOf(book, character)).toBe('村生まれの剣士');
   });
-  it('札は、重ならずに引く。並びが短ければ、ある分だけ（#132）', () => {
+  it('カードは、重ならずに引く。並びが短ければ、ある分だけ（#132）', () => {
     expect(dealFrom(['a', 'b', 'c'], 2, first)).toEqual(['a', 'b']);
     expect(dealFrom(['a', 'b', 'c'], 2, () => 0.99)).toEqual(['c', 'b']);
     expect(dealFrom(['a'], 2, first)).toEqual(['a']);
   });
-  it('二人目からの登録では、生まれと職業の札を配る（#132）', () => {
+  it('二人目からの登録では、生まれと職業のカードを配る（#132）', () => {
     const { origins, jobs } = dealChoices(book, first);
     expect(origins).toEqual(book.origins.slice(0, DEAL_SIZE));
     expect(jobs).toEqual(book.jobs.slice(0, DEAL_SIZE));

@@ -6,7 +6,7 @@ import type { FormContext } from './context.ts';
 import { HoldingsForm } from './HoldingsForm.tsx';
 
 /**
- * 結果の部品（#168）：読む文・行き先・ダメージと、手に入れる・手放す札。判定の失敗のときの結果にも使う。
+ * 結果の部品（#168）：文章・行き先・ダメージと、手に入れる・失うカード。判定の失敗のときの結果にも使う。
  * 装備・特徴などは、このフォームでは直さず、そのまま残す
  */
 export function PlainFields<T extends Roll['failure']>({
@@ -21,7 +21,7 @@ export function PlainFields<T extends Roll['failure']>({
   return (
     <>
       <LinesField
-        label="読む文"
+        label="結果の文章"
         lines={value.text}
         onChange={(text) => {
           onChange({ ...value, text });
@@ -36,7 +36,7 @@ export function PlainFields<T extends Roll['failure']>({
               onChange(setOptional(value, 'to', e.target.value || undefined));
             }}
           >
-            <option value="">とどまる</option>
+            <option value="">移動しない</option>
             {ctx.beats.map((b) => (
               <option key={b.id} value={b.id}>
                 {b.title}（{b.id}）

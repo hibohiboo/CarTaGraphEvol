@@ -3,14 +3,14 @@ import { pathsOf, phasesOf, type Phase } from './phase.ts';
 
 /** 盤の寸法（rem）。いちばん狭い画面でも横に送らずに収まる幅に、1段に2枚まで並べる */
 export const BOARD = { width: 18, card: { w: 7, h: 9.9 } } as const;
-/** 札の左右の空き。線は、ここを通って札をよける */
+/** カードの左右の空き。線は、ここを通ってカードをよける */
 const SIDE = (BOARD.width - BOARD.card.w * 2) / 3;
 /** 段と段のあいだ・矢印の先のための空き */
 const GAP = 2.2;
 const TIP = 0.7;
 /** 行って戻れる線と行くだけの線の、根元のずれ */
 const ROOT = 0.8;
-/** フェイズの帯：見出しの高さ・札の下の空き・帯と帯のあいだ */
+/** フェイズの帯：見出しの高さ・カードの下の空き・帯と帯のあいだ */
 const HEAD = 2.3;
 const FOOT = 0.9;
 const BETWEEN = 0.5;
@@ -22,7 +22,7 @@ export interface Point {
 export interface Board {
   height: number;
   bands: { phase: Phase; y: number; h: number }[];
-  /** 札の左上。row は上から何段目か */
+  /** カードの左上。row は上から何段目か */
   cards: { id: string; x: number; y: number; row: number }[];
   /** 行き先の線。both なら、行って戻れる */
   lines: { from: string; to: string; both: boolean; points: Point[] }[];
@@ -37,9 +37,9 @@ interface Path {
   from: Card;
   to: Card;
   both: boolean;
-  /** 線の束。同じ札から出る線は、根元を1本にまとめる。行って戻れる線と、行くだけの線は分ける */
+  /** 線の束。同じカードから出る線は、根元を1本にまとめる。行って戻れる線と、行くだけの線は分ける */
   key: string;
-  /** 札のどこから出るか */
+  /** カードのどこから出るか */
   x: number;
 }
 
@@ -47,7 +47,7 @@ const centerOf = (c: Card): number => c.x + BOARD.card.w / 2;
 const inPairs = (ids: string[]): string[][] =>
   ids.flatMap((_, i) => (i % 2 === 0 ? [ids.slice(i, i + 2)] : []));
 
-/** 1段の札を置く。来る線が交わらないように、来る元の札が右にある札は右に置く */
+/** 1段のカードを置く。来る線が交わらないように、来る元のカードが右にあるカードは右に置く */
 function placeRow(ids: string[], y: number, row: number, placed: Card[], s: Scenario): Card[] {
   const paths = pathsOf(s);
   const pull = (id: string): number => {
@@ -65,7 +65,7 @@ function placeRow(ids: string[], y: number, row: number, placed: Card[], s: Scen
   ];
 }
 
-/** 帯と札を上から置く。lanes[n] は、n 段目のすぐ上の、線を引けるところ */
+/** 帯とカードを上から置く。lanes[n] は、n 段目のすぐ上の、線を引けるところ */
 function placeCards(s: Scenario) {
   const bands: Board['bands'] = [];
   const cards: Card[] = [];
@@ -93,7 +93,7 @@ function placeCards(s: Scenario) {
   return { bands, cards, lanes, height: y - BETWEEN };
 }
 
-/** 結ぶ札の組。行って戻れるなら、1本にまとめる */
+/** 結ぶカードの組。行って戻れるなら、1本にまとめる */
 function joinsOf(s: Scenario, cards: Card[]): Path[] {
   const paths = pathsOf(s);
   const order = cards.map((c) => c.id);
@@ -105,7 +105,7 @@ function joinsOf(s: Scenario, cards: Card[]): Path[] {
       return [{ from, to, both, key: `${from.id} ${String(both)}`, x: centerOf(from) }];
     }),
   );
-  // 行って戻れる線と行くだけの線が、同じ札から出るときは、根元を左右に離す
+  // 行って戻れる線と行くだけの線が、同じカードから出るときは、根元を左右に離す
   return joins.map((p) =>
     joins.some((q) => q.from === p.from && q.both !== p.both)
       ? { ...p, x: p.x + (p.both ? -ROOT : ROOT) }
@@ -113,10 +113,10 @@ function joinsOf(s: Scenario, cards: Card[]): Path[] {
   );
 }
 
-/** すぐ下の段へ行くなら、札をよけずに下ろせる */
+/** すぐ下の段へ行くなら、カードをよけずに下ろせる */
 const isNext = ({ from, to }: Path): boolean => to.row === from.row + 1;
 
-/** 札をよける線が、縦に通るところ。線の束ごとに1本にし、左右のうち札に近く空いているほうを使う */
+/** カードをよける線が、縦に通るところ。線の束ごとに1本にし、左右のうちカードに近く空いているほうを使う */
 function trunksOf(paths: Path[]): Map<string, number> {
   const trunks = new Map<string, number>();
   const used: { left: boolean; n: number; top: number; bottom: number }[] = [];
@@ -141,10 +141,10 @@ function trunksOf(paths: Path[]): Map<string, number> {
   return trunks;
 }
 
-/** 行き先の線を、札の下を通らないように、段のあいだと左右の空きだけを通して引く */
+/** 行き先の線を、カードの下を通らないように、段のあいだと左右の空きだけを通して引く */
 function linesOf(paths: Path[], lanes: Lane[]): Board['lines'] {
   const trunks = trunksOf(paths);
-  /** n 段目の上を横に通る、線の束の並び。束ごとに高さをずらす。すぐ上の札から出る線を上にし、よそから回ってくる線と縦に重ねない */
+  /** n 段目の上を横に通る、線の束の並び。束ごとに高さをずらす。すぐ上のカードから出る線を上にし、よそから回ってくる線と縦に重ねない */
   const users = lanes.map((_, n) => [
     ...new Set([
       ...paths.flatMap((p) => (p.from.row + 1 === n ? [p.key] : [])),
@@ -182,7 +182,7 @@ function linesOf(paths: Path[], lanes: Lane[]): Board['lines'] {
   });
 }
 
-/** シナリオを、場面の札の盤にする（#237）。フェイズごとに、話の順に上から並べ、行き先を線で結ぶ */
+/** シナリオを、シーンのカードの盤にする（#237）。フェイズごとに、話の順に上から並べ、行き先を線で結ぶ */
 export function boardOf(s: Scenario): Board {
   const { bands, cards, lanes, height } = placeCards(s);
   return { height, bands, cards, lines: linesOf(joinsOf(s, cards), lanes) };

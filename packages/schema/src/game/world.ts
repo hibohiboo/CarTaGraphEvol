@@ -2,8 +2,8 @@ import { z } from 'zod';
 import { read } from '../read.ts';
 
 /**
- * 世界の札（#221）：話をまたいで使う、場所・人・物・知っていること。
- * その場面だけでの見え方は、場の札（scenario.ts の field）に書く
+ * 世界観カード（#221）：話をまたいで使う、場所・人・物・知っていること。
+ * そのシーンだけでの見え方は、場のカード（scenario.ts の field）に書く
  */
 export const worldCardSchema = z.strictObject({
   id: z.string(),
@@ -15,9 +15,9 @@ export const worldCardSchema = z.strictObject({
   name: z.string(),
   /** ひとこと */
   text: z.string(),
-  /** 1語の目印。相手の札が決まっていない関わりは、つながりでなくタグで書く */
+  /** 1語の目印。相手のカードが決まっていない関わりは、つながりでなくタグで書く */
   tags: z.array(z.string()),
-  /** 種：まだ決めきっていないこと。次の話を考える手がかりにする */
+  /** 未定：まだ決めきっていないこと。次の話を考える手がかりにする */
   seed: z.boolean().optional(),
 });
 export type WorldCard = z.output<typeof worldCardSchema>;
@@ -33,12 +33,12 @@ export const worldLinkSchema = z.strictObject({
 });
 export type WorldLink = z.output<typeof worldLinkSchema>;
 
-/** カードプール：世界の札のすべてと、そのつながり（data/world.json） */
+/** カードプール：世界観カードのすべてと、そのつながり（data/world.json） */
 export const worldSchema = z.strictObject({
   cards: z.array(worldCardSchema),
   links: z.array(worldLinkSchema),
 });
 export type World = z.output<typeof worldSchema>;
 
-export const parseWorld = (data: unknown, where = '世界の札'): World =>
+export const parseWorld = (data: unknown, where = '世界観カード'): World =>
   read(worldSchema, data, where);

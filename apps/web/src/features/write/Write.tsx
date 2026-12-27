@@ -7,7 +7,7 @@ import { ScenarioEditor } from './ScenarioEditor.tsx';
 import './write.css';
 
 /**
- * 書く（#168）：JSON を意識せずに、今あるシナリオを部品のフォームで直し、PR にする。
+ * シナリオ編集（#168）：JSON を意識せずに、今あるシナリオを部品のフォームで直し、PR にする。
  * 新しいシナリオは、今あるシナリオをコピーして作る
  */
 export function Write({
@@ -37,9 +37,9 @@ export function Write({
   }
   return (
     <section className="write">
-      <h1>書く</h1>
+      <h1>シナリオ編集</h1>
       <p>
-        シナリオを選ぶと、場面が札で並ぶ。札を押すと、その場面を直せる。直したら PR
+        シナリオを選ぶと、シーンがカードで並ぶ。カードを押すと、そのシーンを直せる。直したら PR
         にして、作者がマージすると遊ぶ画面に出る。
       </p>
       <div className="write-scenarios">

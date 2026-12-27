@@ -5,9 +5,9 @@ import type { Memory, TrailScene } from '@cartagraph/schema/game/memory.ts';
 
 /** 結末に着いた冒険（#205） */
 export interface Ending {
-  /** 遊んだ回の番号。同じ回の記憶は、札を選んだあとに書き直す */
+  /** 遊んだ回の番号。同じ回の記憶は、カードを選んだあとに書き直す */
   run: string;
-  /** シナリオと、着いた場面の id（#211） */
+  /** シナリオと、着いたシーンの id（#211） */
   scenario: string;
   beat: string;
   title: string;
@@ -17,20 +17,20 @@ export interface Ending {
   /** 亡くなった人（#209）の番号 */
   dead: string[];
   offers: Offer[];
-  /** 見つけた思い出札（#222） */
+  /** 見つけた思い出のカード（#222） */
   keepings: Keeping[];
-  /** 決めた人が、冒険者デッキに加えた札。人の位置で引く */
+  /** 決めた人が、冒険者デッキに加えたカード。人の位置で引く */
   kept: Partial<Record<number, Card[]>>;
 }
 
-/** その回の、その冒険者の記憶の id。まだ決めていない札（#220）も、これで結び付ける */
+/** その回の、その冒険者の記憶の id。まだ決めていないカード（#220）も、これで結び付ける */
 export const memoryId = (run: string, who: string): string => `${run}:${who}`;
 
-/** 見つけた札のうち、加えなかった札 */
+/** 見つけたカードのうち、加えなかったカード */
 export const leftOf = (found: Card[], kept: Card[]): Card[] =>
   found.filter((c) => !kept.some((k) => k.id === c.id));
 
-/** 行った全員の記憶を作る。札は、その人が見つけたものだけを、加えたものと加えなかったものに分ける。まだ決めていなければ、どちらも空（#220） */
+/** 行った全員の記憶を作る。カードは、その人が見つけたものだけを、加えたものと加えなかったものに分ける。まだ決めていなければ、どちらも空（#220） */
 export const memoriesOf = (e: Ending, at: string): Memory[] =>
   e.members.flatMap(({ id }, by) => {
     if (!id) return [];

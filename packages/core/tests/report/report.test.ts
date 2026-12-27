@@ -13,7 +13,7 @@ const readReport = (body: string) => {
 const where = { url: 'https://example.test/', commit: 'abc1234', reading: false };
 
 describe('気づき（#58）', () => {
-  it('判定の出目も足跡に残り、状態の並びから同じ場面を作り直せる', () => {
+  it('判定の出目も足跡に残り、状態の並びから同じシーンを作り直せる', () => {
     let play = startPlay(cave, character);
     play = put(play, 'team-up');
     play = put(play, 'answer', [1, 1]);

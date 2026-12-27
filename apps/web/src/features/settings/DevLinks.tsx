@@ -22,7 +22,7 @@ export function DevLinks() {
         </li>
         <li>
           <a href={`${base}checks/`}>検査の一覧</a>
-          ：シナリオと札の検査、コードの検査と、そのきっかけ
+          ：シナリオとカードの検査、コードの検査と、そのきっかけ
         </li>
       </ul>
     </>

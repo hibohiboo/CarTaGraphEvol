@@ -1,6 +1,6 @@
 import { isSwipeUp, liftOf, SWIPE_DISTANCE } from '../../../src/components/hand/swipe.ts';
 
-// 札を上へはじいて出す（#11）。横に送る動きでは出さない
+// カードを上へはじいて出す（#11）。横に送る動きでは出さない
 describe('上へはじく', () => {
   it('まっすぐ上へ十分に動かせば出す', () => {
     expect(isSwipeUp(0, -SWIPE_DISTANCE)).toBe(true);

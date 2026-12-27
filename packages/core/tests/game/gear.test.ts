@@ -50,7 +50,7 @@ describe('装備（#111）', () => {
     expect(off.hp).toBe(6);
     expect(off.lines).toEqual(['「鉄の兜」を袋にしまった']);
     expect(playEquip(play, 'buckler', true)).toBe(play);
-    // 出した札と見分けられるように残す（#213）
+    // 出したカードと見分けられるように残す（#213）
     expect(trailOf(off, book)[0]?.cards).toMatchObject([
       { card: { id: 'iron-helm' }, equip: 'off' },
     ]);

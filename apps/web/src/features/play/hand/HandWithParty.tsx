@@ -6,7 +6,7 @@ import { PARTY } from '../../../components/party/places.ts';
 import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import type { PartySheet } from '../head/usePartySheet.ts';
 
-/** 手札の左端に「パーティー」の札を出すのに要るもの */
+/** 手札の左端に「パーティー」のカードを出すのに要るもの */
 export interface PartyHand {
   book: CharacterBook;
   party: Character[];
@@ -14,8 +14,8 @@ export interface PartyHand {
 }
 
 /**
- * 左端に「パーティー」の札がある手札（#197）。場面でも戦闘でも同じ。押すと、手札の上に顔ぶれを開く。
- * 札を選んでいるあいだは、手札を広く使えるように、どちらも隠す（hand.css）。札を出したら、顔ぶれは閉じる
+ * 左端に「パーティー」のカードがある手札（#197）。シーンでも戦闘でも同じ。押すと、手札の上に顔ぶれを開く。
+ * カードを選んでいるあいだは、手札を広く使えるように、どちらも隠す（hand.css）。カードを出したら、顔ぶれは閉じる
  */
 export function HandWithParty({
   items,

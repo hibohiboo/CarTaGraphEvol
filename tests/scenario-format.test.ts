@@ -15,14 +15,14 @@ describe('シナリオのファイルの形', () => {
     expect(data).toMatchObject({ id: file.replace(/\.json$/, '') });
   });
 
-  // 「書く」（#168）は、読み込んだシナリオを、ファイルのキーの並びにそろえて書き出す。直していないところは差分にならない
+  // 「シナリオ編集」（#168）は、読み込んだシナリオを、ファイルのキーの並びにそろえて書き出す。直していないところは差分にならない
   it.each(files)('%s は、読み込んで並びをそろえると、元のファイルと同じ文字になる', (file) => {
     const text = readFileSync(`scenarios/${file}`, 'utf8');
     const data: unknown = JSON.parse(text);
     expect(formatScenarioJson(keepOrder(data, parseScenario(data, file)))).toBe(text);
   });
 
-  // 「世界」（#225）も、直していないところは差分にならない
+  // 「世界観」（#225）も、直していないところは差分にならない
   it('data/world.json は、読み込んで並びをそろえると、元のファイルと同じ文字になる', () => {
     const text = readFileSync('data/world.json', 'utf8');
     const data: unknown = JSON.parse(text);

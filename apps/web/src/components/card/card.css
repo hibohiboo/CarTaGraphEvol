@@ -23,7 +23,7 @@
 button.card {
   cursor: pointer;
 }
-/* 選んでいる札（#139・#147）：枠を太くして見分ける */
+/* 選んでいるカード（#139・#147）：枠を太くして見分ける */
 button.card.chosen {
   border: 2px solid var(--kc);
   border-top-width: 4px;
@@ -71,7 +71,7 @@ button.card:disabled {
 .card-name.long {
   font-size: 0.85em;
 }
-/* いまは選べないが、読める札（人数が合わない依頼など。#185）と、準備中の札 */
+/* いまは選べないが、読めるカード（人数が合わない依頼など。#185）と、準備中のカード */
 .card.off {
   --kc: var(--muted);
 }
@@ -112,7 +112,7 @@ button.card:disabled {
 .card.k-blank {
   border-style: dashed;
 }
-/* 装備の札（#111） */
+/* 装備のカード（#111） */
 .card.equip {
   border-top-color: var(--muted);
 }
@@ -123,7 +123,7 @@ button.card:disabled {
   min-height: 0;
   aspect-ratio: 1 / 1.414;
 }
-/* 思い出札（#222）。手札の札と違い、系統の色を持たない */
+/* 思い出のカード（#222）。手札のカードと違い、種類の色を持たない */
 .card.keepsake {
   --kc: #7a6a86;
   min-height: 0;

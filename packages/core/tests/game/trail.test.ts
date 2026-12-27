@@ -15,8 +15,8 @@ function fought(): Play {
   return play;
 }
 
-describe('足跡を場面ごとにまとめる（#106）', () => {
-  it('場面ごとに出した札が並び、戦闘はラウンドに分かれて勝敗がつく', () => {
+describe('足跡をシーンごとにまとめる（#106）', () => {
+  it('シーンごとに出したカードが並び、戦闘はラウンドに分かれて勝敗がつく', () => {
     const play = fought();
     expect(play.beatId).toBe('fought');
     const trail = trailOf(play, book);

@@ -11,8 +11,8 @@ import {
 } from '../../src/scenario/changes.ts';
 import { withBeat } from '../../src/scenario/write.ts';
 
-describe('「書く」でしたこと（#168）', () => {
-  it('足した場面と、中身の変わった場面だけを、直した場面として数える', () => {
+describe('「シナリオ編集」でしたこと（#168）', () => {
+  it('足したシーンと、中身の変わったシーンだけを、直したシーンとして数える', () => {
     const s = scenario();
     const b = s.beats.b;
     if (!b) throw new Error('b');
@@ -20,7 +20,7 @@ describe('「書く」でしたこと（#168）', () => {
     expect(changesOf(s, after)).toEqual({ beats: ['b', 'c'], removed: [], head: false });
     expect(hasChanges(changesOf(s, s))).toBe(false);
   });
-  it('消した場面と、題・ひとことの直しも数える', () => {
+  it('消したシーンと、題・ひとことの直しも数える', () => {
     const s = withBeat(scenario(), 'c', ending());
     const after = { ...withoutBeat(s, 'c'), summary: '新しいひとこと' };
     expect(changesOf(s, after)).toEqual({ beats: [], removed: ['c'], head: true });
@@ -32,9 +32,9 @@ describe('「書く」でしたこと（#168）', () => {
   });
   it('見出しだけの直しも、PR の本文に書く（#187）', () => {
     const pr = draftScenarioPr('テスト', { beats: [], removed: [], head: true });
-    expect(pr.body).toContain('題・ひとこと・種別・雰囲気のどれかを直した。');
+    expect(pr.body).toContain('シナリオ名・ひとこと・依頼の種別・雰囲気のどれかを直した。');
   });
-  it('始まりの場面は消さない', () => {
+  it('始まりのシーンは消さない', () => {
     const s = scenario();
     expect(withoutBeat(s, 'a')).toBe(s);
   });
@@ -45,7 +45,7 @@ describe('「書く」でしたこと（#168）', () => {
     expect(c).toEqual({ copyOf: 'テスト', beats: [], removed: [], head: true });
     expect(hasChanges(c)).toBe(true);
     expect(draftScenarioPr(copy.title, c).title).toBe(
-      '「試しの道」を「テスト」のコピーから作る（アプリの「書く」から）',
+      '「試しの道」を「テスト」のコピーから作る（アプリの「シナリオ編集」から）',
     );
   });
   it('隠した依頼（#218）のコピーは、隠さない', () => {
@@ -53,18 +53,18 @@ describe('「書く」でしたこと（#168）', () => {
       'hidden',
     );
   });
-  it('PR の本文に、直した場面と消した場面を書く', () => {
+  it('PR の本文に、直したシーンと消したシーンを書く', () => {
     const pr = draftScenarioPr('テスト', { beats: ['a', 'c'], removed: ['d'], head: false });
-    expect(pr.title).toBe('「テスト」を直す（アプリの「書く」から）');
-    expect(pr.body).toContain('直した場面：\n- `a`\n- `c`');
-    expect(pr.body).toContain('消した場面：\n- `d`');
+    expect(pr.title).toBe('「テスト」を直す（アプリの「シナリオ編集」から）');
+    expect(pr.body).toContain('直したシーン：\n- `a`\n- `c`');
+    expect(pr.body).toContain('消したシーン：\n- `d`');
   });
   it('新しいシナリオの id は、英小文字で始まる英小文字・数字・ハイフンで、まだ無いもの', () => {
     expect(isNewScenarioId(['exam'], 'exam-2')).toBe(true);
     expect(isNewScenarioId(['exam'], 'exam')).toBe(false);
     expect(isNewScenarioId(['exam'], 'Exam2')).toBe(false);
   });
-  it('場面へ行く結果を、場面の題と札で並べる', () => {
-    expect(leadsTo(scenario(), 'b')).toEqual(['はじめの場面の札「進む」', 'はじめの系統 力']);
+  it('シーンへ行く結果を、シーンの題とカードで並べる', () => {
+    expect(leadsTo(scenario(), 'b')).toEqual(['はじめのシーンのカード「進む」', 'はじめの種類 力']);
   });
 });

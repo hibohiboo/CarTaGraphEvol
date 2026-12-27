@@ -1,6 +1,6 @@
 import type { TrailRound } from '@cartagraph/core/game/trail.ts';
 
-/** 戦闘の場面のラウンド（#106）。ラウンドごとに開くと、起きたことが並ぶ。features は、デバッグモードで見せる、戦闘で見つけた特徴（#201） */
+/** 戦闘のシーンのラウンド（#106）。ラウンドごとに開くと、起きたことが並ぶ。features は、デバッグモードで見せる、戦闘で見つけた特徴（#201） */
 export function BattleRounds({ rounds, features }: { rounds: TrailRound[]; features: string }) {
   return (
     <>

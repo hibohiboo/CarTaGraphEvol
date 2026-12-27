@@ -11,13 +11,13 @@ import { book, put } from './cave.ts';
 
 const barn = parseScenario(barnJson);
 const child = { name: 'リオ' };
-/** その場面を抜ける結果（判定の失敗も） */
+/** そのシーンを抜ける結果（判定の失敗も） */
 const waysOut = (beat: string) =>
   outcomesOf(barn).flatMap((o) => (o.beat === beat && o.outcome.to ? [o.outcome] : []));
-/** 依頼を受けて庭に出てから、札を順に出す */
+/** 依頼を受けて庭に出てから、カードを順に出す */
 const plays = (dice: Dice, ...ids: string[]) =>
   ['take-quest', ...ids].reduce((p, id) => put(p, id, dice), beginPlay(barn, book, child));
-/** ほうきを構えたときに見つかる、デッキの札と思い出札 */
+/** ほうきを構えたときに見つかる、デッキのカードと思い出のカード */
 const broomed = (dice: Dice) => {
   const { found = [], keepsakes = [] } = plays(dice, 'hold-broom');
   return [
@@ -30,7 +30,7 @@ describe('1話目「納屋裏の冒険者ギルド」（#218）', () => {
   it('検査に通る', () => {
     expect(checkScenario(barn, book)).toEqual([]);
   });
-  it('ドラゴンをどう切り抜けても、本当の面に裏返り、できるようになったことの札が1枚見つかる', () => {
+  it('ドラゴンをどう切り抜けても、本当の面に裏返り、できるようになったことのカードが1枚見つかる', () => {
     const ways = waysOut('yard');
     expect(ways.length).toBeGreaterThan(5);
     for (const o of ways) {
@@ -52,16 +52,16 @@ describe('1話目「納屋裏の冒険者ギルド」（#218）', () => {
       '藁の山',
     ]);
   });
-  it('デッキの札はドラゴンの庭でだけ見つかるので、1回の冒険で1枚になる（#222）', () => {
+  it('デッキのカードはドラゴンの庭でだけ見つかるので、1回の冒険で1枚になる（#222）', () => {
     const spots = outcomesOf(barn).filter((o) => o.outcome.feature);
     expect(spots.every((o) => o.beat === 'yard' && o.outcome.to)).toBe(true);
   });
-  it('先へ進む手には、どれも思い出札が付く（#222）', () => {
+  it('先へ進む手には、どれも思い出のカードが付く（#222）', () => {
     for (const beat of ['yard', 'yard-hay', 'desk-again']) {
       expect(waysOut(beat).filter((o) => o.keepsake?.length !== 1)).toEqual([]);
     }
   });
-  it('ほうきの判定に失敗すると、追い払った札でなく、逃げた札が見つかる', () => {
+  it('ほうきの判定に失敗すると、追い払ったカードでなく、逃げたカードが見つかる', () => {
     expect(broomed([6, 6])).toEqual(['一歩も引かない', '竜払い']);
     expect(broomed([1, 1])).toEqual(['逃げまわる', '逃げ足']);
   });

@@ -7,7 +7,7 @@ import { proposalStatus } from '../../src/proposal/summary.ts';
 import { book, card, character, scenario } from '@cartagraph/schema/tests/fixtures.ts';
 
 describe('提案', () => {
-  it('場面・キャラクター・手札・足跡を本文に入れる', () => {
+  it('シーン・キャラクター・手札・足跡を本文に入れる', () => {
     const play = playCard(startPlay(scenario(), character), card('peek'));
     const draft = draftProposal(
       play,

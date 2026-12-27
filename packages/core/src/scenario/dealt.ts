@@ -8,7 +8,7 @@ const outcomesIn = (b: Beat): Outcome[] =>
     ...Object.values(b.byKind),
   ].flatMap((o) => (o.roll ? [o, o.roll.failure] : [o]));
 
-/** シナリオの中で、仲間・持ち物として持ちうる札：場面で配る札と、結果として手に入る札（#42・#63） */
+/** シナリオの中で、仲間・持ち物として持ちうるカード：シーンで配るカードと、結果として手に入るカード（#42・#63） */
 export function dealtIn(s: Scenario): Dealt[] {
   return Object.values(s.beats).flatMap((b) => [
     ...(b.deal ?? []),
@@ -16,7 +16,7 @@ export function dealtIn(s: Scenario): Dealt[] {
   ]);
 }
 
-/** シナリオに書かれた、見つけうる特徴（#161）：札の結果と、戦闘の終わり方・指示した仲間の行動（#201） */
+/** シナリオに書かれた、見つけうる特徴（#161）：カードの結果と、戦闘の終わり方・指示した仲間の行動（#201） */
 export const featuresIn = (s: Scenario): (string | Card)[] => [
   ...Object.values(s.beats).flatMap((b) => [
     ...outcomesIn(b).flatMap((o) => o.feature ?? []),
@@ -27,13 +27,13 @@ export const featuresIn = (s: Scenario): (string | Card)[] => [
   ),
 ];
 
-/** シナリオに書かれた思い出札（#222） */
+/** シナリオに書かれた思い出のカード（#222） */
 export const keepsakesIn = (s: Scenario): Keepsake[] =>
   Object.values(s.beats).flatMap((b) => outcomesIn(b).flatMap((o) => o.keepsake ?? []));
 
 export type Found = { beat: string; label: string; outcome: Outcome };
 
-/** 場面ごとの、札を出した結果をすべて並べる。判定に失敗したときの結果も入れる（#42） */
+/** シーンごとの、カードを出した結果をすべて並べる。判定に失敗したときの結果も入れる（#42） */
 export function outcomesOf(s: Scenario): Found[] {
   const withFailure = (f: Found): Found[] =>
     f.outcome.roll
@@ -43,11 +43,15 @@ export function outcomesOf(s: Scenario): Found[] {
     [
       ...b.sceneCards.map((c) => ({
         beat,
-        label: `場面の札「${c.card.name}」`,
+        label: `シーンのカード「${c.card.name}」`,
         outcome: c.outcome,
       })),
-      ...Object.entries(b.byCard).map(([id, outcome]) => ({ beat, label: `札 ${id}`, outcome })),
-      ...Object.entries(b.byKind).map(([k, outcome]) => ({ beat, label: `系統 ${k}`, outcome })),
+      ...Object.entries(b.byCard).map(([id, outcome]) => ({
+        beat,
+        label: `カード ${id}`,
+        outcome,
+      })),
+      ...Object.entries(b.byKind).map(([k, outcome]) => ({ beat, label: `種類 ${k}`, outcome })),
     ].flatMap(withFailure),
   );
 }

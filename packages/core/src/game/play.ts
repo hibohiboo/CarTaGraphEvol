@@ -39,17 +39,17 @@ import {
 export type { Dice } from './dice.ts';
 export type { Found };
 
-/** 足跡：出した札と、そのときの場面 */
+/** 足跡：出したカードと、そのときのシーン */
 export interface Footprint {
   beatId: string;
   card: Card;
-  /** 判定の出目（#58）。気づきから同じ場面を作り直すのに使う */
+  /** 判定の出目（#58）。気づきから同じシーンを作り直すのに使う */
   dice?: Dice;
   /** 戦闘で狙った敵（#102） */
   target?: string;
-  /** 指示する仲間の手（#109）なら、その仲間の id。card は行動を札の形にしたもの */
+  /** 指示する仲間の手（#109）なら、その仲間の id。card は行動をカードの形にしたもの */
   by?: string;
-  /** 装備の付け外し（#111）なら、付けたか外したか。card は装備を札の形にしたもの */
+  /** 装備の付け外し（#111）なら、付けたか外したか。card は装備をカードの形にしたもの */
   equip?: 'on' | 'off';
   /** ランダムにひとりがダメージを受けたとき（#147）、その人のパーティーの中の位置 */
   who?: number;
@@ -61,38 +61,38 @@ export interface Play {
   character: Character;
   beatId: string;
   footprints: Footprint[];
-  /** 直前に出した札と、その結果（場面の文の前に見せる） */
+  /** 直前に出したカードと、その結果（シーンの描写の前に見せる） */
   last?: Last;
-  /** この場面で出して、先へ進めなかった札（同じ場面ではもう出せない） */
+  /** このシーンで出して、先へ進めなかったカード（同じシーンではもう出せない） */
   tried: string[];
-  /** 配られて持っている仲間・持ち物の札（#42）。シナリオの終わりまで持つ */
+  /** 配られて持っている仲間・持ち物のカード（#42）。シナリオの終わりまで持つ */
   held: Dealt[];
-  /** 冒険者の基本の値（#72・#100）。判定で、出した場面の札の系統の能力値を足す */
+  /** 冒険者の基本の値（#72・#100）。判定で、出したシーンのカードの種類の能力値を足す */
   stats: Stats;
   /** いまの HP（#100）。受けたダメージだけ減り、0以下で倒れる。マイナスのまま持つ（#209） */
   hp: number;
   /** いまの MP（#100）。魔法に払う */
   mp: number;
-  /** 持っている装備の札（#111）。タグ「装備中」の札を装備していて、ほかは袋に入っている */
+  /** 持っている装備のカード（#111）。タグ「装備中」のカードを装備していて、ほかは袋に入っている */
   gear: Equip[];
   /**
-   * しぼり（#54）：新しい場面の札を出した札の id。その札から出てきた札と白紙の札だけを選ばせる。
-   * 「見る」札や相談の札を出したときに付き、場面を移るか、ほかの札に戻ると外れる
+   * しぼり（#54）：新しいシーンのカードを出したカードの id。そのカードから出てきたカードと白紙のカードだけを選ばせる。
+   * 「見る」カードや相談のカードを出したときに付き、シーンを移るか、ほかのカードに戻ると外れる
    */
   focus?: string;
   /** 戦闘の最中なら、その状態（#102） */
   battle?: BattleState;
-  /** 生死判定の最中なら（#209）、終わったあとの行き先と、失敗して運命の札を待っているならその出目 */
+  /** 生死判定の最中なら（#209）、終わったあとの行き先と、失敗して運命のカードを待っているならその出目 */
   trial?: { route: Route; failed?: Dice };
   /** リーダーの生死（#209）。形は Member の fate */
   fate?: NonNullable<Member['fate']>;
-  /** リーダーの手札の札の id（#147）。パーティーで、だれの札かを見分けるのに使う */
+  /** リーダーの手札のカードの id（#147）。パーティーで、だれのカードかを見分けるのに使う */
   cards?: string[];
   /** パーティーで遊ぶとき（#147）、リーダーのほかの冒険者。リーダーの分は、このいちばん上に持つ */
   followers?: Member[];
   /** 見つけた特徴（#161）。遊んでいるあいだは知らせず、結末で採るかを選ぶ */
   found?: Found[];
-  /** 見つけた思い出札（#222） */
+  /** 見つけた思い出のカード（#222） */
   keepsakes?: FoundKeepsake[];
   /** 直前の手から起きた戦闘の知らせ（#102）。メッセージの窓で読む */
   lines: string[];
@@ -100,7 +100,7 @@ export interface Play {
   frames: Frame[];
 }
 
-/** 直前に出した札の結果 */
+/** 直前に出したカードの結果 */
 export interface Last {
   card: Card;
   outcome: Outcome;
@@ -110,12 +110,12 @@ export interface Last {
   roll?: { dice: Dice; bonus: number; target: number; ok: boolean };
   /** HP が0になって倒れ、行き先が変わったとき（#42・#100）。パーティーなら、全員が倒れたとき（#147） */
   fell?: boolean;
-  /** パーティーで遊ぶとき（#147）、札を出した人の名前と、ダメージを受けた人の名前 */
+  /** パーティーで遊ぶとき（#147）、カードを出した人の名前と、ダメージを受けた人の名前 */
   by?: string;
   hurtWho?: string[];
 }
 
-/** 結果のとおりに、札を手放し、手に入れる（#63）。もう持っている札は重ねない */
+/** 結果のとおりに、カードを失い、手に入れる（#63）。もう持っているカードは重ねない */
 function exchange(held: Dealt[], outcome: Outcome): Dealt[] {
   const lose = outcome.lose ?? [];
   const kept = held.filter((h) => !lose.includes(h.card.id));
@@ -123,20 +123,20 @@ function exchange(held: Dealt[], outcome: Outcome): Dealt[] {
   return [...kept, ...fresh];
 }
 
-/** 装備の札を手に入れる（#111）。袋に入る。もう持っている札は重ねない */
+/** 装備のカードを手に入れる（#111）。袋に入る。もう持っているカードは重ねない */
 const obtain = (gear: Equip[], got: Equip[]): Equip[] => [
   ...gear,
   ...got.filter((g) => !gear.some((x) => x.id === g.id)),
 ];
 
-/** 場面に入る：その場面で配られる札を持つ（#42） */
+/** シーンに入る：そのシーンで配られるカードを持つ（#42） */
 function enter(play: Play, beatId: string): Play {
   const deal = play.scenario.beats[beatId]?.deal ?? [];
   const fresh = deal.filter((d) => !play.held.some((h) => h.card.id === d.card.id));
   return fight({ ...unfocus(play), beatId, tried: [], held: [...play.held, ...fresh] });
 }
 
-/** 戦闘が始まったときの知らせ（#102）。足跡で場面を分けるのにも使う（#106） */
+/** 戦闘が始まったときの知らせ（#102）。足跡でシーンを分けるのにも使う（#106） */
 export const BATTLE_START = '戦闘が始まった';
 
 /** 戦闘が終わったときの知らせ（#102） */
@@ -146,7 +146,7 @@ export const END_LINE: Record<BattleEnd, string> = {
   flee: '逃げ出した',
 };
 
-/** 戦闘の場面に入ったら、戦闘を始める（#102）。冒険者の手番が来るまで進める */
+/** 戦闘のシーンに入ったら、戦闘を始める（#102）。冒険者の手番が来るまで進める */
 function fight(play: Play): Play {
   const spec = currentBeat(play).battle;
   if (!spec) return play;
@@ -225,8 +225,8 @@ function finish(play: Play, end: BattleEnd): Play {
 }
 
 /**
- * 続く場面へ移る。命の危険があるシナリオで、倒れて生死の決まっていない人がいれば、先に生死判定をする（#209）。
- * 行き先が無いか今の場面なら、とどまる
+ * 続くシーンへ移る。命の危険があるシナリオで、倒れて生死の決まっていない人がいれば、先に生死判定をする（#209）。
+ * 行き先が無いか今のシーンなら、とどまる
  */
 function arrive(play: Play, route: Route): Play {
   const members = membersOf(play);
@@ -238,8 +238,8 @@ function arrive(play: Play, route: Route): Play {
 }
 
 /**
- * 生死判定を1回振る（#209）。失敗しても、運命の札が残っていれば待つ。待っているところで振ると、運命の札を使う。
- * 生死が決まったら、次の人の判定か、続く場面へ進む
+ * 生死判定を1回振る（#209）。失敗しても、運命のカードが残っていれば待つ。待っているところで振ると、運命のカードを使う。
+ * 生死が決まったら、次の人の判定か、続くシーンへ進む
  */
 export function playFate(play: Play, dice: () => Dice = rollDice): Play {
   const { trial, last: _, ...base } = play;
@@ -270,8 +270,8 @@ export function unfocus(play: Play): Play {
 }
 
 /**
- * とどまったあとのしぼり（#54）：出した札から新しい札が出てくれば、その札にしぼる。
- * しぼった中の札を出したなら、しぼったまま。ほかの札なら外す
+ * とどまったあとのしぼり（#54）：出したカードから新しいカードが出てくれば、そのカードにしぼる。
+ * しぼった中のカードを出したなら、しぼったまま。ほかのカードなら外す
  */
 function focusAfter(play: Play, card: Card): string | undefined {
   const scene = currentBeat(play).sceneCards;
@@ -327,7 +327,7 @@ export function memberOf(book: CharacterBook, ch: Character): Member {
 
 /**
  * パーティーで遊びを始める（#147）。先頭がリーダー。1人なら beginPlay と同じ。
- * 2人以上なら、だれの札かを見分けられるように、全員の手札の札を覚える
+ * 2人以上なら、だれのカードかを見分けられるように、全員の手札のカードを覚える
  */
 export function beginParty(scenario: Scenario, book: CharacterBook, party: Character[]): Play {
   const [lead, ...rest] = party;
@@ -347,17 +347,17 @@ export const restart = (play: Play, book: CharacterBook): Play =>
     membersOf(play).map((m) => m.character),
   );
 
-/** 配られて持っている札か（仲間・持ち物） */
+/** 配られて持っているカードか（仲間・持ち物） */
 export const isHeld = (play: Play, card: Card): boolean =>
   play.held.some((h) => h.card.id === card.id);
 
 export function currentBeat(play: Play): Beat {
   const beat = play.scenario.beats[play.beatId];
-  if (!beat) throw new Error(`場面 "${play.beatId}" がありません`);
+  if (!beat) throw new Error(`シーン "${play.beatId}" がありません`);
   return beat;
 }
 
-/** 札を出したとき、場面がどう応じるか：場面の札 → 札そのもの → 系統 */
+/** カードを出したとき、シーンがどう応じるか：シーンのカード → カードそのもの → 種類 */
 export function respond(
   beat: Beat,
   card: Card,
@@ -369,8 +369,8 @@ export function respond(
 }
 
 /**
- * 場面の札が、いま出ているか。after の札をこの場面で出していれば出てくる（#44）。
- * when があれば、持っている札（having：仲間・持ち物の id）で決まる（#63）
+ * シーンのカードが、いま出ているか。after のカードをこのシーンで出していれば出てくる（#44）。
+ * when があれば、持っているカード（having：仲間・持ち物の id）で決まる（#63）
  */
 export function isOpen(scene: SceneCard, tried: string[], having: string[] = []): boolean {
   if (scene.after !== undefined && !tried.includes(scene.after)) return false;
@@ -378,12 +378,12 @@ export function isOpen(scene: SceneCard, tried: string[], having: string[] = [])
   return has.every((id) => having.includes(id)) && !lacks.some((id) => having.includes(id));
 }
 
-/** 持っている仲間・持ち物の札の id */
+/** 持っている仲間・持ち物のカードの id */
 export const havingOf = (held: Dealt[]): string[] => held.map((h) => h.card.id);
 
 /**
- * 結果と、それが場面の中のどこに書かれているか（場面からの道のり。文を直すときに使う、#29）。
- * 応じる順は、ここだけに書く。配られた札（仲間・持ち物、held）には、系統では応じない（#42）。
+ * 結果と、それがシーンの中のどこに書かれているか（シーンからの道のり。文を直すときに使う、#29）。
+ * 応じる順は、ここだけに書く。配られたカード（仲間・持ち物、held）には、種類では応じない（#42）。
  */
 export function responder(
   beat: Beat,
@@ -404,7 +404,7 @@ export function responder(
 }
 
 /**
- * 自分の札を、この場面で出せるか（#37）。場面の札・札に応じた結果・系統に応じた結果のどれかに当たる札だけを出せる。
+ * 自分のカードを、このシーンで出せるか（#37）。シーンのカード・カードごとの結果・カードの種類ごとの結果のどれかに当たるカードだけを出せる。
  */
 export const answers = (beat: Beat, card: Card, held = false): boolean =>
   responder(beat, card, held) !== undefined;
@@ -419,7 +419,7 @@ interface Judged {
 }
 
 /**
- * 判定（#42）：判定のある結果なら 2d6 を振って、出した札の系統の能力値（bonus、#72）を足す。
+ * 判定（#42）：判定のある結果なら 2d6 を振って、出したカードの種類の能力値（bonus、#72）を足す。
  * 目標に届かなければ、失敗の結果と、その場所になる。判定の無い結果は、そのまま返す。
  */
 function judge(outcome: Outcome, at: Last['at'], bonus: number, dice: () => Dice): Judged {
@@ -434,8 +434,8 @@ function judge(outcome: Outcome, at: Last['at'], bonus: number, dice: () => Dice
 }
 
 /**
- * 場面がどう応じるかを選び（結果が無ければ何も変わらない）、判定のある結果なら判定する。
- * 判定に足すのは、札を出す人（actor。#147）の能力値
+ * シーンがどう応じるかを選び（結果が無ければ何も変わらない）、判定のある結果なら判定する。
+ * 判定に足すのは、カードを出す人（actor。#147）の能力値
  */
 function respondTo(play: Play, card: Card, actor: Member, dice: () => Dice): Judged {
   const r = responder(currentBeat(play), card, isHeld(play, card), play.tried, havingOf(play.held));
@@ -454,7 +454,7 @@ interface Wounded {
 
 /**
  * ダメージを受ける（#42・#100）。受ける人は hurtTargets で決める（#147）。
- * 全員の HP が0以下になったら倒れ（fell）、行き先はシナリオの決めた場面になる
+ * 全員の HP が0以下になったら倒れ（fell）、行き先はシナリオの決めたシーンになる
  */
 function wound(play: Play, outcome: Outcome, actor: number, pick: PickOne): Wounded {
   const taken = outcome.hurt ?? 0;
@@ -466,7 +466,7 @@ function wound(play: Play, outcome: Outcome, actor: number, pick: PickOne): Woun
   return { members, hit, fell, route: fell ? limit : { to: outcome.to } };
 }
 
-/** 直前に出した札の結果。値の無い項目は作らない。パーティーなら、出した人と受けた人の名前も（#147） */
+/** 直前に出したカードの結果。値の無い項目は作らない。パーティーなら、出した人と受けた人の名前も（#147） */
 function lastOf(card: Card, { outcome, at, roll }: Judged, w: Wounded, actor: number): Last {
   const party = w.members.length > 1;
   const name = (i: number) => w.members[i]?.character.name ?? '';
@@ -481,7 +481,7 @@ function lastOf(card: Card, { outcome, at, roll }: Judged, w: Wounded, actor: nu
   };
 }
 
-/** 行き先が無いか今の場面なら、とどまって出した札を覚える（しぼりも決め直す、#54）。ほかの場面なら移る */
+/** 行き先が無いか今のシーンなら、とどまって出したカードを覚える（しぼりも決め直す、#54）。ほかのシーンなら移る */
 function land(play: Play, next: Play, card: Card, route: Route): Play {
   if (route.to !== undefined && route.to !== play.beatId) return arrive(next, route);
   const focus = focusAfter(play, card);
@@ -489,7 +489,7 @@ function land(play: Play, next: Play, card: Card, route: Route): Play {
   return arrive(focus === undefined ? stay : { ...stay, focus }, {});
 }
 
-/** 札を出した1手の足跡。判定の出目と、ランダムにダメージを受けた人を残す（気づきから作り直すため） */
+/** カードを出した1手の足跡。判定の出目と、ランダムにダメージを受けた人を残す（気づきから作り直すため） */
 const footOf = (play: Play, card: Card, judged: Judged, w: Wounded): Footprint => ({
   beatId: play.beatId,
   card,
@@ -498,8 +498,8 @@ const footOf = (play: Play, card: Card, judged: Judged, w: Wounded): Footprint =
 });
 
 /**
- * 札を出す。判定のある結果なら判定し（judge。dice はテストで出目を決めるため）、失敗なら失敗の結果になる。
- * ダメージを受け、HP が0になったら、シナリオの決めた場面へ行く（#42・#100）。
+ * カードを出す。判定のある結果なら判定し（judge。dice はテストで出目を決めるため）、失敗なら失敗の結果になる。
+ * ダメージを受け、HP が0になったら、シナリオの決めたシーンへ行く（#42・#100）。
  */
 export function playCard(
   play: Play,

@@ -119,20 +119,20 @@ describe('特徴を付ける（#161）', () => {
     kept,
   });
   const start = addTo(EMPTY_ROSTER, { ...a, id: 'a' });
-  test('思い出札は、選ばなくても残り、重ならない（#222）', () => {
+  test('思い出のカードは、選ばなくても残り、重ならない（#222）', () => {
     const next = keepKeepsakes(start, ending('r1'));
     expect(next.list[0]?.keepsakes?.map((k) => k.name)).toEqual(['竜払い']);
     expect(next.list[0]?.features).toBeUndefined();
     expect(keepKeepsakes(next, ending('r2'))).toBe(next);
   });
-  test('結末で決めていない札を、1回だけ持たせる。もう決めていれば足さない（#220）', () => {
+  test('結末で決めていないカードを、1回だけ持たせる。もう決めていれば足さない（#220）', () => {
     const held = holdFinds(start, ending('r1'));
     expect(held.list[0]?.finds).toEqual([{ id: 'r1:a', title: '納屋裏', cards: [big, small] }]);
     expect(holdFinds(held, ending('r1'))).toBe(held);
     expect(holdFinds(held, ending('r2'))).toBe(held);
     expect(holdFinds(start, ending('r1', { 0: [] }))).toBe(start);
   });
-  test('選んだ札だけがデッキに入り、見せた札はもう選べない。見せていない札は残る（#220）', () => {
+  test('選んだカードだけがデッキに入り、見せたカードはもう選べない。見せていないカードは残る（#220）', () => {
     const held = holdFinds(start, ending('r1'));
     expect(decideFinds(held, 'a', [big, small], [big]).list[0]).toEqual({
       ...start.list[0],

@@ -5,25 +5,25 @@ import { FieldLine } from '../field/FieldLine.tsx';
 import { FateLines } from './FateLines.tsx';
 import { BattleRounds } from './BattleRounds.tsx';
 
-/** 判定の出目：2d6＋能力値＝合計（目標）成功・失敗 */
+/** 判定の出目：2d6＋能力値＝合計（目標値）成功・失敗 */
 function rollText({ roll, card }: TrailCard): string {
   if (!roll) return '';
   const [a, b] = roll.dice;
   const sum = a + b + roll.bonus;
-  return `2d6＋${card.kind}：${String(a)}＋${String(b)}＋${String(roll.bonus)}＝${String(sum)}（目標 ${String(roll.target)}）……${roll.ok ? '成功' : '失敗'}`;
+  return `2d6＋${card.kind}：${String(a)}＋${String(b)}＋${String(roll.bonus)}＝${String(sum)}（目標値 ${String(roll.target)}）……${roll.ok ? '成功' : '失敗'}`;
 }
 
-/** 特徴の札の名前を並べる。無ければ空 */
+/** 特徴のカード名を並べる。無ければ空 */
 const names = (cards: Card[] = []): string =>
   cards.length > 0 ? `特徴：${cards.map((c) => `「${c.name}」`).join('')}` : '';
 
-/** デバッグモード（#165）で見せる、結果に書かれた特徴と、札を出した人 */
+/** デバッグモード（#165）で見せる、結果に書かれた特徴と、カードを出した人 */
 const featureText = ({ features: f }: TrailCard): string =>
   f ? `${names(f.cards)}（${f.by}）` : '';
 
 /**
- * 旅路ボードの1つの場所で起きたこと（#106・#213）：配られた札・出した札と結果、戦闘ならラウンド、生死判定（#209）ならその結果。
- * デバッグモード（debug、#165）なら、どの札の結果に特徴が書かれていたかも見せる
+ * 旅路ボードの1つの場所で起きたこと（#106・#213）：配られたカード・出したカードと結果、戦闘ならラウンド、生死判定（#209）ならその結果。
+ * デバッグモード（debug、#165）なら、どのカードの結果に特徴が書かれていたかも見せる
  */
 export function TrailDetail({ scene: s, debug }: { scene: TrailScene; debug?: boolean }) {
   const empty = s.dealt.length === 0 && s.cards.length === 0 && !s.battle && !s.field;
@@ -39,7 +39,7 @@ export function TrailDetail({ scene: s, debug }: { scene: TrailScene; debug?: bo
       ) : null}
       {s.dealt.length > 0 ? (
         <>
-          <p className="trail-dealt">配られた札</p>
+          <p className="trail-dealt">配られたカード</p>
           <div className="trail-hand">
             {s.dealt.map((c) => (
               <PlayedCard key={c.id} card={c} />
@@ -69,7 +69,7 @@ export function TrailDetail({ scene: s, debug }: { scene: TrailScene; debug?: bo
         <BattleRounds rounds={s.battle.rounds} features={debug ? names(s.battle.features) : ''} />
       ) : null}
       <FateLines lines={s.fates} />
-      {empty ? <p className="trail-none">札は出していない</p> : null}
+      {empty ? <p className="trail-none">カードは出していない</p> : null}
     </>
   );
 }

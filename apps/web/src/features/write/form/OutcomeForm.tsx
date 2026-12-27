@@ -4,13 +4,13 @@ import { NumberField } from '../../../components/form/NumberField.tsx';
 import type { FormContext } from './context.ts';
 import { PlainFields } from './PlainFields.tsx';
 
-/** 判定を足したときの、目標と失敗の結果の初め */
+/** 判定を足したときの、目標値と失敗の結果の初め */
 const FIRST_ROLL: NonNullable<Outcome['roll']> = {
   target: 7,
   failure: { text: [], from: 'seed' },
 };
 
-/** 札を出した結果のフォーム（#168）：文・行き先・ダメージと、判定（目標と、失敗したときの結果） */
+/** カードを出した結果のフォーム（#168）：文・行き先・ダメージと、判定（目標値と、失敗したときの結果） */
 export function OutcomeForm({
   outcome,
   ctx,
@@ -32,13 +32,13 @@ export function OutcomeForm({
             onChange(setOptional(outcome, 'roll', e.target.checked ? FIRST_ROLL : undefined));
           }}
         />
-        判定する（2d6＋能力値が目標以上で成功）
+        判定する（2d6＋能力値が目標値以上で成功）
       </label>
       {roll ? (
         <div className="roll-form">
           <div className="field-row">
             <NumberField
-              label="目標"
+              label="目標値"
               value={roll.target}
               min={2}
               max={12}

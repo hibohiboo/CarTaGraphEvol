@@ -6,7 +6,7 @@ export interface Found {
   by: number;
 }
 
-/** 特徴の札。id なら共通の特徴（character.json の features）から引き、札ならそのまま */
+/** 特徴のカード。id なら共通の特徴（character.json の features）から引き、カードならそのまま */
 export function featureOf(book: CharacterBook, f: string | Card): Card {
   if (typeof f !== 'string') return f;
   const card = book.features?.[f];
@@ -31,14 +31,14 @@ export function findFeatures(
     : { found: [...seen, ...fresh.map((feature) => ({ feature, by }))] };
 }
 
-/** 結末で、1人に見せる札（#201）。by はパーティーの中の位置 */
+/** 結末で、1人に見せるカード（#201）。by はパーティーの中の位置 */
 export interface Offer {
   by: number;
   name: string;
   cards: Card[];
 }
 
-/** 結末で、冒険者デッキに加えるか選ばせる特徴を、見つけた人ごとにまとめる（#161・#201）。もう持っている札は出さず、1枚も無い人は並べない */
+/** 結末で、冒険者デッキに加えるか選ばせる特徴を、見つけた人ごとにまとめる（#161・#201）。もう持っているカードは出さず、1枚も無い人は並べない */
 export function offersOf(
   book: CharacterBook,
   found: Found[] | undefined,

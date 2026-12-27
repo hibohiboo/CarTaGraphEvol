@@ -2,7 +2,7 @@ import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { KIND_IDS, KINDS } from '../../components/kind/kinds.ts';
 import { MoodFields } from './MoodFields.tsx';
 
-/** シナリオの題・種別と雰囲気・ひとこと（#168・#187）。掲示板の札と貼り紙に出る */
+/** シナリオの題・種別と雰囲気・ひとこと（#168・#187）。掲示板のカードと貼り紙に出る */
 export function ScenarioHead({
   scenario,
   onChange,
@@ -13,7 +13,7 @@ export function ScenarioHead({
   return (
     <>
       <label className="field-block">
-        <span className="field-label">シナリオの題</span>
+        <span className="field-label">シナリオ名</span>
         <input
           value={scenario.title}
           onChange={(e) => {
@@ -22,7 +22,7 @@ export function ScenarioHead({
         />
       </label>
       <label className="field-block">
-        <span className="field-label">種別</span>
+        <span className="field-label">依頼の種別</span>
         <select
           value={scenario.kind}
           onChange={(e) => {

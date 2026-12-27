@@ -6,7 +6,7 @@ import { newCardId, withBeat } from '@cartagraph/core/scenario/write.ts';
 import type { AnswerOption, FormContext } from './form/context.ts';
 import { BeatForm } from './form/BeatForm.tsx';
 
-/** 札に応じた結果の相手にできる札：キャラクターの札・特徴の札と、シナリオで配る・手に入る札 */
+/** カードごとの結果の相手にできるカード：キャラクターのカード・特徴のカードと、シナリオで配る・手に入るカード */
 function cardOptions(book: CharacterBook, s: Scenario): AnswerOption[] {
   const all = [
     ...Object.values(book.cards),
@@ -21,7 +21,7 @@ function cardOptions(book: CharacterBook, s: Scenario): AnswerOption[] {
   });
 }
 
-/** 場面のフォームの部品が知っておくこと：場面・仲間・持ちうる札と、札を足すときの id */
+/** シーンのフォームの部品が知っておくこと：シーン・仲間・持ちうるカードと、カードを足すときの id */
 function contextOf(s: Scenario, at: string): FormContext {
   const held = new Map(dealtIn(s).map((d) => [d.card.id, `${d.card.name}（${d.group}）`]));
   return {
@@ -33,7 +33,7 @@ function contextOf(s: Scenario, at: string): FormContext {
   };
 }
 
-/** 1つの場面を、部品のフォームで直す（#168） */
+/** 1つのシーンを、部品のフォームで直す（#168） */
 export function BeatPart({
   book,
   draft,
@@ -42,7 +42,7 @@ export function BeatPart({
 }: {
   book: CharacterBook;
   draft: Scenario;
-  /** 直す場面の id */
+  /** 直すシーンの id */
   at: string;
   onChange: (draft: Scenario) => void;
 }) {

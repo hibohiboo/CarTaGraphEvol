@@ -5,7 +5,7 @@ import { between, layoutOf, wordsOf, type Word } from '../../src/world/layout.ts
 
 const world = parseWorld(worldJson);
 
-/** 札を20枚まで足した世界。4枚ずつ、近くの札とつながる */
+/** カードを20枚まで足した世界。4枚ずつ、近くのカードとつながる */
 function bigWorld(): World {
   const at = (i: number) => world.cards[i]?.id ?? `more-${String(i)}`;
   const more = Array.from({ length: 20 - world.cards.length }, (_, k) => k + world.cards.length);
@@ -41,7 +41,7 @@ describe('つながりの図のことば（#236）', () => {
   const layout = layoutOf(big);
   const usual = wordsOf(big, layout);
 
-  /** ことばが、札やほかのことばに重なっているところ */
+  /** ことばが、カードやほかのことばに重なっているところ */
   const clashesOf = (words: ReturnType<typeof boxesOf>) => {
     const cards = [...layout.spots.values()].map((p) => ({
       x: p.x * 11,
@@ -58,17 +58,17 @@ describe('つながりの図のことば（#236）', () => {
     );
   };
 
-  it('いまの札では、すべてのことばが出る', () => {
+  it('いまのカードでは、すべてのことばが出る', () => {
     expect(wordsOf(world, layoutOf(world))).not.toContain(undefined);
   });
-  it('札が20枚でも、出ていることばどうしも、札とことばも、ほとんど重ならない', () => {
+  it('カードが20枚でも、出ていることばどうしも、カードとことばも、ほとんど重ならない', () => {
     const words = boxesOf(big, usual);
     expect(clashesOf(words)).toEqual([]);
     // 画面の端でも切れない
     expect(words.filter((b) => b.x - b.w / 2 < -3.2 || b.x + b.w / 2 > 14.2)).toEqual([]);
     expect(words.length).toBeGreaterThan(big.links.length * 0.4);
   });
-  it('札を選ぶと、その札のことばが増える。もう出ていたことばは動かず、選んだ札のことばは隠れない', () => {
+  it('カードを選ぶと、そのカードのことばが増える。もう出ていたことばは動かず、選んだカードのことばは隠れない', () => {
     for (const { id } of big.cards) {
       const shown = wordsOf(big, layout, id);
       const mine = (i: number) => big.links[i]?.from === id || big.links[i]?.to === id;
@@ -82,17 +82,17 @@ describe('つながりの図のことば（#236）', () => {
       expect(clashesOf(boxes)).toEqual([]);
     }
   });
-  it('線がほかの札の下を通るとき、その札とのつながりに見えることばは出さない', () => {
+  it('線がほかのカードの下を通るとき、そのカードとのつながりに見えることばは出さない', () => {
     const three = world.cards.slice(0, 3);
     const [a, b, c] = three.map((card) => card.id);
-    if (!a || !b || !c) throw new Error('札が足りません');
+    if (!a || !b || !c) throw new Error('カードが足りません');
     const row = { cards: three, links: [{ from: a, to: c, text: '友だち' }] };
     const spots = new Map([a, b, c].map((id, i) => [id, { x: 0.5, y: i / 2 }]));
     expect(wordsOf(row, { spots, height: 30 })).toEqual([undefined]);
     // a を選ぶと、つながりの無い b は薄くなるので、見分けられる
     expect(wordsOf(row, { spots, height: 30 }, a)[0]).toBeDefined();
   });
-  it('つながりを直して並びが変わっても、札は動かない', () => {
+  it('つながりを直して並びが変わっても、カードは動かない', () => {
     const [first, ...rest] = big.links;
     if (!first) throw new Error('つながりがありません');
     const next = layoutOf({ ...big, links: [...rest, { ...first, text: 'なかよし' }] });

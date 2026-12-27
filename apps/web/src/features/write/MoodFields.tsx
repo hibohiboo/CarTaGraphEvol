@@ -15,7 +15,7 @@ export function MoodFields({
   );
   return (
     <fieldset className="mood-fields">
-      <legend className="field-label">雰囲気（{MOOD_MAX}文字まで。札には最初の1つ）</legend>
+      <legend className="field-label">雰囲気（{MOOD_MAX}文字まで。カードには最初の1つ）</legend>
       {slots.map((mood, i) => (
         <input
           // 欄は増えも並び替わりもしない

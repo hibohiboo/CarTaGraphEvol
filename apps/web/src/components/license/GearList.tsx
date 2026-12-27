@@ -11,8 +11,8 @@ export interface GearControl {
 }
 
 /**
- * 装備と袋（#111）。タグ「装備中」の札を装備に、ほかを袋に並べる。
- * 手立てがあれば、付ける・外すのボタンを出す（部位が空いていない札は付けられない）
+ * 装備と袋（#111）。タグ「装備中」のカードを装備に、ほかを袋に並べる。
+ * 手立てがあれば、付ける・外すのボタンを出す（部位が空いていないカードは付けられない）
  */
 export function GearList({ gear, control }: { gear: Equip[]; control?: GearControl }) {
   const button = (g: Equip) => {

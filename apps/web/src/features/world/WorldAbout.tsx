@@ -5,17 +5,17 @@ import { WorldForm } from './edit/WorldForm.tsx';
 import { WorldDetail } from './WorldDetail.tsx';
 import { WorldPeek } from './WorldPeek.tsx';
 
-/** 目立たせているもの。札かタグの、どちらか1つ */
+/** 目立たせているもの。カードかタグの、どちらか1つ */
 export interface Focus {
   card?: string;
   tag?: string;
   /** 図の上に、詳しい窓を出しているか。カードプールでは、選んだらいつも出す */
   open?: boolean;
-  /** 札を直すフォームを出しているか */
+  /** カードを直すフォームを出しているか */
   edit?: boolean;
 }
 
-/** 選んだ札のこと：詳しい欄か、直すフォーム。カードプールでは窓を重ねる。図では、強調を隠さないように短い説明だけを浮かべ、「くわしく」で窓を出す（#228）。どちらも、見ていた位置は動かさない */
+/** 選んだカードのこと：詳しい欄か、直すフォーム。カードプールでは窓を重ねる。図では、強調を隠さないように短い説明だけを浮かべ、「くわしく」で窓を出す（#228）。どちらも、見ていた位置は動かさない */
 export function WorldAbout({
   card,
   world,
@@ -84,7 +84,7 @@ export function WorldAbout({
     <Modal
       label={card.name}
       onClose={() => {
-        // 図では、札を選んだままにする
+        // 図では、カードを選んだままにする
         onFocus(inPool ? {} : { card: card.id });
       }}
     >

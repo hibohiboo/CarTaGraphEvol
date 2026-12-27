@@ -14,7 +14,7 @@ export function headline(text: string): string {
   return head.length > 30 ? `${head.slice(0, 30)}…` : head;
 }
 
-/** 遊んでいる場面から、提案の Issue の中身を作る。足跡は場面ごとにまとめて書く（#106） */
+/** 遊んでいるシーンから、提案の Issue の中身を作る。足跡はシーンごとにまとめて書く（#106） */
 export function draftProposal(
   play: Play,
   hand: Card[],
@@ -34,7 +34,7 @@ export function draftProposal(
       '## どこで',
       '',
       `- シナリオ：${play.scenario.title}（${play.scenario.id}）`,
-      `- 場面：${beat.title}（${play.beatId}）`,
+      `- シーン：${beat.title}（${play.beatId}）`,
       ...characterLines(play),
       `- 手札：${hand.map((c) => `${c.name}（${c.kind}）`).join('、')}`,
       `- 足跡：${trailText(trail)}`,

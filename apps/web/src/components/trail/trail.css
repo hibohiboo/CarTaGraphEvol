@@ -1,4 +1,4 @@
-/* 旅路ボード（#106・#213）：場所の札を3つずつ、段ごとに向きを変えて並べ、線でつなぐ */
+/* 旅路ボード（#106・#213）：場所のカードを3つずつ、段ごとに向きを変えて並べ、線でつなぐ */
 .trail {
   --gap: 1rem;
   --place: 4rem;
@@ -19,7 +19,7 @@
   flex-direction: column;
   gap: 0.3rem;
 }
-/* 道：次の場所まで引く。場所の札の高さ（--place）の真ん中を通る */
+/* 道：次の場所まで引く。場所のカードの高さ（--place）の真ん中を通る */
 .trail-stop::before {
   content: none;
   position: absolute;
@@ -67,7 +67,7 @@
 .trail-place[aria-expanded='true'] {
   background: color-mix(in srgb, var(--accent) 12%, var(--card));
 }
-/* いまいる場所：枠を太くし、駒を札の角に置く */
+/* いまいる場所：枠を太くし、駒をカードの角に置く */
 .trail-place.is-here {
   border: 2px solid var(--accent);
 }
@@ -98,9 +98,9 @@
 .trail-battle span {
   display: inline-block;
 }
-/* そこで出した札（#215）。道の上に重ねて置く。2枚目からは、前の札の名前（3行まで）が見えるだけずらして重ねる */
+/* そこで出したカード（#215）。道の上に重ねて置く。2枚目からは、前のカード名（3行まで）が見えるだけずらして重ねる */
 .trail-card {
-  /* 幅320の「冒険の記憶」でも、場所の札からはみ出さない幅 */
+  /* 幅320の「冒険の記憶」でも、場所のカードからはみ出さない幅 */
   --w: 4.6rem;
   --h: calc(var(--w) * 1.414);
   position: relative;
@@ -185,7 +185,7 @@
   gap: 0.4rem;
   margin: 0.2rem 0 0.5rem;
 }
-/* 出した札と、その右に起きたこと */
+/* 出したカードと、その右に起きたこと */
 .trail-played {
   display: grid;
   gap: 0.5rem;

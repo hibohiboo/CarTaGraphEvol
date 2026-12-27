@@ -8,7 +8,7 @@ import person from './icons/person.svg';
 import place from './icons/place.svg';
 
 /**
- * 世界の札の絵（#231）。1つ1ファイル（icons/）で、正方形の枠に収めて出す（はみ出すところは切る）。
+ * 世界観カードの絵（#231）。1つ1ファイル（icons/）で、正方形の枠に収めて出す（はみ出すところは切る）。
  * 好みの絵に差し替えるときは、icons/ のファイルを入れ替え（形式を変えるなら import も）、credit を書き直す。色の付いた絵でもよい
  */
 export const WORLD_ARTS: Record<WorldCard['kind'], Art> = {
@@ -19,8 +19,8 @@ export const WORLD_ARTS: Record<WorldCard['kind'], Art> = {
 };
 
 /**
- * 札ごとの絵。書いていない札には、上の絵を出す。
- * 付けるときは、icons/ に絵を置いて import し、世界の札の id（data/world.json）を鍵に書く。
+ * カードごとの絵。書いていないカードには、上の絵を出す。
+ * 付けるときは、icons/ に絵を置いて import し、世界観カードの id（data/world.json）を鍵に書く。
  * 借りた絵なら、credit に作者・利用規約・配布ページを書く
  */
 export const CARD_ARTS: Partial<Record<string, Art>> = {

@@ -16,7 +16,7 @@ import '../../components/card/card.css';
 
 const KINDS = WORLD_KIND_IDS.map((id) => ({ id, name: WORLD_KINDS[id] }));
 
-/** カードプール（#228）：世界の札を1枚ずつのカードで並べ、種類・シナリオ・タグで絞る。シナリオで絞ると、出る場面も添える */
+/** カードプール（#228）：世界観カードを1枚ずつのカードで並べ、種類・シナリオ・タグで絞る。シナリオで絞ると、出るシーンも添える */
 export function WorldPool({
   world,
   scenarios,
@@ -87,7 +87,7 @@ export function WorldPool({
           >
             <span className="card-top">
               {WORLD_KINDS[card.kind]}
-              {card.seed ? <span className="world-seed">種</span> : null}
+              {card.seed ? <span className="world-seed">未定</span> : null}
             </span>
             <span className="card-name">{card.name}</span>
             <WorldArt card={card} />

@@ -25,27 +25,27 @@ const sceneIds = (s: Scenario, tried: string[]) =>
     x.type === 'card' ? [x.card.id] : [],
   );
 
-describe('あとから出てくる場面の札（#44）', () => {
+describe('あとから出てくるシーンのカード（#44）', () => {
   it('整ったシナリオは問題なし', () => {
     expect(checkScenario(withPlan(), book)).toEqual([]);
   });
-  it('after の札を出すまでは出てこず、出しても応じない', () => {
+  it('after のカードを出すまでは出てこず、出しても応じない', () => {
     expect(sceneIds(withPlan(), [])).toEqual(['go']);
     expect(playCard(startPlay(withPlan(), character), plan).beatId).toBe('a');
   });
-  it('after の札を出してとどまると出てきて、出せる', () => {
+  it('after のカードを出してとどまると出てきて、出せる', () => {
     const play = playCard(startPlay(withPlan(), character), talk);
     expect(play.beatId).toBe('a');
     expect(sceneIds(withPlan(), play.tried)).toEqual(['go', 'plan']);
     expect(playCard(play, plan).beatId).toBe('b');
   });
-  it('after の札が、この場面でとどまる札でなければ止まる', () => {
+  it('after のカードが、このシーンでとどまるカードでなければ止まる', () => {
     const s = withPlan();
     const c = s.beats.a?.sceneCards[1];
     if (c) c.after = 'push';
     expect(checkScenario(s, book).map((p) => p.rule)).toEqual(['after-stays']);
   });
-  it('あとから出てくる札だけでは、先へ進める札にならない', () => {
+  it('あとから出てくるカードだけでは、先へ進めるカードにならない', () => {
     const s = withPlan();
     if (s.beats.a) s.beats.a.sceneCards = s.beats.a.sceneCards.slice(1);
     expect(checkScenario(s, book).map((p) => p.rule)).toEqual(['can-advance']);
@@ -55,12 +55,12 @@ describe('あとから出てくる場面の札（#44）', () => {
 const rules = (s: Scenario) => checkScenario(s, book).map((p) => p.rule);
 
 describe('観察と判定の置き場所（#48）', () => {
-  it('系統「観察」に応じた結果は置かない', () => {
+  it('種類「観察」に応じた結果は置かない', () => {
     const s = scenario();
     if (s.beats.a) s.beats.a.byKind.観察 = { text: [''], from: 'seed' };
     expect(rules(s)).toEqual(['observe-by-scene']);
   });
-  it('判定は、場面の札の結果にだけ置く', () => {
+  it('判定は、シーンのカードの結果にだけ置く', () => {
     const s = scenario();
     const roll = { target: 7, failure: { text: [''], to: 'b', from: 'seed' as const } };
     if (s.beats.a) s.beats.a.byCard.talk = { text: [''], from: 'seed', roll };
@@ -85,25 +85,25 @@ const ids = (play: ReturnType<typeof startPlay>) =>
     x.type === 'card' ? x.card.id : '白紙',
   );
 
-describe('見る札を出したら、出てきた札にしぼる（#54）', () => {
+describe('見るカードを出したら、出てきたカードにしぼる（#54）', () => {
   it('整ったシナリオは問題なし', () => {
     expect(checkScenario(looking(), book)).toEqual([]);
   });
-  it('見る札を出すと、出てきた札と白紙の札だけになる', () => {
+  it('見るカードを出すと、出てきたカードと白紙のカードだけになる', () => {
     const play = playCard(startPlay(looking(), character), look);
     expect(play.focus).toBe('look-here');
     expect(ids(play)).toEqual(['thing-a', 'thing-b', '白紙']);
   });
-  it('しぼった中の札でとどまると、しぼったまま。出した札は並ばない（#74）', () => {
+  it('しぼった中のカードでとどまると、しぼったまま。出したカードは並ばない（#74）', () => {
     const play = playCard(playCard(startPlay(looking(), character), look), a);
     expect(play.focus).toBe('look-here');
     expect(ids(play)).toEqual(['thing-b', '白紙']);
   });
-  it('ほかの札に戻ると、いつもの手札。出した見る札は並ばない', () => {
+  it('ほかのカードに戻ると、いつもの手札。出した見るカードは並ばない', () => {
     const play = unfocus(playCard(startPlay(looking(), character), look));
     expect(ids(play)).toEqual(['go', 'thing-a', 'thing-b', 'talk', '白紙']);
   });
-  it('場面を移ると、しぼりは外れる', () => {
+  it('シーンを移ると、しぼりは外れる', () => {
     const play = playCard(playCard(startPlay(looking(), character), look), b);
     expect(play.beatId).toBe('b');
     expect(play.focus).toBeUndefined();

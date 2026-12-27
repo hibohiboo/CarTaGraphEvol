@@ -4,7 +4,7 @@ import { Outcome } from './Outcome.tsx';
 import { SceneText } from './SceneText.tsx';
 import type { TextEdits } from '../edit/useTextEdits.ts';
 
-/** 文を直しているときの場面（#29）。結果・場面の説明・いまの状況を全部並べて、どれでも直せるようにする */
+/** 文を直しているときのシーン（#29）。結果・シーンの描写・状況を全部並べて、どれでも直せるようにする */
 export function EditScene({
   play,
   fill,
@@ -34,7 +34,7 @@ export function EditScene({
       </div>
       {beat.situation ? (
         <>
-          <p className="situation-label">いまの状況</p>
+          <p className="situation-label">状況</p>
           <div className="situation">
             <SceneText base={[...base, 'situation']} lines={beat.situation} fill={fill} ed={ed} />
           </div>

@@ -1,4 +1,4 @@
-/* 場の札（#216）。裏返ると、地と字の色が入れ替わる */
+/* 場のカード（#216）。裏返ると、地と字の色が入れ替わる */
 .field-card {
   --kc: var(--muted);
 }
@@ -13,7 +13,7 @@
 .trail-arrow {
   color: var(--muted);
 }
-/* 幅が足りなければ、文を札の下へ回す */
+/* 幅が足りなければ、文をカードの下へ回す */
 .trail-played .field-line {
   flex-wrap: wrap;
 }

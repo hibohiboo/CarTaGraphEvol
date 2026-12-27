@@ -13,8 +13,8 @@ interface Drag {
 type Ev = PointerEvent<HTMLDivElement>;
 
 /**
- * 手札の札を指でつまみ、上へはじいて出す（#11）。はじき具合の判定は swipe.ts。
- * はじいた後に続けて届くクリックで、札を選び直さないようにもする。
+ * 手札のカードを指でつまみ、上へはじいて出す（#11）。はじき具合の判定は swipe.ts。
+ * はじいた後に続けて届くクリックで、カードを選び直さないようにもする。
  */
 export function useHandGesture(onSwipe: (it: HandItem) => void) {
   const [drag, setDrag] = useState<Drag>();
@@ -30,9 +30,9 @@ export function useHandGesture(onSwipe: (it: HandItem) => void) {
   };
 
   return {
-    /** k の札の浮き具合（上へはじいている途中なら負の数） */
+    /** k のカードの浮き具合（上へはじいている途中なら負の数） */
     liftAt: (k: string): number => (drag?.key === k ? drag.lift : 0),
-    /** 札の枠に付けるハンドラ */
+    /** カードの枠に付けるハンドラ */
     handlers: (it: HandItem, k: string) => ({
       onPointerDown: (e: Ev) => {
         swiped.current = false;
@@ -41,7 +41,7 @@ export function useHandGesture(onSwipe: (it: HandItem) => void) {
       onPointerMove: (e: Ev) => {
         if (drag?.id !== e.pointerId) return;
         const lift = liftOf(e.clientX - drag.x, e.clientY - drag.y);
-        // 上へ動かし始めたら、指が札の外へ出ても追えるようにつかむ
+        // 上へ動かし始めたら、指がカードの外へ出ても追えるようにつかむ
         if (lift < -8 && !e.currentTarget.hasPointerCapture(e.pointerId)) {
           e.currentTarget.setPointerCapture(e.pointerId);
         }

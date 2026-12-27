@@ -1,7 +1,7 @@
 import { bonusText, type Equip } from '@cartagraph/core/game/gear.ts';
 import './card.css';
 
-/** 装備の札（#111）：部位と「装備中」のタグ・名前・文・変わる値 */
+/** 装備のカード（#111）：部位と「装備中」のタグ・名前・文・変わる値 */
 export function EquipCard({ equip: g }: { equip: Equip }) {
   const note = bonusText(g);
   return (

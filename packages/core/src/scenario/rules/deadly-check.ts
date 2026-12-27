@@ -1,10 +1,12 @@
 import type { Rule, ScenarioWithBook } from '../check.ts';
 import type { Scenario } from '../types.ts';
 
-/** 倒れることがあるところ：戦闘の場面と、倒れたときの行き先（limit） */
+/** 倒れることがあるところ：戦闘のシーンと、倒れたときの行き先（limit） */
 const fallsOf = (s: Scenario) => [
   ...Object.entries(s.beats).flatMap(([id, b]) =>
-    b.battle ? [{ where: `場面 "${id}" の戦闘`, dead: b.battle.dead, wiped: b.battle.wiped }] : [],
+    b.battle
+      ? [{ where: `シーン "${id}" の戦闘`, dead: b.battle.dead, wiped: b.battle.wiped }]
+      : [],
   ),
   ...(s.limit
     ? [{ where: '倒れたときの行き先（limit）', dead: s.limit.dead, wiped: s.limit.wiped }]
@@ -15,7 +17,7 @@ const fallsOf = (s: Scenario) => [
 export const limitTargets = ({ limit }: Scenario): string[] =>
   limit ? [limit.to, limit.dead, limit.wiped].flatMap((x) => (x === undefined ? [] : [x])) : [];
 
-/** だれか死亡・全滅のときにだけ着く場面（#209）。長さの目安には数えない */
+/** だれか死亡・全滅のときにだけ着くシーン（#209）。長さの目安には数えない */
 export function griefBeats(s: Scenario): Set<string> {
   const battles = Object.values(s.beats).flatMap((b) => [
     ...Object.values(b.battle?.dead ?? {}),
@@ -31,7 +33,7 @@ export const deadlyRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'deadly-has-wiped',
     description:
-      '命の危険がある（deadly）シナリオでは、戦闘と倒れたときの行き先に、全滅の行き先（wiped）を書き、結末の場面にする',
+      '命の危険がある（deadly）シナリオでは、戦闘と倒れたときの行き先に、全滅の行き先（wiped）を書き、結末のシーンにする',
     origin: 209,
     check: ({ scenario: s }) =>
       !s.deadly

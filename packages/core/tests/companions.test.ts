@@ -47,19 +47,19 @@ function party(deal: Dealt[]): Scenario {
 }
 
 describe('仲間の冒険者証（#76）', () => {
-  it('仲間の札を、人ごとにまとめる。持ち物は入れない', () => {
+  it('仲間のカードを、人ごとにまとめる。持ち物は入れない', () => {
     const met = metOf(party([arrow, map, ask]), [arrow, map, ask]);
     expect(met.map((m) => [m.id, m.companion.name, m.cards.map((c) => c.id)])).toEqual([
       ['mina', 'ミナ', ['arrow', 'ask']],
     ]);
   });
-  it('仲間の能力値は、その仲間の札の系統の枚数', () => {
+  it('仲間の能力値は、その仲間のカードの種類の枚数', () => {
     expect(kindsOf([arrow.card, ask.card])).toEqual({ 知恵: 1, 話術: 1 });
   });
   it('整ったシナリオは問題なし', () => {
     expect(checkScenario(party([arrow, ask, map]), book)).toEqual([]);
   });
-  it('仲間の札に companion が無い、いない仲間を指す、持ち物に companion がある', () => {
+  it('仲間のカードに companion が無い、いない仲間を指す、持ち物に companion がある', () => {
     const { companion: _, ...noOne } = arrow;
     const problems = checkScenario(
       party([noOne, { ...ask, companion: 'nobody' }, { ...map, companion: 'mina' }]),

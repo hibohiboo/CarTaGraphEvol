@@ -10,15 +10,15 @@ const rollSchema = z.strictObject({
   ok: z.boolean(),
 });
 
-/** 場面で出した札と、その結果（#106） */
+/** シーンで出したカードと、その結果（#106） */
 const trailCardSchema = z.strictObject({
   card: cardSchema,
   roll: rollSchema.optional(),
-  /** 札を出したのではなく、装備を付け外しした（#213） */
+  /** カードを出したのではなく、装備を付け外しした（#213） */
   equip: z.enum(['on', 'off']).optional(),
-  /** 札の出入り・ダメージ・倒れた */
+  /** カードの出入り・ダメージ・倒れた */
   notes: z.array(z.string()),
-  /** 結果に書かれた特徴と、札を出した人の名前（#165）。デバッグモードのときだけ見せる */
+  /** 結果に書かれた特徴と、カードを出した人の名前（#165）。デバッグモードのときだけ見せる */
   features: z.strictObject({ cards: z.array(cardSchema), by: z.string() }).optional(),
 });
 export type TrailCard = z.output<typeof trailCardSchema>;
@@ -27,7 +27,7 @@ export type TrailCard = z.output<typeof trailCardSchema>;
 const trailRoundSchema = z.strictObject({ round: z.number(), lines: z.array(z.string()) });
 export type TrailRound = z.output<typeof trailRoundSchema>;
 
-/** 場の札（#216）と、裏返っていれば、その面 */
+/** 場のカード（#216）と、裏返っていれば、その面 */
 const trailFieldSchema = z.strictObject({
   id: z.string(),
   front: fieldFaceSchema,
@@ -35,15 +35,15 @@ const trailFieldSchema = z.strictObject({
 });
 export type TrailField = z.output<typeof trailFieldSchema>;
 
-/** 足跡の1場面（#106） */
+/** 足跡の1シーン（#106） */
 const trailSceneSchema = z.strictObject({
   beatId: z.string(),
   title: z.string(),
-  /** 場面に入ったときに配られた札（仲間・持ち物） */
+  /** シーンに入ったときに配られたカード（仲間・持ち物） */
   dealt: z.array(cardSchema),
   cards: z.array(trailCardSchema),
   field: z.array(trailFieldSchema).optional(),
-  /** 戦闘の場面なら、ラウンドと勝敗（終わっていなければ end は無い）。features は戦闘で見つけた特徴（#201）で、デバッグモードのときだけ見せる */
+  /** 戦闘のシーンなら、ラウンドと勝敗（終わっていなければ end は無い）。features は戦闘で見つけた特徴（#201）で、デバッグモードのときだけ見せる */
   battle: z
     .strictObject({
       rounds: z.array(trailRoundSchema),
@@ -73,7 +73,7 @@ export const memorySchema = z.strictObject({
   title: z.string(),
   end: z.string(),
   trail: z.array(trailSceneSchema),
-  /** 見つけた札のうち、冒険者デッキに加えた札と、加えなかった札。まだ決めていなければ、どちらも空（#220） */
+  /** 見つけたカードのうち、冒険者デッキに加えたカードと、加えなかったカード。まだ決めていなければ、どちらも空（#220） */
   kept: z.array(cardSchema),
   left: z.array(cardSchema),
 });

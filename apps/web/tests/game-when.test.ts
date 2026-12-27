@@ -14,25 +14,25 @@ const book = parseCharacterBook(bookJson);
 const village = () => parseScenario(villageJson);
 const character = { name: 'リオ', origin: 'harbor', job: 'swordsman' };
 
-/** いまの場面で出てくる場面の札の id */
+/** いまのシーンで出てくるシーンのカードの id */
 const sceneIds = (play: Play) =>
   handItems(currentBeat(play), [], play.tried, play.held).flatMap((x) =>
-    x.type === 'card' && x.group === 'この場面の札' ? [x.card.id] : [],
+    x.type === 'card' && x.group === 'このシーンのカード' ? [x.card.id] : [],
   );
-/** 場面の札を、id で出す */
+/** シーンのカードを、id で出す */
 const put = (play: Play, id: string, dice: [number, number] = [6, 6]) => {
   const card: Card | undefined = currentBeat(play).sceneCards.find((c) => c.card.id === id)?.card;
-  if (!card) throw new Error(`場面の札 ${id} がありません`);
+  if (!card) throw new Error(`シーンのカード ${id} がありません`);
   return playCard(play, card, () => dice);
 };
 const atSquare = () => put(startPlay(village(), character), 'to-square');
 const held = (play: Play) => play.held.map((h) => h.card.id);
 
-describe('持っている札で、出てくる場面の札が変わる（#63）', () => {
+describe('持っているカードで、出てくるシーンのカードが変わる（#63）', () => {
   it('村の頼まれごとは、シナリオの検査に通る', () => {
     expect(checkScenario(village(), book)).toEqual([]);
   });
-  it('依頼を済ませて礼の札を手に入れると、広場にその依頼は出ない', () => {
+  it('依頼を済ませて礼のカードを手に入れると、広場にその依頼は出ない', () => {
     const square = atSquare();
     expect(sceneIds(square)).toEqual(['to-mill', 'to-hill', 'to-shop', 'to-road']);
     const back = put(put(square, 'to-mill'), 'push-axle');
@@ -40,7 +40,7 @@ describe('持っている札で、出てくる場面の札が変わる（#63）'
     expect(held(back)).toEqual(['mill-letter']);
     expect(sceneIds(back)).toEqual(['to-hill', 'to-shop', 'to-road']);
   });
-  it('has の札を持っているときだけ出てくる。出すと手放して、別の札を手に入れる', () => {
+  it('has のカードを持っているときだけ出てくる。出すと失って、別のカードを手に入れる', () => {
     expect(sceneIds(put(atSquare(), 'to-shop'))).toEqual(['shop-back']);
     const withLetter = put(put(atSquare(), 'to-mill'), 'push-axle');
     const shop = put(withLetter, 'to-shop');
@@ -51,8 +51,8 @@ describe('持っている札で、出てくる場面の札が変わる（#63）'
       messagesOf(traded)
         .filter((m) => m.kind === 'note')
         .map((m) => m.text),
-    ).toEqual(['「ランタン」を手に入れた', '「親方の礼状」を手放した']);
-    // 礼状を手放しても、ランタンを持っているので、粉ひきの依頼は出ないまま
+    ).toEqual(['「ランタン」を手に入れた', '「親方の礼状」を失った']);
+    // 礼状を失っても、ランタンを持っているので、粉ひきの依頼は出ないまま
     expect(sceneIds(put(traded, 'shop-back'))).toEqual(['to-hill', 'to-shop', 'to-road']);
   });
   it('判定に失敗したときは、手に入らない', () => {
@@ -63,7 +63,7 @@ describe('持っている札で、出てくる場面の札が変わる（#63）'
 });
 
 describe('シナリオの検査（#63）', () => {
-  it('when と lose の札は、配るか手に入る札でなければならない', () => {
+  it('when と lose のカードは、配るか手に入るカードでなければならない', () => {
     const s: Scenario = village();
     const shop = s.beats.shop;
     if (!shop?.sceneCards[0]) throw new Error('shop');
@@ -74,7 +74,7 @@ describe('シナリオの検査（#63）', () => {
       'when-cards-dealt',
     ]);
   });
-  it('when の付いた札は、先へ進める札に数えない', () => {
+  it('when の付いたカードは、先へ進めるカードに数えない', () => {
     const s: Scenario = village();
     const square = s.beats.square;
     if (!square) throw new Error('square');

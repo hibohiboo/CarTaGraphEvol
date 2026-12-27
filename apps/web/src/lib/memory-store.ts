@@ -39,7 +39,7 @@ async function connect(): Promise<IDBDatabase> {
     req.result.createObjectStore(STORE, { keyPath: 'id' }).createIndex(BY_WHO, BY_WHO);
   });
   const db = await done(req);
-  // ほかのタブが新しい形に作り直すときや、ブラウザが閉じたときは、手放して開き直す
+  // ほかのタブが新しい形に作り直すときや、ブラウザが閉じたときは、閉じて開き直す
   const drop = () => {
     db.close();
     opened = undefined;
@@ -76,7 +76,7 @@ export async function loadMemories(who: string): Promise<Memory[]> {
   return readEach(memorySchema, await done(store.index(BY_WHO).getAll(who))) ?? [];
 }
 
-/** 冒険者証であとから決めた札（#220）を、記憶に書き足す。記憶を消していれば、何もしない */
+/** 冒険者証であとから決めたカード（#220）を、記憶に書き足す。記憶を消していれば、何もしない */
 export async function noteKept(id: string, found: Card[], kept: Card[]): Promise<void> {
   const store = (await open()).transaction(STORE).objectStore(STORE);
   const old = readEach(memorySchema, [await done(store.get(id))])?.[0];

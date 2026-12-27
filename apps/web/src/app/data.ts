@@ -11,7 +11,7 @@ import type { ComingScenario, Scenario } from '@cartagraph/core/scenario/types.t
 export const book: CharacterBook = parseCharacterBook(bookJson);
 
 /**
- * 遊べるシナリオ：scenarios/ の JSON をすべて読む。「書く」でコピーして作ったシナリオ（#168）も、
+ * 遊べるシナリオ：scenarios/ の JSON をすべて読む。「シナリオ編集」でコピーして作ったシナリオ（#168）も、
  * ファイルを足すだけで出る。並びは FIRST の順で、そこに無いものは後ろにファイル名の順で並べる
  */
 const files = import.meta.glob<unknown>('../../../../scenarios/*.json', {
@@ -35,5 +35,5 @@ export const opening: Scenario = first;
 
 export const coming: ComingScenario[] = parseComing(comingJson, 'data/scenarios.json');
 
-/** 世界の札（#221） */
+/** 世界観カード（#221） */
 export const world: World = parseWorld(worldJson, 'data/world.json');

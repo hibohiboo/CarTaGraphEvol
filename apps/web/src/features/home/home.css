@@ -28,7 +28,7 @@
   align-self: flex-start;
   margin: 0.6rem 0;
 }
-/* 酒場の札（#183・#185）。手札の札の指定（hand.css の .tall .card）より強くするため、.tall を重ねて書く。
+/* 酒場のカード（#183・#185）。手札のカードの指定（hand.css の .tall .card）より強くするため、.tall を重ねて書く。
    酒場の外の1枚は大きく、掲示板は1行に2枚（幅が広ければ増える） */
 .tall.inn-door .card {
   font-size: 1rem;
@@ -62,7 +62,7 @@
   font-size: 0.8rem;
   -webkit-line-clamp: 5;
 }
-/* 宿帳の札は中身が短いので、1行に3枚（幅320pxでは2枚） */
+/* 宿帳のカードは中身が短いので、1行に3枚（幅320pxでは2枚） */
 .tall.inn-cards.roster {
   grid-template-columns: repeat(auto-fill, minmax(6.6rem, 1fr));
 }

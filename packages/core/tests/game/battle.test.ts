@@ -34,7 +34,7 @@ const goblin = (over: Partial<Foe> = {}): Foe => ({
   ...over,
 });
 
-/** a から「進む」で戦闘の場面へ。勝てば w、負ければ l、逃げれば f */
+/** a から「進む」で戦闘のシーンへ。勝てば w、負ければ l、逃げれば f */
 function arena(foes: Foe[] = [goblin()], flee = true): Scenario {
   const go = { id: 'go', name: '進む', kind: '身軽' as const, text: '' };
   return {
@@ -76,7 +76,7 @@ const toFight = (s = arena(), st = stats) => {
 };
 
 describe('戦闘（#102）', () => {
-  it('戦闘の場面に入ると戦闘が始まり、速い冒険者の手番から', () => {
+  it('戦闘のシーンに入ると戦闘が始まり、速い冒険者の手番から', () => {
     const play = toFight();
     expect(play.beatId).toBe('fight');
     expect(play.battle?.round).toBe(1);
@@ -203,7 +203,7 @@ describe('戦闘（#102）', () => {
     const again = replay(arena(), book, reportState(play));
     expect(again.battle?.fighters.map((f) => f.hp)).toEqual(play.battle?.fighters.map((f) => f.hp));
   });
-  it('整ったシナリオは問題なし。勝敗の行き先が無い、戦闘の場面に札がある、は止まる', () => {
+  it('整ったシナリオは問題なし。勝敗の行き先が無い、戦闘のシーンにカードがある、は止まる', () => {
     expect(checkScenario(arena(), book)).toEqual([]);
     const s = arena();
     const fight = s.beats.fight;
@@ -235,7 +235,7 @@ describe('知らせを読んだところまでの盤（#115）', () => {
     expect(hpAt(hit)).toBe(2);
     expect(boardAt(play, play.lines.length - 1)).toEqual(play.battle);
   });
-  it('勝って場面を移っても、知らせを読み終えるまで盤を出す', () => {
+  it('勝ってシーンを移っても、知らせを読み終えるまで盤を出す', () => {
     const play = playAct(toFight(arena([goblin({ hp: 2 })])), act('hit'), undefined, fixed([6, 6]));
     const b = boardAt(play, play.lines.length - 1);
     expect(play.battle).toBeUndefined();

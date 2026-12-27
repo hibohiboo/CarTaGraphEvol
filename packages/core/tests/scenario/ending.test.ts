@@ -52,7 +52,7 @@ describe('済んだ依頼（#211）', () => {
     ];
     expect(clearsIn([wolves, cave], cards).map((c) => c.beat)).toEqual(['won', 'victory']);
   });
-  it('話が残る印を、結末でない場面に付けたら知らせる', () => {
+  it('話が残る印を、結末でないシーンに付けたら知らせる', () => {
     const rulesOf = (s: typeof wolves) => checkScenario(s, book).map((p) => p.rule);
     const mid = structuredClone(wolves);
     Object.assign(mid.beats[mid.start] ?? {}, { open: true });

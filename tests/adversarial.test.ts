@@ -8,8 +8,8 @@ const result = {
     {
       name: '/repo/packages/core/tests/game/play.adversarial.test.ts',
       assertionResults: [
-        { ancestorTitles: ['札を出す'], title: '長い名前でも崩れない', status: 'failed' },
-        { ancestorTitles: ['札を出す'], title: '空の手札', status: 'passed' },
+        { ancestorTitles: ['カードを出す'], title: '長い名前でも崩れない', status: 'failed' },
+        { ancestorTitles: ['カードを出す'], title: '空の手札', status: 'passed' },
         { ancestorTitles: [], title: '過剰', status: 'skipped' },
       ],
     },
@@ -24,7 +24,7 @@ describe('敵対的テスト（#155）', () => {
   it('vitest の結果から、落ちたテストを「ファイル ＞ describe ＞ it」で並べ、通った数と見送った数を数える', () => {
     expect(summaryOf(result, '/repo')).toEqual({
       failed: [
-        'packages/core/tests/game/play.adversarial.test.ts ＞ 札を出す ＞ 長い名前でも崩れない',
+        'packages/core/tests/game/play.adversarial.test.ts ＞ カードを出す ＞ 長い名前でも崩れない',
       ],
       passed: 1,
       skipped: 1,
@@ -34,7 +34,9 @@ describe('敵対的テスト（#155）', () => {
   it('いまの失敗をコメントに書く。失敗が無ければ「なし」、敵対的テストが無ければ書かない', () => {
     const note = summaryNote(summaryOf(result, '/repo')).join('\n');
     expect(note).toContain('**敵対的テストのいまの失敗（1）**（通った 1・見送り 1。');
-    expect(note).toContain('- packages/core/tests/game/play.adversarial.test.ts ＞ 札を出す ＞');
+    expect(note).toContain(
+      '- packages/core/tests/game/play.adversarial.test.ts ＞ カードを出す ＞',
+    );
     expect(summaryNote({ failed: [], passed: 2, skipped: 0 })[0]).toBe(
       '**敵対的テストのいまの失敗**：なし（通った 2・見送り 0）',
     );

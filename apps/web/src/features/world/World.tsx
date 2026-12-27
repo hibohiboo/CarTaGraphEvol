@@ -11,15 +11,15 @@ import { WorldGraph } from './WorldGraph.tsx';
 import { WorldPool } from './WorldPool.tsx';
 import './world.css';
 
-/** 見え方（#228）。どちらも同じ札を見ていて、選んだ札はそのまま引き継ぐ */
+/** 見え方（#228）。どちらも同じカードを見ていて、選んだカードはそのまま引き継ぐ */
 const VIEWS = [
   { id: 'pool', name: 'カード' },
   { id: 'graph', name: 'つながり' },
 ] as const;
 
 /**
- * 世界の札（#221）：話をまたいで使う場所と人を、カードプールか、つながりの図で見せる。次の話を考える人のためのもので、GM モードのときだけ出す。
- * 札を押すと、その札のことが出て、そこで直せる（#225）。窓を重ねて出し、見ていた位置は動かさない。
+ * 世界観カード（#221）：話をまたいで使う場所と人を、カードプールか、つながりの図で見せる。次の話を考える人のためのもので、GM モードのときだけ出す。
+ * カードを押すと、そのカードのことが出て、そこで直せる（#225）。窓を重ねて出し、見ていた位置は動かさない。
  * 直したものは、PR にするまで、この端末のブラウザに残す
  */
 export function World({ world: released, scenarios }: { world: WorldData; scenarios: Scenario[] }) {
@@ -45,7 +45,7 @@ export function World({ world: released, scenarios }: { world: WorldData; scenar
   };
   return (
     <section className="world">
-      <h1>世界の札</h1>
+      <h1>世界観カード</h1>
       <div className="world-views">
         {VIEWS.map((v) => (
           <button
@@ -55,7 +55,7 @@ export function World({ world: released, scenarios }: { world: WorldData; scenar
             onClick={() => {
               if (v.id === view) return;
               show(v.id);
-              // 図で選んでいた札の窓が、カードの並びをふさがないように外す
+              // 図で選んでいたカードの窓が、カードの並びをふさがないように外す
               setFocus({});
             }}
           >
@@ -110,12 +110,12 @@ export function World({ world: released, scenarios }: { world: WorldData; scenar
         onClick={() => {
           const made = newWorldCard(newId());
           change(withCard(world, made));
-          // 絞り込んだままだと、足した札が隠れる
+          // 絞り込んだままだと、足したカードが隠れる
           setFilter({});
           setFocus({ card: made.id, edit: true });
         }}
       >
-        札を足す
+        カードを足す
       </button>
       <WorldChanges
         released={released}

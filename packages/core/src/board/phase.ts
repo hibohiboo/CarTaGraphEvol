@@ -13,7 +13,7 @@ export const PHASES = {
 export type Phase = keyof typeof PHASES;
 export const PHASE_IDS: Phase[] = ['opening', 'middle', 'climax', 'ending'];
 
-/** 場面の種別（#237）。戦闘と結末は、場面の中身から自動で付く */
+/** シーンの種別（#237）。戦闘と結末は、シーンの中身から自動で付く */
 export const SCENE_TYPES = {
   talk: '会話',
   choice: '選択',
@@ -29,7 +29,7 @@ export const autoTypeOf = (beat: Beat): 'battle' | 'end' | undefined =>
 /** 書く人が選んだ種別を優先し、選んでいなければ自動のもの */
 export const sceneTypeOf = (beat: Beat): SceneType | undefined => beat.type ?? autoTypeOf(beat);
 
-/** 場面から場面への行き先 */
+/** シーンからシーンへの行き先 */
 export type Steps = Map<string, string[]>;
 
 function stepsOf(s: Scenario, pairs: { from: string; to: string }[]): Steps {
@@ -44,7 +44,7 @@ function stepsOf(s: Scenario, pairs: { from: string; to: string }[]): Steps {
   );
 }
 
-/** 札を出した結果と、戦闘の勝敗の行き先。盤では、これを線で結ぶ */
+/** カードを出した結果と、戦闘の勝敗の行き先。盤では、これを線で結ぶ */
 export function pathsOf(s: Scenario): Steps {
   return stepsOf(s, [
     ...outcomesOf(s).flatMap(({ beat, outcome: { to } }) =>
@@ -54,7 +54,7 @@ export function pathsOf(s: Scenario): Steps {
   ]);
 }
 
-/** 倒れたときの行き先も入れたもの。どの場面からも行けるので、線は引かず、並びを決めるのにだけ使う */
+/** 倒れたときの行き先も入れたもの。どのシーンからも行けるので、線は引かず、並びを決めるのにだけ使う */
 function allStepsOf(s: Scenario): Steps {
   const falls = outcomesOf(s).flatMap(({ beat, outcome }) =>
     (outcome.hurt ?? 0) > 0 ? limitTargets(s).map((to) => ({ from: beat, to })) : [],
@@ -63,7 +63,7 @@ function allStepsOf(s: Scenario): Steps {
   return stepsOf(s, [...paths, ...falls]);
 }
 
-/** 前の場面へ戻る行き先を除いたもの。始まりからたどり、いま通っている道の上の場面へは戻らない */
+/** 前のシーンへ戻る行き先を除いたもの。始まりからたどり、いま通っている道の上のシーンへは戻らない */
 function forwardOf(s: Scenario): Steps {
   const steps = allStepsOf(s);
   const out: Steps = new Map();
@@ -77,7 +77,7 @@ function forwardOf(s: Scenario): Steps {
   return out;
 }
 
-/** 始まりから、いちばん長い道で何番目か。行けない場面は入らない */
+/** 始まりから、いちばん長い道で何番目か。行けないシーンは入らない */
 function depthsOf(s: Scenario, forward: Steps): Map<string, number> {
   const depths = new Map<string, number>();
   const push = (id: string, depth: number) => {
@@ -89,7 +89,7 @@ function depthsOf(s: Scenario, forward: Steps): Map<string, number> {
   return depths;
 }
 
-/** ある場面（ids のどれか）より後の場面 */
+/** あるシーン（ids のどれか）より後のシーン */
 function afterOf(ids: string[], forward: Steps): Set<string> {
   const after = new Set<string>();
   const visit = (from: string) => {
@@ -104,8 +104,8 @@ function afterOf(ids: string[], forward: Steps): Set<string> {
 }
 
 /**
- * 場面のフェイズを決める。書く人が選んだものを優先し、選んでいなければ、話の流れから決める（#243）。
- * 始まりの場面がオープニング、結末と、クライマックスかエンディングに選んだ場面より後がエンディング、残りがミドル
+ * シーンのフェイズを決める。書く人が選んだものを優先し、選んでいなければ、話の流れから決める（#243）。
+ * 始まりのシーンがオープニング、結末と、クライマックスかエンディングに選んだシーンより後がエンディング、残りがミドル
  */
 function phaseIn(s: Scenario, forward: Steps): (id: string) => Phase {
   const late = Object.entries(s.beats).flatMap(([id, { phase }]) =>
@@ -120,7 +120,7 @@ function phaseIn(s: Scenario, forward: Steps): (id: string) => Phase {
   };
 }
 
-/** 選ばないときの、その場面のフェイズ */
+/** 選ばないときの、そのシーンのフェイズ */
 export function autoPhaseOf(s: Scenario, id: string): Phase {
   const beat = s.beats[id];
   if (!beat) return 'middle';
@@ -129,7 +129,7 @@ export function autoPhaseOf(s: Scenario, id: string): Phase {
   return phaseIn(auto, forwardOf(auto))(id);
 }
 
-/** 場面を、フェイズごとに、話の順にまとめる。行けない場面は、そのフェイズのいちばん後ろに置く */
+/** シーンを、フェイズごとに、話の順にまとめる。行けないシーンは、そのフェイズのいちばん後ろに置く */
 export function phasesOf(s: Scenario): { phase: Phase; steps: string[][] }[] {
   const forward = forwardOf(s);
   const depths = depthsOf(s, forward);

@@ -1,7 +1,7 @@
 import { FATE, RETRY } from '@cartagraph/core/game/fate/fate.ts';
 import { HandWithParty, type PartyHand } from '../hand/HandWithParty.tsx';
 
-/** 生死判定の手札（#209）：振る札が1枚。失敗して、運命の札が残っていれば、その札に替わる */
+/** 生死判定の手札（#209）：振るカードが1枚。失敗して、運命のカードが残っていれば、そのカードに替わる */
 export function FateDock({
   failed,
   who,

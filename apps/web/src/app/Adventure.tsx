@@ -41,7 +41,7 @@ function loadNamed(): Roster {
 }
 
 /**
- * 「遊ぶ」：酒場の札を押すと酒場に入る（#195）。キャラクターを作る・冒険者証・シナリオを遊ぶ、の3つの機能をつなぐ。
+ * 「遊ぶ」：酒場のカードを押すと酒場に入る（#195）。キャラクターを作る・冒険者証・シナリオを遊ぶ、の3つの機能をつなぐ。
  * 機能どうしは互いを知らないので、ここ（app）で組み合わせる。
  * 冒険者は名簿で何人も持て（#132）、4人までのパーティーを組める（#147）。シナリオはパーティーで遊ぶ。名簿が空か、新しく登録するときは作る。いれば冒険者の酒場で冒険者とシナリオを選ぶ。
  */
@@ -73,11 +73,11 @@ export function Adventure() {
           const { dead, members, scenario, beat, title, end } = ending;
           const who = members.flatMap((m) => m.id ?? []);
           const last = { title, end, at: new Date().toISOString() };
-          // GM モードで試したときや、場面を直して着いたときは、依頼を済ませない（#211）
+          // GM モードで試したときや、シーンを直して着いたときは、依頼を済ませない（#211）
           const filed = gmMode.load()
             ? roster
             : fileEnding(roster, { scenario, beat, who, ...last });
-          // 亡くなった人にも思い出札が残るように、「旅の終わり」に移す前に渡す（#222）
+          // 亡くなった人にも思い出のカードが残るように、「旅の終わり」に移す前に渡す（#222）
           const next = holdFinds(bury(keepKeepsakes(filed, ending), dead, last), ending);
           if (next !== roster) keep(next);
         }}
@@ -98,7 +98,7 @@ export function Adventure() {
         onAdopt={(by, cards, shown) => {
           const id = playing.party[by]?.id;
           if (id) keep(decideFinds(roster, id, shown, cards));
-          // 「もう一度」で、加えた札を持って遊べるように、遊んでいるパーティーにも加える（#201）
+          // 「もう一度」で、加えたカードを持って遊べるように、遊んでいるパーティーにも加える（#201）
           const party = playing.party.map((c, j) => (j === by ? cards.reduce(adopt, c) : c));
           setPlaying({ ...playing, party });
         }}
@@ -157,7 +157,7 @@ export function Adventure() {
       }}
       onDecide={async (who, { id, cards }, picked) => {
         keep(decideFinds(roster, who, cards, picked));
-        // 書き足せなくても、札はデッキに入っているので、知らせない
+        // 書き足せなくても、カードはデッキに入っているので、知らせない
         await noteKept(id, cards, picked).catch(() => undefined);
       }}
       onRemove={(i) => {

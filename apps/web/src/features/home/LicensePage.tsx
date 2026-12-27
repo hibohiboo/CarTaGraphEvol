@@ -7,12 +7,12 @@ import { Pick } from '../../components/pick/Pick.tsx';
 import { Past } from './memory/Past.tsx';
 import { roleOf, type Roster } from '../../lib/roster.ts';
 
-/** 見つけた札のうち、picked を冒険者デッキに加える（#220）。冒険の記憶に書き終えるまで待つ */
+/** 見つけたカードのうち、picked を冒険者デッキに加える（#220）。冒険の記憶に書き終えるまで待つ */
 export type Decide = (who: string, finds: Finds, picked: Card[]) => Promise<void>;
 
 /**
- * 冒険者証のページ（#195）：1人ずつ見せ、ほかの人は顔の札で切り替える。パーティーの並びのあとに、控えを並べる。
- * 結末で決めなかった札があれば、上で選べる（#220）。いちばん下に、終えた依頼の結末カード（#211）と冒険の記憶（#205）を置く。顔（#193）を変えるのと、名簿から外すのは、ここで行う
+ * 冒険者証のページ（#195）：1人ずつ見せ、ほかの人は顔のカードで切り替える。パーティーの並びのあとに、控えを並べる。
+ * 結末で決めなかったカードがあれば、上で選べる（#220）。いちばん下に、終えた依頼の結末カード（#211）と冒険の記憶（#205）を置く。顔（#193）を変えるのと、名簿から外すのは、ここで行う
  */
 export function LicensePage({
   book,
@@ -57,7 +57,7 @@ export function LicensePage({
       />
       {/* 人を替えたら、開いた「顔を変える」などは閉じ、冒険の記憶も読み直す。名簿から外すと位置がずれるので、番号で見分ける */}
       {(ch.finds ?? []).map((f) => (
-        <section key={f.id} className="growth" aria-label="見つけた札">
+        <section key={f.id} className="growth" aria-label="見つけたカード">
           <h2>{f.title}で見つけたもの</h2>
           <Pick
             name={ch.name}

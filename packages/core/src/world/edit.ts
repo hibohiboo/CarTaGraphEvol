@@ -1,9 +1,9 @@
 import { setOptional } from '../scenario/write.ts';
 import type { World, WorldCard, WorldLink } from './world.ts';
 
-/** 世界の札を、図の画面から直すための小道具（#225）。どれも元の World は変えない */
+/** 世界観カードを、図の画面から直すための小道具（#225）。どれも元の World は変えない */
 
-/** 世界の札のファイル */
+/** 世界観カードのファイル */
 export const WORLD_FILE = 'data/world.json';
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
@@ -11,7 +11,7 @@ const byId = (cards: WorldCard[], id: string) => cards.find((c) => c.id === id);
 
 const has = (links: WorldLink[], l: WorldLink): boolean => links.some((x) => same(x, l));
 
-/** 同じ id の札を差し替える。無ければ、最後に足す */
+/** 同じ id のカードを差し替える。無ければ、最後に足す */
 export const withCard = (w: World, card: WorldCard): World => ({
   ...w,
   cards: byId(w.cards, card.id)
@@ -20,19 +20,19 @@ export const withCard = (w: World, card: WorldCard): World => ({
 });
 
 /**
- * 新しい札。まだ決めていないので、種の印を付けておく。
- * unique は乱数から作る。番号順にすると、別々に足した札の id が重なり、片方がもう片方を消してしまう
+ * 新しいカード。まだ決めていないので、種の印を付けておく。
+ * unique は乱数から作る。番号順にすると、別々に足したカードの id が重なり、片方がもう片方を消してしまう
  */
 export const newWorldCard = (unique: string): WorldCard => ({
   id: `card-${unique.slice(0, 8)}`,
   kind: 'place',
-  name: '新しい札',
+  name: '新しいカード',
   text: '',
   tags: [],
   seed: true,
 });
 
-/** 札を消す。その札へのつながりも、いっしょに消える */
+/** カードを消す。そのカードへのつながりも、いっしょに消える */
 export const withoutCard = (w: World, id: string): World => ({
   cards: w.cards.filter((c) => c.id !== id),
   links: w.links.filter((l) => l.from !== id && l.to !== id),
@@ -49,7 +49,7 @@ export const tagsFrom = (text: string): string[] => [
   ...new Set(text.split(/[\s、,・]+/).filter((t) => t !== '')),
 ];
 
-/** old から next へ直した項目だけを、now の札に当てる */
+/** old から next へ直した項目だけを、now のカードに当てる */
 function mergeCard(old: WorldCard, next: WorldCard, now: WorldCard): WorldCard {
   const pick = <K extends keyof WorldCard>(k: K): WorldCard[K] =>
     same(old[k], next[k]) ? now[k] : next[k];
@@ -64,8 +64,8 @@ function mergeCard(old: WorldCard, next: WorldCard, now: WorldCard): WorldCard {
 }
 
 /**
- * before から after への直しを、いまの世界の札（now）に当て直す。
- * 直しているあいだに、ほかの札が変わっていても消さない。同じ札をどちらも直していたら、直した項目だけを after のほうにする
+ * before から after への直しを、いまの世界観カード（now）に当て直す。
+ * 直しているあいだに、ほかのカードが変わっていても消さない。同じカードをどちらも直していたら、直した項目だけを after のほうにする
  */
 export function rebase(before: World, after: World, now: World): World {
   const cards = now.cards.flatMap((c) => {
@@ -84,11 +84,11 @@ export function rebase(before: World, after: World, now: World): World {
   };
 }
 
-/** 世界の札に何をしたか。PR のボタンと、PR の題・本文に使う */
+/** 世界観カードに何をしたか。PR のボタンと、PR の題・本文に使う */
 export interface WorldChanges {
-  /** 足した札と、中身の変わった札の名前 */
+  /** 足したカードと、中身の変わったカード名 */
   cards: string[];
-  /** 消した札の名前 */
+  /** 消したカード名 */
   removed: string[];
   /** 足した・直した・消したつながり */
   links: string[];
@@ -107,7 +107,7 @@ export function worldChangesOf(before: World, after: World): WorldChanges {
   return {
     cards: after.cards.flatMap((c) => {
       const old = byId(before.cards, c.id);
-      return same(old, c) ? [] : [c.name.trim() || (old?.name ?? '名前の無い札')];
+      return same(old, c) ? [] : [c.name.trim() || (old?.name ?? '名前の無いカード')];
     }),
     removed: before.cards.filter((c) => !byId(after.cards, c.id)).map((c) => c.name),
     links: [
@@ -127,11 +127,11 @@ const listOf = (head: string, lines: string[]): string[] =>
 /** PR の題と本文 */
 export function draftWorldPr(c: WorldChanges): { title: string; body: string } {
   return {
-    title: '世界の札を直す（アプリの「世界」から）',
+    title: '世界観カードを直す（アプリの「世界観」から）',
     body: [
-      'アプリの「世界」から作った PR（#225）。',
-      ...listOf('足した・直した札：', c.cards),
-      ...listOf('消した札：', c.removed),
+      'アプリの「世界観」から作った PR（#225）。',
+      ...listOf('足した・直したカード：', c.cards),
+      ...listOf('消したカード：', c.removed),
       ...listOf('変わったつながり：', c.links),
     ].join('\n'),
   };

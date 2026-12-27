@@ -12,10 +12,10 @@ import { pressAction } from './press.ts';
 import { SWIPE_DISTANCE } from './swipe.ts';
 import { useHandGesture } from './useHandGesture.ts';
 
-/** 場面で配られた札か */
-const isScene = (it: HandItem): boolean => groupOf(it) === 'この場面の札';
+/** シーンで配られたカードか */
+const isScene = (it: HandItem): boolean => groupOf(it) === 'このシーンのカード';
 
-/** 新しく出てきた札を、列の真ん中へ送る（ページは動かさない、#44） */
+/** 新しく出てきたカードを、列の真ん中へ送る（ページは動かさない、#44） */
 const centerInRail = (el: HTMLDivElement | null) => {
   const rail = el?.closest('.rail');
   if (!el || !rail) return;
@@ -25,16 +25,16 @@ const centerInRail = (el: HTMLDivElement | null) => {
 };
 
 /**
- * 手札（#11 の案B 横にめくる）：縦長の札を横一列に並べ、指で左右に送る。
- * 札を選ぶと持ち上がり、もう一度押すか「出す」で場に出る（#129）。札を上へはじいても出せる。「戻す」で選ぶのをやめる。
- * ふだんは札を低く持って物語を広く見せ、札を選んでいる間だけ大きく広げる（#21）。
+ * 手札（#11 の案B 横にめくる）：縦長のカードを横一列に並べ、指で左右に送る。
+ * カードを選ぶと持ち上がり、もう一度押すか「出す」で場に出る（#129）。カードを上へはじいても出せる。「戻す」で選ぶのをやめる。
+ * ふだんはカードを低く持って物語を広く見せ、カードを選んでいる間だけ大きく広げる（#21）。
  */
 export function HandScroll({ items, onPlay, lead }: HandProps) {
   const [selected, setSelected] = useState<string>();
   // 選んだときの時刻。選んだ直後の素早い2度押しでは出さない（#129）
   const [selectedAt, setSelectedAt] = useState(0);
   const chosen = items.find((it) => keyOf(it) === selected);
-  // 札の顔ぶれが変わったら（場面が進んだ・新しく札が出てきた）、列を作り直して、場面の札のある左端から見せる（#44）
+  // カードの顔ぶれが変わったら（シーンが進んだ・新しくカードが出てきた）、列を作り直して、シーンのカードのある左端から見せる（#44）
   const lineup = items.map(keyOf).join('|');
   const play = (it: HandItem) => {
     setSelected(undefined);
@@ -42,7 +42,7 @@ export function HandScroll({ items, onPlay, lead }: HandProps) {
   };
   const gesture = useHandGesture(play);
 
-  // 場面の札・仲間・持ち物・自分の札は混ぜず、まとまりごとに見出しを付けて並べる（#37・#42）
+  // シーンのカード・仲間・持ち物・自分のカードは混ぜず、まとまりごとに見出しを付けて並べる（#37・#42）
   const groups = HAND_GROUPS.map((label) => ({
     label,
     items: items.filter((it) => groupOf(it) === label),
@@ -53,7 +53,7 @@ export function HandScroll({ items, onPlay, lead }: HandProps) {
     const on = k === selected;
     const lift = gesture.liftAt(k);
     const ready = lift <= -SWIPE_DISTANCE;
-    // 札の列の上は狭いので、浮かせるのは少しだけにし、出せる所まで来たら縁で知らせる
+    // カードの列の上は狭いので、浮かせるのは少しだけにし、出せる所まで来たら縁で知らせる
     return (
       <div
         key={k}
@@ -69,7 +69,7 @@ export function HandScroll({ items, onPlay, lead }: HandProps) {
           if (action !== 'select') return;
           setSelectedAt(performance.now());
           setSelected(k);
-          // 広げたあとで、選んだ札を真ん中へ送る
+          // 広げたあとで、選んだカードを真ん中へ送る
           requestAnimationFrame(() => {
             document
               .querySelector(`[data-hand-key="${k}"]`)

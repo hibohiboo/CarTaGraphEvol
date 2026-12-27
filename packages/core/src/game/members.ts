@@ -14,9 +14,9 @@ export interface Member {
   hp: number;
   mp: number;
   gear: Equip[];
-  /** 自分の手札の札の id（生まれ・職業・共通）。無ければ、どの札も持っているとみる */
+  /** 自分の手札のカードの id（生まれ・職業・共通）。無ければ、どのカードも持っているとみる */
   cards?: string[];
-  /** 生死判定のあと（#209）：生き延びたか（倒れたまま）、亡くなったか。used は運命の札を使ったか */
+  /** 生死判定のあと（#209）：生き延びたか（倒れたまま）、亡くなったか。used は運命のカードを使ったか */
   fate?: { saved?: boolean; dead?: boolean; used?: boolean };
 }
 
@@ -56,8 +56,8 @@ export const standing = (members: Member[]): number[] =>
   members.flatMap((m, i) => (m.hp > 0 ? [i] : []));
 
 /**
- * その札を持っている人の位置（#147）。だれかの手札の札なら、その人たち。
- * 場面の札・配られた札（仲間・持ち物）など、だれの手札でもない札は、全員で持っているとみる
+ * そのカードを持っている人の位置（#147）。だれかの手札のカードなら、その人たち。
+ * シーンのカード・配られたカード（仲間・持ち物）など、だれの手札でもないカードは、全員で持っているとみる
  */
 export function holdersOf(members: Member[], card: Card): number[] {
   const own = members.flatMap((m, i) => (!m.cards || m.cards.includes(card.id) ? [i] : []));
@@ -65,7 +65,7 @@ export function holdersOf(members: Member[], card: Card): number[] {
 }
 
 /**
- * その札を出せる人：持っている人のうち、倒れていない人。
+ * そのカードを出せる人：持っている人のうち、倒れていない人。
  * 全員が倒れていれば（倒れても続くシナリオを1人で遊ぶときなど）、亡くなった人を除いて、持っている人のまま
  */
 export function actorsOf(members: Member[], card: Card): number[] {
@@ -75,7 +75,7 @@ export function actorsOf(members: Member[], card: Card): number[] {
 }
 
 /**
- * 札を出す人（#147）：出せる人のうち、その札の系統の能力値がいちばん高い人（同じなら先に並ぶ人）。
+ * カードを出す人（#147）：出せる人のうち、そのカードの種類の能力値がいちばん高い人（同じなら先に並ぶ人）。
  * 判定には、この人の能力値を足し、ダメージもこの人が受ける。出せる人がいなければ undefined
  */
 export function actorOf(members: Member[], card: Card): number | undefined {
@@ -92,7 +92,7 @@ export type PickOne = (up: number[]) => number;
 
 export const pickAtRandom: PickOne = (up) => up[Math.floor(Math.random() * up.length)] ?? 0;
 
-/** だれがダメージを受けるか（#147）：書かなければ札を出した人、all は倒れていない全員、random はそのひとり */
+/** だれがダメージを受けるか（#147）：書かなければカードを出した人、all は倒れていない全員、random はそのひとり */
 export function hurtTargets(
   members: Member[],
   outcome: Outcome,
@@ -121,8 +121,8 @@ export interface PartyCard {
 }
 
 /**
- * パーティーの手札（#147）：札を出せる人の手札をまとめ、同じ札は1枚にして、持っている人の名前を添える。
- * 倒れた人の札は並べない（全員が倒れていれば、生きている全員の札）
+ * パーティーの手札（#147）：カードを出せる人の手札をまとめ、同じカードは1枚にして、持っている人の名前を添える。
+ * 倒れた人のカードは並べない（全員が倒れていれば、生きている全員のカード）
  */
 export function partyHand(book: CharacterBook, members: Member[]): PartyCard[] {
   const up = standing(members);

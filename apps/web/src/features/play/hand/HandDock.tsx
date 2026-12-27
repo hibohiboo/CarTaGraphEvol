@@ -6,7 +6,7 @@ import type { TrailScene } from '@cartagraph/core/game/trail.ts';
 import { BlankCard } from './BlankCard.tsx';
 
 /**
- * 画面の下に持つ手札（#11）。白紙の札を選ぶと、書く欄に替わる。しぼっているときは、ほかの札に戻れる（#54）
+ * 画面の下に持つ手札（#11）。白紙のカードを選ぶと、書く欄に替わる。しぼっているときは、ほかのカードに戻れる（#54）
  */
 export function HandDock({
   play,
@@ -49,7 +49,7 @@ export function HandDock({
     <div className="hand-dock">
       {play.focus ? (
         <button type="button" className="secondary back-to-hand" onClick={onUnfocus}>
-          ほかの札に戻る
+          ほかのカードに戻る
         </button>
       ) : null}
       <HandWithParty

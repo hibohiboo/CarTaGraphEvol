@@ -6,7 +6,7 @@ export const featureRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'features-exist',
     description:
-      '結果・戦闘の終わり方・仲間の行動に書く特徴は、id なら共通の特徴（features）にあり、札ならシナリオだけの特徴で、id がほかの札と重ならない',
+      '結果・戦闘の終わり方・仲間の行動に書く特徴は、id なら共通の特徴（features）にあり、カードならシナリオだけの特徴で、id がほかのカードと重ならない',
     origin: 161,
     check: ({ scenario: s, book }) =>
       featuresIn(s).flatMap((f) => {
@@ -14,13 +14,14 @@ export const featureRules: Rule<ScenarioWithBook>[] = [
           return book.features?.[f] ? [] : [`特徴 "${f}" が、共通の特徴にありません`];
         }
         return book.features?.[f.id] || book.cards[f.id]
-          ? [`シナリオだけの特徴「${f.name}」の id "${f.id}" が、ほかの札と重なっています`]
+          ? [`シナリオだけの特徴「${f.name}」の id "${f.id}" が、ほかのカードと重なっています`]
           : [];
       }),
   },
   {
     id: 'keepsakes-distinct',
-    description: '思い出札（#222）は、id が同じなら名前と文も同じで、id がほかの札と重ならない',
+    description:
+      '思い出のカード（#222）は、id が同じなら名前と文も同じで、id がほかのカードと重ならない',
     origin: 222,
     check: ({ scenario: s, book }) => {
       const cards = keepsakesIn(s);
@@ -33,10 +34,10 @@ export const featureRules: Rule<ScenarioWithBook>[] = [
       return cards.flatMap((c) => {
         const first = cards.find((x) => x.id === c.id) ?? c;
         if (taken.has(c.id))
-          return [`思い出札「${c.name}」の id "${c.id}" が、ほかの札と重なっています`];
+          return [`思い出のカード「${c.name}」の id "${c.id}" が、ほかのカードと重なっています`];
         return first.name === c.name && first.text === c.text
           ? []
-          : [`思い出札「${first.name}」と「${c.name}」の id が、同じ "${c.id}" です`];
+          : [`思い出のカード「${first.name}」と「${c.name}」の id が、同じ "${c.id}" です`];
       });
     },
   },

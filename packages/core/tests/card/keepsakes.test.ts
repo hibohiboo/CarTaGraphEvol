@@ -6,8 +6,8 @@ import { book } from '../cave.ts';
 const card = (id: string) => ({ id, name: id, text: '' });
 const [a, b] = [card('a'), card('b')];
 
-describe('思い出札（#222）', () => {
-  it('見つけた人ごとにまとめ、同じ札は1枚にする。見つけていない人は並べない', () => {
+describe('思い出のカード（#222）', () => {
+  it('見つけた人ごとにまとめ、同じカードは1枚にする。見つけていない人は並べない', () => {
     const once = findKeepsakes(undefined, [a], 1).keepsakes;
     const twice = findKeepsakes(once, [a, b], 1).keepsakes;
     expect(keepingsOf(twice, [{ name: 'リオ' }, { name: 'ミオ' }])).toEqual([
@@ -15,7 +15,7 @@ describe('思い出札（#222）', () => {
     ]);
     expect(findKeepsakes(undefined, undefined, 0)).toEqual({});
   });
-  it('持っている札は重ねない', () => {
+  it('持っているカードは重ねない', () => {
     const have = [a];
     expect(addKeepsakes(have, [a])).toBe(have);
     expect(addKeepsakes(have, [a, b])).toEqual([a, b]);

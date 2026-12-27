@@ -58,7 +58,7 @@ function characterOf(book: CharacterBook, x: unknown): Character | undefined {
 const has = (list: { id: string }[], id: string | undefined): boolean =>
   id === undefined || list.some((t) => t.id === id);
 
-/** 元データに、冒険者の生まれ・職業があるか（子供は、どちらも持たない。#218）。仲間から加わった冒険者（#147）なら、札・技・装備があるか */
+/** 元データに、冒険者の生まれ・職業があるか（子供は、どちらも持たない。#218）。仲間から加わった冒険者（#147）なら、カード・技・装備があるか */
 function knows(book: CharacterBook, ch: Character): boolean {
   if (!isJoined(ch)) return has(book.origins, ch.origin) && has(book.jobs, ch.job);
   const a = ch.adventurer;

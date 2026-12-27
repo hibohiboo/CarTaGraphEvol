@@ -14,7 +14,7 @@ import {
 import { Chips } from '../Chips.tsx';
 import { LinkFields } from './LinkFields.tsx';
 
-/** 選んだ世界の札を直すフォーム（#225）：名前・種類・ひとこと・タグ・種の印と、つながり。直すと、すぐ図に出る */
+/** 選んだ世界観カードを直すフォーム（#225）：名前・種類・ひとこと・タグ・種の印と、つながり。直すと、すぐ図に出る */
 export function WorldForm({
   card,
   world,
@@ -109,7 +109,7 @@ export function WorldForm({
             onChange(withCard(world, setOptional(card, 'seed', e.target.checked || undefined)));
           }}
         />
-        種（まだ決めていない）
+        未定
       </label>
       <p className="lbl">つながり</p>
       {links.map(({ link }) => (
@@ -151,10 +151,10 @@ export function WorldForm({
             }
           }}
         >
-          この札を消す
+          このカードを消す
         </button>
       </div>
-      {used ? <p className="world-key">話に出てくる札は消せない</p> : null}
+      {used ? <p className="world-key">話に出てくるカードは消せない</p> : null}
     </section>
   );
 }

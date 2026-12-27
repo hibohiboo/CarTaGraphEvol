@@ -8,7 +8,7 @@ import { Vitals } from './Vitals.tsx';
 
 /**
  * 遊ぶ画面の上の帯：シナリオ名と HP・MP（#100）・メニュー（#141）。
- * メニューには、読み返す・文を直す・場面を直す（GM モード、#168）・気づき（#58）・やめるをまとめる。気づきの欄は、帯の下に開く
+ * メニューには、読み返す・文を直す・シーンを直す（GM モード、#168）・気づき（#58）・やめるをまとめる。気づきの欄は、帯の下に開く
  */
 export function PlayHead({
   play,
@@ -33,9 +33,9 @@ export function PlayHead({
   /** 読み返せるものが無いときは省く */
   onReread?: (() => void) | undefined;
   onEdit: () => void;
-  /** 場面を直しているか（#168） */
+  /** シーンを直しているか（#168） */
   scene?: boolean;
-  /** GM モードのときだけ渡す。メニューに「場面を直す」を出す（#168） */
+  /** GM モードのときだけ渡す。メニューに「シーンを直す」を出す（#168） */
   onScene?: (() => void) | undefined;
   onQuit: () => void;
 }) {
@@ -64,7 +64,7 @@ export function PlayHead({
           { label: '読み返す', onSelect: onReread },
           { label: editing ? '直すのをやめる' : '文を直す', onSelect: onEdit },
           ...(onScene
-            ? [{ label: scene ? '場面を直すのをやめる' : '場面を直す', onSelect: onScene }]
+            ? [{ label: scene ? 'シーンを直すのをやめる' : 'シーンを直す', onSelect: onScene }]
             : []),
           {
             label: '気づき',

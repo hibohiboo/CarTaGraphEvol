@@ -4,7 +4,7 @@ import type { Act } from '@cartagraph/core/card/types.ts';
 import { FLEE_COUNT } from '@cartagraph/core/game/battle.ts';
 import { FLEE } from '@cartagraph/core/game/play.ts';
 
-/** 技の札の見出しと書き添え：カウント・ダメージ・払うもの（#104） */
+/** 技のカードの見出しと書き添え：カウント・ダメージ・払うもの（#104） */
 function itemOf(a: Act): HandItem {
   const cost = [a.mp ? `MP ${String(a.mp)}` : '', a.hp ? `HP ${String(a.hp)}` : '']
     .filter(Boolean)
@@ -20,15 +20,15 @@ function itemOf(a: Act): HandItem {
   };
 }
 
-/** 逃げるの札（#123）：逃げられる戦闘でだけ配る */
+/** 逃げるのカード（#123）：逃げられる戦闘でだけ配る */
 const FLEE_ITEM: HandItem = {
   type: 'card',
   card: FLEE,
   label: `${FLEE.kind}・${String(FLEE_COUNT)}カウント`,
-  note: 'シナリオの決めた場面へ逃げる',
+  note: 'シナリオの決めたシーンへ逃げる',
 };
 
-/** 戦闘の手札（#104）：出せる技と、逃げられる戦闘なら逃げるの札（#123）。どれも札として出す */
+/** 戦闘の手札（#104）：出せる技と、逃げられる戦闘なら逃げるのカード（#123）。どれもカードとして出す */
 export function BattleDock({
   acts,
   canFlee,
