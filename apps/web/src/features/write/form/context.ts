@@ -1,4 +1,5 @@
 import type { Card } from '@cartagraph/core/card/types.ts';
+import type { Phase } from '@cartagraph/core/board/phase.ts';
 import { KINDS } from '@cartagraph/schema/game/card.ts';
 
 /** 場面の選択肢：id と題 */
@@ -21,6 +22,8 @@ export interface FormContext {
   companions: AnswerOption[];
   /** 仲間・持ち物として持ちうる札（手放す札に選べる） */
   held: AnswerOption[];
+  /** フェイズを選ばないときの、この場面のフェイズ（#243） */
+  autoPhase: Phase;
   /** 札を足すときの id */
   newCardId: string;
 }

@@ -12,12 +12,12 @@ export interface Changes {
   beats: string[];
   /** 消した場面 */
   removed: string[];
-  /** 題・ひとこと・種別・雰囲気・クライマックスのどれかを直したか */
+  /** 題・ひとこと・種別・雰囲気のどれかを直したか */
   head: boolean;
 }
 
-/** 場面のほかの、シナリオの見出しの欄 */
-const HEAD_KEYS = ['title', 'summary', 'kind', 'moods', 'climax'] as const;
+/** 掲示板の札と貼り紙に出る、シナリオの見出しの欄 */
+const HEAD_KEYS = ['title', 'summary', 'kind', 'moods'] as const;
 
 /** 直す前（before）と直したもの（after）を比べる。after の id が違えば、コピーして新しく作ったもの */
 export function changesOf(before: Scenario, after: Scenario): Changes {
@@ -52,7 +52,7 @@ export function draftScenarioPr(title: string, c: Changes): { title: string; bod
     body: [
       'アプリの「書く」から作った PR（#168）。',
       ...(c.head && c.copyOf === undefined
-        ? ['', '題・ひとこと・種別・雰囲気・クライマックスのどれかを直した。']
+        ? ['', '題・ひとこと・種別・雰囲気のどれかを直した。']
         : []),
       ...listOf('直した場面：', c.beats),
       ...listOf('消した場面：', c.removed),
@@ -70,12 +70,10 @@ export function copyScenario(s: Scenario, id: string, title: string): Scenario {
   return { ...rest, id, title };
 }
 
-/** 場面を消す。始まりの場面は消さない。クライマックスの場面なら、その印も消す。その場面へ行く結果は、そのまま残す（検査が問題として出す） */
+/** 場面を消す。始まりの場面は消さない。その場面へ行く結果は、そのまま残す（検査が問題として出す） */
 export function withoutBeat(s: Scenario, id: string): Scenario {
   if (id === s.start) return s;
-  const { climax, ...rest } = s;
-  const kept = climax === undefined || climax === id ? rest : s;
-  return { ...kept, beats: Object.fromEntries(Object.entries(s.beats).filter(([k]) => k !== id)) };
+  return { ...s, beats: Object.fromEntries(Object.entries(s.beats).filter(([k]) => k !== id)) };
 }
 
 /** その場面へ行く結果：ほかの場面の、どの札か系統の結果か（場面を消す前に見せる） */

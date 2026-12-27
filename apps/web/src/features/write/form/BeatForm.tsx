@@ -12,7 +12,7 @@ import { SceneCardsForm } from './SceneCardsForm.tsx';
 const KIND_OPTIONS: AnswerOption[] = KINDS.map((k) => ({ key: k, label: k }));
 
 /**
- * 場面のフォーム（#168）：題・種別・目的・終わり条件・場面の文・いまの状況・結末か、と、配る札・戦闘・場面の札・札に応じた結果・系統に応じた結果の部品。
+ * 場面のフォーム（#168）：題・種別・フェイズ・目的・終わり条件・場面の文・いまの状況・結末か、と、配る札・戦闘・場面の札・札に応じた結果・系統に応じた結果の部品。
  * 酒場に登録する仲間（join）は、このフォームでは直さず、そのまま残す
  */
 export function BeatForm({
@@ -38,7 +38,7 @@ export function BeatForm({
           }}
         />
       </label>
-      <SceneFields beat={beat} onChange={onChange} />
+      <SceneFields beat={beat} autoPhase={ctx.autoPhase} onChange={onChange} />
       <LinesField
         label="場面の文（入ったときに一度だけ読む）"
         lines={beat.text}

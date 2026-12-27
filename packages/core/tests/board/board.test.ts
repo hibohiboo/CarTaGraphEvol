@@ -6,7 +6,16 @@ import village from '../../../../scenarios/village.json';
 import wolves from '../../../../scenarios/wolves.json';
 import { describe, expect, it } from 'vitest';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
-import { actsOf, pathsOf, sceneTypeOf } from '../../src/board/act.ts';
+import {
+  autoPhaseOf,
+  pathsOf,
+  PHASE_IDS,
+  PHASES,
+  phasesOf,
+  sceneTypeOf,
+  type Phase,
+} from '../../src/board/phase.ts';
+import { withNote } from '../../src/scenario/write.ts';
 import { BOARD, boardOf, type Board, type Point } from '../../src/board/board.ts';
 
 const scenarios = [barn, cave, escort, exam, village, wolves].map((d) => parseScenario(d));
@@ -79,15 +88,18 @@ const shared = (p: { a: Point; b: Point }, q: { a: Point; b: Point }): number =>
 
 describe('盤の線（#237）', () => {
   const cases = scenarios.flatMap((s) => [
-    s,
-    ...Object.entries(s.beats).flatMap(([climax, b]) =>
-      b.end || climax === s.start ? [] : [{ ...s, climax }],
+    { name: `${s.title}（選ばない）`, s },
+    ...Object.entries(s.beats).flatMap(([id, b]) =>
+      PHASE_IDS.map((phase) => ({
+        name: `${s.title}（${b.title}：${PHASES[phase]}）`,
+        s: { ...s, beats: { ...s.beats, [id]: { ...b, phase } } },
+      })),
     ),
   ]);
 
-  it.each(cases.map((s) => [s.title, s.climax ?? 'なし', s] as const))(
-    '出る札も行き先も違う線は、重ならない：%s（クライマックス：%s）',
-    (_title, _climax, s) => {
+  it.each(cases.map((c) => [c.name, c.s] as const))(
+    '出る札も行き先も違う線は、重ならない：%s',
+    (_name, s) => {
       const { lines } = boardOf(s);
       const clash = lines.flatMap((l, i) =>
         lines.slice(i + 1).flatMap((m) => {
@@ -107,25 +119,40 @@ describe('盤の線（#237）', () => {
   });
 });
 
-describe('盤の区切り（#237）', () => {
-  const first = { ...find('barn'), climax: 'yard-hay' };
+describe('フェイズ（#243）', () => {
+  const first = find('barn');
+  const choose = (id: string, phase?: Phase) => {
+    const beat = first.beats[id];
+    if (!beat) throw new Error(`${id} がありません`);
+    return { ...first, beats: { ...first.beats, [id]: withNote(beat, { phase }) } };
+  };
 
   it('クライマックスを選ぶと、その前がミドル、後がエンディングになる', () => {
-    expect(actsOf(first)).toEqual([
-      { act: 'opening', steps: [['desk']] },
-      { act: 'middle', steps: [['yard']] },
-      { act: 'climax', steps: [['yard-hay']] },
-      { act: 'ending', steps: [['desk-again'], ['done']] },
+    expect(phasesOf(first)).toEqual([
+      { phase: 'opening', steps: [['desk']] },
+      { phase: 'middle', steps: [['yard']] },
+      { phase: 'climax', steps: [['yard-hay']] },
+      { phase: 'ending', steps: [['desk-again'], ['done']] },
     ]);
   });
-  it('選ばなければ、クライマックスの区切りは無い', () => {
-    const { climax: _, ...rest } = first;
-    expect(actsOf(rest).map((a) => a.act)).toEqual(['opening', 'middle', 'ending']);
+  it('選ばなければ、クライマックスは無い', () => {
+    expect(phasesOf(choose('yard-hay')).map((p) => p.phase)).toEqual([
+      'opening',
+      'middle',
+      'ending',
+    ]);
+  });
+  it('選んだフェイズを、自動より優先する。自動ならどうなるかも分かる', () => {
+    const s = choose('yard', 'opening');
+    expect(phasesOf(s)[0]).toEqual({ phase: 'opening', steps: [['desk'], ['yard']] });
+    expect(autoPhaseOf(s, 'yard')).toBe('middle');
+    expect(autoPhaseOf(s, 'yard-hay')).toBe('middle');
+    expect(autoPhaseOf(s, 'desk-again')).toBe('ending');
   });
   it('どこからも行けない場面も、ミドルの後ろに並ぶ', () => {
     const extra = { title: '足した場面', text: [], sceneCards: [], byCard: {}, byKind: {} };
     const s = { ...first, beats: { extra, ...first.beats } };
-    expect(actsOf(s)[1]).toEqual({ act: 'middle', steps: [['yard'], ['extra']] });
+    expect(phasesOf(s)[1]).toEqual({ phase: 'middle', steps: [['yard'], ['extra']] });
   });
   it('種別は、選んだものを優先し、選んでいなければ戦闘と結末が自動で付く', () => {
     const beat = { title: '', text: [], sceneCards: [], byCard: {}, byKind: {}, end: true };

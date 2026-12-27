@@ -1,4 +1,4 @@
-import { ACTS } from '@cartagraph/core/board/act.ts';
+import { PHASES } from '@cartagraph/core/board/phase.ts';
 import { BOARD, boardOf, type Point } from '@cartagraph/core/board/board.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import type { World } from '@cartagraph/core/world/world.ts';
@@ -32,8 +32,12 @@ export function SceneBoard({
   const { height, bands, cards, lines } = boardOf(scenario);
   return (
     <div className="scene-board" style={{ width: rem(BOARD.width), height: rem(height) }}>
-      {bands.map(({ act, y, h }) => (
-        <div key={act} className={`scene-act ${act}`} style={{ top: rem(y), height: rem(h) }} />
+      {bands.map(({ phase, y, h }) => (
+        <div
+          key={phase}
+          className={`scene-phase ${phase}`}
+          style={{ top: rem(y), height: rem(h) }}
+        />
       ))}
       <svg viewBox={`0 0 ${String(BOARD.width)} ${String(height)}`} aria-hidden>
         <defs>
@@ -58,9 +62,9 @@ export function SceneBoard({
           />
         ))}
       </svg>
-      {bands.map(({ act, y }) => (
-        <h2 key={act} className={act} style={{ top: rem(y) }}>
-          {ACTS[act]}
+      {bands.map(({ phase, y }) => (
+        <h2 key={phase} className={phase} style={{ top: rem(y) }}>
+          {PHASES[phase]}
         </h2>
       ))}
       {cards.map(({ id, x, y }) => {

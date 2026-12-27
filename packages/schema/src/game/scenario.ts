@@ -155,6 +155,9 @@ export const battleSchema = z.strictObject({
 });
 export type Battle = z.output<typeof battleSchema>;
 
+/** 場面のフェイズ（#243）：オープニング・ミドル・クライマックス・エンディング */
+export const phaseSchema = z.enum(['opening', 'middle', 'climax', 'ending']);
+
 /** 書く人が選ぶ場面の種別（#237）。戦闘と結末は、場面の中身から自動で付くので、ここには無い。選べば、自動より優先する */
 export const beatTypeSchema = z.enum(['talk', 'choice', 'explore', 'obstacle']);
 
@@ -163,6 +166,8 @@ export const beatSchema = z.strictObject({
   title: z.string(),
   /** 場面の種別（#237）：会話・選択・探索・障害。「書く」の盤にだけ出す */
   type: beatTypeSchema.optional(),
+  /** 場面のフェイズ（#243）。書かなければ、話の流れから決まる。「書く」の盤を区切るのに使い、遊ぶ画面には出さない */
+  phase: phaseSchema.optional(),
   /** 場面の目的（#237）：この場面で、何が起きてほしいか。書く人のためのもので、遊ぶ画面には出さない */
   aim: z.string().optional(),
   /** 場面の終わり条件（#237）：何が決まったら、次へ移るか。書く人のためのもので、遊ぶ画面には出さない */
@@ -245,8 +250,6 @@ export const scenarioSchema = z.strictObject({
   /** ふだんの掲示板に出さない依頼か（#218）。GM モードのときだけ出る */
   hidden: z.boolean().optional(),
   start: z.string(),
-  /** クライマックスの場面（#237）。「書く」の盤を区切るのに使う。遊ぶ画面には出さない */
-  climax: z.string().optional(),
   beats: z.record(z.string(), beatSchema),
   /** 倒れたとき（#42・#100）。全員の HP が0以下になったら、to の場面へ行く。dead・wiped は戦闘と同じ（#209） */
   limit: z

@@ -3,15 +3,15 @@ import { battleTargets } from '../scenario/rules/battle-check.ts';
 import { outcomesOf } from '../scenario/dealt.ts';
 import type { Beat, Scenario } from '../scenario/types.ts';
 
-/** 盤の区切り（#237）。上から順に並べる */
-export const ACTS = {
+/** フェイズ：盤の区切り（#237・#243）。上から順に並べる */
+export const PHASES = {
   opening: 'オープニング',
   middle: 'ミドル',
   climax: 'クライマックス',
   ending: 'エンディング',
 } as const;
-export type Act = keyof typeof ACTS;
-export const ACT_IDS: Act[] = ['opening', 'middle', 'climax', 'ending'];
+export type Phase = keyof typeof PHASES;
+export const PHASE_IDS: Phase[] = ['opening', 'middle', 'climax', 'ending'];
 
 /** 場面の種別（#237）。戦闘と結末は、場面の中身から自動で付く */
 export const SCENE_TYPES = {
@@ -89,8 +89,8 @@ function depthsOf(s: Scenario, forward: Steps): Map<string, number> {
   return depths;
 }
 
-/** ある場面より後の場面 */
-function afterOf(id: string | undefined, forward: Steps): Set<string> {
+/** ある場面（ids のどれか）より後の場面 */
+function afterOf(ids: string[], forward: Steps): Set<string> {
   const after = new Set<string>();
   const visit = (from: string) => {
     for (const to of forward.get(from) ?? []) {
@@ -99,30 +99,47 @@ function afterOf(id: string | undefined, forward: Steps): Set<string> {
       visit(to);
     }
   };
-  if (id !== undefined) visit(id);
+  for (const id of ids) visit(id);
   return after;
 }
 
 /**
- * 場面を、区切りごとに、話の順にまとめる。書く人が選ぶのはクライマックスだけ（#237）。
- * 始まりの場面がオープニング、結末とクライマックスより後の場面がエンディング、残りがミドル。
- * 行けない場面は、ミドルのいちばん後ろに置く
+ * 場面のフェイズを決める。書く人が選んだものを優先し、選んでいなければ、話の流れから決める（#243）。
+ * 始まりの場面がオープニング、結末と、クライマックスかエンディングに選んだ場面より後がエンディング、残りがミドル
  */
-export function actsOf(s: Scenario): { act: Act; steps: string[][] }[] {
+function phaseIn(s: Scenario, forward: Steps): (id: string) => Phase {
+  const late = Object.entries(s.beats).flatMap(([id, { phase }]) =>
+    phase === 'climax' || phase === 'ending' ? [id] : [],
+  );
+  const after = afterOf(late, forward);
+  return (id) => {
+    const beat = s.beats[id];
+    if (beat?.phase) return beat.phase;
+    if (id === s.start) return 'opening';
+    return beat?.end || after.has(id) ? 'ending' : 'middle';
+  };
+}
+
+/** 選ばないときの、その場面のフェイズ */
+export function autoPhaseOf(s: Scenario, id: string): Phase {
+  const beat = s.beats[id];
+  if (!beat) return 'middle';
+  const { phase: _, ...rest } = beat;
+  const auto = { ...s, beats: { ...s.beats, [id]: rest } };
+  return phaseIn(auto, forwardOf(auto))(id);
+}
+
+/** 場面を、フェイズごとに、話の順にまとめる。行けない場面は、そのフェイズのいちばん後ろに置く */
+export function phasesOf(s: Scenario): { phase: Phase; steps: string[][] }[] {
   const forward = forwardOf(s);
   const depths = depthsOf(s, forward);
-  const after = afterOf(s.climax, forward);
-  const actOf = (id: string): Act => {
-    if (id === s.start) return 'opening';
-    if (id === s.climax) return 'climax';
-    return s.beats[id]?.end || after.has(id) ? 'ending' : 'middle';
-  };
+  const phaseOf = phaseIn(s, forward);
   const ids = Object.keys(s.beats);
-  return ACT_IDS.flatMap((act) => {
-    const mine = ids.filter((id) => actOf(id) === act);
+  return PHASE_IDS.flatMap((phase) => {
+    const mine = ids.filter((id) => phaseOf(id) === phase);
     const steps = Array.from({ length: ids.length + 1 }, (_, n) =>
       mine.filter((id) => (depths.get(id) ?? ids.length) === n),
     ).filter((step) => step.length > 0);
-    return steps.length > 0 ? [{ act, steps }] : [];
+    return steps.length > 0 ? [{ phase, steps }] : [];
   });
 }

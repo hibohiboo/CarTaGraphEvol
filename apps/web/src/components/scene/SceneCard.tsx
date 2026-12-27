@@ -1,4 +1,4 @@
-import { SCENE_TYPES, sceneTypeOf } from '@cartagraph/core/board/act.ts';
+import { SCENE_TYPES, sceneTypeOf } from '@cartagraph/core/board/phase.ts';
 import type { Beat } from '@cartagraph/core/scenario/types.ts';
 import type { WorldCard } from '@cartagraph/core/world/world.ts';
 import { artOf } from '../world/arts.ts';

@@ -8,7 +8,6 @@
     "はじまり"
   ],
   "start": "desk",
-  "climax": "yard-hay",
   "each": true,
   "beats": {
     "desk": {
@@ -408,6 +407,7 @@
     "yard-hay": {
       "title": "宝の山",
       "type": "explore",
+      "phase": "climax",
       "text": [
         "庭の奥に、宝の山がそびえていた。夕日を受けて、金色に光っている。",
         "トト：「ドラゴンのやつ、先輩の気迫におそれをなしたな」",
