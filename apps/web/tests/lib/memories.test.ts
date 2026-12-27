@@ -17,7 +17,7 @@ const ending: Ending = {
   end: '逃げ帰る',
   trail: [],
   members: [who('リオ', 'x'), who('ミオ', 'y')],
-  dead: [],
+  deadIds: [],
   scenario: 's',
   beat: 'b',
   offers: [{ by: 0, name: 'リオ', cards: [card('a'), card('b')] }],

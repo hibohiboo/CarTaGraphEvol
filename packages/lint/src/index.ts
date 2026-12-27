@@ -7,11 +7,7 @@ import noRepoLiteral from './rules/no-repo-literal.ts';
 import packageBoundary from './rules/package-boundary.ts';
 import skipNeedsReason from './rules/skip-needs-reason.ts';
 
-/**
- * このプロジェクト専用のリントのルール（oxlint の JS プラグイン。書き方は ESLint と同じ）。
- * ルールを足すときは meta.docs.url にきっかけの Issue を書く。
- * 一覧は、ビルドで書き出す検査の一覧のページ（scripts/checks/、#167）に出る。
- */
+/** ルールを足すときは、meta.docs.url にきっかけの Issue を書く。検査の一覧のページ（scripts/checks/）に出る */
 export const rules = {
   'no-repo-literal': noRepoLiteral,
   'layer-direction': layerDirection,

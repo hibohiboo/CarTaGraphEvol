@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  face,
+  cardFace,
   keyOf,
   playBar,
   type HandItem,
@@ -12,10 +12,9 @@ import { pressAction } from './press.ts';
 import { SWIPE_DISTANCE } from './swipe.ts';
 import { useHandGesture } from './useHandGesture.ts';
 
-/** シーンで配られたカードか */
-const isScene = (it: HandItem): boolean => groupOf(it) === 'このシーンの行動';
+const isSceneCard = (it: HandItem): boolean => groupOf(it) === 'このシーンの行動';
 
-/** 新しく出てきたカードを、列の真ん中へ送る（ページは動かさない、#44） */
+/** ページは動かさずに、列だけを送る（#44） */
 const centerInRail = (el: HTMLDivElement | null) => {
   const rail = el?.closest('.rail');
   if (!el || !rail) return;
@@ -24,17 +23,13 @@ const centerInRail = (el: HTMLDivElement | null) => {
   rail.scrollLeft += box.left - view.left - (view.width - box.width) / 2;
 };
 
-/**
- * 手札（#11 の案B 横にめくる）：縦長のカードを横一列に並べ、指で左右に送る。
- * カードを選ぶと持ち上がり、もう一度押すか「出す」で場に出る（#129）。カードを上へはじいても出せる。「戻す」で選ぶのをやめる。
- * ふだんはカードを低く持って物語を広く見せ、カードを選んでいる間だけ大きく広げる（#21）。
- */
+/** もう一度押しても出せる（#129）。ふだんはカードを低く持って、物語を広く見せる（#21） */
 export function HandScroll({ items, onPlay, lead }: HandProps) {
   const [selected, setSelected] = useState<string>();
-  // 選んだときの時刻。選んだ直後の素早い2度押しでは出さない（#129）
+  // 選んだ直後の素早い2度押しでは出さない（#129）
   const [selectedAt, setSelectedAt] = useState(0);
   const chosen = items.find((it) => keyOf(it) === selected);
-  // カードの顔ぶれが変わったら（シーンが進んだ・新しくカードが出てきた）、列を作り直して、行動カードのある左端から見せる（#44）
+  // カードの顔ぶれが変わったら、列を作り直して、行動カードのある左端から見せる（#44）
   const lineup = items.map(keyOf).join('|');
   const play = (it: HandItem) => {
     setSelected(undefined);
@@ -42,7 +37,6 @@ export function HandScroll({ items, onPlay, lead }: HandProps) {
   };
   const gesture = useHandGesture(play);
 
-  // 行動カード・仲間・持ち物・自分のカードは混ぜず、まとまりごとに見出しを付けて並べる（#37・#42）
   const groups = HAND_GROUPS.map((label) => ({
     label,
     items: items.filter((it) => groupOf(it) === label),
@@ -57,13 +51,13 @@ export function HandScroll({ items, onPlay, lead }: HandProps) {
     return (
       <div
         key={k}
-        className={`slot${isScene(it) ? ' is-scene' : ''}${on ? ' is-selected' : ''}${lift ? ' is-dragging' : ''}${ready ? ' is-ready' : ''}`}
+        className={`slot${isSceneCard(it) ? ' is-scene' : ''}${on ? ' is-selected' : ''}${lift ? ' is-dragging' : ''}${ready ? ' is-ready' : ''}`}
         style={lift ? { transform: `translateY(${String(Math.max(lift, -18))}px)` } : undefined}
         data-hand-key={k}
         ref={it.type === 'card' && it.fresh ? centerInRail : undefined}
         {...gesture.handlers(it, k)}
       >
-        {face(it, () => {
+        {cardFace(it, () => {
           const action = pressAction(on, performance.now() - selectedAt);
           if (action === 'play') play(it);
           if (action !== 'select') return;

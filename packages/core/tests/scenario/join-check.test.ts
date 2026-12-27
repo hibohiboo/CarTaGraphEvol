@@ -5,7 +5,6 @@ import { book, ending, scenario } from '@cartagraph/schema/tests/fixtures.ts';
 
 const adventurer = { origin: 'o', hp: 3, mp: 0, speed: 6, cards: ['talk'], acts: ['hit'] };
 
-/** 結末 b に join を書き、仲間を1人置いたシナリオ */
 function withJoin(c: Partial<Companion> = {}, join = ['mina']): Scenario {
   const s = scenario();
   return {

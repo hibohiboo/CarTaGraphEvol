@@ -2,11 +2,7 @@ import { AimGuide } from '../../components/guide/AimGuide.tsx';
 import { StoryGuide } from '../../components/guide/StoryGuide.tsx';
 import { Heading } from './Heading.tsx';
 
-/**
- * シナリオを書く人へ（#62）。シナリオの書き方の文はここが正。
- * 書き方の形は @cartagraph/schema の game/scenario.ts、守る決まりは @cartagraph/core の scenario/check.ts が正。
- * 決まりの一覧は、裏側の検査の一覧のページに出す（#167）
- */
+/** シナリオの書き方の文はここが正。形は @cartagraph/schema の game/scenario.ts、守る決まりは @cartagraph/core の scenario/check.ts が正 */
 export function WriterGuide() {
   return (
     <div className="rulebook">

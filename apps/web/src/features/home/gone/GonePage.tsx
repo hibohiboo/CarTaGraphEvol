@@ -6,7 +6,6 @@ import { LicenseSwitch } from '../../../components/license/LicenseSwitch.tsx';
 import { dayOf } from '../../../lib/day.ts';
 import { Past } from '../memory/Past.tsx';
 
-/** 旅の終わり（#209）：亡くなった冒険者の、最後のときの冒険者証と、終えた依頼（#211）・冒険の記憶。1人ずつ見る */
 export function GonePage({
   book,
   gone,
@@ -14,7 +13,6 @@ export function GonePage({
 }: {
   book: CharacterBook;
   gone: Gone[];
-  /** 終えた依頼の結末カード（#211） */
   clears: EndCard[];
 }) {
   const [at, setAt] = useState(0);

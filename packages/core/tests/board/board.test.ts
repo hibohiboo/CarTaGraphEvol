@@ -25,13 +25,12 @@ const find = (id: string) => {
   return s;
 };
 
-/** 線を、まっすぐな区間に分ける */
 const partsOf = (line: Board['lines'][number]) =>
   line.points.flatMap((p, i): { a: Point; b: Point }[] => {
     const a = line.points[i - 1];
     return a ? [{ a, b: p }] : [];
   });
-/** 区間が、カードの中を通るか。カードの上下の端に付くのはよい */
+/** カードの上下の端に付くのはよい */
 const crosses = ({ a, b }: { a: Point; b: Point }, c: Point) =>
   Math.max(a.x, b.x) > c.x &&
   Math.min(a.x, b.x) < c.x + BOARD.card.w &&
@@ -52,7 +51,7 @@ describe.each(scenarios.map((s) => [s.title, s] as const))('ボード（#237）�
   it('行き先はすべて線で結ばれる', () => {
     const drawn = board.lines.flatMap((l) => [
       `${l.from}>${l.to}`,
-      ...(l.both ? [`${l.to}>${l.from}`] : []),
+      ...(l.twoWay ? [`${l.to}>${l.from}`] : []),
     ]);
     const paths = [...pathsOf(s)].flatMap(([from, list]) => list.map((to) => `${from}>${to}`));
     expect(drawn).toHaveLength(paths.length);
@@ -71,11 +70,9 @@ describe.each(scenarios.map((s) => [s.title, s] as const))('ボード（#237）�
   });
 });
 
-/** まっすぐな区間が乗っている線。その向きでなければ undefined */
 const lineOf = (p: { a: Point; b: Point }, axis: 'x' | 'y') =>
   p.a[axis] === p.b[axis] ? p.a[axis] : undefined;
-/** 2つの区間が、同じ直線の上で重なる長さ */
-const shared = (p: { a: Point; b: Point }, q: { a: Point; b: Point }): number => {
+const sharedLength = (p: { a: Point; b: Point }, q: { a: Point; b: Point }): number => {
   const along = (axis: 'x' | 'y', other: 'x' | 'y') => {
     const at = lineOf(p, axis);
     if (at === undefined || at !== lineOf(q, axis)) return 0;
@@ -104,7 +101,7 @@ describe('ボードの線（#237）', () => {
       const clash = lines.flatMap((l, i) =>
         lines.slice(i + 1).flatMap((m) => {
           if (l.from === m.from || l.to === m.to) return [];
-          const over = partsOf(l).some((p) => partsOf(m).some((q) => shared(p, q) > 0.01));
+          const over = partsOf(l).some((p) => partsOf(m).some((q) => sharedLength(p, q) > 0.01));
           return over ? [`${l.from}>${l.to} と ${m.from}>${m.to}`] : [];
         }),
       );
@@ -114,7 +111,7 @@ describe('ボードの線（#237）', () => {
   it('行って戻れる線と、行くだけの線は、根元が分かれる', () => {
     const roots = boardOf(find('village'))
       .lines.filter((l) => l.from === 'square')
-      .map((l) => `${String(l.both)} ${String(l.points[0]?.x)}`);
+      .map((l) => `${String(l.twoWay)} ${String(l.points[0]?.x)}`);
     expect(new Set(roots).size).toBe(2);
   });
 });
@@ -160,7 +157,7 @@ describe('フェイズ（#243）', () => {
     expect(sceneTypeOf({ ...beat, type: 'talk' })).toBe('talk');
   });
   it('行って戻れるシーンは、1本の線にまとまる', () => {
-    const lines = boardOf(find('village')).lines.filter((l) => l.both);
+    const lines = boardOf(find('village')).lines.filter((l) => l.twoWay);
     expect(lines.map((l) => `${l.from}>${l.to}`)).toEqual([
       'square>mill',
       'square>hill',

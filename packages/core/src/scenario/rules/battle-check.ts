@@ -1,7 +1,6 @@
 import type { Rule, ScenarioWithBook } from '../check.ts';
 import type { Scenario } from '../types.ts';
 
-/** 戦闘の勝敗の行き先（#102） */
 export function battleTargets(s: Scenario): { beat: string; end: string; to: string }[] {
   return Object.entries(s.beats).flatMap(([beat, b]) => {
     if (!b.battle) return [];
@@ -21,7 +20,6 @@ export function battleTargets(s: Scenario): { beat: string; end: string; to: str
   });
 }
 
-/** 戦闘のシーンの検査（#102）。シナリオの検査（check.ts の scenarioRules）に並ぶ */
 export const battleRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'battle-has-no-cards',

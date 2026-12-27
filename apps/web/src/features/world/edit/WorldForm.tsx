@@ -14,7 +14,6 @@ import { GrowField } from '../../../components/form/GrowField.tsx';
 import { Chips } from '../Chips.tsx';
 import { LinkFields } from './LinkFields.tsx';
 
-/** 選んだ世界観カードを直すフォーム（#225）：名前・種類・ひとこと・欲しいもの・タグ・未定の印と、つながり。直すと、すぐ図に出る */
 export function WorldForm({
   card,
   world,

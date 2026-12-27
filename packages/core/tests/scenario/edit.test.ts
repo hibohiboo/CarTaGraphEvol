@@ -9,7 +9,6 @@ const data = {
   },
 };
 
-// アプリの中で文を直す（#29）
 describe('文を直す', () => {
   it('シーンの描写と結果の文を直せ、元のデータは変えない', () => {
     const next = applyTextEdits(data, [

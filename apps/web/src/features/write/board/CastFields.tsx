@@ -3,7 +3,6 @@ import { WORLD_KIND_IDS, WORLD_KINDS, withCast, type World } from '@cartagraph/c
 import { artOf } from '../../../components/world/arts.ts';
 import './cast.css';
 
-/** シーンに登場するもの（#232）：世界観カードを種類ごとに並べ、押すと足し、もう一度押すと外す。遊ぶ画面には出さない */
 export function CastFields({
   beat,
   world,

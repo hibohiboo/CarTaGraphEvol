@@ -2,10 +2,6 @@ import type { ScenarioKind } from '@cartagraph/core/scenario/types.ts';
 import { KINDS } from './kinds.ts';
 import './kind.css';
 
-/**
- * 依頼の種別の印（#185）：アイコンと名前。雰囲気があれば「討伐×共闘×怪談」のようにすべて添える（#187）。
- * 長ければ × の前で折り返す。size で、小さな印と貼り紙の大きな印を分ける
- */
 export function KindMark({
   kind,
   moods = [],

@@ -3,7 +3,6 @@ import { ChoiceCard } from '../card/ChoiceCard.tsx';
 import { Portrait } from '../face/Portrait.tsx';
 import './license.css';
 
-/** だれの冒険者証を見るかを、顔のカードで切り替える（#195）。1人だけなら出さない */
 export function LicenseSwitch({
   people,
   at,

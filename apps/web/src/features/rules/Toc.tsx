@@ -5,10 +5,7 @@ function jump(id: string): void {
   document.getElementById(anchorOf(id))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-/**
- * 目次（#62）。広い画面では左に固定し、狭い画面では「目次」ボタンで開く。
- * ページの場所は hash（#/rules）で表しているので、リンクではなくボタンで見出しへ動かす
- */
+/** ページの場所は hash（#/rules）で表しているので、リンクではなくボタンで見出しへ動かす */
 export function Toc() {
   const [open, setOpen] = useState(false);
   const tree = (list: Section[]) => (

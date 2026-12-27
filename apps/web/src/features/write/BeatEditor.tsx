@@ -4,27 +4,25 @@ import type { World } from '@cartagraph/core/world/world.ts';
 import { BeatPart } from './BeatPart.tsx';
 import { DraftBar } from './DraftBar.tsx';
 
-/** 遊んでいる途中の「シーンを直す」（#168）：いまのシーンのフォームと、検査・PR の帯。直したシナリオ（draft）は呼ぶ側が持つ */
 export function BeatEditor({
   book,
   world,
   original,
   draft,
-  at,
+  beatId,
   onChange,
 }: {
   book: CharacterBook;
   world: World;
-  /** 直す前のシナリオ（アプリが読んだもの） */
+  /** アプリが読んだ、直す前のシナリオ */
   original: Scenario;
   draft: Scenario;
-  /** 直すシーンの id */
-  at: string;
+  beatId: string;
   onChange: (draft: Scenario) => void;
 }) {
   return (
     <div className="write">
-      <BeatPart book={book} world={world} draft={draft} at={at} onChange={onChange} />
+      <BeatPart book={book} world={world} draft={draft} beatId={beatId} onChange={onChange} />
       <DraftBar book={book} original={original} draft={draft} />
     </div>
   );

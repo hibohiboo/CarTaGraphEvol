@@ -4,14 +4,13 @@ import { checkScenario } from '@cartagraph/core/scenario/check.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { WriteBar } from './WriteBar.tsx';
 
-/** 直したシナリオの検査と、PR の帯（#168）。直すたびに検査を流し、問題があれば PR にしない */
 export function DraftBar({
   book,
   original,
   draft,
 }: {
   book: CharacterBook;
-  /** 直す前のシナリオ（アプリが読んだもの） */
+  /** アプリが読んだ、直す前のシナリオ */
   original: Scenario;
   draft: Scenario;
 }) {
@@ -32,7 +31,7 @@ export function DraftBar({
         original={original}
         draft={draft}
         changes={changesOf(original, draft)}
-        blocked={problems.length}
+        problemCount={problems.length}
       />
     </>
   );

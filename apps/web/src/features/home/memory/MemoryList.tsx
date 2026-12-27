@@ -1,6 +1,6 @@
 import { use, useState } from 'react';
 import type { Memory } from '@cartagraph/schema/game/memory.ts';
-import { NEAR } from '../../../lib/memories.ts';
+import { NEARLY_FULL_NOTE } from '../../../lib/memories.ts';
 import { MemoryItem } from './MemoryItem.tsx';
 
 export interface Loaded {
@@ -8,10 +8,7 @@ export interface Loaded {
   near: boolean;
 }
 
-/**
- * 冒険の記憶の並び（#205）。「記憶を選んで消す」を押すと、行ごとに選ぶ印が出る。
- * 消すと元に戻せないので、確かめてから消す
- */
+/** 消すと元に戻せないので、確かめてから消す */
 export function MemoryList({
   loaded,
   onRemove,
@@ -20,7 +17,7 @@ export function MemoryList({
   onRemove: (ids: string[]) => Promise<void>;
 }) {
   const { list, near } = use(loaded);
-  // 消すために選んでいる記憶。選んでいないときは undefined
+  // 選んでいないときは undefined
   const [picked, setPicked] = useState<string[]>();
   const [failed, setFailed] = useState(false);
   const remove = async (ids: string[]) => {
@@ -39,7 +36,7 @@ export function MemoryList({
   if (list.length === 0) return <p className="license-none">まだ無い</p>;
   return (
     <>
-      {near ? <p className="memory-note">{NEAR}</p> : null}
+      {near ? <p className="memory-note">{NEARLY_FULL_NOTE}</p> : null}
       <ul className="memories">
         {list.map((m) => (
           <MemoryItem

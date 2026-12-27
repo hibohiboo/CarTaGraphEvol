@@ -9,7 +9,7 @@ import { Play, type Newcomers } from '../features/play/Play.tsx';
 import {
   addTo,
   bury,
-  currentOf,
+  leaderOf,
   decideFinds,
   fileEnding,
   holdFinds,
@@ -32,30 +32,26 @@ import { useRemember } from './useRemember.ts';
 import { GmSceneEditor } from './GmSceneEditor.tsx';
 import { Join } from './Join.tsx';
 
-/** 名簿を読む。番号の無い冒険者（#205 より前に登録した人）がいれば、番号を付けて残す */
-function loadNamed(): Roster {
+/** #205 より前に登録した冒険者には、番号が無い */
+function loadRosterWithIds(): Roster {
   const r = loadRoster(book);
   const named = withIds(r, newId);
   if (named !== r) saveRoster(named);
   return named;
 }
 
-/**
- * 「遊ぶ」：酒場のカードを押すと酒場に入る（#195）。キャラクターを作る・冒険者証・シナリオを遊ぶ、の3つの機能をつなぐ。
- * 機能どうしは互いを知らないので、ここ（app）で組み合わせる。
- * 冒険者は名簿で何人も持て（#132）、4人までのパーティーを組める（#147）。シナリオはパーティーで遊ぶ。名簿が空か、新しく登録するときは作る。いれば冒険者の酒場で冒険者とシナリオを選ぶ。
- */
+/** 機能どうしは互いを知らないので、ここ（app）で組み合わせる */
 export function Adventure() {
-  const [roster, setRoster] = useState(loadNamed);
+  const [roster, setRoster] = useState(loadRosterWithIds);
   const { note, remember } = useRemember();
   const page = useInnPage();
-  // 遊んでいるシナリオと、始めたときのパーティー（#147）。仲間が名簿に加わっても、遊んでいるあいだは替えない。
+  // 仲間が名簿に加わっても、遊んでいるあいだのパーティーは替えない
   const [playing, setPlaying] = useState<{
     scenario: Scenario;
     party: Character[];
   }>();
   const [newcomers, setNewcomers] = useState<Newcomers>();
-  const character = currentOf(roster);
+  const character = leaderOf(roster);
   const keep = (r: Roster) => {
     const named = withIds(r, newId);
     saveRoster(named);
@@ -70,7 +66,7 @@ export function Adventure() {
         scenario={playing.scenario}
         onEnd={remember}
         onFinish={(ending) => {
-          const { dead, members, scenario, beat, title, end } = ending;
+          const { deadIds, members, scenario, beat, title, end } = ending;
           const who = members.flatMap((m) => m.id ?? []);
           const last = { title, end, at: new Date().toISOString() };
           // GM モードで試したときや、シーンを直して着いたときは、依頼を済ませない（#211）
@@ -78,7 +74,7 @@ export function Adventure() {
             ? roster
             : fileEnding(roster, { scenario, beat, who, ...last });
           // 亡くなった人にも思い出のカードが残るように、「旅の終わり」に移す前に渡す（#222）
-          const next = holdFinds(bury(keepKeepsakes(filed, ending), dead, last), ending);
+          const next = holdFinds(bury(keepKeepsakes(filed, ending), deadIds, last), ending);
           if (next !== roster) keep(next);
         }}
         note={note}
@@ -114,7 +110,6 @@ export function Adventure() {
       />
     );
   }
-  // みな旅を終えていて、名簿にだれもいなければ（#209）、「旅の終わり」を見せ、そこから登録する
   const onlyGone = !character && roster.gone !== undefined;
   if ((!character && !onlyGone) || page === 'join') {
     return (
@@ -127,12 +122,10 @@ export function Adventure() {
         onStart={(child) => {
           const made = { ...child, id: newId() };
           keep(startWith(roster, made));
-          // 話を終えるかやめたら、シナリオ選び（掲示板）に出る
           leaveTo('board');
           setPlaying({ scenario: opening, party: [made] });
         }}
         onCancel={() => {
-          // 一人目の登録をやめたら、酒場の外へ戻る
           leaveTo(character ? 'ledger' : 'door');
         }}
       />

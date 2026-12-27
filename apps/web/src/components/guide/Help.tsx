@@ -1,7 +1,6 @@
 import { useId, useState, type ReactNode } from 'react';
 import './guide.css';
 
-/** 「？」（#237）：押すと、説明を下に開く。ふだんは閉じておく。head があれば、その右に「？」を置く（#241） */
 export function Help({
   about,
   head,

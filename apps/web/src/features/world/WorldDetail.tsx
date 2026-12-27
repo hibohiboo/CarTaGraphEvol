@@ -12,7 +12,6 @@ import { WorldArt } from '../../components/world/WorldArt.tsx';
 
 const SEED = <span className="world-seed">未定</span>;
 
-/** 選んだ世界観カード：絵・ひとこと・欲しいもの・タグ・つながっているカードと、出てくる話とシーン */
 export function WorldDetail({
   card,
   world,
@@ -26,7 +25,7 @@ export function WorldDetail({
   scenarios: Scenario[];
   onPick: (id: string) => void;
   onEdit: () => void;
-  /** 「つながり」の図へ移る。もう図にいるなら無い */
+  /** もう図にいるなら無い */
   onGraph: (() => void) | undefined;
 }) {
   const top = useRef<HTMLElement>(null);

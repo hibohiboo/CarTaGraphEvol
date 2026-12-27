@@ -10,15 +10,12 @@ import type { ComingScenario, Scenario } from '@cartagraph/core/scenario/types.t
 /** JSON を読むのは app だけ。機能（features）には props で渡す */
 export const book: CharacterBook = parseCharacterBook(bookJson);
 
-/**
- * 遊べるシナリオ：scenarios/ の JSON をすべて読む。「シナリオ編集」でコピーして作ったシナリオ（#168）も、
- * ファイルを足すだけで出る。並びは FIRST の順で、そこに無いものは後ろにファイル名の順で並べる
- */
+/** シナリオは、ファイルを足すだけで出る。FIRST に無いものは、後ろにファイル名の順で並べる */
 const files = import.meta.glob<unknown>('../../../../scenarios/*.json', {
   eager: true,
   import: 'default',
 });
-/** キャンペーンの1話目（#218）。新しく始めると、登録からそのまま始まる */
+/** 新しく始めると、登録からそのままこの話が始まる */
 const OPENING = 'barn';
 const FIRST = [OPENING, 'exam', 'cave', 'village', 'wolves', 'escort'];
 const all = Object.entries(files).map(([path, json]) =>
@@ -35,5 +32,4 @@ export const opening: Scenario = first;
 
 export const coming: ComingScenario[] = parseComing(comingJson, 'data/scenarios.json');
 
-/** 世界観カード（#221） */
 export const world: World = parseWorld(worldJson, 'data/world.json');

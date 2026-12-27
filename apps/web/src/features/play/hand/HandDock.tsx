@@ -5,9 +5,6 @@ import type { Play } from '@cartagraph/core/game/play.ts';
 import type { TrailScene } from '@cartagraph/core/game/trail.ts';
 import { BlankCard } from './BlankCard.tsx';
 
-/**
- * 画面の下に持つ手札（#11）。白紙のカードを選ぶと、書く欄に替わる。しぼっているときは、ほかのカードに戻れる（#54）
- */
 export function HandDock({
   play,
   trail,

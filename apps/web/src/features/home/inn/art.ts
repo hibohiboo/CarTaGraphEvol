@@ -10,10 +10,7 @@ import license from './icons/license.svg';
 
 const jokki = own('ジョッキ');
 
-/**
- * 酒場のカード名とアイコン（#193・#195）。アイコンは依頼の種別（components/kind/kinds.ts）と同じく、
- * 黒い絵に白い線で、地は透けている。差し替えるときは、icons/ のファイルを入れ替え、credit を書き直す
- */
+/** 好みの絵に差し替えるときは、icons/ のファイルを入れ替え（形式を変えるなら import も）、credit を書き直す */
 export const INN = {
   inn: { label: '冒険者の酒場', icon: inn, credit: jokki },
   party: PARTY,
@@ -26,5 +23,4 @@ export const INN = {
   door: { label: '酒場を出る', icon: door, credit: own('扉') },
 } satisfies Record<string, Art>;
 
-/** 酒場の手札に持つカード */
 export type Place = keyof typeof INN;

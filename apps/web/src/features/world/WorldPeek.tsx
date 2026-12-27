@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { WorldCard } from '@cartagraph/core/world/world.ts';
 
-/** 図で選んだカードの短い説明（#228）。図は動かさずに浮かべる。下に出すとカードを隠すときだけ、上に出す */
+/** 図は動かさずに浮かべる。下に出すとカードを隠すときだけ、上に出す（#228） */
 export function WorldPeek({
   card,
   onMore,

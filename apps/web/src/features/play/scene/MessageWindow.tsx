@@ -3,21 +3,13 @@ import '../play.css';
 
 interface Props {
   messages: Message[];
-  /** 文を、直しと名前の置き換えを当てて見せる */
   show: (m: Message) => string;
   onDone: () => void;
-  /**
-   * いま何通目を読んでいるか（0 から）。窓の外（usePlay）が持つ。戦闘ボードを、読んだところに合わせるのに使う（#115）。
-   * 窓が自分で持つと、ボードが出て窓が作り直されたときに 1 通目へ戻り、進めなくなる（#125）
-   */
+  /** 窓が自分で持つと、戦闘ボードが出て窓が作り直されたときに1通目へ戻り、進めなくなる（#125） */
   at: number;
   onAt: (at: number) => void;
 }
 
-/**
- * メッセージの窓（#50）。結果やシーンの描写を、一文ずつタップで送って読む。
- * 読み終えると onDone で、状況と手札に戻る。
- */
 export function MessageWindow({ messages, show, onDone, at, onAt }: Props) {
   const m = messages[at];
   if (!m) return null;

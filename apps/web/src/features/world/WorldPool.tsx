@@ -16,7 +16,6 @@ import '../../components/card/card.css';
 
 const KINDS = WORLD_KIND_IDS.map((id) => ({ id, name: WORLD_KINDS[id] }));
 
-/** カードプール（#228）：世界観カードを1枚ずつのカードで並べ、種類・シナリオ・タグで絞る。シナリオで絞ると、出るシーンも添える */
 export function WorldPool({
   world,
   scenarios,

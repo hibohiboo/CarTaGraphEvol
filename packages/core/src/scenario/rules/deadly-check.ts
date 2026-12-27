@@ -1,7 +1,6 @@
 import type { Rule, ScenarioWithBook } from '../check.ts';
 import type { Scenario } from '../types.ts';
 
-/** 倒れることがあるところ：戦闘のシーンと、倒れたときの行き先（limit） */
 const fallsOf = (s: Scenario) => [
   ...Object.entries(s.beats).flatMap(([id, b]) =>
     b.battle
@@ -13,11 +12,9 @@ const fallsOf = (s: Scenario) => [
     : []),
 ];
 
-/** 倒れたときの行き先（limit）と、だれか死亡・全滅のときの行き先（#209） */
 export const limitTargets = ({ limit }: Scenario): string[] =>
   limit ? [limit.to, limit.dead, limit.wiped].flatMap((x) => (x === undefined ? [] : [x])) : [];
 
-/** だれか死亡・全滅のときにだけ着くシーン（#209）。長さの目安には数えない */
 export function griefBeats(s: Scenario): Set<string> {
   const battles = Object.values(s.beats).flatMap((b) => [
     ...Object.values(b.battle?.dead ?? {}),
@@ -28,7 +25,6 @@ export function griefBeats(s: Scenario): Set<string> {
   );
 }
 
-/** 命の危険（#209）の検査 */
 export const deadlyRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'deadly-has-wiped',

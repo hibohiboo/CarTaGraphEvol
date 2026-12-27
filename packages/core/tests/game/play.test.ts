@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answers, currentBeat, playCard, startPlay } from '../../src/game/play.ts';
+import { canAnswer, currentBeat, playCard, startPlay } from '../../src/game/play.ts';
 import { card, character, scenario } from '@cartagraph/schema/tests/fixtures.ts';
 
 describe('カードを出す', () => {
@@ -31,15 +31,14 @@ describe('カードを出す', () => {
   });
 });
 
-// 結果の無い自分のカードは出せない（#37）
 const beat = () => currentBeat(startPlay(scenario(), character));
 
 describe('出せるカード', () => {
   it('カードごとの結果・カードの種類ごとの結果があるカードは出せる', () => {
-    expect(answers(beat(), card('talk'))).toBe(true);
-    expect(answers(beat(), card('push'))).toBe(true);
+    expect(canAnswer(beat(), card('talk'))).toBe(true);
+    expect(canAnswer(beat(), card('push'))).toBe(true);
   });
   it('どの結果にも当たらないカードは出せない', () => {
-    expect(answers(beat(), card('peek'))).toBe(false);
+    expect(canAnswer(beat(), card('peek'))).toBe(false);
   });
 });

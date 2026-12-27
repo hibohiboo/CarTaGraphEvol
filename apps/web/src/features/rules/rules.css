@@ -1,4 +1,4 @@
-/* ルール（#23・#62）。部が h2、節が h3、その下が h4 */
+/* 部が h2、節が h3、その下が h4 */
 main:has(.rules) {
   max-width: 60rem;
 }
@@ -29,7 +29,6 @@ main:has(.rules) {
   margin-bottom: 0.2rem;
 }
 
-/* 目次：狭い画面では上に「目次」ボタンを固定し、押すと開く */
 .toc {
   position: sticky;
   top: 0;
@@ -74,7 +73,6 @@ main:has(.rules) {
   font-weight: bold;
 }
 
-/* 広い画面：目次を左に固定する */
 @media (min-width: 52rem) {
   .rules-body {
     display: grid;

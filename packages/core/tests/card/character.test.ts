@@ -13,7 +13,6 @@ import {
 import { fillText } from '../../src/game/play.ts';
 import { book, character } from '@cartagraph/schema/tests/fixtures.ts';
 
-/** いつも並びの先頭を引く */
 const first = () => 0;
 
 describe('キャラクター', () => {

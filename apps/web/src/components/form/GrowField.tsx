@@ -1,6 +1,6 @@
 import './form.css';
 
-/** 一言を書く欄（#249）。長くても全部読めるように、書いた分だけ伸びる。改行は入れない */
+/** 1行の欄だと、長い文が途中で切れて読めない（#249） */
 export function GrowField({
   label,
   value,

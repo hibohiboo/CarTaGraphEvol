@@ -1,11 +1,7 @@
 import type { ESTree, Rule } from '@oxlint/plugins';
 import { issueUrl } from '../issue.ts';
 
-/**
- * useEffect の中で読み込まない（await・.then・.catch・.finally・fetch を書かない）。
- * きっかけ：#78。提案の一覧を useEffect と状態の分かれ道（読み込み中・失敗・成功）で書いていた。
- * 読み込みは use() と Suspense・エラーバウンダリ、送るのは useActionState に任せる（docs/decisions/0025）。
- */
+/** きっかけ：#78。読み込みは use() と Suspense・エラーバウンダリ、送るのは useActionState に任せる（docs/decisions/0025） */
 
 type Node = ESTree.Node;
 
@@ -18,8 +14,7 @@ const nameOf = (n: Node): string | undefined => {
   return undefined;
 };
 
-/** node が useEffect に渡した関数（1つ目の引数）の中にあるか */
-function inEffect(node: Node): boolean {
+function isInsideEffect(node: Node): boolean {
   for (let child = node, n = node.parent; n; child = n, n = n.parent) {
     if (n.type !== 'CallExpression') continue;
     const name = nameOf(n.callee);
@@ -43,7 +38,7 @@ const rule = {
   },
   create(context) {
     const check = (node: Node) => {
-      if (inEffect(node)) context.report({ node, messageId: 'load' });
+      if (isInsideEffect(node)) context.report({ node, messageId: 'load' });
     };
     return {
       AwaitExpression: check,

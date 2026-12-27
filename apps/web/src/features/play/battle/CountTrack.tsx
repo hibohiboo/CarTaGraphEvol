@@ -2,29 +2,24 @@ import { useState } from 'react';
 import { turnOf, type BattleState, type Fighter } from '@cartagraph/core/game/battle.ts';
 import { CountCell } from './CountCell.tsx';
 
-/** マスの下端は −5。それより小さい者も −5 のマスに置く */
-const LOW = -5;
-/** マスの上端は 10（速さが 10 を超える者がいれば、その速さ） */
-const HIGH = 10;
+/** これより小さい者も、このマスに置く */
+const LOWEST_CELL = -5;
+/** 速さがこれを超える者がいれば、その速さまで伸ばす */
+const HIGHEST_CELL = 10;
 
-/** いちばん上のマスのカウント */
-const highOf = (b: BattleState): number => Math.max(HIGH, ...b.fighters.map((f) => f.speed));
+const highOf = (b: BattleState): number =>
+  Math.max(HIGHEST_CELL, ...b.fighters.map((f) => f.speed));
 
-/** マスごとに、そこにいる者をまとめる。上（大きいカウント）から −5 まで */
 const cellsOf = (b: BattleState): { count: number; fighters: Fighter[] }[] => {
   const alive = b.fighters.filter((f) => f.hp > 0);
   const high = highOf(b);
-  return Array.from({ length: high - LOW + 1 }, (_, i) => high - i).map((count) => ({
+  return Array.from({ length: high - LOWEST_CELL + 1 }, (_, i) => high - i).map((count) => ({
     count,
-    fighters: alive.filter((f) => Math.max(f.count, LOW) === count),
+    fighters: alive.filter((f) => Math.max(f.count, LOWEST_CELL) === count),
   }));
 };
 
-/**
- * カウントのマス（#115）：上が10、下が−5で、1カウント1マスを縦に並べる。0 以下のマスにいる者は、このラウンドはもう動かない。
- * 戦う者の印を、いまのカウントのマスに置く。同じマスの者は1つの印にまとめる。
- * 印を押すと、マスの右に吹き出しが開く。まとめた印なら中の者の印が並び、それを押すと名前が見える
- */
+/** 0 以下のマスにいる者は、このラウンドはもう動かない */
 export function CountTrack({ battle }: { battle: BattleState }) {
   const [open, setOpen] = useState<number | undefined>();
   const [named, setNamed] = useState<string | undefined>();

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { MOOD_MAX, MOODS_MAX } from '@cartagraph/schema/game/scenario.ts';
 
-/** 雰囲気の言葉の欄（#187）：3つまで。空の欄は無いものとして、詰めて渡す */
+/** 空の欄は無いものとして、詰めて渡す */
 export function MoodFields({
   moods,
   onChange,

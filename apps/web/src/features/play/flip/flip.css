@@ -1,4 +1,3 @@
-/* 場のカードが裏返るカットイン（#216）：表を少し見せてから、裏へ返す */
 .flip-row {
   display: flex;
   justify-content: center;

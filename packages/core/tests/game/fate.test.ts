@@ -8,7 +8,7 @@ import { membersOf, partyHand } from '../../src/game/members.ts';
 import {
   beginParty,
   currentBeat,
-  memberOf,
+  newMember,
   playAct,
   playEquip,
   playFate,
@@ -26,7 +26,7 @@ const wolves = parseScenario(wolvesJson);
 const escort = parseScenario(escortJson);
 const roll = (p: Play, a: number, b: number) => playFate(p, () => [a, b]);
 
-/** 敵を1匹だけにする。速い敵なら、冒険者の手番の前に全員を倒す */
+/** 速い敵なら、冒険者の手番の前に全員を倒す */
 function withFoe(s: Scenario, beat: string, foe: { hp: number; speed: number; damage: number }) {
   const next = structuredClone(s);
   const battle = next.beats[beat]?.battle;
@@ -43,7 +43,7 @@ const fallen = (s = deadlyWolves) => put(put(beginParty(s, book, [rio]), 'accept
 describe('生死判定（#209）', () => {
   it('要る目は、マイナスの量だけ上がり、得たカード3枚ごとに1を足す', () => {
     const features = ['a', 'b', 'c'].map((id) => ({ id, name: id, kind: '力', text: '' }) as const);
-    const m = memberOf(book, { ...rio, features });
+    const m = newMember(book, { ...rio, features });
     expect(fateOf({ ...m, hp: 0 })).toEqual({ minus: 0, bonus: 1, needs: 5 });
     expect(fateOf({ ...m, hp: -2 })).toEqual({ minus: 2, bonus: 1, needs: 7 });
   });
@@ -83,8 +83,7 @@ describe('生死判定（#209）', () => {
   });
 });
 
-/** 橋で、だれか1人（先に並ぶ人）が倒れる */
-const broken = () => {
+const fallenAtBridge = () => {
   const s = withFoe(escort, 'ambush', { hp: 1, speed: 1, damage: 1 });
   const failure = s.beats['bridge']?.sceneCards[0]?.outcome.roll?.failure;
   if (!failure) throw new Error('橋の判定がありません');
@@ -96,7 +95,7 @@ const broken = () => {
 
 describe('パーティーの生死判定（#209）', () => {
   it('戦闘の外で倒れたら、すぐ振る。だれか亡くなっても、残りの人で進む', () => {
-    const p = broken();
+    const p = fallenAtBridge();
     expect([p.beatId, p.trial !== undefined]).toEqual(['bridge', true]);
     const dead = roll(roll(p, 1, 1), 1, 1);
     expect(dead.beatId).toBe('cut');
@@ -108,7 +107,7 @@ describe('パーティーの生死判定（#209）', () => {
     expect(playAct(fight, act, undefined, () => [6, 6]).beatId).toBe('arrived-grief');
   });
   it('助かった人は倒れたままで、もう振らない', () => {
-    const saved = roll(broken(), 6, 6);
+    const saved = roll(fallenAtBridge(), 6, 6);
     expect([saved.beatId, saved.hp <= 0]).toEqual(['cut', true]);
     const fight = put(saved, 'dash', [6, 6]);
     expect(fight.trial).toBeUndefined();

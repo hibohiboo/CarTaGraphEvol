@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest';
 
 const hook = join(import.meta.dirname, '..', '.githooks', 'commit-msg');
 
-/** 一時リポジトリで、指定したブランチにいるときのフックの結果を返す */
 function runHook(branch: string, message: string): string {
   const dir = mkdtempSync(join(tmpdir(), 'commit-msg-'));
   execFileSync('git', ['init', '-q', '-b', branch], { cwd: dir });

@@ -11,17 +11,12 @@ import { WorldGraph } from './WorldGraph.tsx';
 import { WorldPool } from './WorldPool.tsx';
 import './world.css';
 
-/** 見え方（#228）。どちらも同じカードを見ていて、選んだカードはそのまま引き継ぐ */
 const VIEWS = [
   { id: 'pool', name: 'カード' },
   { id: 'graph', name: 'つながり' },
 ] as const;
 
-/**
- * 世界観カード（#221）：話をまたいで使う場所と人を、カードプールか、つながりの図で見せる。次の話を考える人のためのもので、GM モードのときだけ出す。
- * カードを押すと、そのカードのことが出て、そこで直せる（#225）。窓を重ねて出し、見ていた位置は動かさない。
- * 直したものは、PR にするまで、この端末のブラウザに残す
- */
+/** 直したものは、PR にするまで、この端末のブラウザに残す */
 export function World({ world: released, scenarios }: { world: WorldData; scenarios: Scenario[] }) {
   const [world, setWorld] = useState(() => loadWorldDraft(released));
   // at は、カードの並びを離れたときの位置。戻ったら、そこから見られるようにする

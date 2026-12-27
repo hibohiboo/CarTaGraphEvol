@@ -12,7 +12,6 @@ const nameIn = (cards: WorldCard[], id: string): string =>
 
 const repeated = (list: string[]): string[] => list.filter((x, i) => list.indexOf(x) !== i);
 
-/** 世界観カードの検査（#221）。一覧は、検査の一覧のページ（scripts/checks/）に出る */
 export const worldRules: Rule<WorldWithScenarios>[] = [
   {
     id: 'world-id-unique',

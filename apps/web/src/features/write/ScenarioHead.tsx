@@ -2,7 +2,6 @@ import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { KIND_IDS, KINDS } from '../../components/kind/kinds.ts';
 import { MoodFields } from './MoodFields.tsx';
 
-/** シナリオの題・種別と雰囲気・ひとこと（#168・#187）。掲示板のカードと貼り紙に出る */
 export function ScenarioHead({
   scenario,
   onChange,

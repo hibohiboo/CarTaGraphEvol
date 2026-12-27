@@ -6,10 +6,6 @@ import { ChoiceCard } from '../../components/card/ChoiceCard.tsx';
 import { ScenarioEditor } from './ScenarioEditor.tsx';
 import './write.css';
 
-/**
- * シナリオ編集（#168）：JSON を意識せずに、今あるシナリオを部品のフォームで直し、PR にする。
- * 新しいシナリオは、今あるシナリオをコピーして作る
- */
 export function Write({
   book,
   world,

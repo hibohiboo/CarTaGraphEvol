@@ -7,10 +7,6 @@ import { EQUIP_COUNT } from '@cartagraph/core/game/gear.ts';
 import { membersOf } from '@cartagraph/core/game/members.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
 
-/**
- * 遊んでいる途中に開く冒険者証（#74）。出会った仲間・持ち物と、いまの HP・MP（#100）も見せる。
- * 装備はここで付け外しする（#111）。パーティーで遊んでいるときは、1人ずつ見て、顔のカードで切り替える（#195）
- */
 export function PlayLicense({
   book,
   character,
@@ -22,13 +18,12 @@ export function PlayLicense({
   book: CharacterBook;
   character: Character;
   play: Play;
-  /** パーティーの何番目の冒険者証か */
+  /** パーティーの位置 */
   at: number;
   onWho: (at: number) => void;
-  /** 装備を付け外しする（#111） */
   onEquip: (id: string, on: boolean) => void;
 }) {
-  // 生死判定の最中（#209）は付け替えられない。戦闘の中では、リーダーの手番にだけ、カウントを払って付け替えられる（#111・#147）
+  // 戦闘の中では、リーダーの手番にだけ付け替えられる（#111・#147）
   const b = play.battle;
   const note = b ? `戦闘中は、付け外しに${String(EQUIP_COUNT)}カウント払う` : undefined;
   const locked = play.trial !== undefined || (b !== undefined && turnOf(b)?.key !== pcKey(0));

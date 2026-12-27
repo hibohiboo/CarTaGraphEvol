@@ -2,14 +2,13 @@ import { ChoiceCard } from '../card/ChoiceCard.tsx';
 import type { Art } from '../credit/credit.ts';
 import './place.css';
 
-/** 画面の下に持つ、アイコンのカード（#195）。押すとすぐに移るか、開く */
 export function PlaceCard({
   art,
   open,
   onPut,
 }: {
   art: Art;
-  /** 開け閉めするカード（パーティー）なら、開いているか */
+  /** 開け閉めするカードだけに渡す */
   open?: boolean;
   onPut: () => void;
 }) {

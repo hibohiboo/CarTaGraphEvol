@@ -15,24 +15,20 @@ import { ViewTabs } from './view/ViewTabs.tsx';
 import { PlayStage } from './scene/PlayStage.tsx';
 import type { usePlay } from './usePlay.ts';
 
-/** 遊びながら、いまのシーンを直す画面（#168）。GM モードのときだけ、app から渡る */
+/** GM モードのときだけ、app から渡る */
 export type SceneEditor = ComponentType<{
   original: Scenario;
   draft: Scenario;
-  at: string;
+  beatId: string;
   onChange: (draft: Scenario) => void;
 }>;
 
-/**
- * 帯の下に見せるもの。シーンを直しているあいだはシーンのフォーム（#168）、冒険者証を開いているあいだは冒険者証（#74）、
- * それ以外は、物語か旅路ボード（#213）と、手札を見せる。
- */
 export function PlayBody({
   p,
   ed,
   book,
   scenario,
-  scene,
+  editingScene,
   draft,
   onDraft,
   sheet,
@@ -51,8 +47,7 @@ export function PlayBody({
   ed: TextEdits;
   book: CharacterBook;
   scenario: Scenario;
-  /** シーンを直しているか（#168） */
-  scene: boolean;
+  editingScene: boolean;
   draft: Scenario;
   onDraft: (draft: Scenario) => void;
   sheet: PartySheet;
@@ -62,20 +57,18 @@ export function PlayBody({
   onWriting: (writing: boolean) => void;
   onBack: () => void;
   onAdopt: (by: number, cards: Card[]) => void;
-  /** 新しく酒場に登録された仲間の名前 */
   newcomers: string[] | undefined;
   note: string | undefined;
   debug: boolean | undefined;
   Editor: SceneEditor | undefined;
 }) {
   const { play } = p;
-  // 結末では、終わり方の下に旅路ボードが出る
   const view = usePlayView({
     busy: listening || writing,
     storyOnly: ed.editing || Boolean(p.beat.end),
   });
-  if (scene && Editor) {
-    return <Editor original={scenario} draft={draft} at={play.beatId} onChange={onDraft} />;
+  if (editingScene && Editor) {
+    return <Editor original={scenario} draft={draft} beatId={play.beatId} onChange={onDraft} />;
   }
   if (sheet.at !== undefined) {
     return (

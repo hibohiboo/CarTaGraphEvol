@@ -4,11 +4,6 @@ import { Portrait } from '../../components/face/Portrait.tsx';
 import { ChoiceCard } from '../../components/card/ChoiceCard.tsx';
 import { canJoin, roleOf, type Roster } from '../../lib/roster.ts';
 
-/**
- * 冒険者の名簿（#132）：宿帳のページに並べる（#183）。
- * カードを押すと、パーティーに入れる・外す（#147）。パーティーが4人なら、控えのカードは押せない。
- * 「新しく登録」のカードは、下の手札に持つ（#195）
- */
 export function RosterPanel({
   book,
   roster,

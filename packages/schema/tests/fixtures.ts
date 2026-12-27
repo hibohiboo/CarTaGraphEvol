@@ -1,7 +1,6 @@
 import type { CharacterBook } from '../src/game/card.ts';
 import type { Beat, Scenario } from '../src/game/scenario.ts';
 
-/** テスト用の小さなキャラクターの元データ */
 export const book: CharacterBook = {
   cards: {
     push: { id: 'push', name: '押す', kind: '力', text: '' },
@@ -45,7 +44,6 @@ export const book: CharacterBook = {
   names: ['リオ', 'テラス'],
 };
 
-/** book のカードを id で取り出す。無ければ投げる */
 export function card(id: string): CharacterBook['cards'][string] {
   const c = book.cards[id];
   if (!c) throw new Error(id);
@@ -54,7 +52,6 @@ export function card(id: string): CharacterBook['cards'][string] {
 
 export const character = { name: 'リオ', origin: 'o', job: 'f' };
 
-/** シーン。結果も文も無い形から、ほしい所だけを書く */
 export const beat = (b: Partial<Beat> & Pick<Beat, 'title'>): Beat => ({
   text: [],
   sceneCards: [],
@@ -63,10 +60,8 @@ export const beat = (b: Partial<Beat> & Pick<Beat, 'title'>): Beat => ({
   ...b,
 });
 
-/** 結末のシーン（文は無い） */
 export const ending = (): Beat => beat({ title: 'おわり', end: true });
 
-/** テスト用の小さなシナリオ：a で力を出すか、行動カードで b へ。b は結末 */
 export function scenario(): Scenario {
   return {
     id: 't',

@@ -10,7 +10,7 @@ import { book, scenarios, world } from './data.ts';
 import { gmMode, subscribeModes } from '../lib/mode-store.ts';
 import './app.css';
 
-/** label の無い画面は、下のナビに出さない（URL で開く）。gm の画面は、GM モードのときだけ出す（#168） */
+/** label の無い画面は、URL でだけ開く。gm の画面は、GM モードのときだけナビに出す */
 const routes: Record<string, { label?: string; gm?: boolean; page: () => ReactNode }> = {
   '#/': { label: '遊ぶ', page: () => <Adventure /> },
   '#/proposals': { label: '提案', page: () => <Proposals /> },
@@ -31,7 +31,7 @@ const routes: Record<string, { label?: string; gm?: boolean; page: () => ReactNo
 
 const current = () => (location.hash in routes ? location.hash : '#/');
 
-/** 画面の切り替えは URL の #/ だけで持つ（ルーターは入れない） */
+/** ルーターは入れず、画面は URL の #/ だけで切り替える */
 function useHashRoute(): string {
   const [hash, setHash] = useState(current);
   useEffect(() => {

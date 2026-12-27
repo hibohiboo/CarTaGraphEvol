@@ -1,7 +1,4 @@
-/**
- * main で最後に VRT の基準（成果物 vrt-baseline）を残した CI の実行を探し、その id を出す（#13）。
- * GitHub Actions の中で、GITHUB_TOKEN と GITHUB_REPOSITORY を使って動く。見つからなければ何も出さない。
- */
+/** GitHub Actions の中で、GITHUB_TOKEN と GITHUB_REPOSITORY を使って動く */
 import { appendFileSync } from 'node:fs';
 import { artifactListSchema } from '@cartagraph/schema/github/api.ts';
 import { latestMainRun } from './vrt-baseline.ts';

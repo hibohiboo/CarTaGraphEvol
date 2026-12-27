@@ -5,10 +5,6 @@ import { blankCard, type FormContext } from './context.ts';
 
 const GROUPS = ['持ち物', '仲間'] as const;
 
-/**
- * 仲間・持ち物のカードの並び（#168）：シーンで配るカード（deal）と、結果で手に入れるカード（gain）。
- * カードごとに、区分（仲間か持ち物か）と、仲間のカードならだれのカードかを選ぶ。足す・消すもできる
- */
 export function DealtForm({
   title,
   dealt,

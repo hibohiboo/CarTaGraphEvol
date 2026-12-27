@@ -4,7 +4,6 @@ import { FieldCard } from '../field/FieldCard.tsx';
 import { PlayedCard } from './PlayedCard.tsx';
 import piece from './piece.svg';
 
-/** 旅路ボードの1つの場所（#213）：場所のカードと、そこで出したカード。結末なら、結末カードを置く */
 export function TrailStop({
   scene: s,
   here,
@@ -12,7 +11,6 @@ export function TrailStop({
   onOpen,
 }: {
   scene: TrailScene;
-  /** いまいる場所なら、駒を置く */
   here: boolean;
   open: boolean;
   onOpen: () => void;

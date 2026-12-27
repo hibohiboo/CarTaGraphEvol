@@ -4,7 +4,7 @@ import {
   changesOf,
   copyScenario,
   isNewScenarioId,
-  leadsTo,
+  outcomesLeadingTo,
   withoutBeat,
 } from '@cartagraph/core/scenario/changes.ts';
 import { scenarioFile } from '@cartagraph/core/scenario/edit.ts';
@@ -20,9 +20,8 @@ import { DraftBar } from './DraftBar.tsx';
 import { IdTitleForm } from './IdTitleForm.tsx';
 import { ScenarioHead } from './ScenarioHead.tsx';
 
-/** シーンを消す前に確かめる。そのシーンへ行く結果があれば並べる */
 function confirmRemove(s: Scenario, id: string): boolean {
-  const from = leadsTo(s, id);
+  const from = outcomesLeadingTo(s, id);
   const note =
     from.length > 0
       ? `\nこのシーンへ行く結果があります。消したあと、行き先を直してください。\n${from.map((f) => `・${f}`).join('\n')}`
@@ -30,10 +29,7 @@ function confirmRemove(s: Scenario, id: string): boolean {
   return window.confirm(`シーン「${s.beats[id]?.title ?? id}」を消しますか？${note}`);
 }
 
-/**
- * シナリオを直す（#168）：シーンカードのボードで全体を見渡し、カードを押すと、そのシーンを窓で直す（#237）。シーンを足す・消す、
- * シナリオをコピーして新しいシナリオにする、もできる。直したものは、PR にするまでこの画面に持つ
- */
+/** 直したものは、PR にするまでこの画面に持つ */
 export function ScenarioEditor({
   book,
   world,
@@ -44,7 +40,7 @@ export function ScenarioEditor({
   book: CharacterBook;
   world: World;
   original: Scenario;
-  /** 今あるシナリオの id。コピーするとき、重ならない id にする */
+  /** コピーするとき、重ならない id にする */
   ids: string[];
   onBack: () => void;
 }) {
@@ -70,7 +66,7 @@ export function ScenarioEditor({
       {at === undefined ? null : (
         <SceneModal
           scenario={draft}
-          at={at}
+          beatId={at}
           onRemove={() => {
             if (!confirmRemove(draft, at)) return;
             setDraft(withoutBeat(draft, at));
@@ -80,7 +76,7 @@ export function ScenarioEditor({
             setAt(undefined);
           }}
         >
-          <BeatPart book={book} world={world} draft={draft} at={at} onChange={setDraft} />
+          <BeatPart book={book} world={world} draft={draft} beatId={at} onChange={setDraft} />
         </SceneModal>
       )}
       <IdTitleForm

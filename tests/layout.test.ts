@@ -1,12 +1,10 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-// テストとコードの置き場所。1つのディレクトリに溜めすぎず、どこに何があるかをパスで分かるようにする
 const root = join(import.meta.dirname, '..');
 const MAX_TESTS_PER_DIR = 10;
 const MAX_FILES_PER_DIR = 10;
 
-/** apps/・packages/ の下で、sub を持つ package */
 const packagesWith = (sub: string): string[] =>
   ['apps', 'packages'].flatMap((group) =>
     readdirSync(join(root, group), { withFileTypes: true })
@@ -14,7 +12,6 @@ const packagesWith = (sub: string): string[] =>
       .map((d) => `${group}/${d.name}`),
   );
 
-/** dir の下のディレクトリ（dir 自身も含む）を、root からの相対パスで返す */
 function dirsUnder(dir: string): string[] {
   const subs = readdirSync(join(root, dir), { withFileTypes: true })
     .filter((d) => d.isDirectory())
@@ -26,8 +23,7 @@ const packages = packagesWith('tests');
 const testDirs = ['tests', ...packages.flatMap((p) => dirsUnder(`${p}/tests`))];
 const codeDirs = ['scripts', ...packagesWith('src').flatMap((p) => dirsUnder(`${p}/src`))];
 
-// テストは package の tests/ に、src/ と同じ形で置く（#78、docs/decisions/0023）。
-// 1つの置き場所のコードを見るテストは src/ と同じパスへ、いくつもの置き場所にまたがるテストは tests/ の直下へ
+// 理由は docs/decisions/0023。いくつもの置き場所にまたがるテストは、tests/ の直下に置く
 describe('テストの置き場所', () => {
   it('tests/ の下のディレクトリは、src/ にも同じものがある', () => {
     const missing = packages.flatMap((pkg) =>
@@ -49,8 +45,7 @@ describe('テストの置き場所', () => {
   });
 });
 
-// コードのディレクトリに置くファイルは、CSS なども含めて 10 まで。超えたら下にディレクトリを切って分ける
-// （#89、docs/decisions/0030）
+// 理由は docs/decisions/0030
 describe('コードの置き場所', () => {
   it(`1つのディレクトリに置くファイルは ${String(MAX_FILES_PER_DIR)} まで`, () => {
     const over = codeDirs.filter(

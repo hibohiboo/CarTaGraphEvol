@@ -1,7 +1,7 @@
 import type { Card } from '@cartagraph/core/card/types.ts';
 import { KINDS } from '@cartagraph/schema/game/card.ts';
 
-/** カードの欄（#168）：名前・種類・文と、カードを消すボタン。id は自動で付け、見せるだけ */
+/** id は自動で付け、見せるだけ */
 export function CardFields({
   card,
   onChange,

@@ -11,13 +11,10 @@ import { book, put } from './cave.ts';
 
 const barn = parseScenario(barnJson);
 const child = { name: 'リオ' };
-/** そのシーンを抜ける結果（判定の失敗も） */
 const waysOut = (beat: string) =>
   outcomesOf(barn).flatMap((o) => (o.beat === beat && o.outcome.to ? [o.outcome] : []));
-/** 依頼を受けて庭に出てから、カードを順に出す */
 const plays = (dice: Dice, ...ids: string[]) =>
   ['take-quest', ...ids].reduce((p, id) => put(p, id, dice), beginPlay(barn, book, child));
-/** ほうきを構えたときに見つかる、デッキのカードと思い出のカード */
 const broomed = (dice: Dice) => {
   const { found = [], keepsakes = [] } = plays(dice, 'hold-broom');
   return [

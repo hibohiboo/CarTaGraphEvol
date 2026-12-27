@@ -1,11 +1,10 @@
-/** 押して選ぶ、丸いボタンの並び。選んだものをもう一度押すと、やめる */
 export function Chips<T extends string>({
   label,
   items,
   chosen,
   onChange,
 }: {
-  /** 何を選ぶ並びか（読み上げ用） */
+  /** 読み上げ用 */
   label: string;
   items: { id: T; name: string }[];
   chosen: T[];

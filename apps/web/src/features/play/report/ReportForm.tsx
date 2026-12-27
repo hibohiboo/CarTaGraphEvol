@@ -8,7 +8,6 @@ import { SentStatus, sentOf, type Sent } from '../../../components/SentStatus.ts
 import { newIssueUrl, postProposal } from '../../../lib/github.ts';
 import { loadToken } from '../../../lib/token-store.ts';
 
-/** 気づきを書いて送るところ（#58） */
 export function ReportForm({
   play,
   trail,

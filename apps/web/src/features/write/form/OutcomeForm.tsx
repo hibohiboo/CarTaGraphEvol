@@ -4,13 +4,11 @@ import { NumberField } from '../../../components/form/NumberField.tsx';
 import type { FormContext } from './context.ts';
 import { PlainFields } from './PlainFields.tsx';
 
-/** 判定を足したときの、目標値と失敗の結果の初め */
 const FIRST_ROLL: NonNullable<Outcome['roll']> = {
   target: 7,
   failure: { text: [], from: 'seed' },
 };
 
-/** カードを出した結果のフォーム（#168）：文・行き先・ダメージと、判定（目標値と、失敗したときの結果） */
 export function OutcomeForm({
   outcome,
   ctx,

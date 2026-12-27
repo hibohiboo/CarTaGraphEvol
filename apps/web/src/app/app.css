@@ -94,7 +94,7 @@ input {
 a {
   color: var(--accent);
 }
-/* 下のメニュー（遊ぶ・提案・ルール・設定）。nav 要素の名前で決めると、ほかの nav にもかかるのでクラス名で決める（#144） */
+/* nav 要素の名前で決めると、ほかの nav にもかかるので、クラス名で決める（#144） */
 .tabbar {
   position: fixed;
   bottom: 0;
@@ -118,7 +118,7 @@ a {
   color: var(--accent);
   font-weight: bold;
 }
-/* 下のメニューを出さない画面（遊んでいる間 #36、酒場 #195）。中身が短くても、手札は画面の下端に置く */
+/* 中身が短くても、手札は画面の下端に置く */
 body:has(.full-page) .tabbar {
   display: none;
 }
@@ -138,7 +138,6 @@ main:has(.full-page) {
   color: var(--muted);
   margin: 1rem 0 0;
 }
-/* 切り替えの欄（デバッグモードなど、#165） */
 label.check {
   display: flex;
   gap: 0.5rem;

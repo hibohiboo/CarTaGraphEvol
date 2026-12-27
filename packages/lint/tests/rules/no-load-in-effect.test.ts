@@ -1,7 +1,6 @@
 import { RuleTester } from 'oxlint/plugins-dev';
 import rule from '../../src/rules/no-load-in-effect.ts';
 
-// RuleTester は、グローバルの describe・it（vitest の globals）でテストを組み立てる
 new RuleTester().run('no-load-in-effect', rule, {
   valid: [
     // 読み込み以外のエフェクトはよい

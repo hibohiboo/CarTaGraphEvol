@@ -1,10 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 import { REPO } from '@cartagraph/lint/repo.ts';
 
-/**
- * 見た目の比べ合わせ（VRT、#13）。CI では Playwright の公式コンテナの中で撮る。
- * 手元で試すときは、PW_CHROMIUM にブラウザの場所を渡せる（コンテナと違うので、基準にはしない）。
- */
+/** CI では Playwright の公式コンテナの中で撮る（#13）。手元のブラウザ（PW_CHROMIUM）で撮ったものは、基準にしない */
 const executablePath = process.env.PW_CHROMIUM;
 
 export default defineConfig({

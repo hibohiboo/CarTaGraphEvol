@@ -8,7 +8,7 @@ import { storageUse } from '../../lib/memory-store.ts';
 import { StorageUse } from './StorageUse.tsx';
 import { clearToken, loadToken, saveToken } from '../../lib/token-store.ts';
 
-/** 提案をアプリから送るためのトークンと、GM モード（#168）・デバッグモード（#165）を入れる。説明は「？」にしまい、よく使うものを上に置く（#241） */
+/** よく使うものを上に置き、説明は「？」にしまう（#241） */
 export function Settings() {
   const [token, setToken] = useState(loadToken);
   const debug = useSyncExternalStore(subscribeModes, debugMode.load);

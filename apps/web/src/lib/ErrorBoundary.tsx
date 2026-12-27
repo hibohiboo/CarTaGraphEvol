@@ -5,10 +5,7 @@ interface Props {
   children: ReactNode;
 }
 
-/**
- * 子の描画で投げられたエラー（use() で待った Promise の失敗も）を受け止めて、renderError で出す。
- * React には関数で書ける形が無いので、ここだけクラスで書く。
- */
+/** React には関数で書ける形が無いので、ここだけクラスで書く */
 export class ErrorBoundary extends Component<Props, { error?: Error }> {
   override state: { error?: Error } = {};
 

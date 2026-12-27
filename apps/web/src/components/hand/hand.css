@@ -1,4 +1,4 @@
-/* 手札（#11）。カードは縦長（白銀比 1:√2 を目安） */
+/* 白銀比 1:√2 を目安にする */
 .tall .card {
   width: 100%;
   min-height: 0;
@@ -37,14 +37,13 @@
   min-width: 12rem;
   text-align: center;
 }
-/* 戻す（#129）：出すより控えめに */
 .hand-play button.secondary {
   min-width: auto;
   padding-inline: 0.9rem;
   font-size: 0.85rem;
 }
 
-/* 手札の左端に置くカード（パーティー。#197）。手札だけが横に流れる。カードを選んでいるあいだは、手札を広く使う */
+/* カードを選んでいるあいだは、手札を広く使う */
 .hand-row {
   display: flex;
   align-items: flex-end;
@@ -77,7 +76,6 @@
 .hand-scroll:not(.is-choosing) .hand-lead .card-name {
   font-size: 0.68rem;
 }
-/* 顔ぶれは、左端のカードの真上から並べる */
 .hand-dock:has(.hand-lead) .tall.party-strip {
   justify-content: start;
 }
@@ -86,7 +84,7 @@
   display: none;
 }
 
-/* 横にめくる（#11 の案B）。--lift は選んだカードを持ち上げる高さ */
+/* --lift は、選んだカードを持ち上げる高さ */
 .rail {
   --lift: 0.8rem;
   display: flex;
@@ -120,7 +118,7 @@
   padding-top: var(--lift);
 }
 
-/* ふだんは低く持つ（#21）。カードを選んでいる間（is-choosing）は、上の大きさに広げる */
+/* カードを選んでいる間（is-choosing）だけ、上の大きさに広げる */
 .hand-scroll:not(.is-choosing) .rail {
   padding: 0.6rem calc(50% - 3rem) 0.3rem;
 }
@@ -144,7 +142,6 @@
   line-height: 1.35;
 }
 
-/* シーンで配られたカードと自分のカードを分ける（#37） */
 .rail-group {
   flex: 0 0 auto;
   display: flex;
@@ -167,7 +164,6 @@
   background: color-mix(in srgb, var(--kc) 10%, var(--card));
 }
 
-/* 手札は画面の下に持ち、上の物語だけが流れる */
 .hand-dock {
   position: sticky;
   bottom: env(safe-area-inset-bottom);

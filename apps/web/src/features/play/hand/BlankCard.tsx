@@ -7,7 +7,6 @@ import { SentStatus, sentOf, type Sent } from '../../../components/SentStatus.ts
 import { newIssueUrl, postProposal } from '../../../lib/github.ts';
 import { loadToken } from '../../../lib/token-store.ts';
 
-/** 白紙のカード：手札に無いことを書いて出すと、提案になる。open なら開いた形で出す */
 export function BlankCard({
   play,
   trail,

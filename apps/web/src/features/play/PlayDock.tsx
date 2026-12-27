@@ -10,7 +10,6 @@ import { FateDock } from './fate/FateDock.tsx';
 import { End } from './end/End.tsx';
 import type { usePlay } from './usePlay.ts';
 
-/** 画面の下：生死判定ならそのカード（#209）、結末なら旅路ボードと終わり方、戦闘なら技のカード（#104）か指示する仲間の行動（#109）、ほかは手札（#11） */
 export function PlayDock({
   p,
   writing,
@@ -28,7 +27,6 @@ export function PlayDock({
   onWriting: (writing: boolean) => void;
   onBack: () => void;
   onAdopt: (by: number, cards: Card[]) => void;
-  /** 新しく酒場に登録された仲間の名前 */
   newcomers: string[] | undefined;
   note: string | undefined;
   debug?: boolean;

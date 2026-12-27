@@ -5,10 +5,6 @@ import { FacePicker } from '../../components/face/FacePicker.tsx';
 import { NO_FACE } from '../../components/face/faces.ts';
 import { NAME_ERROR, NameField } from './NameField.tsx';
 
-/**
- * 受付嬢ごっこ（#218）：納屋の裏で、ネルに聞かれて名前と顔を答える。これが子供の登録になり、そのまま1話目が始まる。
- * 生まれと職業は聞かない。
- */
 export function Greeting({
   book,
   onDone,

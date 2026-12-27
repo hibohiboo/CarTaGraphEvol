@@ -5,7 +5,6 @@ import type { World } from '@cartagraph/core/world/world.ts';
 import { PrBar } from '../../../components/form/PrBar.tsx';
 import { openWorldPr } from '../../../lib/github.ts';
 
-/** 直したところの一覧と検査。ここで PR にするか、捨てる（#225）。直したところが無ければ、何も出さない */
 export function WorldChanges({
   released,
   world,
@@ -46,7 +45,7 @@ export function WorldChanges({
         label="直しを PR にする"
         changed
         content={world}
-        blocked={problems.length}
+        problemCount={problems.length}
         open={(token) => openWorldPr(released, world, token)}
       />
       <button

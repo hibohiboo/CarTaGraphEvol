@@ -23,18 +23,16 @@ type Layer = (typeof LAYERS)[number];
 
 interface Place {
   layer: Layer;
-  /** features の中の機能名 */
-  slice?: string;
+  feature?: string;
 }
 
-/** apps/web/src/ からの相対パス（例 'features/play/Play.tsx'）の置き場所。置き場所の外なら undefined */
 function placeOf(rel: string): Place | undefined {
   if (rel === 'config.ts') return { layer: 'config' };
   if (rel === 'main.tsx') return { layer: 'main' };
   const [top, second, ...rest] = rel.split('/');
   if (top === 'features') {
     return second !== undefined && rest.length > 0
-      ? { layer: 'features', slice: second }
+      ? { layer: 'features', feature: second }
       : undefined;
   }
   const layer = LAYERS.find((l) => l === top);
@@ -78,12 +76,12 @@ const rule = {
       } else if (
         there.layer === 'features' &&
         here.layer === 'features' &&
-        there.slice !== here.slice
+        there.feature !== here.feature
       ) {
         context.report({
           node,
           messageId: 'crossFeature',
-          data: { from: String(here.slice), to: String(there.slice) },
+          data: { from: String(here.feature), to: String(there.feature) },
         });
       }
     };

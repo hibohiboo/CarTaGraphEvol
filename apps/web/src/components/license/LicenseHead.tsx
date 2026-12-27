@@ -4,7 +4,6 @@ import { FacePicker } from '../face/FacePicker.tsx';
 import { Portrait } from '../face/Portrait.tsx';
 import './license.css';
 
-/** 冒険者証の上の段：顔（#193）と、名前・素性。onFace があれば、顔を変えられる */
 export function LicenseHead({
   top,
   name,
@@ -14,7 +13,6 @@ export function LicenseHead({
 }: {
   top: string;
   name: string;
-  /** 生まれと職業、仲間なら紹介 */
   meta: ReactNode;
   face?: Face | undefined;
   onFace?: ((face: Face) => void) | undefined;

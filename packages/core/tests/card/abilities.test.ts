@@ -6,7 +6,6 @@ import { playCard, startPlay, type Dice } from '../../src/game/play.ts';
 
 const fixed = (d: Dice) => (): Dice => d;
 
-/** 観察の行動カードで、目標 8 の判定をする小さなシナリオ */
 function search(): Scenario {
   return {
     id: 'search',

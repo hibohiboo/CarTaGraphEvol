@@ -12,10 +12,7 @@ interface Drag {
 
 type Ev = PointerEvent<HTMLDivElement>;
 
-/**
- * 手札のカードを指でつまみ、上へはじいて出す（#11）。はじき具合の判定は swipe.ts。
- * はじいた後に続けて届くクリックで、カードを選び直さないようにもする。
- */
+/** はじいた後に続けて届くクリックで、カードを選び直さないようにもする */
 export function useHandGesture(onSwipe: (it: HandItem) => void) {
   const [drag, setDrag] = useState<Drag>();
   const swiped = useRef(false);
@@ -30,9 +27,7 @@ export function useHandGesture(onSwipe: (it: HandItem) => void) {
   };
 
   return {
-    /** k のカードの浮き具合（上へはじいている途中なら負の数） */
     liftAt: (k: string): number => (drag?.key === k ? drag.lift : 0),
-    /** カードの枠に付けるハンドラ */
     handlers: (it: HandItem, k: string) => ({
       onPointerDown: (e: Ev) => {
         swiped.current = false;

@@ -1,6 +1,6 @@
 import type { Fighter } from '@cartagraph/core/game/battle.ts';
 
-/** 印の字：名前の頭の字。名前が「狼A」のように英字・数字で終わるなら、それも添える */
+/** 「狼A」のように英字・数字で終わる名前なら、それも添えて見分ける */
 export const iconOf = (f: Fighter): string => {
   const tail = /[A-Za-zＡ-Ｚ0-9０-９]$/.exec(f.name)?.[0] ?? '';
   return f.name.slice(0, 1) + tail;
@@ -8,8 +8,7 @@ export const iconOf = (f: Fighter): string => {
 
 const SIDES = ['pc', 'ally', 'foe'] as const;
 
-/** まとめた印の色：冒険者・仲間・敵の数の割合で、丸を塗り分ける */
-const mixOf = (fighters: Fighter[]): string => {
+const sideMix = (fighters: Fighter[]): string => {
   let from = 0;
   const parts = SIDES.flatMap((side) => {
     const n = fighters.filter((f) => f.side === side).length;
@@ -22,10 +21,7 @@ const mixOf = (fighters: Fighter[]): string => {
   return `conic-gradient(${parts.join(', ')})`;
 };
 
-/**
- * カウントのマスの印（#115）：名前の頭の字（「狼A」なら「狼A」、「シオン」なら「シ」）を丸で出す。
- * 同じカウントに何体もいれば、数だけを出し（敵は人とは限らないので「人」は付けない。#115）、敵味方の割合で丸を塗り分ける。押すと、名前か、まとめた者たちが開く
- */
+/** 敵は人とは限らないので、数に「人」は付けない（#115） */
 export function CountIcon({
   fighters,
   next,
@@ -50,7 +46,7 @@ export function CountIcon({
       className={cls}
       aria-pressed={pressed}
       aria-label={names}
-      style={many ? { background: mixOf(fighters) } : undefined}
+      style={many ? { background: sideMix(fighters) } : undefined}
       onClick={onPress}
     >
       {many ? String(fighters.length) : iconOf(head)}

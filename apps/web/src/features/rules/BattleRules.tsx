@@ -1,7 +1,6 @@
 import type { Act, CharacterBook } from '@cartagraph/core/card/types.ts';
 import { Heading } from './Heading.tsx';
 
-/** 技の1行：種類・カウント・ダメージと、払うもの */
 const actLine = (a: Act): string =>
   [
     `${a.kind}・${String(a.count)}カウント・ダメージ ${String(a.damage)}`,
@@ -13,10 +12,7 @@ const actLine = (a: Act): string =>
     .filter(Boolean)
     .join('・');
 
-/**
- * ルールブックの戦闘の節（#104）。職業の技は data/character.json が正なので、写さずに読んで並べる。
- * 決まりの理由は docs/decisions/0032
- */
+/** 職業の技は data/character.json が正なので、写さずに読んで並べる。決まりの理由は docs/decisions/0032 */
 export function BattleRules({ book }: { book: CharacterBook }) {
   return (
     <>

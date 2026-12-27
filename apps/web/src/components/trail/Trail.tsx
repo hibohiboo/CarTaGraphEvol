@@ -4,28 +4,24 @@ import { TrailDetail } from './TrailDetail.tsx';
 import { TrailStop } from './TrailStop.tsx';
 import './trail.css';
 
-/** 1段に並べる場所の数。どの幅でも同じにし、道の曲がるところを決めておく */
-const WIDTH = 3;
+/** どの幅でも同じにし、道の曲がるところを決めておく */
+const STOPS_PER_ROW = 3;
 
-/** すごろくのように、段ごとに向きを変えて並べる。row は段、column は左からの位置（どちらも1から） */
+/** すごろくのように、段ごとに向きを変える */
 function placeOf(i: number) {
-  const row = Math.floor(i / WIDTH);
-  const step = i % WIDTH;
+  const row = Math.floor(i / STOPS_PER_ROW);
+  const step = i % STOPS_PER_ROW;
   const back = row % 2 === 1;
   return {
     row: row * 2 + 1,
-    column: (back ? WIDTH - 1 - step : step) + 1,
-    next: step === WIDTH - 1 ? 'down' : back ? 'left' : 'right',
+    column: (back ? STOPS_PER_ROW - 1 - step : step) + 1,
+    next: step === STOPS_PER_ROW - 1 ? 'down' : back ? 'left' : 'right',
   };
 }
 
-/** 開いた中身が、下に持つ手札の裏に隠れないように、見えるところまで送る（余白は trail.css） */
+/** 開いた中身が、下に持つ手札の裏に隠れないようにする（余白は trail.css） */
 const reveal = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest' });
 
-/**
- * 旅路ボード（#106・#213）：通ったシーンが場所のカードになり、道のように順につながる。出したカードは、その場所のそばに残る。
- * 場所を押すと、そこで起きたことが段の下に開く。here なら、いちばん新しい場所に駒を置く。debug はデバッグモード（#165）
- */
 export function Trail({
   trail,
   here,

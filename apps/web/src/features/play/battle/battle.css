@@ -1,4 +1,3 @@
-/* 戦闘ボード（#104） */
 .battle {
   --side-pc: var(--accent);
   --side-ally: color-mix(in srgb, var(--accent) 60%, #fff);
@@ -10,7 +9,6 @@
   color: var(--muted);
   margin: 0 0 0.4rem;
 }
-/* ボード：左に縦のカウントのマス、右にカード。開いた欄は、その下にまたがる */
 .battle-field {
   display: grid;
   grid-template-columns: 4.2rem 1fr;
@@ -34,7 +32,6 @@
   padding-top: 0.5rem;
   border-top: 1px dashed var(--line);
 }
-/* カード：白銀比（1:√2）の縦長 */
 .battle .fighter {
   display: flex;
   flex-direction: column;
@@ -84,7 +81,6 @@
   color: var(--muted);
   margin: 0;
 }
-/* 敵の様子（#115）：数字は見せず、残りの HP で色と言葉が変わる */
 .foe-state {
   font-size: 0.65rem;
   padding: 0.05rem 0.4rem;
@@ -106,7 +102,6 @@
 .tone-down {
   background: var(--muted);
 }
-/* カウントのマス（#115）：上が10、下が−5、1カウント1マス。0 以下は「動き終わり」 */
 .count-lane {
   grid-column: 1;
   grid-row: 1;
@@ -184,14 +179,12 @@
 .count-icon.is-many {
   font-size: 0.75rem;
 }
-/* 次に動く者：金の輪。押して開いた印：濃い縁 */
 .count-icon.is-next {
   box-shadow: 0 0 0 3px #c98a1b;
 }
 .count-icon[aria-pressed='true'] {
   border-color: var(--fg);
 }
-/* 吹き出し：マスの右に、カードの上へ重ねて出す */
 .count-detail {
   position: absolute;
   top: 50%;
@@ -226,11 +219,9 @@
 .battle .fighter.is-turn {
   background: color-mix(in srgb, var(--accent) 12%, var(--card));
 }
-/* カードの印は、マスの印と同じ見た目で、押せない */
 span.count-icon {
   cursor: inherit;
 }
-/* 戦闘の知らせの窓（#115）：ボードの手前に重ね、ボードを透かして見せる */
 .battle-scene {
   display: contents;
 }
@@ -276,7 +267,6 @@ dialog.battle-modal {
 .battle-modal .message {
   min-height: 5rem;
 }
-/* マスの中の印は、マスに収まるよう少し小さく */
 .count-cell .count-icon {
   min-width: 1.35rem;
   height: 1.35rem;

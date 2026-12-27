@@ -23,7 +23,6 @@ const hurt = (extra: Partial<Outcome> = {}): Outcome => ({
   ...extra,
 });
 
-/** a で、力のカードを出すとダメージを受ける。倒れたら fell へ */
 const trap = (extra: Partial<Outcome> = {}): Scenario => ({
   id: 't',
   title: 'て',

@@ -1,4 +1,3 @@
-/* カードの種類の色（#234）。カードと図で、同じ色にする */
 .world .place {
   --kc: #6b7f3a;
 }
@@ -133,7 +132,6 @@
   border-color: var(--line);
   font-size: 0.9rem;
 }
-/* カードを直すフォーム（#225） */
 .world-form {
   scroll-margin-top: 1rem;
   padding-top: 1rem;
@@ -207,7 +205,6 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-/* カードプール（#228）。ほかのカードと同じ白銀比で並べる */
 .world-pool {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(9rem, 45%), 1fr));
@@ -216,7 +213,6 @@
 }
 .world-pool .card {
   min-width: 0;
-  /* 文が入りきらないカードは、枠からはみ出さずに伸びる */
   min-height: auto;
   aspect-ratio: 1 / 1.414;
 }
@@ -231,7 +227,6 @@
   /* 絵を入れても白銀比に近いように、3行まで。続きは、押すと読める */
   -webkit-line-clamp: 3;
 }
-/* 見え方の切り替え（#228） */
 .world-views {
   display: flex;
   margin-bottom: 1rem;
@@ -258,7 +253,6 @@
 .world-pool .world-seed {
   margin-left: auto;
 }
-/* カードプールや図の上に重ねる窓。後ろのページは動かさない */
 .modal .world-detail {
   padding-top: 0;
   border: 0;
@@ -274,7 +268,6 @@
   padding-inline: 0.6rem;
   white-space: nowrap;
 }
-/* 図で選んだカードの短い説明。下のメニューの上に浮かべ、図は動かさない */
 .world-peek {
   position: fixed;
   right: 0.8rem;

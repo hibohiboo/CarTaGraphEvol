@@ -1,4 +1,3 @@
-/* カードの上に重ねる窓（#228・#237） */
 .modal {
   width: min(34rem, calc(100vw - 2rem));
   max-height: 86vh;

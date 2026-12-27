@@ -5,10 +5,7 @@ import { NumberField } from '../../../components/form/NumberField.tsx';
 import type { FormContext } from './context.ts';
 import { HoldingsForm } from './HoldingsForm.tsx';
 
-/**
- * 結果の部品（#168）：文章・行き先・ダメージと、手に入れる・失うカード。判定の失敗のときの結果にも使う。
- * 装備・特徴などは、このフォームでは直さず、そのまま残す
- */
+/** 装備・特徴などは、このフォームでは直さず、そのまま残す */
 export function PlainFields<T extends Roll['failure']>({
   value,
   ctx,

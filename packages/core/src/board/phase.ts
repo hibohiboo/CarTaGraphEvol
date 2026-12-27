@@ -3,7 +3,6 @@ import { battleTargets } from '../scenario/rules/battle-check.ts';
 import { outcomesOf } from '../scenario/dealt.ts';
 import type { Beat, Scenario } from '../scenario/types.ts';
 
-/** フェイズ：ボードの区切り（#237・#243）。上から順に並べる */
 export const PHASES = {
   opening: 'オープニング',
   middle: 'ミドル',
@@ -13,7 +12,6 @@ export const PHASES = {
 export type Phase = keyof typeof PHASES;
 export const PHASE_IDS: Phase[] = ['opening', 'middle', 'climax', 'ending'];
 
-/** シーンの種別（#237）。戦闘と結末は、シーンの中身から自動で付く */
 export const SCENE_TYPES = {
   talk: '会話',
   choice: '選択',
@@ -23,13 +21,10 @@ export const SCENE_TYPES = {
   end: '結末',
 } as const;
 export type SceneType = keyof typeof SCENE_TYPES;
-/** 選ばなくても付く種別。付かなければ undefined */
 export const autoTypeOf = (beat: Beat): 'battle' | 'end' | undefined =>
   beat.end ? 'end' : beat.battle ? 'battle' : undefined;
-/** 書く人が選んだ種別を優先し、選んでいなければ自動のもの */
 export const sceneTypeOf = (beat: Beat): SceneType | undefined => beat.type ?? autoTypeOf(beat);
 
-/** シーンからシーンへの行き先 */
 export type Steps = Map<string, string[]>;
 
 function stepsOf(s: Scenario, pairs: { from: string; to: string }[]): Steps {
@@ -44,7 +39,6 @@ function stepsOf(s: Scenario, pairs: { from: string; to: string }[]): Steps {
   );
 }
 
-/** カードを出した結果と、戦闘の勝敗の行き先。ボードでは、これを線で結ぶ */
 export function pathsOf(s: Scenario): Steps {
   return stepsOf(s, [
     ...outcomesOf(s).flatMap(({ beat, outcome: { to } }) =>
@@ -54,7 +48,7 @@ export function pathsOf(s: Scenario): Steps {
   ]);
 }
 
-/** 倒れたときの行き先も入れたもの。どのシーンからも行けるので、線は引かず、並びを決めるのにだけ使う */
+/** 倒れたときの行き先は、どのシーンからも行けるので、線は引かず、並びを決めるのにだけ使う */
 function allStepsOf(s: Scenario): Steps {
   const falls = outcomesOf(s).flatMap(({ beat, outcome }) =>
     (outcome.hurt ?? 0) > 0 ? limitTargets(s).map((to) => ({ from: beat, to })) : [],
@@ -63,8 +57,7 @@ function allStepsOf(s: Scenario): Steps {
   return stepsOf(s, [...paths, ...falls]);
 }
 
-/** 前のシーンへ戻る行き先を除いたもの。始まりからたどり、いま通っている道の上のシーンへは戻らない */
-function forwardOf(s: Scenario): Steps {
+function forwardStepsOf(s: Scenario): Steps {
   const steps = allStepsOf(s);
   const out: Steps = new Map();
   const visit = (id: string, path: string[]) => {
@@ -77,8 +70,7 @@ function forwardOf(s: Scenario): Steps {
   return out;
 }
 
-/** 始まりから、いちばん長い道で何番目か。行けないシーンは入らない */
-function depthsOf(s: Scenario, forward: Steps): Map<string, number> {
+function longestDepthsOf(s: Scenario, forward: Steps): Map<string, number> {
   const depths = new Map<string, number>();
   const push = (id: string, depth: number) => {
     if ((depths.get(id) ?? -1) >= depth) return;
@@ -89,7 +81,6 @@ function depthsOf(s: Scenario, forward: Steps): Map<string, number> {
   return depths;
 }
 
-/** あるシーン（ids のどれか）より後のシーン */
 function afterOf(ids: string[], forward: Steps): Set<string> {
   const after = new Set<string>();
   const visit = (from: string) => {
@@ -103,10 +94,6 @@ function afterOf(ids: string[], forward: Steps): Set<string> {
   return after;
 }
 
-/**
- * シーンのフェイズを決める。書く人が選んだものを優先し、選んでいなければ、話の流れから決める（#243）。
- * 始まりのシーンがオープニング、結末と、クライマックスかエンディングに選んだシーンより後がエンディング、残りがミドル
- */
 function phaseIn(s: Scenario, forward: Steps): (id: string) => Phase {
   const late = Object.entries(s.beats).flatMap(([id, { phase }]) =>
     phase === 'climax' || phase === 'ending' ? [id] : [],
@@ -120,19 +107,18 @@ function phaseIn(s: Scenario, forward: Steps): (id: string) => Phase {
   };
 }
 
-/** 選ばないときの、そのシーンのフェイズ */
 export function autoPhaseOf(s: Scenario, id: string): Phase {
   const beat = s.beats[id];
   if (!beat) return 'middle';
   const { phase: _, ...rest } = beat;
   const auto = { ...s, beats: { ...s.beats, [id]: rest } };
-  return phaseIn(auto, forwardOf(auto))(id);
+  return phaseIn(auto, forwardStepsOf(auto))(id);
 }
 
-/** シーンを、フェイズごとに、話の順にまとめる。行けないシーンは、そのフェイズのいちばん後ろに置く */
+/** 行けないシーンも、消さずにそのフェイズのいちばん後ろへ置く */
 export function phasesOf(s: Scenario): { phase: Phase; steps: string[][] }[] {
-  const forward = forwardOf(s);
-  const depths = depthsOf(s, forward);
+  const forward = forwardStepsOf(s);
+  const depths = longestDepthsOf(s, forward);
   const phaseOf = phaseIn(s, forward);
   const ids = Object.keys(s.beats);
   return PHASE_IDS.flatMap((phase) => {

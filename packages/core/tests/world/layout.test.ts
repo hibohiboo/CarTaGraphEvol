@@ -5,7 +5,6 @@ import { between, layoutOf, wordsOf, type Word } from '../../src/world/layout.ts
 
 const world = parseWorld(worldJson);
 
-/** カードを20枚まで足した世界。4枚ずつ、近くのカードとつながる */
 function bigWorld(): World {
   const at = (i: number) => world.cards[i]?.id ?? `more-${String(i)}`;
   const more = Array.from({ length: 20 - world.cards.length }, (_, k) => k + world.cards.length);
@@ -24,7 +23,7 @@ function bigWorld(): World {
   };
 }
 
-/** 320px の画面での、出ていることばの枠（rem） */
+/** 320px の画面での寸法（rem） */
 function boxesOf(w: World, words: (Word | undefined)[]) {
   const { spots, height } = layoutOf(w);
   return w.links.flatMap((l, i) => {
@@ -41,7 +40,6 @@ describe('つながりの図のことば（#236）', () => {
   const layout = layoutOf(big);
   const usual = wordsOf(big, layout);
 
-  /** ことばが、カードやほかのことばに重なっているところ */
   const clashesOf = (words: ReturnType<typeof boxesOf>) => {
     const cards = [...layout.spots.values()].map((p) => ({
       x: p.x * 11,

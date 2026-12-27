@@ -3,10 +3,7 @@ import { CountTrack } from './CountTrack.tsx';
 import { FighterCard } from './FighterCard.tsx';
 import './battle.css';
 
-/**
- * 戦闘ボード（#104）：ラウンドと、左に縦のカウントのマス、右に戦う者のカード（上が敵、下が味方）。
- * 敵の HP は数字で見せない（#115）。手番の者のカードを目立たせる。敵を押すと、狙う敵になる。倒れた者は薄く出す
- */
+/** 敵の HP は、数字で見せない（#115） */
 export function BattleBoard({
   battle,
   target,
@@ -19,7 +16,6 @@ export function BattleBoard({
   const ours = battle.fighters.filter((f) => f.side !== 'foe');
   const foes = battle.fighters.filter((f) => f.side === 'foe');
   const turn = turnOf(battle);
-  // 1人で遊ぶときの冒険者は「あなた」。パーティーなら名前で書く（#147）
   const solo = battle.fighters.filter((f) => f.side === 'pc').length === 1;
   const whose = !turn || (turn.side === 'pc' && solo) ? 'あなた' : turn.name;
   const aimed = foes.find((f) => f.key === target && f.hp > 0) ?? foes.find((f) => f.hp > 0);

@@ -1,12 +1,9 @@
-import { entered } from '@cartagraph/core/game/messages.ts';
+import { hasEnteredScene } from '@cartagraph/core/game/messages.ts';
 import type { ComponentProps } from 'react';
 import { currentBeat } from '@cartagraph/core/game/play.ts';
 import type { EditScene } from './EditScene.tsx';
 import { SceneText } from './SceneText.tsx';
 
-/**
- * 読み終えたあとのシーン。入ったばかりのシーンは説明（と受け取ったカード）を、とどまったあとは、状況を出す（#50）
- */
 export function StoryScene({ play, fill, ed }: ComponentProps<typeof EditScene>) {
   const beat = currentBeat(play);
   const base = ['beats', play.beatId];
@@ -14,7 +11,7 @@ export function StoryScene({ play, fill, ed }: ComponentProps<typeof EditScene>)
   return (
     <>
       <h1>{beat.title}</h1>
-      {entered(play) || !beat.situation ? (
+      {hasEnteredScene(play) || !beat.situation ? (
         <>
           <div className="text">
             <SceneText base={[...base, 'text']} lines={beat.text} fill={fill} ed={ed} />

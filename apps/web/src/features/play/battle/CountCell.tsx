@@ -2,10 +2,6 @@ import type { Fighter } from '@cartagraph/core/game/battle.ts';
 import { CountDetail } from './CountDetail.tsx';
 import { CountIcon } from './CountIcon.tsx';
 
-/**
- * カウントの1マス（#115）：数字と、そこにいる者の印。0 以下のマスは「動き終わり」として色を変える。
- * 印を押して開くと、マスの右に吹き出し（CountDetail）が出る
- */
 export function CountCell({
   count,
   fighters,

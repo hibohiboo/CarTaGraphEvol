@@ -3,7 +3,6 @@ import { beginPlay, playAct, type Play } from '../../src/game/play.ts';
 import { trailOf, trailText } from '../../src/game/trail.ts';
 import { book, cave, character, put } from '../cave.ts';
 
-/** 受付から広間の戦いまで行き、殴り続けて勝つ */
 function fought(): Play {
   let play = beginPlay(cave, book, character);
   for (const id of ['look-mina', 'team-up', 'answer', 'go-cave', 'sneak', 'climb', 'charge']) {

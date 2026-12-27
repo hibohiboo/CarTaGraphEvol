@@ -1,6 +1,6 @@
 import type { FormContext } from './context.ts';
 
-/** 失うカード（lose、#168）：仲間・持ち物として持ちうるカードから選ぶ。選択肢に無い id は、そのまま残す */
+/** 選択肢に無い id は、そのまま残す */
 export function LoseField({
   lose,
   ctx,
