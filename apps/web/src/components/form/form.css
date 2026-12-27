@@ -1,0 +1,12 @@
+/* 一言を書く欄（GrowField）。1行から始めて、書いた分だけ伸びる。画面ごとの textarea の決まりより優先する */
+.field-block textarea.grow.grow {
+  field-sizing: content;
+  min-height: 0;
+  resize: none;
+}
+/* 伸びないブラウザでは、2行ぶん空けておく */
+@supports not (field-sizing: content) {
+  .field-block textarea.grow.grow {
+    min-height: 5rem;
+  }
+}

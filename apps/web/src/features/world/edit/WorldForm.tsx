@@ -10,6 +10,7 @@ import {
   type World,
   type WorldCard,
 } from '@cartagraph/core/world/world.ts';
+import { GrowField } from '../../../components/form/GrowField.tsx';
 import { Chips } from '../Chips.tsx';
 import { LinkFields } from './LinkFields.tsx';
 
@@ -80,15 +81,13 @@ export function WorldForm({
       </label>
       {/* 種類を変えても、書いたものを隠したまま残さない */}
       {card.kind === 'person' || card.want ? (
-        <label>
-          欲しいもの
-          <input
-            value={card.want ?? ''}
-            onChange={(e) => {
-              set({ want: e.target.value });
-            }}
-          />
-        </label>
+        <GrowField
+          label="欲しいもの"
+          value={card.want ?? ''}
+          onChange={(want) => {
+            set({ want });
+          }}
+        />
       ) : null}
       <label>
         タグ（「、」で区切る）

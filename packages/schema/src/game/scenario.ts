@@ -170,7 +170,7 @@ export const beatSchema = z.strictObject({
   phase: phaseSchema.optional(),
   /** シーンの目的（#237）：このシーンで、何が起きてほしいか。書く人のためのもので、遊ぶ画面には出さない */
   aim: z.string().optional(),
-  /** シーンの終了条件（#237）：何が決まったら、次へ移るか。書く人のためのもので、遊ぶ画面には出さない */
+  /** シーンの終了条件（#237）：何が決まったら、シーンが終わるか。書く人のためのもので、遊ぶ画面には出さない */
   until: z.string().optional(),
   /** シーンに入ったときに一度だけ読む説明（#50） */
   text: z.array(z.string()),
