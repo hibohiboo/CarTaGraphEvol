@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { book } from '../../src/app/data.ts';
 import { loadRoster, saveRoster } from '../../src/lib/roster-store.ts';
+import { addTo } from '../../src/lib/roster.ts';
 import { fakeStorage } from './fake-storage.ts';
 
 const origin = book.origins[0]?.id ?? '';
@@ -21,7 +22,7 @@ describe('名簿の保存（#132）', () => {
     };
     const odd = { ...mina, name: 'ギル', adventurer: { ...mina.adventurer, acts: ['nope'] } };
     saveRoster({ list: [a, mina, odd], party: [0, 1, 2] });
-    expect(loadRoster(book)).toEqual({ list: [a, mina], party: [0, 1] });
+    expect(loadRoster(book)).toMatchObject({ list: [a, mina], party: [0, 1] });
   });
   test('子供（#218）と、前に作った冒険者を、いっしょに読む', () => {
     const child = { name: 'リオ', features: [] };
@@ -79,14 +80,29 @@ describe('名簿の保存（#132）', () => {
     saveRoster(r);
     expect(stored.has('cartagraph.character')).toBe(false);
   });
-  test('元データに無い生まれの冒険者や、壊れた保存は、無かったことにする', () => {
+  test('元データに無い生まれの冒険者や、壊れた保存は、名簿に出さない', () => {
     saveRoster({ list: [{ ...a, origin: 'nowhere' }, b], party: [0, 1] });
-    expect(loadRoster(book)).toEqual({ list: [b], party: [0] });
+    expect(loadRoster(book)).toMatchObject({ list: [b], party: [0] });
     saveRoster({ list: [a, { ...a, job: 'nobody' }, b], party: [2, 1, 0] });
-    expect(loadRoster(book)).toEqual({ list: [a, b], party: [1, 0] });
+    expect(loadRoster(book)).toMatchObject({ list: [a, b], party: [1, 0] });
     saveRoster({ list: [{ ...a, job: 'nobody' }, b], party: [0] });
-    expect(loadRoster(book)).toEqual({ list: [b], party: [0] });
+    expect(loadRoster(book)).toMatchObject({ list: [b], party: [0] });
     stored.set('cartagraph.roster', '{');
     expect(loadRoster(book)).toEqual({ list: [], party: [] });
+  });
+  test('読めない冒険者は、遊んで保存しても残り、元データが戻れば、加えたカードごと名簿に戻る（#257）', () => {
+    const features = Object.values(book.features ?? {}).slice(0, 2);
+    const grown = { ...a, features };
+    const last = { title: '狼退治', end: '全滅', at: '2026-12-24T00:00:00.000Z' };
+    const older = { character: { ...b, job: book.jobs[1]?.id ?? '' }, ...last, at: '2026-12-20' };
+    const r = { list: [grown], party: [0], gone: [{ character: grown, ...last }, older] };
+    saveRoster(r);
+    const without = { ...book, jobs: book.jobs.slice(1) };
+    const other = { ...b, job: without.jobs[0]?.id ?? '' };
+    expect(loadRoster(without)).toMatchObject({ list: [], party: [], gone: [older] });
+    saveRoster(addTo(loadRoster(without), other));
+    saveRoster(loadRoster(without));
+    expect(loadRoster(without)).toMatchObject({ list: [other], party: [0] });
+    expect(loadRoster(book)).toEqual({ ...r, list: [other, grown] });
   });
 });

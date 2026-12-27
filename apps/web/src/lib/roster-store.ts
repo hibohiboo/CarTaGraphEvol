@@ -1,6 +1,6 @@
 import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import { characterSchema } from '@cartagraph/schema/game/card.ts';
-import { endCardSchema, goneSchema } from '@cartagraph/schema/game/memory.ts';
+import { endCardSchema, goneSchema, type Gone } from '@cartagraph/schema/game/memory.ts';
 import { readEach } from '@cartagraph/schema/read.ts';
 import { isJoined } from '@cartagraph/core/card/character.ts';
 import { PARTY_MAX } from '@cartagraph/core/game/party.ts';
@@ -11,40 +11,60 @@ const KEY = 'cartagraph.roster';
 const OLD_KEY = 'cartagraph.character';
 
 /**
- * 元データに無い生まれ・職業を指す冒険者は、無かったことにする（#100）。
+ * 元データに無い生まれ・職業を指す冒険者は、名簿に出さない（#100）。
  * パーティーを作る前の保存（current の1人）は、その1人のパーティーにする（#147）。
  * 名簿が無く、前の1人だけの保存があれば、その冒険者を名簿の一人目にする
  */
 export function loadRoster(book: CharacterBook): Roster {
   const stored = readStored(KEY) ?? { list: [readStored(OLD_KEY)], current: 0 };
   if (typeof stored !== 'object') return EMPTY_ROSTER;
-  const { list, current, party, gone, endings } = stored as Partial<
-    Record<'list' | 'current' | 'party' | 'gone' | 'endings', unknown>
-  >;
-  // 外した冒険者の分だけ位置がずれるので、パーティーの冒険者を、外したあとの名簿で探し直す
-  const kept = (Array.isArray(list) ? list : []).flatMap((x, i) => {
-    const ch = characterOf(book, x);
-    return ch ? [{ ch, i }] : [];
-  });
+  const { list, current, party, gone, endings, unread } = stored as Stored;
+  const before = (unread ?? {}) as Partial<Record<'list' | 'gone', unknown>>;
+  const people = sortOut([...arrayOf(list), ...arrayOf(before.list)], (x) => characterOf(book, x));
+  const past = sortOut([...arrayOf(gone), ...arrayOf(before.gone)], (x) => goneOf(book, x));
+  const cards = readEach(endCardSchema, endings) ?? [];
   const was = Array.isArray(party) ? party : [current];
-  const members = [...new Set(was.map((i) => kept.findIndex((k) => k.i === i)))]
-    .filter((at) => at >= 0)
-    .slice(0, PARTY_MAX);
   return {
-    ...goneAndEndingsOf(book, gone, endings),
-    list: kept.map((k) => k.ch),
-    party: members.length === 0 && kept.length > 0 ? [0] : members,
+    ...(past.read.length > 0
+      ? { gone: past.read.map((k) => k.item).toSorted((a, b) => b.at.localeCompare(a.at)) }
+      : {}),
+    ...(cards.length > 0 ? { endings: cards } : {}),
+    ...(people.unread.length + past.unread.length > 0
+      ? { unread: { list: people.unread, gone: past.unread } }
+      : {}),
+    list: people.read.map((k) => k.item),
+    party: partyIn(people.read, was),
   };
 }
 
-/** 読めないものは、無かったことにする */
-function goneAndEndingsOf(book: CharacterBook, gone: unknown, endings: unknown): Partial<Roster> {
-  const past = (readEach(goneSchema, gone) ?? []).filter((g) => isInBook(book, g.character));
-  const cards = readEach(endCardSchema, endings) ?? [];
-  return {
-    ...(past.length > 0 ? { gone: past } : {}),
-    ...(cards.length > 0 ? { endings: cards } : {}),
-  };
+/** 外した冒険者の分だけ位置がずれるので、パーティーの冒険者を、外したあとの名簿で探し直す */
+function partyIn(people: { i: number }[], was: unknown[]): number[] {
+  const members = [...new Set(was.map((i) => people.findIndex((k) => k.i === i)))]
+    .filter((at) => at >= 0)
+    .slice(0, PARTY_MAX);
+  return members.length === 0 && people.length > 0 ? [0] : members;
+}
+
+type Stored = Partial<
+  Record<'list' | 'current' | 'party' | 'gone' | 'endings' | 'unread', unknown>
+>;
+
+const arrayOf = (x: unknown): unknown[] => (Array.isArray(x) ? x : []);
+
+function sortOut<T>(items: unknown[], readItem: (x: unknown) => T | undefined) {
+  const read: { item: T; i: number }[] = [];
+  const unread: unknown[] = [];
+  for (const [i, x] of items.entries()) {
+    const item = readItem(x);
+    if (item !== undefined) read.push({ item, i });
+    else if (typeof x === 'object' && x !== null) unread.push(x);
+  }
+  return { read, unread };
+}
+
+function goneOf(book: CharacterBook, x: unknown): Gone | undefined {
+  const { success, data } = goneSchema.safeParse(x);
+  return success && isInBook(book, data.character) ? data : undefined;
 }
 
 function characterOf(book: CharacterBook, x: unknown): Character | undefined {
