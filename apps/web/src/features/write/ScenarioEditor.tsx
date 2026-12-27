@@ -80,7 +80,7 @@ export function ScenarioEditor({
             setAt(undefined);
           }}
         >
-          <BeatPart book={book} draft={draft} at={at} onChange={setDraft} />
+          <BeatPart book={book} world={world} draft={draft} at={at} onChange={setDraft} />
         </SceneModal>
       )}
       <IdTitleForm

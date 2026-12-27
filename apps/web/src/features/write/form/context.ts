@@ -1,4 +1,5 @@
 import type { Card } from '@cartagraph/core/card/types.ts';
+import type { World } from '@cartagraph/core/world/world.ts';
 import type { Phase } from '@cartagraph/core/board/phase.ts';
 import { KINDS } from '@cartagraph/schema/game/card.ts';
 
@@ -22,6 +23,8 @@ export interface FormContext {
   companions: AnswerOption[];
   /** 仲間・持ち物として持ちうるカード（失うカードに選べる） */
   held: AnswerOption[];
+  /** 登場するものに選べる世界観カード（#232） */
+  world: World;
   /** フェイズを選ばないときの、このシーンのフェイズ（#243） */
   autoPhase: Phase;
   /** カードを足すときの id */

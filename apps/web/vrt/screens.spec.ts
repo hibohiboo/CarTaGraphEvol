@@ -1,5 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
+const TOTO = 'トト';
+/** 押して選ぶボタンの、選んでいるかの印 */
+const PRESSED = 'aria-pressed';
+
 /**
  * 遊ぶ画面を撮って、main の見た目と比べる（#13）。撮る範囲は docs/process.md「見た目の比べ合わせ」。
  * 名前でカードを押すので、見た目を変えずに中身を書き直したとき（#9 など）も、同じ手順で撮れる。
@@ -951,8 +955,18 @@ test('書くで、冒険者試験のシーンを部品のフォームで直す',
   await expect(phase.locator('option:checked')).toHaveText('ミドル（自動）');
   await phase.selectOption('クライマックス');
   await expect(page).toHaveScreenshot('write-1-scene.png');
+  // 登場するものを選ぶと、盤のカードにアイコンが並ぶ。外せば消える（#232）
+  const cast = page.getByRole('group', { name: '登場するもの' });
+  const goose = cast.getByRole('button', { name: 'ガチョウの母さん' });
+  await cast.getByRole('button', { name: TOTO }).click();
+  await goose.click();
+  await expect(goose).toHaveAttribute(PRESSED, 'true');
+  await expect(page).toHaveScreenshot('write-1-cast.png');
+  await goose.click();
   await page.getByRole('button', { name: CLOSE }).click();
   await expect(scene).toContainText(/障害.*直した.*荷を運びきる/);
+  await expect(scene.getByRole('img')).toHaveCount(1);
+  await expect(scene.getByAltText(TOTO)).toBeVisible();
   expect((await scene.boundingBox())?.x).toBe(spot?.x);
   await expect(page.getByRole('heading', { name: 'クライマックス' })).toBeVisible();
   await expect(page.getByRole('button', { name: '1シーンの直しを PR にする' })).toBeEnabled();
@@ -1045,21 +1059,21 @@ test('世界観カード（#221）', async ({ page }) => {
   const detail = page.locator('.world-detail');
   await detail.getByRole('button', { name: 'ネル' }).click();
   await expect(detail).toContainText('納屋裏の冒険者ギルド（樽の受付・報告・依頼達成）');
-  await detail.getByRole('button', { name: 'トト' }).click();
-  await expect(detail.getByRole('heading')).toHaveText('トト');
+  await detail.getByRole('button', { name: TOTO }).click();
+  await expect(detail.getByRole('heading')).toHaveText(TOTO);
   // 閉じると、図の見ていた位置のまま、カードも選ばれたまま。もう一度押すと、やめる
   await page.getByRole('button', { name: CLOSE }).click();
   await expect(detail).toHaveCount(0);
   expect(await page.evaluate(() => window.scrollY)).toBe(y);
-  await expect(worldNode(page, 'トト')).toHaveAttribute('aria-pressed', 'true');
-  await worldNode(page, 'トト').click();
+  await expect(worldNode(page, TOTO)).toHaveAttribute(PRESSED, 'true');
+  await worldNode(page, TOTO).click();
   await expect(page.locator(PEEK)).toHaveCount(0);
   // 低い画面で、下に出すとカードを隠すときは、上に出す。× でもやめられる
   await page.setViewportSize({ width: 390, height: 664 });
   await page.evaluate(() => {
     window.scrollTo(0, 0);
   });
-  await worldNode(page, 'トト').dispatchEvent('click');
+  await worldNode(page, TOTO).dispatchEvent('click');
   await expect(page.locator(`${PEEK}.high`)).toBeVisible();
   await page.getByRole('button', { name: '選ぶのをやめる' }).click();
   await expect(page.locator(PEEK)).toHaveCount(0);
@@ -1133,7 +1147,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await cards.filter({ hasText: 'ギルドのある街' }).scrollIntoViewIfNeeded();
   const at = await page.evaluate(() => window.scrollY);
   // click() は押す前に自分で動かすので、押すことだけを送る
-  await cards.filter({ hasText: 'トト' }).dispatchEvent('click');
+  await cards.filter({ hasText: TOTO }).dispatchEvent('click');
   const modal = page.getByRole('dialog');
   await expect(modal).toContainText('友だち');
   await expect(modal.locator('.world-art')).toBeVisible();
@@ -1154,7 +1168,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await modal.getByRole('button', { name: '直し終える' }).click();
   // 図へ移っても、同じカードが選ばれている
   await modal.getByRole('button', { name: 'つながりを見る' }).click();
-  await expect(worldNode(page, '新しいカード')).toHaveAttribute('aria-pressed', 'true');
+  await expect(worldNode(page, '新しいカード')).toHaveAttribute(PRESSED, 'true');
   await expect(worldNode(page, '新しいカード')).toBeInViewport();
   // カードへ戻ると、窓は開かず、前に見ていた位置から始まる
   await page.getByRole('button', { name: 'カード', exact: true }).click();
