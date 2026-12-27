@@ -12,7 +12,7 @@ type Way = (typeof WAYS)[number]['id'];
 const wayOf = (link: WorldLink, me: string): Way =>
   link.mutual ? 'mutual' : link.from === me ? 'to' : 'from';
 
-/** 向きと相手を入れ直す。ことばと種の印は、そのまま */
+/** 向きと相手を入れ直す。ことばと未定の印は、そのまま */
 const linkTo = (link: WorldLink, me: string, other: string, way: Way): WorldLink =>
   setOptional(
     { ...link, ...(way === 'from' ? { from: other, to: me } : { from: me, to: other }) },
@@ -20,7 +20,7 @@ const linkTo = (link: WorldLink, me: string, other: string, way: Way): WorldLink
     way === 'mutual' || undefined,
   );
 
-/** 1本のつながりを直す欄（#225）：向き・相手・ことば・種の印。消すときは undefined を渡す */
+/** 1本のつながりを直す欄（#225）：向き・相手・ことば・未定の印。消すときは undefined を渡す */
 export function LinkFields({
   me,
   link,

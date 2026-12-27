@@ -12,7 +12,7 @@ import { WorldArt } from '../../components/world/WorldArt.tsx';
 
 const SEED = <span className="world-seed">未定</span>;
 
-/** 選んだ世界観カード：絵・ひとこと・タグ・つながっているカードと、出てくる話とシーン */
+/** 選んだ世界観カード：絵・ひとこと・欲しいもの・タグ・つながっているカードと、出てくる話とシーン */
 export function WorldDetail({
   card,
   world,
@@ -44,6 +44,7 @@ export function WorldDetail({
       </h2>
       <WorldArt card={card} />
       <p>{card.text}</p>
+      {card.want ? <p>欲しいもの：{card.want}</p> : null}
       {card.tags.length > 0 ? <p className="world-key">タグ：{card.tags.join('・')}</p> : null}
       <p className="lbl">つながり</p>
       {links.length > 0 ? (

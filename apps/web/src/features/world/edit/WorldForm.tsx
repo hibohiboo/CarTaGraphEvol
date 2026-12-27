@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
-import { setOptional } from '@cartagraph/core/scenario/write.ts';
 import { tagsFrom, withCard, withLink, withoutCard } from '@cartagraph/core/world/edit.ts';
 import {
   appearancesOf,
@@ -14,7 +13,7 @@ import {
 import { Chips } from '../Chips.tsx';
 import { LinkFields } from './LinkFields.tsx';
 
-/** 選んだ世界観カードを直すフォーム（#225）：名前・種類・ひとこと・タグ・種の印と、つながり。直すと、すぐ図に出る */
+/** 選んだ世界観カードを直すフォーム（#225）：名前・種類・ひとこと・欲しいもの・タグ・未定の印と、つながり。直すと、すぐ図に出る */
 export function WorldForm({
   card,
   world,
@@ -79,6 +78,18 @@ export function WorldForm({
           }}
         />
       </label>
+      {/* 種類を変えても、書いたものを隠したまま残さない */}
+      {card.kind === 'person' || card.want ? (
+        <label>
+          欲しいもの
+          <input
+            value={card.want ?? ''}
+            onChange={(e) => {
+              set({ want: e.target.value });
+            }}
+          />
+        </label>
+      ) : null}
       <label>
         タグ（「、」で区切る）
         <input
@@ -106,7 +117,7 @@ export function WorldForm({
           type="checkbox"
           checked={card.seed ?? false}
           onChange={(e) => {
-            onChange(withCard(world, setOptional(card, 'seed', e.target.checked || undefined)));
+            set({ seed: e.target.checked });
           }}
         />
         未定

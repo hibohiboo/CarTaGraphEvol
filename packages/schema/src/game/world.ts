@@ -15,6 +15,8 @@ export const worldCardSchema = z.strictObject({
   name: z.string(),
   /** ひとこと */
   text: z.string(),
+  /** 欲しいもの（#239）：NPC がそうする理由を、一言で。遊ぶ画面には出さない */
+  want: z.string().optional(),
   /** 1語の目印。相手のカードが決まっていない関わりは、つながりでなくタグで書く */
   tags: z.array(z.string()),
   /** 未定：まだ決めきっていないこと。次の話を考える手がかりにする */

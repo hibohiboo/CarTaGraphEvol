@@ -1160,6 +1160,16 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await page.getByRole('button', { name: 'カードを足す' }).click();
   await modal.getByRole('button', { name: '建物' }).click();
   await expect(modal.getByLabel(/^タグ/)).toHaveValue('建物');
+  // NPC だけに、欲しいものを書ける。詳しい窓で読める（#239）
+  const want = modal.getByLabel('欲しいもの');
+  await expect(want).toHaveCount(0);
+  await modal.getByLabel('種類').selectOption('NPC');
+  await want.fill('静かな寝床');
+  await modal.getByRole('button', { name: '直し終える' }).click();
+  await expect(modal).toContainText('欲しいもの：静かな寝床');
+  await expect(page).toHaveScreenshot('world-6-want.png');
+  await modal.getByRole('button', { name: 'このカードを直す' }).click();
+  await want.fill('');
   // 種類は4つから選べる
   await modal.getByLabel('種類').selectOption('情報');
   await expect(page.locator('.world-pool .card.info')).toHaveCount(1);
