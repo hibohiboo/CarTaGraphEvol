@@ -14,6 +14,8 @@ export interface Roster {
   gone?: Gone[];
   /** 酒場が持つので、冒険者がいなくなっても残る。新しい順 */
   endings?: EndCard[];
+  /** いまの元データでは読めない冒険者。元データが戻れば名簿に戻せるように、保存したままの形で持つ（#257） */
+  unread?: { list: unknown[]; gone: unknown[] };
 }
 
 export const EMPTY_ROSTER: Roster = { list: [], party: [] };
