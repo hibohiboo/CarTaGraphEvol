@@ -3,6 +3,7 @@ import type { CharacterBook } from '@cartagraph/core/card/types.ts';
 import {
   changesOf,
   copyScenario,
+  hasChanges,
   isNewScenarioId,
   outcomesLeadingTo,
   withoutBeat,
@@ -16,9 +17,10 @@ import { StoryGuide } from '../../components/guide/StoryGuide.tsx';
 import { SceneBoard } from './board/SceneBoard.tsx';
 import { SceneModal } from './board/SceneModal.tsx';
 import { BeatPart } from './BeatPart.tsx';
-import { DraftBar } from './DraftBar.tsx';
+import { DraftBar } from './draft/DraftBar.tsx';
 import { IdTitleForm } from './IdTitleForm.tsx';
 import { ScenarioHead } from './ScenarioHead.tsx';
+import { isOutdated, saveScenarioDraft, type ScenarioDraft } from './draft/scenario-draft.ts';
 
 function confirmRemove(s: Scenario, id: string): boolean {
   const from = outcomesLeadingTo(s, id);
@@ -29,25 +31,36 @@ function confirmRemove(s: Scenario, id: string): boolean {
   return window.confirm(`シーン「${s.beats[id]?.title ?? id}」を消しますか？${note}`);
 }
 
-/** 直したものは、PR にするまでこの画面に持つ */
+/** 直したものは、PR にするまで、この端末のブラウザに残す */
 export function ScenarioEditor({
   book,
   world,
-  original,
+  now,
+  start,
   ids,
   onBack,
+  onDiscard,
 }: {
   book: CharacterBook;
   world: World;
-  original: Scenario;
+  /** アプリが読んだ、いまのシナリオ */
+  now: Scenario;
+  start: ScenarioDraft;
   /** コピーするとき、重ならない id にする */
   ids: string[];
   onBack: () => void;
+  onDiscard: () => void;
 }) {
-  const [draft, setDraft] = useState(original);
+  const [original] = useState(start.before);
+  const [draft, setState] = useState(start.after);
+  const setDraft = (after: Scenario) => {
+    setState(after);
+    saveScenarioDraft({ before: original, after });
+  };
   /** 窓で直しているシーン */
   const [at, setAt] = useState<string>();
   const copied = draft.id !== original.id;
+  const changes = changesOf(original, draft);
   return (
     <section className="write">
       <button type="button" className="secondary" onClick={onBack}>
@@ -57,12 +70,7 @@ export function ScenarioEditor({
       <Help about="話の組み立て">
         <StoryGuide />
       </Help>
-      <SceneBoard
-        scenario={draft}
-        world={world}
-        changed={changesOf(original, draft).beats}
-        onPick={setAt}
-      />
+      <SceneBoard scenario={draft} world={world} changed={changes.beats} onPick={setAt} />
       {at === undefined ? null : (
         <SceneModal
           scenario={draft}
@@ -109,7 +117,28 @@ export function ScenarioEditor({
         />
       )}
       <ScenarioHead scenario={draft} onChange={setDraft} />
-      <DraftBar book={book} original={original} draft={draft} />
+      <DraftBar
+        book={book}
+        original={original}
+        draft={draft}
+        outdated={isOutdated({ before: original, after: draft }, now)}
+      />
+      {!hasChanges(changes) ? null : (
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => {
+            if (
+              window.confirm(
+                `「${copied ? draft.title : original.title}」の直しを、すべて捨てますか？`,
+              )
+            )
+              onDiscard();
+          }}
+        >
+          直しを捨てる
+        </button>
+      )}
     </section>
   );
 }

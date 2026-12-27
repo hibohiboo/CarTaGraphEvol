@@ -2,7 +2,7 @@ import type { CharacterBook } from '@cartagraph/core/card/types.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import type { World } from '@cartagraph/core/world/world.ts';
 import { BeatPart } from './BeatPart.tsx';
-import { DraftBar } from './DraftBar.tsx';
+import { DraftBar } from './draft/DraftBar.tsx';
 
 export function BeatEditor({
   book,

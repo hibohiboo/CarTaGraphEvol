@@ -874,6 +874,39 @@ test('書くで、冒険者試験のシーンを部品のフォームで直す',
   await expect(names).toHaveCount(before + 1);
 });
 
+test('シナリオ編集の直しは、ほかの画面へ移っても、読み込み直しても残り、捨てられる', async ({
+  page,
+}) => {
+  await gmOn(page);
+  const open = async () => {
+    await page.getByRole('link', { name: 'シナリオ編集' }).click();
+    await card(page, '洞窟の実地試験').click();
+  };
+  await open();
+  await scenes(page).filter({ hasText: '広間の戦い' }).click();
+  const hp = page.getByLabel('HP').first();
+  // 消している途中の空の欄で離れても、直しが読めなくならない
+  await hp.fill('7');
+  await hp.fill('');
+  await page.getByRole('button', { name: CLOSE }).click();
+  await page.getByRole('link', { name: '世界観' }).click();
+  await page.getByRole('link', { name: 'シナリオ編集' }).click();
+  await expect(card(page, '洞窟の実地試験')).toContainText('直しかけ');
+  await expect(card(page, '冒険者試験')).not.toContainText('直しかけ');
+  await shot(page, 'write-0-pick.png');
+  await page.reload();
+  await open();
+  await scenes(page).filter({ hasText: '広間の戦い' }).click();
+  await expect(hp).toHaveValue('7');
+  await page.getByRole('button', { name: CLOSE }).click();
+  await expect(page.getByRole('button', { name: '1シーンの直しを PR にする' })).toBeEnabled();
+  page.once('dialog', (d) => void d.accept());
+  await page.getByRole('button', { name: '直しを捨てる' }).click();
+  await expect(page.getByRole('button', { name: /の直しを PR にする/ })).toBeDisabled();
+  await page.getByRole('button', { name: 'シナリオ選びへ' }).click();
+  await expect(page.getByText('直しかけ')).toHaveCount(0);
+});
+
 test('書くで、冒険者試験をコピーして、シーンを消す', async ({ page }) => {
   await gmOn(page);
   await page.getByRole('link', { name: 'シナリオ編集' }).click();

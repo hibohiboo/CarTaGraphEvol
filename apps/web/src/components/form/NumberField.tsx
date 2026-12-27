@@ -1,3 +1,6 @@
+import { useState } from 'react';
+
+/** 消している途中の空や、範囲の外の数は、onChange に渡さない。渡すと、シナリオとして読めない中身が残る */
 export function NumberField({
   label,
   value,
@@ -11,6 +14,7 @@ export function NumberField({
   max?: number | undefined;
   onChange: (n: number) => void;
 }) {
+  const [typed, setTyped] = useState<string>();
   return (
     <label>
       {label}
@@ -18,9 +22,14 @@ export function NumberField({
         type="number"
         min={min}
         max={max}
-        value={value}
+        value={typed ?? value}
         onChange={(e) => {
-          onChange(Number(e.target.value));
+          const n = e.target.valueAsNumber;
+          setTyped(e.target.value);
+          if (Number.isInteger(n) && n >= min && (max === undefined || n <= max)) onChange(n);
+        }}
+        onBlur={() => {
+          setTyped(undefined);
         }}
       />
     </label>

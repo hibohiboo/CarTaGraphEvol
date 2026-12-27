@@ -186,7 +186,7 @@ async function existsOnMain(path: string, token: string): Promise<boolean> {
 
 /**
  * シナリオ全体を書き換えるので、アプリが読んだシナリオ（before）と main が違えば止める。
- * after の id が before と違えば、コピーして新しく作ったシナリオとして、新しいファイルを足す
+ * after の id が before と違えば、コピーとして新しいファイルを足す。元を上書きしないので、main と違ってもよい
  */
 export async function openScenarioPr(
   before: Scenario,
@@ -194,14 +194,15 @@ export async function openScenarioPr(
   token: string,
 ): Promise<Created> {
   const main = await mainFile(scenarioFile(before.id), token);
+  const copied = before.id !== after.id;
   if (
+    !copied &&
     JSON.stringify(parseScenario(main.data, scenarioFile(before.id))) !== JSON.stringify(before)
   ) {
     throw new Error('このシナリオは main で変わっています。読み込み直してから直してください');
   }
   const path = scenarioFile(after.id);
   parseScenario(after, path); // 形がくずれていないことを、送る前に確かめる
-  const copied = before.id !== after.id;
   if (copied && (await existsOnMain(path, token))) {
     throw new Error(`${path} は main にもうあります。別の id にしてください`);
   }
