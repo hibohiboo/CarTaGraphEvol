@@ -69,12 +69,14 @@ export function Adventure() {
           const { deadIds, members, scenario, beat, title, end } = ending;
           const who = members.flatMap((m) => m.id ?? []);
           const last = { title, end, at: new Date().toISOString() };
-          // GM モードで試したときや、シーンを直して着いたときは、依頼を済ませない（#211）
-          const filed = gmMode.load()
-            ? roster
-            : fileEnding(roster, { scenario, beat, who, ...last });
+          // GM モードで試したときや、シーンを直して着いたときは、依頼を済ませず（#211）、亡くなっても名簿に残す（#259）
+          const gm = gmMode.load();
+          const filed = gm ? roster : fileEnding(roster, { scenario, beat, who, ...last });
           // 亡くなった人にも思い出のカードが残るように、「旅の終わり」に移す前に渡す（#222）
-          const next = holdFinds(bury(keepKeepsakes(filed, ending), deadIds, last), ending);
+          const next = holdFinds(
+            bury(keepKeepsakes(filed, ending), gm ? [] : deadIds, last),
+            ending,
+          );
           if (next !== roster) keep(next);
         }}
         note={note}

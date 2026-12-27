@@ -70,7 +70,6 @@ export function Play({
   // シーンを直す画面と行き来しても、書く欄に戻れるように、ここに持つ
   const [writing, setWriting] = useState(false);
   const sheet = usePartySheet();
-  // シーンを直しているか
   const [editingScene, setEditingScene] = useState(false);
   const [draft, setDraft] = useState(scenario);
 

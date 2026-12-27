@@ -10,6 +10,16 @@ import { FateDock } from './fate/FateDock.tsx';
 import { End } from './end/End.tsx';
 import type { usePlay } from './usePlay.ts';
 
+/** GM モードなら、結末カードは残さず（#211）、亡くなった人も名簿に残り（#259）、どの依頼もまた遊べる */
+function leftBy({ play, beat, lost, again }: ReturnType<typeof usePlay>, gm: boolean) {
+  if (gm) return { card: undefined, lost: [], onAgain: again };
+  return {
+    card: { end: beat.title, title: play.scenario.title },
+    lost,
+    onAgain: canReplay(play.scenario, play.beatId) ? again : undefined,
+  };
+}
+
 export function PlayDock({
   p,
   writing,
@@ -33,14 +43,11 @@ export function PlayDock({
 }) {
   const { play, beat } = p;
   if (beat.end) {
-    // GM モードなら、結末カードは残さない（#211）
-    const gm = gmMode.load();
     return (
       <End
-        card={gm ? undefined : { end: beat.title, title: play.scenario.title }}
+        {...leftBy(p, gmMode.load())}
         trail={p.trail}
         joined={newcomers ?? []}
-        lost={p.lost}
         offers={p.offers}
         keepings={p.keepings}
         kept={p.kept}
@@ -50,8 +57,6 @@ export function PlayDock({
           p.keep(by, cards);
           onAdopt(by, cards);
         }}
-        // GM モードなら、どの依頼もまた遊べる（#211）
-        onAgain={gm || canReplay(play.scenario, play.beatId) ? p.again : undefined}
         onBack={onBack}
       />
     );
