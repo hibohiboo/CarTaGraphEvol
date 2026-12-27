@@ -660,6 +660,23 @@ test('結末まで来た冒険を、冒険者証の「冒険の記憶」で振�
   await expect(page.getByText('まだ無い')).toBeVisible();
 });
 
+test('GM モードで試して亡くなっても、名簿に残り、もう一度遊べる', async ({ page }) => {
+  await makeCharacter(page);
+  await gmOn(page);
+  await start(page, WOLVES);
+  await put(page, '引き受ける');
+  await put(page, '足跡を追う');
+  await fightOn(page, 0, '.fate');
+  await put(page, '生死の境');
+  await put(page, '運命のカード');
+  await expect(page.getByRole('heading', { name: '狼の森から' })).toBeVisible();
+  await expect(page.getByText('旅の終わり')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: AGAIN })).toBeVisible();
+  await page.getByRole('button', { name: 'シナリオ選びへ' }).click();
+  await goInn(page, 'ledger');
+  await expect(inParty(page)).toContainText('リオ');
+});
+
 test('命の危険がある依頼で倒れ、生死判定に失敗して「旅の終わり」へ移る', async ({ page }) => {
   await page.clock.setFixedTime(TODAY);
   await makeCharacter(page);

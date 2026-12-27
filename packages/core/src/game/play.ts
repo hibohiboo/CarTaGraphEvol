@@ -177,7 +177,7 @@ function battleStatsOf(m: { stats: Stats; gear: Equip[] }): {
 function settle(play: Play, b: BattleState, lines: string[], frames: Frame[]): Play {
   const pcs = pcsOf(b);
   const members = membersOf(play).map((m, i) => ({ ...m, hp: pcs[i]?.hp ?? m.hp }));
-  const next = {
+  const next: Play = {
     ...withMembers(play, members),
     notices: [...play.notices, ...lines],
     frames: [...play.frames, ...shiftFrames(frames, play.notices.length)],
@@ -472,7 +472,7 @@ function flee(play: Play, b: BattleState, key: string): Play {
   if (!canFlee(play)) return play;
   const { last: _, ...base } = play;
   const away = spendCount(b, key, FLEE_COUNT);
-  const fled = {
+  const fled: Play = {
     ...base,
     footprints: [...play.footprints, footprintOf(play, FLEE)],
     notices: [],
