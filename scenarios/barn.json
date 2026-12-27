@@ -400,8 +400,8 @@
       ],
       "world": [
         "yard",
-        "goose",
-        "toto"
+        "toto",
+        "goose"
       ]
     },
     "yard-hay": {
@@ -752,10 +752,10 @@
       "end": true,
       "world": [
         "barn-back",
+        "road",
         "nel",
         "toto",
-        "traveler",
-        "road"
+        "traveler"
       ]
     }
   }

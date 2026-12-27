@@ -12,6 +12,7 @@ import {
   storiesOf,
   tagsOf,
   UNUSED,
+  withCast,
 } from '../../src/world/world.ts';
 
 const world = parseWorld(worldJson);
@@ -98,5 +99,31 @@ describe('世界観カード（#221）', () => {
     expect(layoutOf({ cards: [], links: [] }).spots.size).toBe(0);
     const one = { cards: world.cards.slice(0, 1), links: [] };
     expect([...layoutOf(one).spots.values()]).toEqual([{ x: 0.5, y: 0.5 }]);
+  });
+});
+
+describe('シーンに登場するもの（#232）', () => {
+  const desk = barn.beats['desk'];
+  if (!desk) throw new Error('desk がありません');
+
+  it('足すと、種類ごと・カードプールの順に並ぶ', () => {
+    expect(desk.world).toEqual(['barn-back', 'nel', 'toto']);
+    expect(withCast(world, desk, 'yard', true).world).toEqual(['barn-back', 'yard', 'nel', 'toto']);
+  });
+  it('外して戻せば、元と同じになる', () => {
+    for (const beat of Object.values(barn.beats)) {
+      for (const id of beat.world ?? []) {
+        const back = withCast(world, withCast(world, beat, id, false), id, true);
+        expect(JSON.stringify(back)).toBe(JSON.stringify(beat));
+      }
+    }
+  });
+  it('1枚も無くなれば、項目ごと消える', () => {
+    const one = { ...desk, world: ['nel'] };
+    expect(withCast(world, one, 'nel', false)).not.toHaveProperty('world');
+  });
+  it('世界観カードに無い id は、消さずに残す', () => {
+    const odd = { ...desk, world: ['gone', 'nel'] };
+    expect(withCast(world, odd, 'toto', true).world).toEqual(['nel', 'toto', 'gone']);
   });
 });

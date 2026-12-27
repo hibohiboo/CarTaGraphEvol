@@ -1,4 +1,5 @@
-import type { Scenario } from '../scenario/types.ts';
+import type { Beat, Scenario } from '../scenario/types.ts';
+import { setOptional } from '../scenario/write.ts';
 import type { World, WorldCard, WorldLink } from '@cartagraph/schema/game/world.ts';
 
 export type { World, WorldCard, WorldLink } from '@cartagraph/schema/game/world.ts';
@@ -20,6 +21,23 @@ export const appearancesOf = (
     const beats = Object.values(s.beats).flatMap((b) => (b.world?.includes(id) ? [b.title] : []));
     return beats.length > 0 ? [{ id: s.id, title: s.title, beats }] : [];
   });
+
+/**
+ * シーンに登場する世界観カード（world）を、足す（on）か外す（#232）。
+ * 種類ごと・カードプールの順にそろえるので、外して戻せば元と同じになる。1枚も無ければ、項目ごと消す
+ */
+export function withCast(w: World, beat: Beat, id: string, on: boolean): Beat {
+  const rest = (beat.world ?? []).filter((x) => x !== id);
+  const chosen = on ? [...rest, id] : rest;
+  const order = WORLD_KIND_IDS.flatMap((kind) =>
+    w.cards.flatMap((c) => (c.kind === kind ? [c.id] : [])),
+  );
+  const cast = [
+    ...order.filter((x) => chosen.includes(x)),
+    ...chosen.filter((x) => !order.includes(x)),
+  ];
+  return setOptional(beat, 'world', cast.length > 0 ? cast : undefined);
+}
 
 /** 使われているタグ。書かれた順で、重ねない */
 export const tagsOf = (w: World): string[] => [...new Set(w.cards.flatMap((c) => c.tags))];

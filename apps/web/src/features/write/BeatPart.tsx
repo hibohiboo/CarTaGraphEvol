@@ -3,6 +3,7 @@ import { autoPhaseOf } from '@cartagraph/core/board/phase.ts';
 import { dealtIn } from '@cartagraph/core/scenario/dealt.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { newCardId, withBeat } from '@cartagraph/core/scenario/write.ts';
+import type { World } from '@cartagraph/core/world/world.ts';
 import type { AnswerOption, FormContext } from './form/context.ts';
 import { BeatForm } from './form/BeatForm.tsx';
 
@@ -22,12 +23,13 @@ function cardOptions(book: CharacterBook, s: Scenario): AnswerOption[] {
 }
 
 /** シーンのフォームの部品が知っておくこと：シーン・仲間・持ちうるカードと、カードを足すときの id */
-function contextOf(s: Scenario, at: string): FormContext {
+function contextOf(world: World, s: Scenario, at: string): FormContext {
   const held = new Map(dealtIn(s).map((d) => [d.card.id, `${d.card.name}（${d.group}）`]));
   return {
     beats: Object.entries(s.beats).map(([id, b]) => ({ id, title: b.title })),
     companions: Object.entries(s.companions ?? {}).map(([key, c]) => ({ key, label: c.name })),
     held: [...held].map(([key, label]) => ({ key, label })),
+    world,
     autoPhase: autoPhaseOf(s, at),
     newCardId: newCardId(s, at),
   };
@@ -36,11 +38,13 @@ function contextOf(s: Scenario, at: string): FormContext {
 /** 1つのシーンを、部品のフォームで直す（#168） */
 export function BeatPart({
   book,
+  world,
   draft,
   at,
   onChange,
 }: {
   book: CharacterBook;
+  world: World;
   draft: Scenario;
   /** 直すシーンの id */
   at: string;
@@ -52,7 +56,7 @@ export function BeatPart({
       key={at}
       beat={beat}
       cards={cardOptions(book, draft)}
-      ctx={contextOf(draft, at)}
+      ctx={contextOf(world, draft, at)}
       onChange={(b) => {
         onChange(withBeat(draft, at, b));
       }}
