@@ -11,6 +11,7 @@ import {
 import { scenarioFile } from '@cartagraph/core/scenario/edit.ts';
 import type { World } from '@cartagraph/core/world/world.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
+import type { ScenarioDraft } from '@cartagraph/schema/game/scenario-draft.ts';
 import { isNewBeatId, withBeat } from '@cartagraph/core/scenario/write.ts';
 import { Help } from '../../components/guide/Help.tsx';
 import { StoryGuide } from '../../components/guide/StoryGuide.tsx';
@@ -20,7 +21,12 @@ import { BeatPart } from './BeatPart.tsx';
 import { DraftBar } from './draft/DraftBar.tsx';
 import { IdTitleForm } from './IdTitleForm.tsx';
 import { ScenarioHead } from './ScenarioHead.tsx';
-import { isOutdated, saveScenarioDraft, type ScenarioDraft } from './draft/scenario-draft.ts';
+import {
+  addSent,
+  conflictNotesOf,
+  loadScenarioDraft,
+  saveScenarioDraft,
+} from './draft/scenario-draft.ts';
 
 function confirmRemove(s: Scenario, id: string): boolean {
   const from = outcomesLeadingTo(s, id);
@@ -35,7 +41,6 @@ function confirmRemove(s: Scenario, id: string): boolean {
 export function ScenarioEditor({
   book,
   world,
-  now,
   start,
   ids,
   onBack,
@@ -43,8 +48,6 @@ export function ScenarioEditor({
 }: {
   book: CharacterBook;
   world: World;
-  /** アプリが読んだ、いまのシナリオ */
-  now: Scenario;
   start: ScenarioDraft;
   /** コピーするとき、重ならない id にする */
   ids: string[];
@@ -55,7 +58,7 @@ export function ScenarioEditor({
   const [draft, setState] = useState(start.after);
   const setDraft = (after: Scenario) => {
     setState(after);
-    saveScenarioDraft({ before: original, after });
+    saveScenarioDraft(original, after);
   };
   /** 窓で直しているシーン */
   const [at, setAt] = useState<string>();
@@ -121,7 +124,11 @@ export function ScenarioEditor({
         book={book}
         original={original}
         draft={draft}
-        outdated={isOutdated({ before: original, after: draft }, now)}
+        notes={conflictNotesOf({ ...start, after: draft })}
+        sent={() => loadScenarioDraft(original.id)?.sent ?? []}
+        onSent={(scenario) => {
+          addSent(original.id, scenario);
+        }}
       />
       {!hasChanges(changes) ? null : (
         <button
@@ -130,13 +137,13 @@ export function ScenarioEditor({
           onClick={() => {
             if (
               window.confirm(
-                `「${copied ? draft.title : original.title}」の直しを、すべて捨てますか？`,
+                `「${copied ? draft.title : original.title}」の編集内容を、すべて破棄しますか？`,
               )
             )
               onDiscard();
           }}
         >
-          直しを捨てる
+          編集内容を破棄
         </button>
       )}
     </section>

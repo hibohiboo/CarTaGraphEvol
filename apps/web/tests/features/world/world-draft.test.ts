@@ -9,7 +9,7 @@ const worldOf = (text: string): World => ({
   links: [],
 });
 
-describe('直しかけの世界観カード（#225）', () => {
+describe('編集中の世界観カード（#225）', () => {
   test('残した直しを読む。直したところが無くなれば、消す', () => {
     saveWorldDraft(worldOf('前'), worldOf('後'));
     expect(loadWorldDraft(worldOf('前'))).toEqual(worldOf('後'));

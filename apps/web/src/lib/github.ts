@@ -9,7 +9,8 @@ import {
   scenarioFile,
   type TextEdit,
 } from '@cartagraph/core/scenario/edit.ts';
-import { changesOf, draftScenarioPr } from '@cartagraph/core/scenario/changes.ts';
+import { changesOf, draftScenarioPr, hasChanges } from '@cartagraph/core/scenario/changes.ts';
+import { baseOf, hasConflicts, rebaseScenario } from '@cartagraph/core/scenario/draft/rebase.ts';
 import { keepOrder } from '@cartagraph/core/scenario/write.ts';
 import {
   draftWorldPr,
@@ -185,37 +186,49 @@ async function existsOnMain(path: string, token: string): Promise<boolean> {
 }
 
 /**
- * シナリオ全体を書き換えるので、アプリが読んだシナリオ（before）と main が違えば止める。
- * after の id が before と違えば、コピーとして新しいファイルを足す。元を上書きしないので、main と違ってもよい
+ * 編集した所だけを、いまの main に当て直すので、ほかの変更は消さない。
+ * after の id が before と違えば、コピーとして新しいファイルを足す。sent は、もう PR に送った内容（#263）
  */
 export async function openScenarioPr(
-  before: Scenario,
-  after: Scenario,
+  { before, after, sent }: { before: Scenario; after: Scenario; sent: Scenario[] },
   token: string,
 ): Promise<Created> {
-  const main = await mainFile(scenarioFile(before.id), token);
-  const copied = before.id !== after.id;
-  if (
-    !copied &&
-    JSON.stringify(parseScenario(main.data, scenarioFile(before.id))) !== JSON.stringify(before)
-  ) {
-    throw new Error('このシナリオは main で変わっています。読み込み直してから直してください');
-  }
   const path = scenarioFile(after.id);
   parseScenario(after, path); // 形がくずれていないことを、送る前に確かめる
-  if (copied && (await existsOnMain(path, token))) {
-    throw new Error(`${path} は main にもうあります。別の id にしてください`);
-  }
+  const isNew = before.id !== after.id && !(await existsOnMain(path, token));
+  const main = await mainFile(isNew ? scenarioFile(before.id) : path, token);
+  const now = isNew ? before : parseScenario(main.data, path);
+  const next = isNew ? after : rebasedOnMain({ before, after, sent }, now);
+  const changes = changesOf(now, next);
+  if (!hasChanges(changes)) throw new Error('この編集は、もう main に入っています');
   return commitPr(
     {
       path,
-      sha: copied ? undefined : main.sha,
-      content: formatScenarioJson(keepOrder(main.data, after)),
+      sha: isNew ? undefined : main.sha,
+      content: formatScenarioJson(keepOrder(main.data, next)),
     },
     `write/${after.id}-${stampOf()}`,
-    draftScenarioPr(after.title, changesOf(before, after)),
+    draftScenarioPr(after.title, changes),
     token,
   );
+}
+
+function rebasedOnMain(
+  draft: { before: Scenario; after: Scenario; sent: Scenario[] },
+  now: Scenario,
+): Scenario {
+  const { after, sent } = draft;
+  const base = baseOf(draft);
+  if (!base) {
+    throw new Error(`${scenarioFile(after.id)} は main にもうあります。別の id にしてください`);
+  }
+  const { scenario, conflicts } = rebaseScenario({ base, sent }, after, now);
+  if (hasConflicts(conflicts)) {
+    throw new Error(
+      '同じ所が main でも変わっています。アプリを読み込み直して、確かめてから PR にしてください',
+    );
+  }
+  return scenario;
 }
 
 /** いまの main に直しを当て直すので、ほかのカードの変更は消さない */

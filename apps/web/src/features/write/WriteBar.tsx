@@ -15,11 +15,15 @@ export function WriteBar({
   draft,
   changes,
   problemCount,
+  sent,
+  onSent,
 }: {
   original: Scenario;
   draft: Scenario;
   changes: Changes;
   problemCount: number;
+  sent: () => Scenario[];
+  onSent: ((scenario: Scenario) => void) | undefined;
 }) {
   return (
     <PrBar
@@ -27,7 +31,14 @@ export function WriteBar({
       changed={hasChanges(changes)}
       content={draft}
       problemCount={problemCount}
-      open={(token) => openScenarioPr(original, draft, token)}
+      open={async (token) => {
+        const created = await openScenarioPr(
+          { before: original, after: draft, sent: sent() },
+          token,
+        );
+        onSent?.(draft);
+        return created;
+      }}
     />
   );
 }
