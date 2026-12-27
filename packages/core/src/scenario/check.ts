@@ -1,5 +1,5 @@
 import { normalizeName } from '../card/character.ts';
-import { partProblems } from '../game/gear.ts';
+import { partTagProblems } from '../game/gear.ts';
 import { partyProblems } from '../game/party.ts';
 import type { CharacterBook } from '../card/types.ts';
 import { battleRules, battleTargets } from './rules/battle-check.ts';
@@ -18,20 +18,17 @@ export interface Problem {
 
 export interface Rule<T> {
   id: string;
-  /** 何を守るか */
   description: string;
-  /** なぜ生まれたか（Issue 番号） */
+  /** きっかけの Issue 番号 */
   origin: number;
   check: (target: T) => string[];
 }
 
-/** シナリオと、キャラクターの元データを合わせて見る */
 export interface ScenarioWithBook {
   scenario: Scenario;
   book: CharacterBook;
 }
 
-/** シーンから行けるシーン：結果の行き先と、ダメージを受ける結果があれば倒れたときの行き先（#42）、戦闘の勝敗の行き先（#102） */
 function edgesOf(s: Scenario): Map<string, string[]> {
   const next = new Map<string, string[]>();
   const add = (from: string, to: string) => next.set(from, [...(next.get(from) ?? []), to]);
@@ -43,20 +40,14 @@ function edgesOf(s: Scenario): Map<string, string[]> {
   return next;
 }
 
-/** 進める結果：行き先が別のシーン。判定があれば、失敗しても別のシーンへ行くか、傷を負う */
 const advances = (o: Outcome, here: string): boolean => {
   const moves = (x: Outcome) => x.to !== undefined && x.to !== here;
   return moves(o) && (!o.roll || moves(o.roll.failure) || (o.roll.failure.hurt ?? 0) > 0);
 };
 
-/** とどまる結果：行き先が無いか、同じシーン */
 const stays = (o: Outcome | undefined, here: string): boolean =>
   o !== undefined && (o.to === undefined || o.to === here);
 
-/**
- * シナリオの検査。ルールを足すときは、出どころの Issue 番号を必ず書く。
- * 一覧は、ビルドで書き出す検査の一覧のページ（scripts/checks/、#167）に出る（ここが正）。
- */
 export const scenarioRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'scenario-equip-has-part',
@@ -65,7 +56,9 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
     origin: 111,
     check: ({ scenario: s }) =>
       outcomesOf(s).flatMap((f) =>
-        (f.outcome.equip ?? []).flatMap((g) => partProblems(g, `シーン "${f.beat}" の${f.label}`)),
+        (f.outcome.equip ?? []).flatMap((g) =>
+          partTagProblems(g, `シーン "${f.beat}" の${f.label}`),
+        ),
       ),
   },
   {
@@ -311,7 +304,6 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
   ...featureRules,
 ];
 
-/** キャラクターの元データの検査 */
 export const bookRules: Rule<CharacterBook>[] = [
   {
     id: 'card-id-matches',
@@ -332,7 +324,7 @@ export const bookRules: Rule<CharacterBook>[] = [
       '装備のカードには、部位のタグ（片手・両手・頭・体）がちょうど1つある。職業の初めの装備は、装備の一覧にある',
     origin: 111,
     check: (book) => [
-      ...Object.values(book.equips ?? {}).flatMap((g) => partProblems(g, '装備の一覧')),
+      ...Object.values(book.equips ?? {}).flatMap((g) => partTagProblems(g, '装備の一覧')),
       ...book.jobs.flatMap((j) =>
         (j.equips ?? [])
           .filter((id) => !book.equips?.[id])

@@ -2,10 +2,8 @@ import type { ESTree, Rule } from '@oxlint/plugins';
 import { issueUrl } from '../issue.ts';
 
 /**
- * 同じファイルの中に、中身が同じ関数を2つ書かない。
- * きっかけ：#83。1つのことは1か所に書く（AGENTS.md 最重要ルール1）。ファイルをまたぐ書き写しは jscpd が見る（#82）。
- * 比べるのは引数と中身の字句の並び（空白・コメントは見ない）。中身（かっこの内側）が MIN_LINES 行に満たない短い関数は、
- * 同じになってもよいので見ない（sonarjs の no-identical-functions のふるまいを参考にした。コードは写していない）。
+ * きっかけ：#83。ファイルをまたぐ書き写しは jscpd が見る（#82）。短い関数は、同じになってもよいので見ない。
+ * （sonarjs の no-identical-functions のふるまいを参考にした。コードは写していない）
  */
 
 type Fn = ESTree.Function | ESTree.ArrowFunctionExpression;
@@ -26,7 +24,6 @@ const rule = {
   },
   create(context) {
     const { sourceCode } = context;
-    /** 字句の並び → はじめに出てきた関数の行 */
     const seen = new Map<string, number>();
 
     const check = (fn: Fn) => {

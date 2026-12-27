@@ -5,10 +5,7 @@ import { debugMode } from '../../../lib/mode-store.ts';
 import { issueUrl } from '../../../lib/github.ts';
 import '../play.css';
 
-/**
- * カードを出した結果（children に文を渡す）。出したカードそのものは「旅路ボード」に残るので、ここには出さない（#215）。判定の出目と足した能力値（#72）・ダメージも見せる（#42・#100）。
- * 提案から足された結果なら、そう見せる。Issue の番号はデバッグモードのときだけ（#167）
- */
+/** 出したカードは「旅路ボード」に残るので、ここには出さない（#215） */
 export function Outcome({ last, children }: { last: Last; children?: ReactNode }) {
   const { card, outcome, roll } = last;
   return (
@@ -27,7 +24,6 @@ export function Outcome({ last, children }: { last: Last; children?: ReactNode }
       {typeof outcome.from === 'number' ? (
         <p className="origin">
           提案から
-          {/* Issue の番号は、デバッグモードのときだけ添える（#167） */}
           {debugMode.load() ? (
             <>
               （<a href={issueUrl(outcome.from)}>#{outcome.from}</a>）

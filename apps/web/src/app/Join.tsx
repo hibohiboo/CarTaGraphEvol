@@ -4,17 +4,14 @@ import { Greeting } from '../features/create/Greeting.tsx';
 import { gmMode } from '../lib/mode-store.ts';
 import { book } from './data.ts';
 
-/**
- * 新しい冒険者の登録。ふだんは受付嬢ごっこ（#218）で、答え終わるとそのまま1話目を始める（onStart）。
- * GM モードなら、生まれと職業を持つ冒険者を作る。いまは隠している依頼を遊ぶため
- */
+/** GM モードで生まれと職業を選ばせるのは、いまは隠している依頼を遊ぶため */
 export function Join({
   deal,
   onDone,
   onStart,
   onCancel,
 }: {
-  /** もう冒険者がいるか（二人目からは、生まれと職業のカードを配る。#132） */
+  /** 二人目からは、生まれと職業のカードを配る */
   deal: boolean;
   onDone: (ch: Character) => void;
   onStart: (ch: Character) => void;

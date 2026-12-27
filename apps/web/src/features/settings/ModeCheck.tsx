@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Help } from '../../components/guide/Help.tsx';
 
-/** 作る人向けの切り替え（GM モード・デバッグモード）の欄。説明（children）は「？」で出す。この端末のブラウザにだけ保存する */
 export function ModeCheck({
   name,
   on,

@@ -1,7 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import './modal.css';
 
-/** カードのことを、並びや図・ボードの上に重ねて出す窓（#228・#237）。閉じると、見ていた所に戻る */
 export function Modal({
   label,
   onClose,
@@ -16,12 +15,12 @@ export function Modal({
     const d = ref.current;
     if (!d) return undefined;
     if (!d.open) d.showModal();
-    // 窓の外（幕）を押しても閉じる。close で閉じると、押したカードにフォーカスが戻る
     // 字をなぞって選び、窓の外で離したときに閉じないように、押し始めも見る
     let pressed = false;
     const press = (e: PointerEvent) => {
       pressed = e.target === d;
     };
+    // onClose を直に呼ばず、close で閉じる。押したカードにフォーカスが戻る
     const outside = (e: MouseEvent) => {
       if (pressed && e.target === d) d.close();
     };

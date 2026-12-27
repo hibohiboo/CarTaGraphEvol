@@ -3,7 +3,6 @@ import rule from '../../src/rules/no-duplicate-string.ts';
 
 const s = "'application/json'";
 
-// RuleTester は、グローバルの describe・it（vitest の globals）でテストを組み立てる
 new RuleTester().run('no-duplicate-string', rule, {
   valid: [
     // 2回まではよい

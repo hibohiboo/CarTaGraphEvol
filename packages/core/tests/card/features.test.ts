@@ -12,7 +12,6 @@ const big = { id: 'big', name: '大柄', kind: '力', text: '' } as const;
 const own = { id: 'trap-sense', name: '罠の勘', kind: '観察', text: '' } as const;
 const book: CharacterBook = { ...base, features: { big } };
 
-/** はじめの行動カード「進む」で、共通の特徴 big と、シナリオだけの特徴を見つけるシナリオ */
 function finding(
   feature: Scenario['beats'][string]['sceneCards'][number]['outcome']['feature'],
 ): Scenario {
@@ -88,7 +87,6 @@ const idsOf = (offers: ReturnType<typeof offersOf>) =>
   offers.map((o) => [o.name, ...o.cards.map((c) => c.id)]);
 const mark = (id: string) => [{ ...own, id }];
 
-/** 「進む」と、指示できる仲間ギルのいる戦闘に入るシナリオ。指示と、勝ち・負け・逃げのどれでも特徴が見つかる */
 function battling(): Scenario {
   const s = finding(undefined);
   const { a, b } = s.beats;

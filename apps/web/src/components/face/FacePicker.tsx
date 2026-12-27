@@ -4,7 +4,6 @@ import { FACE_IDS, FACES, NO_FACE } from './faces.ts';
 import { Portrait } from './Portrait.tsx';
 import './face.css';
 
-/** 顔を1つ選ぶ（#193）。登録と、冒険者証の「顔を変える」で使う */
 export function FacePicker({
   face = NO_FACE,
   onPick,

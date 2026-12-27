@@ -1,6 +1,5 @@
 import './card.css';
 
-/** 手札の端に持つ白紙のカードの面。出すと、手札に無いことを書いて提案にする */
 export function BlankFace({ onPlay }: { onPlay?: () => void }) {
   return (
     <button type="button" className="card k-blank" onClick={onPlay} disabled={!onPlay}>

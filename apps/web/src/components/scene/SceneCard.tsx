@@ -5,10 +5,8 @@ import { artOf } from '../world/arts.ts';
 import { sceneArtOf } from './arts.ts';
 import './scene.css';
 
-/** カードの下に並べる、世界観カードのアイコンの数。これより多ければ、残りは数で出す */
-const SHOWN = 5;
+const MAX_CAST_ICONS = 5;
 
-/** シーンカード（#237）：種別・題・絵・目的・出てくる世界観カード。押すと、そのシーンを直す */
 export function SceneCard({
   id,
   beat,
@@ -19,15 +17,13 @@ export function SceneCard({
   /** 「シナリオの id/シーンの id」。シーンごとの絵を引く */
   id: string;
   beat: Beat;
-  /** このシーンに出る世界観カード */
   cast: WorldCard[];
-  /** 直してあるか */
   changed: boolean;
   onPick: () => void;
 }) {
   const type = sceneTypeOf(beat);
   const art = sceneArtOf(id, type);
-  const shown = cast.length > SHOWN ? cast.slice(0, SHOWN - 1) : cast;
+  const shown = cast.length > MAX_CAST_ICONS ? cast.slice(0, MAX_CAST_ICONS - 1) : cast;
   return (
     <button type="button" className={`scene-card${type ? ` scene-${type}` : ''}`} onClick={onPick}>
       <span className="scene-top">

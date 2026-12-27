@@ -9,12 +9,6 @@ import { KindMark } from '../../components/kind/KindMark.tsx';
 import { KINDS } from '../../components/kind/kinds.ts';
 import './poster.css';
 
-/**
- * 貼り紙（#183）：掲示板で選んだ依頼を、羊皮紙の貼り紙に広げて、詳しく読ませる。
- * 受けられない依頼（人数が合わない・済んだ・準備中）も読めるが、「受ける」は押せない。わけは短く書き、？を押すと案内を出す。
- * 題の下に依頼の種別のアイコン。利用素材（作者・利用規約）は、ふだん閉じておき、いちばん下から開く（#185）。
- * 長い依頼では中身だけがスクロールし、ボタンはいつも見える
- */
 export function Poster({
   top,
   title,
@@ -34,21 +28,17 @@ export function Poster({
   summary: string;
   kind: ScenarioKind;
   moods?: string[] | undefined;
-  /** 人数・戦闘・長さ（#187）。準備中なら空 */
+  /** 準備中なら空 */
   facts: Fact[];
-  /** 命の危険があるか（#209） */
   deadly?: boolean | undefined;
-  /** 済んだ依頼か（#211）と、酒場にある、この依頼の結末カード */
   done?: boolean;
   endings?: EndCard[];
-  /** 受けられないわけ（short）と、？を押すと出る案内（help） */
   why?: { short: string; help: string } | undefined;
   onAccept: (() => void) | undefined;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  // 開いたら、ほかを押せない窓として出す。Esc で閉じても onClose が呼ばれる。
   // 何もしないとボタンにフォーカスが移り、そこまでスクロールしてしまうので、題に移す
   useEffect(() => {
     const d = ref.current;

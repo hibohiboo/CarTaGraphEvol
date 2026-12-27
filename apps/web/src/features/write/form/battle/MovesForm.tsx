@@ -4,10 +4,7 @@ import { NumberField } from '../../../../components/form/NumberField.tsx';
 
 const EMPTY_MOVE: Move = { name: '', count: 3, damage: 1 };
 
-/**
- * 行動の並び（#168）：名前・カウント・ダメージと、1戦闘に1回だけか・かばうか。上から見て、出せる最初の1つをする。
- * 行動は1つは要るので、最後の1つは消せない
- */
+/** 行動は1つは要るので、最後の1つは消せない */
 export function MovesForm({
   moves,
   onChange,

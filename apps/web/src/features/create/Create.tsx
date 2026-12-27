@@ -4,11 +4,6 @@ import type { Character, CharacterBook, Face } from '@cartagraph/core/card/types
 import { DealStep } from './DealStep.tsx';
 import { NameStep } from './NameStep.tsx';
 
-/**
- * キャラクターを作る。一人目は名前と顔（#193）だけで、生まれと職業は登録するときランダムに決める（#52）。
- * 二人目から（deal）は、名前と顔のあと、生まれと職業のカードを配って選ぶ（#132）。
- * 登録は途中でやめて戻れる。
- */
 export function Create({
   book,
   deal = false,

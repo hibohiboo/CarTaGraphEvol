@@ -1,9 +1,5 @@
 import { useState } from 'react';
 
-/**
- * id と名前を入れて、何かを新しく作る小さなフォーム（#168）。開くと欄が出る。
- * シーンを足す・シナリオをコピーして新しく作る、で使う
- */
 export function IdTitleForm({
   summary,
   idLabel,

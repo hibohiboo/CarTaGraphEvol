@@ -11,10 +11,9 @@ const KEY = 'cartagraph.roster';
 const OLD_KEY = 'cartagraph.character';
 
 /**
- * 保存した名簿を読む（#132）。形が違う冒険者や、元データに無い生まれ・職業を指す冒険者は、
- * 無かったことにする（得意で作った冒険者など。#100）。
- * パーティー（#147）は party に位置の並びで残す。パーティーを作る前の保存（current の1人）は、その1人のパーティーにする。
- * 名簿が無く、前の1人だけの保存があれば、その冒険者を名簿の一人目にする。
+ * 元データに無い生まれ・職業を指す冒険者は、無かったことにする（#100）。
+ * パーティーを作る前の保存（current の1人）は、その1人のパーティーにする（#147）。
+ * 名簿が無く、前の1人だけの保存があれば、その冒険者を名簿の一人目にする
  */
 export function loadRoster(book: CharacterBook): Roster {
   const stored = readStored(KEY) ?? { list: [readStored(OLD_KEY)], current: 0 };
@@ -32,15 +31,15 @@ export function loadRoster(book: CharacterBook): Roster {
     .filter((at) => at >= 0)
     .slice(0, PARTY_MAX);
   return {
-    ...heldOf(book, gone, endings),
+    ...goneAndEndingsOf(book, gone, endings),
     list: kept.map((k) => k.ch),
     party: members.length === 0 && kept.length > 0 ? [0] : members,
   };
 }
 
-/** 酒場に残るもの：旅を終えた冒険者（#209）と、結末カード（#211）。読めないものは無かったことにし、何も無ければ項目を作らない */
-function heldOf(book: CharacterBook, gone: unknown, endings: unknown): Partial<Roster> {
-  const past = (readEach(goneSchema, gone) ?? []).filter((g) => knows(book, g.character));
+/** 読めないものは、無かったことにする */
+function goneAndEndingsOf(book: CharacterBook, gone: unknown, endings: unknown): Partial<Roster> {
+  const past = (readEach(goneSchema, gone) ?? []).filter((g) => isInBook(book, g.character));
   const cards = readEach(endCardSchema, endings) ?? [];
   return {
     ...(past.length > 0 ? { gone: past } : {}),
@@ -51,16 +50,15 @@ function heldOf(book: CharacterBook, gone: unknown, endings: unknown): Partial<R
 function characterOf(book: CharacterBook, x: unknown): Character | undefined {
   const { success, data } = characterSchema.safeParse(x);
   if (!success) return undefined;
-  return knows(book, data) ? data : undefined;
+  return isInBook(book, data) ? data : undefined;
 }
 
-/** 並びにあるか。まだ持っていなければ、あるとみる */
-const has = (list: { id: string }[], id: string | undefined): boolean =>
+/** 子供は生まれも職業も持たないので、id が無ければ通す（#218） */
+const isListed = (list: { id: string }[], id: string | undefined): boolean =>
   id === undefined || list.some((t) => t.id === id);
 
-/** 元データに、冒険者の生まれ・職業があるか（子供は、どちらも持たない。#218）。仲間から加わった冒険者（#147）なら、カード・技・装備があるか */
-function knows(book: CharacterBook, ch: Character): boolean {
-  if (!isJoined(ch)) return has(book.origins, ch.origin) && has(book.jobs, ch.job);
+function isInBook(book: CharacterBook, ch: Character): boolean {
+  if (!isJoined(ch)) return isListed(book.origins, ch.origin) && isListed(book.jobs, ch.job);
   const a = ch.adventurer;
   return (
     book.origins.some((t) => t.id === a.origin) &&
@@ -70,7 +68,7 @@ function knows(book: CharacterBook, ch: Character): boolean {
   );
 }
 
-/** localStorage の JSON を読む。無ければ null、壊れていたら undefined */
+/** 無ければ null、壊れていたら undefined */
 function readStored(key: string): unknown {
   try {
     return JSON.parse(localStorage.getItem(key) ?? 'null');
@@ -79,7 +77,7 @@ function readStored(key: string): unknown {
   }
 }
 
-/** 名簿を残す。前の1人だけの保存は、名簿に移ったので消す */
+/** 前の1人だけの保存は、名簿に移ったので消す */
 export const saveRoster = (r: Roster): void => {
   localStorage.setItem(KEY, JSON.stringify(r));
   localStorage.removeItem(OLD_KEY);

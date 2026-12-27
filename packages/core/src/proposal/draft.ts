@@ -8,13 +8,11 @@ export interface IssueDraft {
   body: string;
 }
 
-/** Issue の題に入れる、書いた文の1行目。30文字を超えたら切って「…」を付ける */
 export function headline(text: string): string {
   const head = text.split('\n')[0] ?? '';
   return head.length > 30 ? `${head.slice(0, 30)}…` : head;
 }
 
-/** 遊んでいるシーンから、提案の Issue の中身を作る。足跡はシーンごとにまとめて書く（#106） */
 export function draftProposal(
   play: Play,
   hand: Card[],

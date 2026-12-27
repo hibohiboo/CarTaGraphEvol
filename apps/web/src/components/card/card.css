@@ -23,7 +23,6 @@
 button.card {
   cursor: pointer;
 }
-/* 選んでいるカード（#139・#147）：枠を太くして見分ける */
 button.card.chosen {
   border: 2px solid var(--kc);
   border-top-width: 4px;
@@ -50,7 +49,6 @@ button.card:disabled {
   color: var(--card);
   font-size: 0.75rem;
 }
-/* 上の段の小さなアイコン（依頼の種別。#185） */
 .card-icon {
   width: 1.3rem;
   height: 1.3rem;
@@ -61,17 +59,15 @@ button.card:disabled {
     filter: invert(1);
   }
 }
-/* 名前の上の絵（#193） */
 .card-picture {
   display: grid;
   flex: none;
   justify-items: center;
 }
-/* 長い題は、折り返しを減らすために小さくする（#185） */
 .card-name.long {
   font-size: 0.85em;
 }
-/* いまは選べないが、読めるカード（人数が合わない依頼など。#185）と、準備中のカード */
+/* いまは選べないが、読めるカード */
 .card.off {
   --kc: var(--muted);
 }
@@ -112,18 +108,16 @@ button.card:disabled {
 .card.k-blank {
   border-style: dashed;
 }
-/* 装備のカード（#111） */
 .card.equip {
   border-top-color: var(--muted);
 }
-/* 結末カード（#211） */
 .card.end-card {
   --kc: #8a6d1f;
   width: 7.5rem;
   min-height: 0;
   aspect-ratio: 1 / 1.414;
 }
-/* 思い出のカード（#222）。手札のカードと違い、種類の色を持たない */
+/* 手札のカードと違い、種類の色を持たない */
 .card.keepsake {
   --kc: #7a6a86;
   min-height: 0;

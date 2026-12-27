@@ -10,15 +10,10 @@ import { FlipCutIn } from '../flip/FlipCutIn.tsx';
 import { ListenScene } from './ListenScene.tsx';
 import { StoryScene } from './StoryScene.tsx';
 
-/** カードを出したシーンの題。応えを読み終えるまでは、移った先の題を見せない（#215） */
+/** 応えを読み終えるまでは、移った先の題を見せない（#215） */
 const playedAt = (play: Play): string | undefined =>
   play.scenario.beats[play.footprints.at(-1)?.beatId ?? play.beatId]?.title;
 
-/**
- * 物語の舞台：文を直す・知らせを読む・シーンを見る、のどれかを出す。
- * 戦闘の最中は、シーンの描写の代わりにボードを出し（#104）、知らせはボードの手前の窓で読む（#115）。
- * ボードは、知らせを読んだところまでの様子にする（#115）：「戦闘が始まった」を読んでからボードが出て、ダメージは文のあとに出る
- */
 export function PlayStage({
   p,
   ed,

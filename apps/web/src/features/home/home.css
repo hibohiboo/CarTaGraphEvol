@@ -28,8 +28,7 @@
   align-self: flex-start;
   margin: 0.6rem 0;
 }
-/* 酒場のカード（#183・#185）。手札のカードの指定（hand.css の .tall .card）より強くするため、.tall を重ねて書く。
-   酒場の外の1枚は大きく、掲示板は1行に2枚（幅が広ければ増える） */
+/* 手札のカードの指定（hand.css の .tall .card）より強くするため、.tall を重ねて書く */
 .tall.inn-door .card {
   font-size: 1rem;
   padding: 0.8rem;
@@ -108,7 +107,6 @@
   display: block;
   margin: 0 auto;
 }
-/* 済んだ依頼の印（#211） */
 .done-mark {
   display: inline-grid;
   place-items: center;

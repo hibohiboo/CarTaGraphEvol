@@ -2,16 +2,15 @@ import { normalizeName } from '../../card/character.ts';
 import type { Adventurer, CharacterBook } from '../../card/types.ts';
 import type { Rule, ScenarioWithBook } from '../check.ts';
 
-/** 並びの数のいちばん小さいものと大きいもの */
-const span = (ns: number[]): [number, number] => [Math.min(...ns), Math.max(...ns)];
+const minMax = (ns: number[]): [number, number] => [Math.min(...ns), Math.max(...ns)];
 
-/** ふつうに作る冒険者の値の幅：職業の HP・MP・速さと、職業のカードの枚数（生まれのカードは、生まれから足される。#159） */
+/** 生まれのカードは、生まれから足されるので数えない（#159） */
 function rangesOf(book: CharacterBook) {
   return {
-    hp: span(book.jobs.map((j) => j.hp)),
-    mp: span(book.jobs.map((j) => j.mp)),
-    speed: span(book.jobs.map((j) => j.speed)),
-    cards: span(book.jobs.map((j) => j.cards.length)),
+    hp: minMax(book.jobs.map((j) => j.hp)),
+    mp: minMax(book.jobs.map((j) => j.mp)),
+    speed: minMax(book.jobs.map((j) => j.speed)),
+    cards: minMax(book.jobs.map((j) => j.cards.length)),
   };
 }
 
@@ -19,7 +18,6 @@ const rangeText = ([lo, hi]: [number, number]) => `${String(lo)}〜${String(hi)}
 
 const outside = (n: number, [lo, hi]: [number, number]) => n < lo || n > hi;
 
-/** 冒険者の値が、ふつうに作る冒険者と釣り合わないところ */
 function adventurerProblems(book: CharacterBook, who: string, a: Adventurer): string[] {
   const r = rangesOf(book);
   const values = [
@@ -48,7 +46,6 @@ function adventurerProblems(book: CharacterBook, who: string, a: Adventurer): st
   ];
 }
 
-/** 酒場に登録する仲間の検査（#147）。シナリオの検査（check.ts の scenarioRules）に並ぶ */
 export const joinRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'join-at-end',

@@ -10,10 +10,8 @@ import { debugMode, gmMode } from '../../lib/mode-store.ts';
 import { isClosed, openTo } from './open.ts';
 import { Poster } from './Poster.tsx';
 
-/** 選んだ依頼：遊べるシナリオか、準備中か */
 type Picked = { scenario: Scenario } | { coming: ComingScenario };
 
-/** 選んだ依頼の貼り紙に書くこと。人数が合わない依頼は、短いわけと、押すと出る案内を書く */
 function posterOf(
   picked: Picked,
   who: string[],
@@ -35,7 +33,7 @@ function posterOf(
     kind: s.kind,
     moods: s.moods,
     deadly: s.deadly && !closed,
-    // 済んだ依頼では、受けるための目安は出さず、結末カードを見せる（#211）。シーンの数は、作る人（デバッグモードか GM モード）にだけ見せる（#187）
+    // 済んだ依頼では、受けるための目安は出さない（#211）。シーンの数は、作る人にだけ見せる（#187）
     facts: closed ? [] : factsOf(s, debugMode.load() || gmMode.load()),
     // 済んだ依頼は、印と結末カードで分かるので、わけは書かない（#211）
     why:
@@ -54,12 +52,7 @@ function posterOf(
   };
 }
 
-/**
- * 掲示板のページ（#183）：依頼（シナリオ）の貼り紙を白銀比のカードで並べる。
- * ふだんは、いまのパーティーで受けられる依頼だけを出し、ボタンですべてを出す（#185）。
- * 済んだ依頼（#211）には「済」と出し、もう受けられない。人数が合わないカードは灰色にするだけで、わけは広げた貼り紙に書く（カードの文を1行に収めるため。#187）。
- * カードを押すと貼り紙に広がり、ひとことと人数・戦闘・長さを読んで、受ける（手札の「選んで出す」と同じ順）
- */
+/** 人数が合わないカードは灰色にするだけで、わけは貼り紙に書く。カードの文を1行に収めるため（#187） */
 export function Board({
   scenarios,
   coming,
@@ -69,9 +62,8 @@ export function Board({
 }: {
   scenarios: Scenario[];
   coming: ComingScenario[];
-  /** パーティーの冒険者の番号 */
+  /** パーティーの冒険者の id */
   who: string[];
-  /** 酒場にある結末カード（#211） */
   endings?: EndCard[] | undefined;
   onPlay: (s: Scenario) => void;
 }) {

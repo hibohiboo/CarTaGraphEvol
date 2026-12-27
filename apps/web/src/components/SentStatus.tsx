@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react';
 
-/** 送った結果（送っている途中は、useActionState の pending で見る） */
+/** 送っている途中は、useActionState の pending で見る */
 export type Sent =
   { at: 'idle' } | { at: 'done'; number: number; url: string } | { at: 'error'; message: string };
 
-/** Issue・PR を作る Promise を待って、送った結果にする */
 export async function sentOf(
   made: Promise<{ number: number; html_url: string }>,
   failed: string,
@@ -30,7 +29,6 @@ function text(sent: Sent, done: string): ReactNode {
   );
 }
 
-/** 送っている途中・失敗・送った先を1行で出す */
 export function SentStatus({
   sent,
   pending,

@@ -7,7 +7,6 @@ const body = `{
   return y - 3;
 }`;
 
-// RuleTester は、グローバルの describe・it（vitest の globals）でテストを組み立てる
 new RuleTester().run('no-identical-functions', rule, {
   valid: [
     // 中身が違う

@@ -4,7 +4,7 @@ import type { Ending } from '../../src/lib/memories.ts';
 import {
   addTo,
   canJoin,
-  currentOf,
+  leaderOf,
   decideFinds,
   EMPTY_ROSTER,
   joinRoster,
@@ -28,12 +28,12 @@ const five = [a, b, c, d, ch('エマ')].reduce(addTo, EMPTY_ROSTER);
 
 describe('冒険者の名簿とパーティー（#132・#147）', () => {
   test('空の名簿には、リーダーがいない', () => {
-    expect(currentOf(EMPTY_ROSTER)).toBeUndefined();
+    expect(leaderOf(EMPTY_ROSTER)).toBeUndefined();
   });
   test('登録すると、空きがあればパーティーに入る。5人目からは控え', () => {
     expect(five.party).toEqual([0, 1, 2, 3]);
     expect(partyOf(five)).toEqual([a, b, c, d]);
-    expect(currentOf(five)).toBe(a);
+    expect(leaderOf(five)).toBe(a);
   });
   test('パーティーは4人まで。外せば、控えを入れられる', () => {
     expect(canJoin(five, 4)).toBe(false);
@@ -60,7 +60,7 @@ describe('冒険者の名簿とパーティー（#132・#147）', () => {
   test('リーダーを名簿から外すと、次の人がリーダーになり、位置を付け直す', () => {
     const r = removeAt({ list: [a, b, c], party: [1, 2] }, 1);
     expect(r).toEqual({ list: [a, c], party: [1] });
-    expect(currentOf(r)).toBe(c);
+    expect(leaderOf(r)).toBe(c);
   });
   test('控えやリーダーでない人も外せる。リーダーは替わらない（#195）', () => {
     expect(removeAt({ list: [a, b, c], party: [2, 0] }, 1)).toEqual({
@@ -113,7 +113,7 @@ describe('特徴を付ける（#161）', () => {
     end: '',
     trail: [],
     members: [{ ...a, id: 'a' }],
-    dead: [],
+    deadIds: [],
     offers: [{ by: 0, name: 'a', cards: [big, small] }],
     keepings: [{ by: 0, name: 'a', cards: [{ id: 'k', name: '竜払い', text: '' }] }],
     kept,

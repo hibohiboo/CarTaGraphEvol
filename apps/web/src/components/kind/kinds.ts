@@ -8,8 +8,7 @@ import hunt from './icons/hunt.svg';
 import investigate from './icons/investigate.svg';
 
 /**
- * 依頼の種別ごとの名前とアイコン（#185）。アイコンは黒い絵に白い線の SVG で、地は透けている。1種1ファイル（icons/）。
- * 紙に刷った印に見えるように、四角い地は付けない。ダークモードのカードの上では、白黒を反転して出す（card.css）。
+ * 紙に刷った印に見えるように、絵の地は透かす。ダークモードのカードの上では、白黒を反転して出す（card.css）。
  * 好みの絵に差し替えるときは、icons/ のファイルを入れ替え（形式を変えるなら import も）、credit を書き直す
  */
 export const KINDS: Record<ScenarioKind, Art> = {
@@ -23,9 +22,7 @@ export const KINDS: Record<ScenarioKind, Art> = {
 
 const isKind = (k: string): k is ScenarioKind => k in KINDS;
 
-/** 種別の並び（KINDS に書いた順） */
 export const KIND_IDS: ScenarioKind[] = Object.keys(KINDS).filter(isKind);
 
-/** カードの上の段に出す、種別と最初の雰囲気（#187）：「討伐×共闘」。雰囲気が無ければ「討伐」 */
 export const kindWithMood = (s: { kind: ScenarioKind; moods?: string[] | undefined }): string =>
   [KINDS[s.kind].label, ...(s.moods ?? []).slice(0, 1)].join('×');

@@ -1,14 +1,11 @@
 import { isObject } from '../shape.ts';
 
-/**
- * シナリオの文を、アプリの中で直す（#29）。直せるのはシーンの描写と結果の文だけで、道筋やカードは変えない。
- * 直した結果は、シナリオの JSON を書き換えて PR にする。
- */
+/** 直せるのは文だけ。道筋やカードは変えない（#29） */
 
-/** 文の場所：シナリオの JSON のルートからの道のり（例 ['beats', 'desk', 'text', 0]） */
+/** 例：['beats', 'desk', 'text', 0] */
 export type TextPath = (string | number)[];
 
-/** 1か所の直し。before は直す前の文で、main で変わっていないかを確かめるのに使う */
+/** before は、main で文が変わっていないかを確かめるのに使う */
 export interface TextEdit {
   path: TextPath;
   before: string;
@@ -17,19 +14,16 @@ export interface TextEdit {
 
 export const pathKey = (path: TextPath): string => path.join('/');
 
-/** シナリオのファイルの場所。ファイル名は id と同じ（tests/scenario-format.test.ts が見張る） */
+/** ファイル名は id と同じ（tests/scenario-format.test.ts が見張る） */
 export const scenarioFile = (id: string): string => `scenarios/${id}.json`;
 
-/** シナリオの JSON の書き方。アプリが書き出す形にそろえる（tests/scenario-format.test.ts が見張る） */
 export const formatScenarioJson = (data: unknown): string => `${JSON.stringify(data, null, 2)}\n`;
 
-/** 文の場所かどうか：シーンの描写（beats.*.text.n）、状況（beats.*.situation.n、#50）か、結果の文（…text.n） */
 const isTextPath = (path: TextPath): boolean =>
   path[0] === 'beats' &&
   (path.at(-2) === 'text' || (path.length === 4 && path[2] === 'situation')) &&
   typeof path.at(-1) === 'number';
 
-/** 直しを、シナリオの JSON（読んだままのもの）に当てる。元のデータは変えない */
 export function applyTextEdits(data: unknown, edits: TextEdit[]): unknown {
   const root: unknown = structuredClone(data);
   for (const e of edits) {
@@ -51,7 +45,6 @@ export function applyTextEdits(data: unknown, edits: TextEdit[]): unknown {
   return root;
 }
 
-/** 直しの PR の題と本文 */
 export function draftTextPr(title: string, edits: TextEdit[]): { title: string; body: string } {
   const lines = edits.flatMap((e) => [
     `- \`${pathKey(e.path)}\``,

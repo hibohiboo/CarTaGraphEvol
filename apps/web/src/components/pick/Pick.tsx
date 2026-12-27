@@ -3,21 +3,16 @@ import type { Card } from '@cartagraph/core/card/types.ts';
 import { CardView } from '../card/CardView.tsx';
 import './pick.css';
 
-/**
- * 1人ぶん（#201）：初めはすべて加える形で、要らないカードを外してから決める（#220）。
- * 決めると取り消せないので、2段にする（決定 0046）。決めたあとは、選んだカードだけを残す
- */
+/** 決めると取り消せないので、選ぶのと決めるのを2段にする（決定 0046） */
 export function Pick({
   name,
   cards,
   kept,
   onKeep,
 }: {
-  /** 見つけた人の名前 */
   name: string;
-  /** 見つけたカード */
   cards: Card[];
-  /** もう決めていれば、冒険者デッキに加えたカード */
+  /** 無ければ、まだ決めていない */
   kept: Card[] | undefined;
   onKeep: (cards: Card[]) => void;
 }) {

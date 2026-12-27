@@ -10,7 +10,6 @@ const plan: Card = { id: 'plan', name: '作戦どおりに', kind: '知恵', tex
 const talk = book.cards.talk;
 if (!talk) throw new Error('talk');
 
-/** 話す（とどまる）と、「作戦どおりに」が出てくるシナリオ（#44） */
 function withPlan(): Scenario {
   const s = scenario();
   s.beats.a?.sceneCards.push({

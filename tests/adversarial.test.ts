@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { isAdversarial, summaryNote, summaryOf } from '../scripts/adversarial.ts';
 import { compare, noteOf, titlesOf } from '../scripts/test-titles.ts';
 
-/** vitest の JSON の結果の形（読むところだけ） */
 const result = {
   testResults: [
     {

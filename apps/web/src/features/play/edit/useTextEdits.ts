@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { pathKey, type TextEdit, type TextPath } from '@cartagraph/core/scenario/edit.ts';
 
-/** 文を直す（#29）。直しは、PR にするまでこの画面に持つ */
+/** 直しは、PR にするまでこの画面に持つ */
 export function useTextEdits() {
   const [editing, setEditing] = useState(false);
   const [edits, setEdits] = useState<Record<string, TextEdit>>({});
@@ -20,9 +20,7 @@ export function useTextEdits() {
         return after === undefined ? rest : { ...rest, [pathKey(path)]: { path, before, after } };
       });
     },
-    /** 直した後の文。直していなければ undefined */
     edited: (path: TextPath | undefined) => (path ? edits[pathKey(path)]?.after : undefined),
-    /** PR にしたら、直しを空にして直すのをやめる */
     sent: () => {
       setEdits({});
       setEditing(false);
@@ -30,5 +28,4 @@ export function useTextEdits() {
   };
 }
 
-/** 文の直しの状態と操作（部品に渡すとき） */
 export type TextEdits = ReturnType<typeof useTextEdits>;

@@ -32,11 +32,11 @@ import {
 } from '@cartagraph/schema/github/api.ts';
 import { readEach, type Schema } from '@cartagraph/schema/read.ts';
 
-/** GitHub とのやりとり。提案は Issue が正（AGENTS.md「どこが正か」）。文の直し（#29）と「シナリオ編集」（#168）は PR にする */
+/** 提案は Issue、直しは PR にする（AGENTS.md「どこが正か」） */
 
 const API = `https://api.github.com/repos/${REPO.owner}/${REPO.name}`;
 
-/** トークンが無いときの予備：中身を書き込んだ新規 Issue の画面の URL。ラベルの既定は提案 */
+/** トークンが無いときの予備 */
 export function newIssueUrl(draft: IssueDraft, label: string = PROPOSAL_LABEL): string {
   const q = new URLSearchParams({ title: draft.title, body: draft.body, labels: label });
   return `https://github.com/${REPO.owner}/${REPO.name}/issues/new?${q.toString()}`;
@@ -45,17 +45,14 @@ export function newIssueUrl(draft: IssueDraft, label: string = PROPOSAL_LABEL): 
 export const issueUrl = (n: number): string =>
   `https://github.com/${REPO.owner}/${REPO.name}/issues/${String(n)}`;
 
-/** トークン無しで読むとき（提案の一覧） */
-const ACCEPT = { Accept: 'application/vnd.github+json' };
+const PUBLIC_HEADERS = { Accept: 'application/vnd.github+json' };
 
-/** トークンを添えて読み書きするとき */
-const headers = (token: string) => ({
-  ...ACCEPT,
+const authHeaders = (token: string) => ({
+  ...PUBLIC_HEADERS,
   Authorization: `Bearer ${token}`,
   'X-GitHub-Api-Version': '2022-11-28',
 });
 
-/** Issue を作る。ラベルの既定は提案（気づきは REPORT_LABEL、#58） */
 export async function postProposal(
   draft: IssueDraft,
   token: string,
@@ -63,7 +60,7 @@ export async function postProposal(
 ): Promise<Created> {
   const res = await fetch(`${API}/issues`, {
     method: 'POST',
-    headers: headers(token),
+    headers: authHeaders(token),
     body: JSON.stringify({ ...draft, labels: [label] }),
   });
   if (!res.ok) throw new Error(`送れませんでした（${String(res.status)}）`);
@@ -72,21 +69,19 @@ export async function postProposal(
   return created.data;
 }
 
-/** 提案の一覧。公開リポジトリなのでトークン無しで読める */
+/** 公開リポジトリなので、トークン無しで読める */
 export async function listProposals(): Promise<ProposalSummary[]> {
   const q = new URLSearchParams({ labels: PROPOSAL_LABEL, state: 'all', per_page: '50' });
   const res = await fetch(`${API}/issues?${q.toString()}`, {
-    headers: ACCEPT,
+    headers: PUBLIC_HEADERS,
   });
   if (!res.ok) throw new Error(`読めませんでした（${String(res.status)}）`);
-  // 形の違う Issue は捨てる
   const items = readEach(issueSummarySchema, await res.json());
   if (!items) throw new Error('一覧が読めませんでした');
   return items;
 }
 
-/** しくじった理由：GitHub の返した文と、よくある原因（#31） */
-async function reason(res: Response): Promise<string> {
+async function failureReason(res: Response): Promise<string> {
   const error = errorSchema.safeParse(await res.json().catch(() => undefined));
   const message = error.success ? error.data.message : '';
   const hint =
@@ -98,8 +93,7 @@ async function reason(res: Response): Promise<string> {
   return [hint, message && `GitHub：${message}`].filter(Boolean).join(' ');
 }
 
-/** GitHub の API を呼び、返事の JSON を形（schema）で読んで返す。しくじったら、どの段かを添えて止める */
-async function call<T>(
+async function requestJson<T>(
   what: string,
   url: string,
   token: string,
@@ -108,11 +102,13 @@ async function call<T>(
 ): Promise<T> {
   const res = await fetch(url, {
     method: init.method ?? 'GET',
-    headers: headers(token),
+    headers: authHeaders(token),
     ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
   });
   if (!res.ok) {
-    throw new Error(`${what}でしくじりました（${String(res.status)}）。${await reason(res)}`);
+    throw new Error(
+      `${what}でしくじりました（${String(res.status)}）。${await failureReason(res)}`,
+    );
   }
   const data = schema.safeParse(await res.json());
   if (!data.success) throw new Error(`${what}で、GitHub の返事が思っていた形と違いました`);
@@ -125,31 +121,30 @@ const fromBase64 = (b64: string): string =>
 const toBase64 = (text: string): string =>
   btoa(Array.from(new TextEncoder().encode(text), (b) => String.fromCharCode(b)).join(''));
 
-/** main から切ったブランチに、ファイルを1つコミットして、PR を作る。新しいファイルなら sha は無い */
+/** 新しいファイルなら sha は無い */
 async function commitPr(
   file: { path: string; sha: string | undefined; content: string },
   branch: string,
   draft: { title: string; body: string },
   token: string,
 ): Promise<Created> {
-  const ref = await call('main を読むところ', `${API}/git/ref/heads/main`, token, refSchema);
-  await call('ブランチを作るところ', `${API}/git/refs`, token, anyObjectSchema, {
+  const ref = await requestJson('main を読むところ', `${API}/git/ref/heads/main`, token, refSchema);
+  await requestJson('ブランチを作るところ', `${API}/git/refs`, token, anyObjectSchema, {
     method: 'POST',
     body: { ref: `refs/heads/${branch}`, sha: ref.object.sha },
   });
-  await call('コミットするところ', `${API}/contents/${file.path}`, token, anyObjectSchema, {
+  await requestJson('コミットするところ', `${API}/contents/${file.path}`, token, anyObjectSchema, {
     method: 'PUT',
     body: { message: draft.title, content: toBase64(file.content), sha: file.sha, branch },
   });
-  return call('PR を作るところ', `${API}/pulls`, token, createdSchema, {
+  return requestJson('PR を作るところ', `${API}/pulls`, token, createdSchema, {
     method: 'POST',
     body: { title: draft.title, body: draft.body, head: branch, base: 'main' },
   });
 }
 
-/** いまの main のファイル：読んだままの JSON と、書き換えに要る sha */
 async function mainFile(path: string, token: string): Promise<{ data: unknown; sha: string }> {
-  const file = await call(
+  const file = await requestJson(
     `${path} を読むところ`,
     `${API}/contents/${path}?ref=main`,
     token,
@@ -158,13 +153,9 @@ async function mainFile(path: string, token: string): Promise<{ data: unknown; s
   return { data: JSON.parse(fromBase64(file.content)), sha: file.sha };
 }
 
-/** ブランチの名前の後ろに付ける、いまの日時 */
 const stampOf = () => new Date().toISOString().replace(/\D/g, '').slice(0, 14);
 
-/**
- * 直した文を、main から切ったブランチにコミットし、PR を作る（#29）。
- * いまの main のファイルに直しを当てるので、ほかの変更は消さない。直す前の文が main で変わっていたら止める。
- */
+/** いまの main のファイルに直しを当てるので、ほかの変更は消さない。直す前の文が main で変わっていたら止める */
 export async function openTextPr(
   scenario: { id: string; title: string },
   edits: TextEdit[],
@@ -182,23 +173,20 @@ export async function openTextPr(
   );
 }
 
-/** main にそのファイルがあるか */
 async function existsOnMain(path: string, token: string): Promise<boolean> {
-  const res = await fetch(`${API}/contents/${path}?ref=main`, { headers: headers(token) });
+  const res = await fetch(`${API}/contents/${path}?ref=main`, { headers: authHeaders(token) });
   if (res.status === 404) return false;
   if (!res.ok) {
     throw new Error(
-      `ファイルを探すところでしくじりました（${String(res.status)}）。${await reason(res)}`,
+      `ファイルを探すところでしくじりました（${String(res.status)}）。${await failureReason(res)}`,
     );
   }
   return true;
 }
 
 /**
- * 「シナリオ編集」で直したシナリオを、main から切ったブランチにコミットし、PR を作る（#168）。
  * シナリオ全体を書き換えるので、アプリが読んだシナリオ（before）と main が違えば止める。
- * 書き出すときは、main の JSON のキーの並びにそろえる。
- * after の id が before と違えば、コピーして新しく作ったシナリオなので、新しいファイルとして足す
+ * after の id が before と違えば、コピーして新しく作ったシナリオとして、新しいファイルを足す
  */
 export async function openScenarioPr(
   before: Scenario,
@@ -229,10 +217,7 @@ export async function openScenarioPr(
   );
 }
 
-/**
- * 「世界観」で直した世界観カードを、main から切ったブランチにコミットし、PR を作る（#225）。
- * いまの main に直しを当て直すので、ほかのカードの変更は消さない
- */
+/** いまの main に直しを当て直すので、ほかのカードの変更は消さない */
 export async function openWorldPr(before: World, after: World, token: string): Promise<Created> {
   const main = await mainFile(WORLD_FILE, token);
   const now = parseWorld(main.data, WORLD_FILE);

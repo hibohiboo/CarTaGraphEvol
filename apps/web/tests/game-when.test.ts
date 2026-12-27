@@ -14,12 +14,10 @@ const book = parseCharacterBook(bookJson);
 const village = () => parseScenario(villageJson);
 const character = { name: 'リオ', origin: 'harbor', job: 'swordsman' };
 
-/** いまのシーンで出てくる行動カードの id */
 const sceneIds = (play: Play) =>
   handItems(currentBeat(play), [], play.tried, play.held).flatMap((x) =>
     x.type === 'card' && x.group === 'このシーンの行動' ? [x.card.id] : [],
   );
-/** 行動カードを、id で出す */
 const put = (play: Play, id: string, dice: [number, number] = [6, 6]) => {
   const card: Card | undefined = currentBeat(play).sceneCards.find((c) => c.card.id === id)?.card;
   if (!card) throw new Error(`行動カード ${id} がありません`);

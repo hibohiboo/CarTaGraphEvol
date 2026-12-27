@@ -3,8 +3,7 @@ import type { HandItem } from '../../../components/hand/hand.tsx';
 import { canMove, type Fighter } from '@cartagraph/core/game/battle.ts';
 import type { Move } from '@cartagraph/core/scenario/types.ts';
 
-/** 仲間ができる行動：カウント・ダメージ・かばう */
-function itemOf(f: Fighter, m: Move): HandItem {
+function moveItem(f: Fighter, m: Move): HandItem {
   const what = [
     m.damage > 0 ? `ダメージ ${String(m.damage)}` : '',
     m.guard ? '次の手番まで、敵の攻撃を引き受ける' : '',
@@ -18,7 +17,6 @@ function itemOf(f: Fighter, m: Move): HandItem {
   };
 }
 
-/** 指示する仲間の手番（#109）：その仲間の、出せる行動 */
 export function AllyDock({
   ally,
   who,
@@ -33,7 +31,7 @@ export function AllyDock({
     <div className="hand-dock">
       <HandWithParty
         who={who}
-        items={moves.map((m) => itemOf(ally, m))}
+        items={moves.map((m) => moveItem(ally, m))}
         onPlay={(it) => {
           if (it.type === 'card') onMove(it.card.id);
         }}

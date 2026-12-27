@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { debugMode } from '../../src/lib/mode-store.ts';
 
-/** 保存を断るブラウザの localStorage */
 const refuse = () => {
   throw new Error('SecurityError');
 };

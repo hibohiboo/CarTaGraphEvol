@@ -1,4 +1,4 @@
-/* シーンに登場するもの（#232）。選んでも太字にせず、並びが動かないようにする */
+/* 選んでも太字にせず、並びが動かないようにする */
 .cast-kind {
   display: flex;
   flex-wrap: wrap;
@@ -20,7 +20,6 @@
   font-size: 0.85rem;
   text-align: left;
 }
-/* まだ決めきっていないカードは、世界観カードの画面と同じく点線にする */
 .cast-kind button.seed {
   border-style: dashed;
 }

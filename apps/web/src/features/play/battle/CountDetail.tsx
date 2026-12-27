@@ -1,7 +1,6 @@
 import type { Fighter } from '@cartagraph/core/game/battle.ts';
 import { CountIcon } from './CountIcon.tsx';
 
-/** マスの右に出す吹き出し（#115）：まとめた者たちの印と、押した者の名前 */
 export function CountDetail({
   open,
   named,

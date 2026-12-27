@@ -2,10 +2,8 @@ import { NAME_MAX, randomName } from '@cartagraph/core/card/character.ts';
 import type { CharacterBook } from '@cartagraph/core/card/types.ts';
 import './create.css';
 
-/** 名前が決まりに合わないときの知らせ */
 export const NAME_ERROR = `名前は1〜${String(NAME_MAX)}文字で書いてください`;
 
-/** 名前の欄。「おまかせ」で候補から選べる（#52）。onDraw は「おまかせ」を押したとき */
 export function NameField({
   book,
   name,

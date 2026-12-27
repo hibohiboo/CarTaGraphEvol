@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Dealt, Scenario } from '@cartagraph/schema/game/scenario.ts';
 import { beat, book, ending } from '@cartagraph/schema/tests/fixtures.ts';
-import { kindsOf } from '../src/card/character.ts';
+import { countKinds } from '../src/card/character.ts';
 import { metOf } from '../src/game/companions.ts';
 import { checkScenario } from '../src/scenario/check.ts';
 
@@ -20,7 +20,6 @@ const map: Dealt = {
   card: { id: 'map', name: '地図', kind: '知恵', text: '' },
 };
 
-/** 仲間と持ち物を配るだけの小さなシナリオ */
 function party(deal: Dealt[]): Scenario {
   return {
     id: 'party',
@@ -54,7 +53,7 @@ describe('仲間の冒険者証（#76）', () => {
     ]);
   });
   it('仲間の能力値は、その仲間のカードの種類の枚数', () => {
-    expect(kindsOf([arrow.card, ask.card])).toEqual({ 知恵: 1, 話術: 1 });
+    expect(countKinds([arrow.card, ask.card])).toEqual({ 知恵: 1, 話術: 1 });
   });
   it('整ったシナリオは問題なし', () => {
     expect(checkScenario(party([arrow, ask, map]), book)).toEqual([]);

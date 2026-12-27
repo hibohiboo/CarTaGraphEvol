@@ -4,8 +4,7 @@ import type { Act } from '@cartagraph/core/card/types.ts';
 import { FLEE_COUNT } from '@cartagraph/core/game/battle.ts';
 import { FLEE } from '@cartagraph/core/game/play.ts';
 
-/** 技のカードの見出しと書き添え：カウント・ダメージ・払うもの（#104） */
-function itemOf(a: Act): HandItem {
+function actItem(a: Act): HandItem {
   const cost = [a.mp ? `MP ${String(a.mp)}` : '', a.hp ? `HP ${String(a.hp)}` : '']
     .filter(Boolean)
     .join('・');
@@ -20,7 +19,6 @@ function itemOf(a: Act): HandItem {
   };
 }
 
-/** 逃げるのカード（#123）：逃げられる戦闘でだけ配る */
 const FLEE_ITEM: HandItem = {
   type: 'card',
   card: FLEE,
@@ -28,7 +26,6 @@ const FLEE_ITEM: HandItem = {
   note: 'シナリオの決めたシーンへ逃げる',
 };
 
-/** 戦闘の手札（#104）：出せる技と、逃げられる戦闘なら逃げるのカード（#123）。どれもカードとして出す */
 export function BattleDock({
   acts,
   canFlee,
@@ -44,7 +41,7 @@ export function BattleDock({
     <div className="hand-dock">
       <HandWithParty
         who={who}
-        items={[...acts.map(itemOf), ...(canFlee ? [FLEE_ITEM] : [])]}
+        items={[...acts.map(actItem), ...(canFlee ? [FLEE_ITEM] : [])]}
         onPlay={(it) => {
           if (it.type !== 'card') return;
           const a = acts.find((x) => x.id === it.card.id);

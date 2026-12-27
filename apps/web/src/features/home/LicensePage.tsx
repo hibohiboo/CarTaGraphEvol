@@ -7,18 +7,14 @@ import { Pick } from '../../components/pick/Pick.tsx';
 import { Past } from './memory/Past.tsx';
 import { roleOf, type Roster } from '../../lib/roster.ts';
 
-/** 見つけたカードのうち、picked を冒険者デッキに加える（#220）。冒険の記憶に書き終えるまで待つ */
+/** 冒険の記憶に書き終えるまで待つ */
 export type Decide = (who: string, finds: Finds, picked: Card[]) => Promise<void>;
 
-/**
- * 冒険者証のページ（#195）：1人ずつ見せ、ほかの人は顔のカードで切り替える。パーティーの並びのあとに、控えを並べる。
- * 結末で決めなかったカードがあれば、上で選べる（#220）。いちばん下に、終えた依頼の結末カード（#211）と冒険の記憶（#205）を置く。顔（#193）を変えるのと、名簿から外すのは、ここで行う
- */
 export function LicensePage({
   book,
   roster,
   clears,
-  who,
+  rosterIndex,
   onWho,
   onFace,
   onDecide,
@@ -26,12 +22,10 @@ export function LicensePage({
 }: {
   book: CharacterBook;
   roster: Roster;
-  /** 終えた依頼の結末カード（#211）。だれの分も入っている */
+  /** だれの分も入っている */
   clears: EndCard[];
-  /** 名簿の何番目の冒険者証か */
-  who: number;
+  rosterIndex: number;
   onWho: (i: number) => void;
-  /** 名簿の i 番目の顔を変える */
   onFace: (i: number, face: Face) => void;
   onDecide: Decide;
   onRemove: (i: number) => void;
@@ -44,18 +38,18 @@ export function LicensePage({
     const ch = roster.list[i];
     return ch ? [{ top: roleOf(roster, i), name: ch.name, face: ch.face }] : [];
   });
-  const ch = roster.list[who];
+  const ch = roster.list[rosterIndex];
   if (!ch) return null;
   return (
     <>
       <LicenseSwitch
         people={people}
-        at={order.indexOf(who)}
+        at={order.indexOf(rosterIndex)}
         onPick={(at) => {
-          onWho(order[at] ?? who);
+          onWho(order[at] ?? rosterIndex);
         }}
       />
-      {/* 人を替えたら、開いた「顔を変える」などは閉じ、冒険の記憶も読み直す。名簿から外すと位置がずれるので、番号で見分ける */}
+      {/* 名簿から外すと位置がずれるので、番号で見分ける */}
       {(ch.finds ?? []).map((f) => (
         <section key={f.id} className="growth" aria-label="見つけたカード">
           <h2>{f.title}で見つけたもの</h2>
@@ -73,11 +67,11 @@ export function LicensePage({
         </section>
       ))}
       <License
-        key={ch.id ?? who}
+        key={ch.id ?? rosterIndex}
         book={book}
         character={ch}
         onFace={(f) => {
-          onFace(who, f);
+          onFace(rosterIndex, f);
         }}
       >
         <Past key={noted} who={ch} clears={clears} />
@@ -86,7 +80,7 @@ export function LicensePage({
         type="button"
         className="secondary license-remove"
         onClick={() => {
-          onRemove(who);
+          onRemove(rosterIndex);
         }}
       >
         {ch.name}を名簿から外す

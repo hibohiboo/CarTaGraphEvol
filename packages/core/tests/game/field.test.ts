@@ -20,7 +20,6 @@ const plays = (...steps: [beat: string, name: string, dice?: Dice][]) =>
   );
 const ACCEPT: [string, string] = ['gate', '護衛を引き受ける'];
 
-/** i 番目のシーンの、裏返った場のカード名。裏返っていなければ undefined */
 const backAt = (play: Play, i: number) => trailOf(play, book)[i]?.field?.[0]?.back?.name;
 const cross = (dice: Dice) =>
   backAt(plays(ACCEPT, ['road', '会釈して通り過ぎる'], ['bridge', '橋を渡る', dice]), 2);

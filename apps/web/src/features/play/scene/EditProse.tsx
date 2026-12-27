@@ -1,9 +1,6 @@
 import { pathKey, type TextEdit, type TextPath } from '@cartagraph/core/scenario/edit.ts';
 
-/**
- * 物語の文を、その場で書き換える欄（#29）。{名前} などは置き換えずに、そのまま直す。
- * 元の文に戻したら、直しから外す（onEdit に after: undefined を渡す）。
- */
+/** {名前} などは置き換えずに、そのまま直す */
 export function EditProse({
   base,
   lines,

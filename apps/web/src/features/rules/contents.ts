@@ -1,7 +1,4 @@
-/**
- * ルールの目次（#62）。見出しの文はここが正で、本文の見出しも目次もここから読む。
- * 部（遊ぶ人へ・シナリオを書く人へ）を親に、その下に節を並べる。
- */
+/** 見出しの文はここが正で、本文の見出しも目次もここから読む */
 export interface Section {
   id: string;
   title: string;
@@ -56,12 +53,11 @@ export const contents: Section[] = [
 
 const flat = (list: Section[]): Section[] => list.flatMap((s) => [s, ...flat(s.children ?? [])]);
 
-/** 見出しの id から、その文を引く */
 export function titleOf(id: string): string {
   const found = flat(contents).find((s) => s.id === id);
   if (!found) throw new Error(`目次に "${id}" がありません`);
   return found.title;
 }
 
-/** 本文の見出しの id。ページの hash（#/rules）と混ざらないように前に付ける */
+/** ページの hash（#/rules）と混ざらないように、前に付ける */
 export const anchorOf = (id: string): string => `rules-${id}`;

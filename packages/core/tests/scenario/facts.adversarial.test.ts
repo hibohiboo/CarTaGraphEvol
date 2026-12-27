@@ -3,7 +3,6 @@ import { ending, scenario } from '@cartagraph/schema/tests/fixtures.ts';
 import { factsOf } from '../../src/scenario/facts.ts';
 import type { Beat, Scenario } from '../../src/scenario/types.ts';
 
-/** 文だけのシーン。to に書いたシーンのどれかへ、行動カードで進む */
 const fork = (...to: string[]): Beat => ({
   ...ending(),
   sceneCards: to.map((id) => ({

@@ -7,7 +7,7 @@ const placeOf = ({ x, y }: Spot) => ({ left: pct(x), top: pct(y) });
 const lineOf = (a: Spot, b: Spot) => ({ x1: pct(a.x), y1: pct(a.y), x2: pct(b.x), y2: pct(b.y) });
 const classes = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ');
 
-/** つながりの図：カードを点に、つながりを線にして、短いことばを添える。重なって出せないことばは、そのカードを選ぶと出す（#236）。選んだカードがあれば、つながっていないものを薄くする */
+/** 重なって出せないことばは、そのカードを選ぶと出す（#236） */
 export function WorldGraph({
   world,
   picked,

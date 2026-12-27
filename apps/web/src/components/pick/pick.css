@@ -27,7 +27,6 @@
   font-size: 0.8rem;
   color: var(--accent);
 }
-/* 外したカード。加えるカードと、ひと目で見分けられるようにする */
 .picks > button.card:not(.chosen) {
   border-style: dashed;
   opacity: 0.65;

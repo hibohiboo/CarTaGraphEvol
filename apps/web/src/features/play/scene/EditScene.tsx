@@ -4,7 +4,6 @@ import { Outcome } from './Outcome.tsx';
 import { SceneText } from './SceneText.tsx';
 import type { TextEdits } from '../edit/useTextEdits.ts';
 
-/** 文を直しているときのシーン（#29）。結果・シーンの描写・状況を全部並べて、どれでも直せるようにする */
 export function EditScene({
   play,
   fill,

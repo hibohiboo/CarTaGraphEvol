@@ -1,6 +1,5 @@
 import type { Rule, ScenarioWithBook } from '../check.ts';
 
-/** 結末の検査（#211） */
 export const endingRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'open-is-end',

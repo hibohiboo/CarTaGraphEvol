@@ -1,7 +1,6 @@
 import type { Rule, ScenarioWithBook } from '../check.ts';
 import { outcomesOf } from '../dealt.ts';
 
-/** 場のカードの検査（#216） */
 export const fieldRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'field-id-unique',

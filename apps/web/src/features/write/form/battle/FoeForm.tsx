@@ -2,7 +2,6 @@ import type { Foe } from '@cartagraph/core/scenario/types.ts';
 import { NumberField } from '../../../../components/form/NumberField.tsx';
 import { MovesForm } from './MovesForm.tsx';
 
-/** 敵のフォーム（#168）：名前・HP・速さ・回避と、行動。複製して、名前だけ変えることもできる */
 export function FoeForm({
   foe,
   onChange,

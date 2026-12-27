@@ -1,4 +1,3 @@
-/* 依頼の種別の印（#185）。地が透けたアイコンを、紙に刷った印のように置く */
 .kind-mark {
   display: inline-flex;
   align-items: center;
@@ -7,7 +6,7 @@
 .kind-mark img {
   display: block;
 }
-/* 種別と雰囲気の言葉。途中では切らず、言葉ごとに折り返す（#187） */
+/* 途中では切らず、言葉ごとに折り返す */
 .kind-words {
   display: flex;
   flex-wrap: wrap;

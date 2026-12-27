@@ -2,20 +2,14 @@ import { parse } from '@babel/parser';
 import type { CallExpression, Node } from '@babel/types';
 import { isAdversarial, summaryNote, type Summary } from './adversarial.ts';
 
-/**
- * PR で足した・変えた・消したテストの名前を並べる（#113）。スマホで PR のファイルを開かずに、何を確かめたかが分かるように。
- * テストを走らせず、ソースから describe・it・test の名前を読む。名前は「describe ＞ it」の形。
- */
+/** スマホで PR のファイルを開かずに、何を確かめたかが分かるようにする（#113）。テストは走らせず、ソースから名前を読む */
 
-/** テストの名前と、その中身（中身が違えば「変えた」） */
+/** 名前 → 中身。中身が違えば「変えた」とみる */
 export type Titles = Map<string, string>;
 
 const CALLS = new Set(['describe', 'it', 'test']);
 
-/**
- * 呼んでいる関数の名前（describe・it・test）。
- * test.describe（VRT）は describe、it.skip・it.only は it、it.each([…])(…)・it.skipIf(…)(…) も it とみる（#159）
- */
+/** test.describe（VRT）は describe、it.skip・it.each(…)(…) などは it とみる（#159） */
 function calleeOf(node: CallExpression): string | undefined {
   const e = node.callee.type === 'CallExpression' ? node.callee.callee : node.callee;
   if (e.type === 'Identifier') return node.callee === e ? e.name : undefined;
@@ -24,7 +18,7 @@ function calleeOf(node: CallExpression): string | undefined {
   return e.object.name;
 }
 
-/** lint のテスト（new RuleTester().run(名前, ルール, { valid, invalid })）の呼び出しなら、その名前 */
+/** new RuleTester().run(名前, ルール, { valid, invalid }) の形 */
 function ruleTesterOf(call: CallExpression, source: string): string | undefined {
   const e = call.callee;
   const run =
@@ -37,7 +31,7 @@ function ruleTesterOf(call: CallExpression, source: string): string | undefined 
   return run ? titleOf(call.arguments[0], source) : undefined;
 }
 
-/** 関数の呼び出しなら、最後の文字列の引数（normal('コード')・at('x.ts', 'コード') の形のコード） */
+/** 例：normal('コード')・at('x.ts', 'コード') */
 function lastString(node: Node | undefined, source: string): string | undefined {
   if (node?.type !== 'CallExpression') return undefined;
   const texts = node.arguments.flatMap((a) => {
@@ -47,7 +41,7 @@ function lastString(node: Node | undefined, source: string): string | undefined 
   return texts.at(-1);
 }
 
-/** RuleTester の1件のコード：code の文字列か、{ ...normal('コード') } の形の呼び出しの文字列 */
+/** code の文字列か、{ ...normal('コード') } の形 */
 function codeOf(el: Node, source: string): string | undefined {
   if (el.type !== 'ObjectExpression') return titleOf(el, source) ?? lastString(el, source);
   for (const p of el.properties) {
@@ -59,7 +53,6 @@ function codeOf(el: Node, source: string): string | undefined {
   return undefined;
 }
 
-/** RuleTester の1件の名前：コード。読めなければ、ソースを1行にしたもの */
 const caseTitleOf = (el: Node, source: string): string =>
   codeOf(el, source) ??
   source
@@ -67,10 +60,7 @@ const caseTitleOf = (el: Node, source: string): string =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/**
- * RuleTester の valid・invalid の1件ずつを、vitest と同じく「名前 ＞ valid ＞ コード」で並べる（#159）。
- * vitest は RuleTester の中で describe・it を作るので、ソースに it が無い
- */
+/** vitest は RuleTester の中で describe・it を作るので、ソースに it が無い（#159） */
 function ruleCases(call: CallExpression, name: string, source: string): [string[], string][] {
   const cases = call.arguments[2];
   if (cases?.type !== 'ObjectExpression') return [];
@@ -84,7 +74,7 @@ function ruleCases(call: CallExpression, name: string, source: string): [string[
   });
 }
 
-/** 名前の引数。文字列ならそのまま、`${}` の入った文字列はソースのまま */
+/** `${}` の入った文字列は、ソースのまま返す */
 function titleOf(arg: Node | undefined, source: string): string | undefined {
   if (arg?.type === 'StringLiteral') return arg.value;
   if (arg?.type === 'TemplateLiteral')
@@ -92,7 +82,6 @@ function titleOf(arg: Node | undefined, source: string): string | undefined {
   return undefined;
 }
 
-/** ノードの子（AST を下へたどる） */
 function childrenOf(node: Node): Node[] {
   return Object.entries(node).flatMap(([key, v]: [string, unknown]) => {
     if (key === 'loc' || key.endsWith('Comments')) return [];
@@ -104,7 +93,6 @@ function childrenOf(node: Node): Node[] {
   });
 }
 
-/** describe・it・test の呼び出しなら、その名前と中身。group は describe（名前の前に付くだけ） */
 function testOf(
   call: CallExpression,
   source: string,
@@ -117,7 +105,6 @@ function testOf(
   return { title, body: text, group: name === 'describe' };
 }
 
-/** テストのファイルのソースから、テストの名前と中身を読む */
 export function titlesOf(source: string): Titles {
   const out: Titles = new Map();
   if (!source) return out;
@@ -138,7 +125,6 @@ export function titlesOf(source: string): Titles {
   return out;
 }
 
-/** 1つのファイルの増減 */
 export interface FileChange {
   file: string;
   added: string[];
@@ -146,7 +132,6 @@ export interface FileChange {
   removed: string[];
 }
 
-/** main のときと、いまのテストの名前を比べる */
 export function compare(file: string, before: Titles, after: Titles): FileChange {
   const keys = (m: Titles) => [...m.keys()];
   return {
@@ -157,7 +142,7 @@ export function compare(file: string, before: Titles, after: Titles): FileChange
   };
 }
 
-/** コメントのしるし。前のコメントを探して書き換えるのに使う */
+/** 前のコメントを探して書き換えるためのしるし */
 export const MARK = '<!-- cartagraph-tests -->';
 
 const section = (label: string, changes: FileChange[], pick: (c: FileChange) => string[]) => {
@@ -171,10 +156,7 @@ const section = (label: string, changes: FileChange[], pick: (c: FileChange) => 
   ];
 };
 
-/**
- * 足した・変えた・消したを、通常のテストと敵対的テスト（#155）に分けて書く。
- * 通常は通らないとマージできず、敵対的は落ちてもマージできる
- */
+/** 通常は通らないとマージできず、敵対的は落ちてもマージできるので、分けて書く */
 function sections(changes: FileChange[]): string[] {
   const normal = changes.filter((c) => !isAdversarial(c.file));
   const adversarial = changes.filter((c) => isAdversarial(c.file));
@@ -189,7 +171,6 @@ function sections(changes: FileChange[]): string[] {
   ]);
 }
 
-/** PR のコメントの本文。summary は敵対的テストのいまの結果（#155） */
 export function noteOf(changes: FileChange[], sha: string, summary?: Summary): string {
   const body = sections(changes);
   return [

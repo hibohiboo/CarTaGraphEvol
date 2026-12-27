@@ -68,11 +68,7 @@ import {
 const fill = (t: string) => fillText(t, book, sampleCharacter);
 const noop = () => undefined;
 
-/**
- * 見本帳：画面の部品を、本物のコンポーネントで並べる（#10）。
- * 見た目の認識を合わせる場所。部品を足したら、ここにも足す（tests/catalog.test.ts が見張る）。
- * 機能をまたいで並べるので、組み合わせ役の app に置く。
- */
+/** 部品を足したら、ここにも足す（tests/catalog.test.ts が見張る）。機能をまたいで並べるので、app に置く */
 export function Catalog() {
   const scene = currentBeat(startedPlay).sceneCards[0];
   const origin = book.origins[0];
@@ -260,7 +256,7 @@ export function Catalog() {
         label="直しを PR にする"
         changed={false}
         content={{}}
-        blocked={0}
+        problemCount={0}
         open={() => Promise.reject(new Error())}
       />
 

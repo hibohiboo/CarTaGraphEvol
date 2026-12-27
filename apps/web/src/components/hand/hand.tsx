@@ -1,31 +1,28 @@
 import type { ReactNode } from 'react';
 import type { Card } from '@cartagraph/core/card/types.ts';
-import { answers, isOpen, havingOf } from '@cartagraph/core/game/play.ts';
+import { canAnswer, isOpen, heldIds } from '@cartagraph/core/game/play.ts';
 import type { Beat, Dealt } from '@cartagraph/core/scenario/types.ts';
 import { BlankFace } from '../card/BlankFace.tsx';
 import { CardView } from '../card/CardView.tsx';
 import './hand.css';
 
-/**
- * 手札（#11）の1枚は、ふつうのカードか白紙のカード。
- * カードを選ぶと持ち上がり、「出す」で場に出る（2段にして、押しまちがいで出さない）。上へはじいても出せる。
- */
+/** 押しまちがいで出さないように、選ぶのと出すのを2段にする */
 export type HandItem =
   | {
       type: 'card';
       card: Card;
-      /** まとまり（#37・#42）。まとまりごとに分けて並べる。省くと「手札」 */
+      /** 省くと「手札」 */
       group?: HandGroup;
       label?: string;
-      /** 上の段の丸い印。省くと種類の印 */
+      /** 省くと、種類の印 */
       mark?: string;
       note?: string;
-      /** このシーンで新しく出てきたカード（#44）。手札を開いたとき、真ん中に見せる */
+      /** このシーンで新しく出てきたカード。手札を開いたとき、真ん中に見せる */
       fresh?: boolean;
     }
   | { type: 'blank' };
 
-/** 手札のまとまり。この順に並べる */
+/** この順に並べる */
 export const HAND_GROUPS = ['このシーンの行動', '仲間', '持ち物', '手札'] as const;
 export type HandGroup = (typeof HAND_GROUPS)[number];
 
@@ -35,14 +32,11 @@ export const groupOf = (item: HandItem): HandGroup =>
 export interface HandProps {
   items: HandItem[];
   onPlay: (item: HandItem) => void;
-  /** 手札の左端に、いつも見せておくカード（#197） */
+  /** 手札の左端に、いつも見せておくカード */
   lead?: ReactNode;
 }
 
-/**
- * シーンで持つ手札：このシーンの行動・仲間・持ち物・自分のカード・白紙のカード（#37・#42）。
- * このシーンで使えないカード（もう出したカード・シーンが応じないカード）は、並べない（#74）。
- */
+/** このシーンで使えないカードは、並べない（#74） */
 export const handItems = (
   beat: Beat,
   hand: Card[],
@@ -52,18 +46,16 @@ export const handItems = (
   owners: Record<string, string[]> = {},
 ): HandItem[] => {
   const usable = (card: Card, isHeld: boolean) =>
-    !tried.includes(card.id) && answers(beat, card, isHeld);
-  // 出てきていない行動カードは、まだ見せない。出てきたカードには、そう書き添える（#44）。
-  // 一度出してとどまった行動カードは、もう出せないので並べない（#54・#74）
+    !tried.includes(card.id) && canAnswer(beat, card, isHeld);
+  // 一度出してとどまった行動カードは、もう出せないので並べない（#54）
   const scene = beat.sceneCards
-    .filter((c) => isOpen(c, tried, havingOf(held)) && !tried.includes(c.card.id))
+    .filter((c) => isOpen(c, tried, heldIds(held)) && !tried.includes(c.card.id))
     .map((c): HandItem => ({
       type: 'card',
       card: c.card,
       group: 'このシーンの行動',
       ...(c.after === undefined ? {} : { note: '新しく出てきた', fresh: true }),
     }));
-  // しぼっているときは、そのカードから出てきたカードと白紙のカードだけ（#54）
   if (focus !== undefined) {
     const opened = beat.sceneCards.filter((c) => c.after === focus).map((c) => c.card.id);
     return [
@@ -79,7 +71,6 @@ export const handItems = (
     ...hand
       .filter((card) => usable(card, false))
       .map((card): HandItem => {
-        // パーティーで遊ぶとき（#147）、だれのカードかを書き添える
         const who = owners[card.id];
         return { type: 'card', card, group: '手札', ...(who ? { note: who.join('・') } : {}) };
       }),
@@ -92,8 +83,7 @@ export const keyOf = (item: HandItem): string => (item.type === 'blank' ? '白�
 export const nameOf = (item: HandItem): string =>
   item.type === 'blank' ? '白紙のカード' : item.card.name;
 
-/** 手札の1枚の面 */
-export function face(item: HandItem, onSelect: () => void) {
+export function cardFace(item: HandItem, onSelect: () => void) {
   if (item.type === 'blank') return <BlankFace onPlay={onSelect} />;
   return (
     <CardView
@@ -106,7 +96,7 @@ export function face(item: HandItem, onSelect: () => void) {
   );
 }
 
-/** 選んだカードを出すボタンと、選ぶのをやめる「戻す」（#129）。出し方の案内は、ルールブックに書く（#195） */
+/** 出し方の案内は、ルールブックに書く（#195） */
 export function playBar(
   chosen: HandItem | undefined,
   onPlay: (item: HandItem) => void,

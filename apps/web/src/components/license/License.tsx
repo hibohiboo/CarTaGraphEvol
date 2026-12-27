@@ -24,31 +24,26 @@ import './license.css';
 interface Props {
   book: CharacterBook;
   character: Character;
-  /** 遊んでいる途中なら、いっしょにいる仲間（#74・#76）と、持ち物のカード（#74） */
+  /** 遊んでいる途中だけ渡す */
   during?: { met: Met[]; items: Card[] };
-  /** 遊んでいる途中なら、いまの HP・MP（#100）。無ければ最大だけを見せる */
+  /** 無ければ、最大だけを見せる */
   now?: { hp: number; mp: number };
-  /** 遊んでいる途中なら、持っている装備と、付け外しの手立て（#111）。無ければ職業の初めの装備を見せる */
+  /** 無ければ、職業の初めの装備を見せる */
   gear?: { items: Equip[]; control?: GearControl };
-  /** 顔を変える（#193）。無ければ変えられない */
+  /** 無ければ、顔を変えられない */
   onFace?: (face: Face) => void;
-  /** 利用素材の上に置くもの（冒険の記憶。#205） */
   children?: ReactNode;
 }
 
-/** 遊んでいる途中ならいまの値と最大、そうでなければ最大だけ */
 const gauge = (cur: number | undefined, max: number) =>
   cur === undefined ? String(max) : `${String(Math.max(cur, 0))}／${String(max)}`;
 
-/** HP・MP の行。最大は装備を入れたもの（#111）。MP の無い職業は HP だけ */
 const vitals = (now: Props['now'], max: { hp: number; mp: number }) =>
   `HP ${gauge(now?.hp, max.hp)}${max.mp > 0 ? `　MP ${gauge(now?.mp, max.mp)}` : ''}`;
 
-/** この冒険者証に貼ってある顔（冒険者と、いっしょにいる仲間）の出どころ */
 const creditsOf = (ch: Character, met: Met[] = []) =>
   [ch.face, ...met.map((m) => m.companion.face)].map((f) => FACES[f ?? NO_FACE].credit);
 
-/** 名前の下の素性。生まれと職業を1行ずつ。仲間から加わった冒険者（#147）と子供（#218）は、ひと続きで */
 const metaOf = (book: CharacterBook, ch: Character) =>
   isJoined(ch) || isChild(ch)
     ? profileOf(book, ch)
@@ -56,11 +51,6 @@ const metaOf = (book: CharacterBook, ch: Character) =>
         <span key={t}>{t}</span>
       ));
 
-/**
- * 冒険者証（キャラクターシート）：名前・生まれ・職業と、HP・MP（#100）・能力値（#72）・冒険者デッキ（持っているカードのすべて。#220）・装備と袋（#111）。
- * 顔（#193）は名前の横に貼り、使っている絵の「利用素材」をいちばん下に置く。
- * 遊んでいる途中では、仲間（人ごとの冒険者証。#76）・持ち物と、いまの HP・MP も見せる（#74）
- */
 export function License({ book, character: ch, during, now, gear, onFace, children }: Props) {
   const abilities = abilitiesOf(book, ch);
   const job = jobOf(book, ch);

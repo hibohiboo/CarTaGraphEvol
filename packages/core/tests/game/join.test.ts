@@ -17,7 +17,6 @@ const mina = {
   card: { id: 'm', name: '光', kind: '知恵' as const, text: '' },
 };
 
-/** a でミナに会い、「帰る」で join のある結末へ、「残る」で join の無い結末へ */
 const cave = (): Scenario => ({
   id: 'cave',
   title: '洞窟',
@@ -43,7 +42,6 @@ const take = (p: Play, id: string) => {
   return playCard(p, c);
 };
 
-/** ミナと、join のある結末まで進める */
 const goHome = (s: Scenario) => take(beginParty(s, book, [character]), 'home');
 
 describe('シナリオの仲間を酒場に登録する（#147）', () => {

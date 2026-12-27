@@ -6,18 +6,16 @@ const GLYPH: Record<Kind, string> = { 力: '力', 身軽: '軽', 知恵: '知', 
 
 interface Props {
   card: Card;
-  /** 渡すと、出せるカード（ボタン）になる */
+  /** 省くと、押せないカードになる */
   onPlay?: () => void;
-  /** カードの上の見出し。省くと種類 */
+  /** 省くと、カードの種類 */
   label?: ReactNode;
-  /** 上の段の丸い印。省くと種類の印 */
+  /** 省くと、種類の印 */
   mark?: string;
   note?: string;
-  /** 選んでいるカード（#201）。枠を太くして見分ける */
   chosen?: boolean;
 }
 
-/** 手札・行動カード */
 export function CardView({ card, onPlay, label, mark, note, chosen }: Props) {
   const body = (
     <>

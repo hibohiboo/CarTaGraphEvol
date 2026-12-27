@@ -1,6 +1,3 @@
-/**
- * data/character.json・data/world.json と scenarios/ のシナリオをすべて検査する（CI でも流す）。
- */
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkBook, checkScenario, type Problem } from '@cartagraph/core/scenario/check.ts';

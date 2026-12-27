@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { done, SMALL_FIX, snapshot, whyReview } from '../../scripts/review/self-review.ts';
+import { done, SMALL_FIX_LINES, snapshot, whyReview } from '../../scripts/review/self-review.ts';
 
 const APP = 'apps/web/src/a.ts';
 const before = process.cwd();
@@ -58,10 +58,10 @@ describe('push の前のレビュー（#190）', () => {
   it('レビューのあとの直しは、少しなら求めず、積もって超えたら求める', () => {
     commit(APP, lines(100));
     done(snapshot());
-    commit(APP, lines(100) + lines(SMALL_FIX, 'y'));
+    commit(APP, lines(100) + lines(SMALL_FIX_LINES, 'y'));
     expect(whyReview()).toBeUndefined();
-    commit(APP, lines(100) + lines(SMALL_FIX + 1, 'y'));
-    expect(whyReview()).toContain(`${String(SMALL_FIX + 1)}行`);
+    commit(APP, lines(100) + lines(SMALL_FIX_LINES + 1, 'y'));
+    expect(whyReview()).toContain(`${String(SMALL_FIX_LINES + 1)}行`);
   });
   it('main を取り込んだだけでは、求めない', () => {
     commit(APP, 'a\n');

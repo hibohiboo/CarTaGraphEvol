@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest';
 
 const hook = join(import.meta.dirname, '..', '..', '.githooks', 'pre-push');
 
-/** npm run check と review の代わりに、決めた終わり方をするスクリプトを置いて、フックの終わり方を返す */
 function runHook(check: string, review = 'exit 0', ai = ''): number | null {
   const dir = mkdtempSync(join(tmpdir(), 'pre-push-'));
   // review には「-- check」の check が後ろに付くので、# で読み飛ばす

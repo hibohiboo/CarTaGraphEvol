@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import './card.css';
 
-/** 結末カード（#211）：着いた結末の題と、依頼の題（依頼の貼り紙の上では省く）。酒場に残る */
 export function EndCardView({
   end,
   title,

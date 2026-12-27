@@ -3,10 +3,7 @@ import { cardOf, dealChoices, vitalsLabel } from '@cartagraph/core/card/characte
 import type { Character, CharacterBook, Job, Trait } from '@cartagraph/core/card/types.ts';
 import { ChoiceCard } from '../../components/card/ChoiceCard.tsx';
 
-/**
- * 二人目からの登録（#132）：生まれと職業のカードを2枚ずつ配り、生まれ → 職業の順に1枚ずつ選ぶ。
- * 配るカードは、この画面を開いたときに1回だけ決める（選び直しても変わらない）
- */
+/** 選び直しても変わらないように、配るカードは開いたときに1回だけ決める */
 export function DealStep({
   book,
   name,

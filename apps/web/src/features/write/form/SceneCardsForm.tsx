@@ -3,10 +3,7 @@ import { CardFields } from './CardFields.tsx';
 import { blankCard, type FormContext } from './context.ts';
 import { OutcomeForm } from './OutcomeForm.tsx';
 
-/**
- * 行動カードのフォーム（#168）：カード（名前・種類・文）と、出したときの結果。足す・消すもできる。
- * 出てくる条件（after・when）は、このフォームでは直さず、そのまま残す
- */
+/** 出てくる条件（after・when）は、このフォームでは直さず、そのまま残す */
 export function SceneCardsForm({
   cards,
   ctx,

@@ -5,7 +5,6 @@ import { FieldLine } from '../field/FieldLine.tsx';
 import { FateLines } from './FateLines.tsx';
 import { BattleRounds } from './BattleRounds.tsx';
 
-/** 判定の出目：2d6＋能力値＝合計（目標値）成功・失敗 */
 function rollText({ roll, card }: TrailCard): string {
   if (!roll) return '';
   const [a, b] = roll.dice;
@@ -13,18 +12,12 @@ function rollText({ roll, card }: TrailCard): string {
   return `2d6＋${card.kind}：${String(a)}＋${String(b)}＋${String(roll.bonus)}＝${String(sum)}（目標値 ${String(roll.target)}）……${roll.ok ? '成功' : '失敗'}`;
 }
 
-/** 特徴のカード名を並べる。無ければ空 */
 const names = (cards: Card[] = []): string =>
   cards.length > 0 ? `特徴：${cards.map((c) => `「${c.name}」`).join('')}` : '';
 
-/** デバッグモード（#165）で見せる、結果に書かれた特徴と、カードを出した人 */
 const featureText = ({ features: f }: TrailCard): string =>
   f ? `${names(f.cards)}（${f.by}）` : '';
 
-/**
- * 旅路ボードの1つの場所で起きたこと（#106・#213）：配られたカード・出したカードと結果、戦闘ならラウンド、生死判定（#209）ならその結果。
- * デバッグモード（debug、#165）なら、どのカードの結果に特徴が書かれていたかも見せる
- */
 export function TrailDetail({ scene: s, debug }: { scene: TrailScene; debug?: boolean }) {
   const empty = s.dealt.length === 0 && s.cards.length === 0 && !s.battle && !s.field;
   return (

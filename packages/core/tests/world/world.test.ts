@@ -66,7 +66,6 @@ describe('世界観カード（#221）', () => {
     expect(idsOf({ tag: 'もう無いタグ' })).toEqual(idsOf({}));
     expect(idsOf({ story: barn.id, tag: '冒険者ギルド' })).toEqual(['barn-back']);
     expect(poolOf(world, [barn], { story: barn.id })[0]?.beats).toContain('樽の受付');
-    // どのカードも、話に出ているか、まだ出ていないかの、どちらかに入る
     const both = new Set([...idsOf({ story: barn.id }), ...idsOf({ story: UNUSED })]);
     expect(both).toEqual(new Set(idsOf({})));
     expect(idsOf({ story: UNUSED })).toContain('town');

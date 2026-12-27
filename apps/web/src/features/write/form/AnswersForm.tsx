@@ -3,10 +3,6 @@ import type { Outcome } from '@cartagraph/core/scenario/types.ts';
 import { OutcomeForm } from './OutcomeForm.tsx';
 import type { AnswerOption, FormContext } from './context.ts';
 
-/**
- * カードごとの結果（byCard）・カードの種類ごとの結果（byKind）のフォーム（#168）。
- * 相手（カードか種類）ごとに結果を1つ持つ。まだ応じていない相手を選んで足す・消すもできる
- */
 export function AnswersForm({
   title,
   answers,

@@ -1,4 +1,3 @@
-/* 見本帳だけで使う枠 */
 .table-frame {
   display: flex;
   flex-direction: column;
@@ -42,7 +41,7 @@
 .table-frame > :last-child {
   padding: 0 0.5rem 0.6rem;
 }
-/* 依頼の種別（#185）。貼り紙に刷る印なので、ダークモードでも紙の色の上に並べる */
+/* 貼り紙に刷る印なので、ダークモードでも紙の色の上に並べる */
 .catalog-kinds {
   padding: 0.6rem;
   background: #f1e3bf;

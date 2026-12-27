@@ -7,11 +7,6 @@ import { KeepsakeView } from '../../../components/card/KeepsakeView.tsx';
 import { Pick } from '../../../components/pick/Pick.tsx';
 import { Trail } from '../../../components/trail/Trail.tsx';
 
-/**
- * 結末：結末カード（#211）と、旅路ボード（#213）を見せ、もう一度かシナリオ選びへ。
- * 仲間が冒険者として酒場に登録されたら（#147）、そう知らせる。
- * 特徴を見つけていたら（#161）、冒険者デッキに加えるカードを、1人ずつ選ばせる（#201）。思い出のカード（#222）は、見せるだけ
- */
 export function End({
   card,
   trail,
@@ -26,25 +21,21 @@ export function End({
   onAgain,
   onBack,
 }: {
-  /** 結末カード（#211）：結末と依頼の題。酒場に残さないときは渡さない */
+  /** 酒場に残さないときは渡さない */
   card: { end: string; title: string } | undefined;
   trail: TrailScene[];
-  /** 新しく酒場に登録された仲間（#147）の名前。もう登録している仲間や、旅を終えた仲間は入れない */
+  /** もう登録している仲間や、旅を終えた仲間は入れない */
   joined: string[];
-  /** 亡くなった人の名前（#209）。いれば「もう一度」は出さない */
+  /** 亡くなった人の名前。いれば「もう一度」は出さない */
   lost: string[];
-  /** 見つけた特徴（#161）を、見つけた人ごとに */
   offers: Offer[];
-  /** 見つけた思い出のカード（#222）を、見つけた人ごとに */
   keepings: Keeping[];
-  /** もう決めた人が、冒険者デッキに加えたカード。人の位置で引く */
+  /** 人の位置で引く */
   kept: Partial<Record<number, Card[]>>;
-  /** 冒険の記憶（#205）に残せなかったときや、残りが少ないときの知らせ */
   note?: string | undefined;
-  /** デバッグモード（#165）なら、旅路ボードに、どのカードで特徴が見つかったかを出す */
   debug?: boolean;
   onAdopt: (by: number, cards: Card[]) => void;
-  /** また受けられないとき（#211）は渡さない */
+  /** また受けられないときは渡さない */
   onAgain: (() => void) | undefined;
   onBack: () => void;
 }) {

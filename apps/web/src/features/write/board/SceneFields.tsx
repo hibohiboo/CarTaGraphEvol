@@ -12,14 +12,12 @@ import { GrowField } from '../../../components/form/GrowField.tsx';
 import { AimGuide } from '../../../components/guide/AimGuide.tsx';
 import { Help } from '../../../components/guide/Help.tsx';
 
-/** シーンの種別・フェイズ・目的・終了条件（#237）。書く人のためのもので、遊ぶ画面には出さない。戦闘と結末の種別と、フェイズは自動で付き、選べばそちらを優先する */
 export function SceneFields({
   beat,
   autoPhase,
   onChange,
 }: {
   beat: Beat;
-  /** フェイズを選ばないときの、このシーンのフェイズ */
   autoPhase: Phase;
   onChange: (b: Beat) => void;
 }) {

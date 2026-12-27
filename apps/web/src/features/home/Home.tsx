@@ -17,7 +17,6 @@ import './home.css';
 
 type Inside = Exclude<InnPage, 'door' | 'join'>;
 
-/** ページごとの見出しの絵と名前 */
 const HEADS = {
   top: INN.inn,
   ledger: INN.ledger,
@@ -26,7 +25,6 @@ const HEADS = {
   gone: INN.gone,
 };
 
-/** ページごとに、手札に持つカード */
 const HANDS: Record<Inside, Place[]> = {
   top: ['party', 'ledger', 'board', 'door'],
   ledger: ['join', 'gone', 'back'],
@@ -35,25 +33,14 @@ const HANDS: Record<Inside, Place[]> = {
   gone: ['ledger', 'back'],
 };
 
-/** 手札に持つカード。亡くなった冒険者がいなければ「旅の終わり」は出さない。名簿が空なら、登録するか酒場を出る（#209） */
 const handOf = (page: Inside, roster: Roster): Place[] =>
   roster.list.length === 0
     ? ['join', 'door']
     : HANDS[page].filter((p) => p !== 'gone' || roster.gone);
 
-/** 冒険者証を見ている人（名簿の位置）。選んでいなければリーダー */
 const whoOf = (roster: Roster, picked: number | undefined): number =>
   picked !== undefined && picked < roster.list.length ? picked : (roster.party[0] ?? 0);
 
-/**
- * 冒険者の酒場：パーティーを組み、シナリオを選ぶところ。
- * シナリオと同じく、行き先のカードを手札に持ち、押すと移る。下のメニューは出さない（#195）。
- * 宿帳では、名簿のカードを押してパーティーに入れる・外す（4人まで。#147）・新しく登録する（#132・#139）。
- * 掲示板では、依頼のカードを押すと貼り紙に広がり、人数が合い、済んでいなければ受けられる（#147・#183・#211）。
- * トップの「パーティー」のカードを押すと顔ぶれが開き、冒険者のカードからその人の冒険者証へ移る（#197）。
- * 亡くなった冒険者がいれば、宿帳から「旅の終わり」へ移れる（#209）。
- * 冒険者証（キャラカード）は1つのページで、1人ずつ見る（#195）
- */
 export function Home({
   page,
   book,
@@ -73,20 +60,18 @@ export function Home({
   coming: ComingScenario[];
   onPlay: (s: Scenario) => void;
   onToggle: (i: number) => void;
-  /** 名簿の i 番目の顔を変える（#193） */
   onFace: (i: number, face: Face) => void;
   onDecide: Decide;
-  /** 名簿の i 番目を外す。取りやめたら false を返す */
+  /** 取りやめたら false を返す */
   onRemove: (i: number) => boolean;
 }) {
-  // 冒険者証を見る人として選んだ、名簿の位置
   const [picked, setPicked] = useState<number>();
   const size = roster.party.length;
   const clears = clearsIn(scenarios, roster.endings);
   const who = partyOf(roster).map((c) => c.id ?? '');
   const posted = postedIn(scenarios);
   const playable = openTo(posted, who, roster.endings).length;
-  // 顔ぶれを開いているか。冒険者証を見て戻ったときは、開いたままにする
+  // 冒険者証を見て戻ったときは、開いたままにする
   const [open, setOpen] = useState(false);
   const put = (place: Place) => {
     if (place === 'party') setOpen(!open);
@@ -131,7 +116,7 @@ export function Home({
           book={book}
           roster={roster}
           clears={clears}
-          who={whoOf(roster, picked)}
+          rosterIndex={whoOf(roster, picked)}
           onWho={setPicked}
           onFace={onFace}
           onDecide={onDecide}

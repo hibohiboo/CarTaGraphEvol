@@ -16,7 +16,6 @@ const pathOf = (points: Point[]) =>
     })
     .join(' ');
 
-/** シナリオ編集のボード（#237）：シーンカードを話の順に並べ、行き先を線で結ぶ。カードを押すと、そのシーンを直す */
 export function SceneBoard({
   scenario,
   world,
@@ -57,7 +56,7 @@ export function SceneBoard({
           <path
             key={`${l.from}>${l.to}`}
             d={pathOf(l.points)}
-            markerStart={l.both ? 'url(#scene-arrow)' : undefined}
+            markerStart={l.twoWay ? 'url(#scene-arrow)' : undefined}
             markerEnd="url(#scene-arrow)"
           />
         ))}

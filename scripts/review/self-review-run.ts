@@ -1,4 +1,4 @@
-/** self-review.ts を、コマンドから使う（#190）：npm run review -- snapshot ／ done <番号> ／ check */
+/** 使い方：npm run review -- snapshot ／ done <番号> ／ check */
 import { done, snapshot, whyReview } from './self-review.ts';
 
 const [command, tree] = process.argv.slice(2);

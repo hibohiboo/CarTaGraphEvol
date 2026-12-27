@@ -1,11 +1,7 @@
 import type { Ranged, Rule } from '@oxlint/plugins';
 import { issueUrl } from '../issue.ts';
 
-/**
- * リポジトリ名を文字列で直に書かず、packages/lint/src/repo.ts の REPO を使う。
- * きっかけ：#1 の途中でリポジトリ名を変えた（CarTaGraghEvol → CarTaGraphEvol）。
- * 名前が散らばっていると、変えるたびに直し漏れが出る。
- */
+/** きっかけ：#1。名前が散らばっていると、変えるたびに直し漏れが出る */
 const rule = {
   meta: {
     type: 'problem',

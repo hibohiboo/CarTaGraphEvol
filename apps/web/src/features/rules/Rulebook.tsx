@@ -4,10 +4,7 @@ import { KINDS } from '@cartagraph/schema/game/card.ts';
 import { BattleRules } from './BattleRules.tsx';
 import { Heading } from './Heading.tsx';
 
-/**
- * ルールブック：遊ぶ人へ（#23・#62）。遊び方の文はここが正。
- * 生まれ・職業・カードの中身は data/character.json が正なので、写さずに読んで並べる。
- */
+/** 遊び方の文はここが正。カードの中身は data/character.json が正なので、写さずに読んで並べる */
 export function Rulebook({ book }: { book: CharacterBook }) {
   const names = (ids: string[]) =>
     ids.map((id) => `${cardOf(book, id).name}（${cardOf(book, id).kind}）`).join('・');

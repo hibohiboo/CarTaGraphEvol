@@ -1,4 +1,4 @@
-/* 一言を書く欄（GrowField）。1行から始めて、書いた分だけ伸びる。画面ごとの textarea の決まりより優先する */
+/* 画面ごとの textarea の決まりより優先するように、クラスを重ねて書く */
 .field-block textarea.grow.grow {
   field-sizing: content;
   min-height: 0;

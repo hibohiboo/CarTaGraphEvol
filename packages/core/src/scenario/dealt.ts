@@ -8,7 +8,6 @@ const outcomesIn = (b: Beat): Outcome[] =>
     ...Object.values(b.byKind),
   ].flatMap((o) => (o.roll ? [o, o.roll.failure] : [o]));
 
-/** シナリオの中で、仲間・持ち物として持ちうるカード：シーンで配るカードと、結果として手に入るカード（#42・#63） */
 export function dealtIn(s: Scenario): Dealt[] {
   return Object.values(s.beats).flatMap((b) => [
     ...(b.deal ?? []),
@@ -16,7 +15,6 @@ export function dealtIn(s: Scenario): Dealt[] {
   ]);
 }
 
-/** シナリオに書かれた、見つけうる特徴（#161）：カードの結果と、戦闘の終わり方・指示した仲間の行動（#201） */
 export const featuresIn = (s: Scenario): (string | Card)[] => [
   ...Object.values(s.beats).flatMap((b) => [
     ...outcomesIn(b).flatMap((o) => o.feature ?? []),
@@ -27,13 +25,11 @@ export const featuresIn = (s: Scenario): (string | Card)[] => [
   ),
 ];
 
-/** シナリオに書かれた思い出のカード（#222） */
 export const keepsakesIn = (s: Scenario): Keepsake[] =>
   Object.values(s.beats).flatMap((b) => outcomesIn(b).flatMap((o) => o.keepsake ?? []));
 
 export type Found = { beat: string; label: string; outcome: Outcome };
 
-/** シーンごとの、カードを出した結果をすべて並べる。判定に失敗したときの結果も入れる（#42） */
 export function outcomesOf(s: Scenario): Found[] {
   const withFailure = (f: Found): Found[] =>
     f.outcome.roll

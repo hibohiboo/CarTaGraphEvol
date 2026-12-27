@@ -3,10 +3,7 @@ import { EditProse } from './EditProse.tsx';
 import { Prose } from './Prose.tsx';
 import type { TextEdits } from '../edit/useTextEdits.ts';
 
-/**
- * 文の並び（#29）：直しているときは書き換える欄、ふだんは直しを当てた文。
- * base は文のシナリオの中の場所。無ければ直せない
- */
+/** base は、文のシナリオの中の場所。無ければ直せない */
 export function SceneText({
   base,
   lines,

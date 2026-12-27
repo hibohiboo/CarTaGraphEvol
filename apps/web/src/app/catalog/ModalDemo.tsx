@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Modal } from '../../components/modal/Modal.tsx';
 
-/** 窓（components/modal/Modal.tsx）の見本：押すと開く */
 export function ModalDemo() {
   const [open, setOpen] = useState(false);
   return (

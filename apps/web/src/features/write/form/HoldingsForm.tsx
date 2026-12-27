@@ -4,10 +4,7 @@ import type { FormContext } from './context.ts';
 import { DealtForm } from './DealtForm.tsx';
 import { LoseField } from './LoseField.tsx';
 
-/**
- * 結果で手に入れるカード（gain）と失うカード（lose）（#168）。たいていの結果には無いので、畳んでおく。
- * 装備・特徴・思い出のカードは、このフォームでは直さず、そのまま残す
- */
+/** たいていの結果には無いので、畳んでおく。装備・特徴・思い出のカードは、ここでは直さず、そのまま残す */
 export function HoldingsForm<T extends Roll['failure']>({
   value,
   ctx,

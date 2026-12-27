@@ -1,4 +1,4 @@
-/* シーンカード（#237）。寸法は core の board/board.ts（BOARD.card）と同じにする */
+/* 寸法は core の board/board.ts（BOARD.card）と同じにする */
 .scene-card {
   --edge: var(--line);
   display: flex;
@@ -49,7 +49,7 @@
 .scene-aim {
   font-size: 0.7rem;
 }
-/* どの明るさの画面でも、絵は明るい紙の枠に入れる（世界観カードと同じ） */
+/* どの明るさの画面でも、明るい紙の枠に入れる */
 .scene-art {
   flex: none;
   width: 2.7rem;

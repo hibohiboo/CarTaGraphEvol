@@ -3,7 +3,6 @@ import { newFoeId, setOptional } from '@cartagraph/core/scenario/write.ts';
 import type { BeatOption } from '../context.ts';
 import { FoeForm } from './FoeForm.tsx';
 
-/** 足す敵の初め */
 const emptyFoe = (id: string): Foe => ({
   id,
   name: '',
@@ -13,16 +12,13 @@ const emptyFoe = (id: string): Foe => ({
   moves: [{ name: '', count: 3, damage: 1 }],
 });
 
-/** 勝敗の行き先の欄。flee は書かなければ逃げられない */
+/** flee は、書かなければ逃げられない */
 const ENDS = [
   { key: 'win', label: '勝ったら', none: '選ぶ' },
   { key: 'lose', label: '負けたら', none: '選ぶ' },
   { key: 'flee', label: '逃げたら', none: '逃げられない' },
 ] as const;
 
-/**
- * 戦闘のフォーム（#168）：このシーンに入ると始まる戦闘。敵の並び（足す・複製・消す）と、勝ち・負け・逃げたときの行き先
- */
 export function BattleForm({
   battle,
   beats,

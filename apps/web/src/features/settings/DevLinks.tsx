@@ -1,9 +1,5 @@
 const base = import.meta.env.BASE_URL;
 
-/**
- * 開発向けのページへのリンク。デバッグモードのときだけ出す（#167）。
- * テストの結果（#95）・敵対的テストの結果（#155）・検査の一覧（#167）は、ビルドで書き出す裏側のページ
- */
 export function DevLinks() {
   return (
     <>

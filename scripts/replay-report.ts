@@ -1,13 +1,10 @@
-/**
- * 気づき（#58）の Issue の本文から、送ったときのシーンを作り直して見せる。
- * 使い方：gh api repos/<owner>/<repo>/issues/<番号> --jq .body | npx tsx scripts/replay-report.ts
- */
+/** 使い方：gh api repos/<owner>/<repo>/issues/<番号> --jq .body | npx tsx scripts/replay-report.ts */
 import { readFileSync } from 'node:fs';
 import { handOf } from '@cartagraph/core/card/character.ts';
 import { parseCharacterBook } from '@cartagraph/schema/game/card.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
-import { entered } from '@cartagraph/core/game/messages.ts';
-import { answers, currentBeat, isOpen, havingOf } from '@cartagraph/core/game/play.ts';
+import { hasEnteredScene } from '@cartagraph/core/game/messages.ts';
+import { canAnswer, currentBeat, isOpen, heldIds } from '@cartagraph/core/game/play.ts';
 import { replay, reportJson } from '@cartagraph/core/report/report.ts';
 import { parseReportState } from '@cartagraph/schema/game/report.ts';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
@@ -25,7 +22,7 @@ const play = replay(scenario, book, state);
 const mark = (card: Card, group: string, held: boolean): string => {
   const why = play.tried.includes(card.id)
     ? '・もう出した'
-    : answers(currentBeat(play), card, held)
+    : canAnswer(currentBeat(play), card, held)
       ? ''
       : '・このシーンでは出せない';
   return `  ${card.name}（${group}）${why}`;
@@ -33,15 +30,15 @@ const mark = (card: Card, group: string, held: boolean): string => {
 const beat = currentBeat(play);
 const out = [
   `シナリオ：${scenario.title}（${scenario.id}）`,
-  `シーン：${beat.title}（${play.beatId}）${entered(play) ? '・入ったところ' : '・とどまっている'}`,
+  `シーン：${beat.title}（${play.beatId}）${hasEnteredScene(play) ? '・入ったところ' : '・とどまっている'}`,
   ...(play.last
     ? [`直前のカード：${play.last.card.name}`, ...play.last.outcome.text.map((t) => `  ${t}`)]
     : []),
   '画面の文：',
-  ...(entered(play) || !beat.situation ? beat.text : beat.situation).map((t) => `  ${t}`),
+  ...(hasEnteredScene(play) || !beat.situation ? beat.text : beat.situation).map((t) => `  ${t}`),
   '手札（画面と同じ並び。しぼっているときは、出てきたカードと白紙のカードだけ）：',
   ...beat.sceneCards
-    .filter((c) => isOpen(c, play.tried, havingOf(play.held)))
+    .filter((c) => isOpen(c, play.tried, heldIds(play.held)))
     .filter((c) => play.focus === undefined || c.after === play.focus)
     .map(
       (c) =>
