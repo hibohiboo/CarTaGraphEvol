@@ -1,13 +1,13 @@
 import { changesOf, hasChanges } from '@cartagraph/core/scenario/changes.ts';
+import {
+  baseOf,
+  headOf,
+  isSameContent,
+  rebaseScenario,
+  type Conflicts,
+} from '@cartagraph/core/scenario/draft/rebase.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
-import { keepOrder } from '@cartagraph/core/scenario/write.ts';
-import { scenarioSchema } from '@cartagraph/schema/game/scenario.ts';
-
-/** 直す前（before）も残し、直しているあいだに元のシナリオが変わったら分かるようにする */
-export interface ScenarioDraft {
-  before: Scenario;
-  after: Scenario;
-}
+import { scenarioDraftSchema, type ScenarioDraft } from '@cartagraph/schema/game/scenario-draft.ts';
 
 /** シナリオの id で引く */
 const KEY = 'cartagraph.scenarioDrafts';
@@ -21,44 +21,109 @@ function stored(): Record<string, unknown> {
   }
 }
 
-function read(x: unknown): ScenarioDraft | undefined {
-  if (typeof x !== 'object' || x === null) return undefined;
-  const { before, after } = x as Partial<Record<keyof ScenarioDraft, unknown>>;
-  const [b, a] = [scenarioSchema.safeParse(before), scenarioSchema.safeParse(after)];
-  return b.success && a.success ? { before: b.data, after: a.data } : undefined;
+const read = (x: unknown): ScenarioDraft | undefined => scenarioDraftSchema.safeParse(x).data;
+
+function put(id: string, draft: ScenarioDraft | undefined): void {
+  const { [id]: _, ...rest } = stored();
+  localStorage.setItem(KEY, JSON.stringify(draft ? { ...rest, [id]: draft } : rest));
 }
 
-/** PR にするときに元の並びへ戻すので、並びだけの違いは、違いとみない */
-const isSame = (now: Scenario, draft: Scenario): boolean =>
-  JSON.stringify(keepOrder(now, draft)) === JSON.stringify(now);
+export const newDraft = (now: Scenario): ScenarioDraft => ({
+  before: now,
+  after: now,
+  sent: [],
+  conflicts: { beats: [], head: false, restored: [] },
+});
 
-/**
- * PR がマージされて、いまのシナリオ（all）と同じになっていれば、直しかけとみない。
- * 残しておくと、そのあと main が変わったときに、また直しかけとして出てくるので、ここで消す
- */
-export function loadScenarioDraft(now: Scenario, all: Scenario[]): ScenarioDraft | undefined {
-  const draft = read(stored()[now.id]);
-  if (!draft) return undefined;
-  const merged = all.find((s) => s.id === draft.after.id);
-  if (!merged || !isSame(merged, draft.after)) return draft;
-  saveScenarioDraft({ before: now, after: now });
-  return undefined;
+export const loadScenarioDraft = (id: string): ScenarioDraft | undefined => read(stored()[id]);
+
+export function saveScenarioDraft(before: Scenario, after: Scenario): void {
+  const draft = loadScenarioDraft(before.id) ?? newDraft(before);
+  put(before.id, hasChanges(changesOf(before, after)) ? { ...draft, before, after } : undefined);
 }
 
-export function saveScenarioDraft({ before, after }: ScenarioDraft): void {
-  const { [before.id]: _, ...rest } = stored();
-  const next = hasChanges(changesOf(before, after))
-    ? { ...rest, [before.id]: { before, after } }
-    : rest;
-  localStorage.setItem(KEY, JSON.stringify(next));
+export const discardScenarioDraft = (id: string): void => {
+  put(id, undefined);
+};
+
+export function addSent(id: string, scenario: Scenario): void {
+  const draft = loadScenarioDraft(id);
+  if (draft) put(id, { ...draft, sent: [...draft.sent, scenario] });
 }
 
-/** コピーは新しいファイルになり、元を上書きしないので、元が変わっても構わない */
-export const isOutdated = ({ before, after }: ScenarioDraft, now: Scenario): boolean =>
-  before.id === after.id && JSON.stringify(before) !== JSON.stringify(now);
+/** 自分の PR がマージされて重なりが片付いた所は、前の知らせを残さない */
+function carriedOver({ conflicts, sent }: ScenarioDraft, now: Scenario): Conflicts {
+  const isOpen = (id: string) => !sent.some((s) => isSameContent(s.beats[id], now.beats[id]));
+  return {
+    beats: conflicts.beats.filter(isOpen),
+    restored: conflicts.restored.filter(isOpen),
+    head: conflicts.head && !sent.some((s) => isSameContent(headOf(s), headOf(now))),
+  };
+}
+
+function settled(draft: ScenarioDraft, now: Scenario): ScenarioDraft | undefined {
+  const { before, after, sent } = draft;
+  const base = baseOf(draft) ?? before;
+  const { scenario, conflicts } = rebaseScenario({ base, sent }, after, now);
+  if (!hasChanges(changesOf(now, scenario))) return undefined;
+  const old = carriedOver(draft, now);
+  return {
+    before: now,
+    after: scenario,
+    sent,
+    conflicts: {
+      beats: [...new Set([...old.beats, ...conflicts.beats])],
+      restored: [...new Set([...old.restored, ...conflicts.restored])],
+      head: old.head || conflicts.head,
+    },
+  };
+}
+
+/** 編集中の内容を、いまのシナリオに当て直す。PR がマージされて同じになったものは消える */
+export function settleDrafts(all: Scenario[]): void {
+  for (const id of Object.keys(stored())) {
+    const draft = loadScenarioDraft(id);
+    const now = all.find((s) => s.id === draft?.after.id);
+    if (!draft || !now) continue;
+    const next = settled(draft, now);
+    // 送った覚えの無いコピーと同じ id なら、別の人のシナリオなので、混ぜない
+    if (next && now.id !== id && draft.sent.length === 0) continue;
+    put(id, undefined);
+    if (next) put(now.id, next);
+  }
+}
 
 export function draftNoteOf(draft: ScenarioDraft | undefined): string | undefined {
   if (!draft) return undefined;
   const { before, after } = draft;
-  return before.id === after.id ? '直しかけ' : `直しかけ（コピー「${after.title}」）`;
+  return before.id === after.id ? '編集中' : `編集中（コピー「${after.title}」）`;
+}
+
+const sceneNames = (s: Scenario, ids: string[]): string[] =>
+  ids.map((id) => `シーン「${s.beats[id]?.title ?? id}」`);
+
+/** いまのシナリオと同じに戻した所や、もう一度消したシーンは、知らせない */
+export function conflictNotesOf({ before, after, conflicts }: ScenarioDraft): string[] {
+  const { beats, head } = changesOf(before, after);
+  const mine = [
+    ...(conflicts.head && head ? ['見出し'] : []),
+    ...sceneNames(
+      after,
+      conflicts.beats.filter((id) => beats.includes(id)),
+    ),
+  ];
+  const restored = sceneNames(
+    after,
+    conflicts.restored.filter((id) => id in after.beats),
+  );
+  return [
+    ...(mine.length > 0
+      ? [
+          `${mine.join('・')}は、編集しているあいだに元のシナリオでも変わっています。PR にすると、編集中の内容を優先します`,
+        ]
+      : []),
+    ...(restored.length > 0
+      ? [`${restored.join('・')}は、元のシナリオで変わっていたので、消さずに残しています`]
+      : []),
+  ];
 }

@@ -52,12 +52,12 @@ export function WorldChanges({
         type="button"
         className="secondary"
         onClick={() => {
-          if (window.confirm('直したところを、すべて元に戻しますか？')) {
+          if (window.confirm('編集内容を、すべて破棄しますか？')) {
             onDiscard();
           }
         }}
       >
-        直しを捨てる
+        編集内容を破棄
       </button>
     </div>
   );

@@ -4,7 +4,13 @@ import type { World } from '@cartagraph/core/world/world.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { ChoiceCard } from '../../components/card/ChoiceCard.tsx';
 import { ScenarioEditor } from './ScenarioEditor.tsx';
-import { draftNoteOf, loadScenarioDraft, saveScenarioDraft } from './draft/scenario-draft.ts';
+import {
+  discardScenarioDraft,
+  draftNoteOf,
+  loadScenarioDraft,
+  newDraft,
+  settleDrafts,
+} from './draft/scenario-draft.ts';
 import './write.css';
 
 export function Write({
@@ -16,22 +22,24 @@ export function Write({
   world: World;
   scenarios: Scenario[];
 }) {
-  // turn は、直しを捨てたときに、書く欄を作り直すための番号
-  const [{ picked, turn }, setPicked] = useState<{ picked?: Scenario; turn: number }>({ turn: 0 });
+  // turn は、編集内容を破棄したときに、書く欄を作り直すための番号
+  const [{ picked, turn }, setPicked] = useState<{ picked?: Scenario; turn: number }>(() => {
+    settleDrafts(scenarios);
+    return { turn: 0 };
+  });
   if (picked) {
     return (
       <ScenarioEditor
         book={book}
         world={world}
         key={turn}
-        now={picked}
-        start={loadScenarioDraft(picked, scenarios) ?? { before: picked, after: picked }}
+        start={loadScenarioDraft(picked.id) ?? newDraft(picked)}
         ids={scenarios.map((s) => s.id)}
         onBack={() => {
           setPicked({ turn });
         }}
         onDiscard={() => {
-          saveScenarioDraft({ before: picked, after: picked });
+          discardScenarioDraft(picked.id);
           setPicked({ picked, turn: turn + 1 });
         }}
       />
@@ -51,7 +59,7 @@ export function Write({
             top="シナリオ"
             name={s.title}
             text={s.summary}
-            note={draftNoteOf(loadScenarioDraft(s, scenarios))}
+            note={draftNoteOf(loadScenarioDraft(s.id))}
             onChoose={() => {
               setPicked({ picked: s, turn });
             }}
