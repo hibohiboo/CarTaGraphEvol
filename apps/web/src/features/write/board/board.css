@@ -1,4 +1,4 @@
-/* 書くの盤（#237）。位置と寸法は core の board/board.ts が決める */
+/* シナリオ編集のボード（#237）。位置と寸法は core の board/board.ts が決める */
 .scene-board {
   position: relative;
   margin: 0.6rem auto 1.2rem;

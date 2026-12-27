@@ -1,7 +1,7 @@
 import type { Scenario } from '../scenario/types.ts';
 import { pathsOf, phasesOf, type Phase } from './phase.ts';
 
-/** 盤の寸法（rem）。いちばん狭い画面でも横に送らずに収まる幅に、1段に2枚まで並べる */
+/** ボードの寸法（rem）。いちばん狭い画面でも横に送らずに収まる幅に、1段に2枚まで並べる */
 export const BOARD = { width: 18, card: { w: 7, h: 9.9 } } as const;
 /** カードの左右の空き。線は、ここを通ってカードをよける */
 const SIDE = (BOARD.width - BOARD.card.w * 2) / 3;
@@ -182,7 +182,7 @@ function linesOf(paths: Path[], lanes: Lane[]): Board['lines'] {
   });
 }
 
-/** シナリオを、シーンカードの盤にする（#237）。フェイズごとに、話の順に上から並べ、行き先を線で結ぶ */
+/** シナリオを、シーンカードのボードにする（#237）。フェイズごとに、話の順に上から並べ、行き先を線で結ぶ */
 export function boardOf(s: Scenario): Board {
   const { bands, cards, lanes, height } = placeCards(s);
   return { height, bands, cards, lines: linesOf(joinsOf(s, cards), lanes) };

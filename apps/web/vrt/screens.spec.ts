@@ -586,7 +586,7 @@ test('洞窟の実地試験の戦闘', async ({ page }) => {
   await put(page, '正面の通路を行く');
   await put(page, '繕う');
   await put(page, '頭目に斬りかかる');
-  // 戦闘の盤と技のカード（#104）。くじのあとは出目が 1 なので、殴っても外れる
+  // 戦闘ボードと技のカード（#104）。くじのあとは出目が 1 なので、殴っても外れる
   await shot(page, 'cave-1-battle.png');
   await page.locator('.foes button', { hasText: '頭目' }).click();
   await card(page, '殴る').click();
@@ -918,7 +918,7 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
 
 /** 窓を閉じるボタン */
 const CLOSE = '閉じる';
-/** 「シナリオ編集」の盤に並ぶ、シーンカード（#237）。上から話の順 */
+/** 「シナリオ編集」のボードに並ぶ、シーンカード（#237）。上から話の順 */
 const scenes = (page: Page) => page.locator('.scene-card');
 
 test('書くで、冒険者試験のシーンを部品のフォームで直す', async ({ page }) => {
@@ -942,7 +942,7 @@ test('書くで、冒険者試験のシーンを部品のフォームで直す',
   await page.getByLabel('雰囲気3').fill('');
   await expect(page.getByRole('button', { name: /の直しを PR にする/ })).toBeDisabled();
   // シーンの題を直すと、直したシーンに印が付き、PR にできるようになる（#168）
-  // 盤のカードを押すと、そのシーンを直す窓が開き、閉じても盤は動かない（#237）
+  // ボードのカードを押すと、そのシーンを直す窓が開き、閉じてもボードは動かない（#237）
   const scene = scenes(page).nth(1);
   await scene.scrollIntoViewIfNeeded();
   const spot = await scene.boundingBox();
@@ -955,7 +955,7 @@ test('書くで、冒険者試験のシーンを部品のフォームで直す',
   await expect(phase.locator('option:checked')).toHaveText('ミドル（自動）');
   await phase.selectOption('クライマックス');
   await expect(page).toHaveScreenshot('write-1-scene.png');
-  // 登場するものを選ぶと、盤のカードにアイコンが並ぶ。外せば消える（#232）
+  // 登場するものを選ぶと、ボードのカードにアイコンが並ぶ。外せば消える（#232）
   const cast = page.getByRole('group', { name: '登場するもの' });
   const goose = cast.getByRole('button', { name: 'ガチョウの母さん' });
   await cast.getByRole('button', { name: TOTO }).click();

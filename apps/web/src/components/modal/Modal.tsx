@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import './modal.css';
 
-/** カードのことを、並びや図・盤の上に重ねて出す窓（#228・#237）。閉じると、見ていた所に戻る */
+/** カードのことを、並びや図・ボードの上に重ねて出す窓（#228・#237）。閉じると、見ていた所に戻る */
 export function Modal({
   label,
   onClose,

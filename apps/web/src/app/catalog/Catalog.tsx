@@ -39,6 +39,7 @@ import { BattleRounds } from '../../components/trail/BattleRounds.tsx';
 import { PlaceCard } from '../../components/party/PlaceCard.tsx';
 import { PARTY, TO_HAND } from '../../components/party/places.ts';
 import { SentStatus } from '../../components/SentStatus.tsx';
+import { GrowField } from '../../components/form/GrowField.tsx';
 import { LinesField } from '../../components/form/LinesField.tsx';
 import { NumberField } from '../../components/form/NumberField.tsx';
 import { cardOf } from '@cartagraph/core/card/character.ts';
@@ -178,7 +179,7 @@ export function Catalog() {
       <CreditList credits={Object.values(WORLD_ARTS).map((a) => a.credit)} />
 
       <h2>シーンカード</h2>
-      <p className="lead">「シナリオ編集」の盤に並ぶ。絵は、シーンの種別ごとに1つ：</p>
+      <p className="lead">「シナリオ編集」のボードに並ぶ。絵は、シーンの種別ごとに1つ：</p>
       <div className="catalog-kinds">
         <SceneCard id="" beat={sampleBeat} cast={world.cards.slice(0, 7)} changed onPick={noop} />
         <SceneCard
@@ -316,6 +317,12 @@ export function Catalog() {
       <LinesField
         label="シーンの描写"
         lines={['ギルドの受付は、朝から混んでいた。', '奥の机で、試験官が手招きしている。']}
+        onChange={noop}
+      />
+      <p className="lead">一言を書く欄（書いた分だけ伸びる）：</p>
+      <GrowField
+        label="シーンの目的"
+        value="こわい相手に、自分なりのやり方で向き合い、庭の奥へ進むことを決める"
         onChange={noop}
       />
       <p className="lead">数を入れる欄（HP・ダメージ・目標値など）：</p>

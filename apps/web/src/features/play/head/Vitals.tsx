@@ -3,7 +3,7 @@ import { maxOf, type Play } from '@cartagraph/core/game/play.ts';
 
 /**
  * 上の帯の HP・MP（#100）。最大は装備を入れたもの（#111）。マイナスは0と出す（深さは生死判定で見せる。#209）。MP の無い職業は HP だけ。
- * hps を渡すと、HP はその値を出す（戦闘の知らせを読んでいるあいだ、盤と合わせる。#115）。
+ * hps を渡すと、HP はその値を出す（戦闘の知らせを読んでいるあいだ、ボードと合わせる。#115）。
  * パーティーで遊ぶとき（#147）は、人ごとに名前を添えて並べる
  */
 export function Vitals({ play, hps }: { play: Play; hps?: number[] | undefined }) {

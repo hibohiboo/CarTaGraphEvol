@@ -8,6 +8,7 @@ import {
 import type { Beat } from '@cartagraph/core/scenario/types.ts';
 import { withNote } from '@cartagraph/core/scenario/write.ts';
 import { beatTypeSchema, phaseSchema } from '@cartagraph/schema/game/scenario.ts';
+import { GrowField } from '../../../components/form/GrowField.tsx';
 import { AimGuide } from '../../../components/guide/AimGuide.tsx';
 import { Help } from '../../../components/guide/Help.tsx';
 
@@ -57,24 +58,20 @@ export function SceneFields({
           ))}
         </select>
       </label>
-      <label className="field-block">
-        <span className="field-label">シーンの目的（起きてほしいこと）</span>
-        <input
-          value={beat.aim ?? ''}
-          onChange={(e) => {
-            onChange(withNote(beat, { aim: e.target.value }));
-          }}
-        />
-      </label>
-      <label className="field-block">
-        <span className="field-label">終了条件（次へ移る条件）</span>
-        <input
-          value={beat.until ?? ''}
-          onChange={(e) => {
-            onChange(withNote(beat, { until: e.target.value }));
-          }}
-        />
-      </label>
+      <GrowField
+        label="シーンの目的（起きてほしいこと）"
+        value={beat.aim ?? ''}
+        onChange={(aim) => {
+          onChange(withNote(beat, { aim }));
+        }}
+      />
+      <GrowField
+        label="終了条件（シーンが終わる条件）"
+        value={beat.until ?? ''}
+        onChange={(until) => {
+          onChange(withNote(beat, { until }));
+        }}
+      />
       <Help about="目的と終了条件">
         <AimGuide />
       </Help>

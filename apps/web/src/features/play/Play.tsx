@@ -90,7 +90,7 @@ export function Play({
 
   const fill = (t: string) => fillText(t, book, character);
   const listening = p.reading && !ed.editing && p.messages.length > 0;
-  // 読み返せるのは、知らせを読んでいないときで、戦闘の盤か、直前の知らせか、シーンの描写があるとき
+  // 読み返せるのは、知らせを読んでいないときで、戦闘ボードか、直前の知らせか、シーンの描写があるとき
   const rereadable =
     !listening && (Boolean(play.battle) || Boolean(play.last) || play.lines.length > 0);
   const back = () => {

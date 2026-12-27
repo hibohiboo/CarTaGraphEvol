@@ -38,7 +38,7 @@ const crosses = ({ a, b }: { a: Point; b: Point }, c: Point) =>
   Math.max(a.y, b.y) > c.y + 0.001 &&
   Math.min(a.y, b.y) < c.y + BOARD.card.h - 0.001;
 
-describe.each(scenarios.map((s) => [s.title, s] as const))('盤（#237）：%s', (_, s) => {
+describe.each(scenarios.map((s) => [s.title, s] as const))('ボード（#237）：%s', (_, s) => {
   const board = boardOf(s);
 
   it('すべてのシーンが1枚ずつ並び、幅に収まる', () => {
@@ -58,7 +58,7 @@ describe.each(scenarios.map((s) => [s.title, s] as const))('盤（#237）：%s',
     expect(drawn).toHaveLength(paths.length);
     expect(new Set(drawn)).toEqual(new Set(paths));
   });
-  it('線はカードの下を通らず、盤からはみ出さない', () => {
+  it('線はカードの下を通らず、ボードからはみ出さない', () => {
     const under = board.lines.flatMap((l) =>
       partsOf(l).flatMap((p) =>
         board.cards.filter((c) => crosses(p, c)).map((c) => `${l.from}>${l.to} が ${c.id} の下`),
@@ -86,7 +86,7 @@ const shared = (p: { a: Point; b: Point }, q: { a: Point; b: Point }): number =>
   return Math.max(along('x', 'y'), along('y', 'x'));
 };
 
-describe('盤の線（#237）', () => {
+describe('ボードの線（#237）', () => {
   const cases = scenarios.flatMap((s) => [
     { name: `${s.title}（選ばない）`, s },
     ...Object.entries(s.beats).flatMap(([id, b]) =>

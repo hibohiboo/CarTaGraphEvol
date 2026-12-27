@@ -96,7 +96,7 @@ export interface Play {
   keepsakes?: FoundKeepsake[];
   /** 直前の手から起きた戦闘の知らせ（#102）。メッセージの窓で読む */
   lines: string[];
-  /** 知らせを読み進めたときの盤の様子（#115）。upto は lines の何行目までか */
+  /** 知らせを読み進めたときのボードの様子（#115）。upto は lines の何行目までか */
   frames: Frame[];
 }
 
@@ -166,7 +166,7 @@ function fight(play: Play): Play {
   const heroes = membersOf(play).map((m) => ({ name: m.character.name, hp: m.hp, ...fighting(m) }));
   const opened = openBattle(spec, heroes, allies);
   const { b, lines, frames } = advance(opened);
-  // 「戦闘が始まった」を読んでから、盤を出す
+  // 「戦闘が始まった」を読んでから、ボードを出す
   return settle(play, b, [BATTLE_START, ...lines], [{ upto: 1, b: opened }, ...shift(frames, 1)]);
 }
 
@@ -529,7 +529,7 @@ export function playCard(
 }
 
 /**
- * 選んだ手の盤の様子（#115）：読み始めは手の前、手の知らせを読み終えたら手のあと、
+ * 選んだ手のボードの様子（#115）：読み始めは手の前、手の知らせを読み終えたら手のあと、
  * そのあとは敵と仲間の手番ごと
  */
 const framesOf = (
