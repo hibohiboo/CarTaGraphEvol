@@ -24,7 +24,7 @@ const ab = link('a', 'b', 'となり');
 const base: World = { cards: [card('a'), card('b')], links: [ab] };
 
 describe('世界観カードを直す（#225）', () => {
-  it('別々に足したカードは、どちらも残る。新しいカードには、種の印が付く', () => {
+  it('別々に足したカードは、どちらも残る。新しいカードには、未定の印が付く', () => {
     const [mine, theirs] = [newWorldCard('0123456789'), newWorldCard('abcdefghij')];
     expect(mine).toMatchObject({ id: 'card-01234567', seed: true });
     const next = rebase(base, withCard(base, mine), withCard(base, theirs));
@@ -66,6 +66,21 @@ describe('世界観カードを直す（#225）', () => {
       kind: 'object',
       tags: ['動物'],
       seed: true,
+    });
+  });
+  it('欲しいものは、当て直しても残り、消せば項目ごと消える（#239）', () => {
+    const [a] = base.cards;
+    if (!a) throw new Error('カードがありません');
+    const mine = withCard(base, { ...a, want: '認められたい' });
+    expect(rebase(base, mine, base)).toEqual(mine);
+    // main に入ったあとの当て直しでも、順が違うだけで「直した」と数えない
+    expect(isWorldChanged(worldChangesOf(mine, rebase(base, mine, mine)))).toBe(false);
+    const back = withCard(mine, { ...a, want: '' });
+    expect(isWorldChanged(worldChangesOf(base, back))).toBe(false);
+    // 別の人が欲しいものを書いていたら、ひとことだけ直しても消さない
+    expect(rebase(base, withCard(base, { ...a, text: '直した' }), mine).cards[0]).toMatchObject({
+      text: '直した',
+      want: '認められたい',
     });
   });
   it('PR の本文に、直したカードとつながりが並ぶ', () => {

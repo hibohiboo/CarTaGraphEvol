@@ -25,6 +25,9 @@
           "text": {
             "type": "string"
           },
+          "want": {
+            "type": "string"
+          },
           "tags": {
             "type": "array",
             "items": {

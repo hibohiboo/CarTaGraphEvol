@@ -1,4 +1,3 @@
-import { setOptional } from '../scenario/write.ts';
 import type { World, WorldCard, WorldLink } from './world.ts';
 
 /** 世界観カードを、図の画面から直すための小道具（#225）。どれも元の World は変えない */
@@ -11,16 +10,27 @@ const byId = (cards: WorldCard[], id: string) => cards.find((c) => c.id === id);
 
 const has = (links: WorldLink[], l: WorldLink): boolean => links.some((x) => same(x, l));
 
+/** 項目を、いつも同じ順（schema の順）に並べ、書いていない項目は消す。順が違うだけで「直した」と数えないようにする（#239） */
+const tidy = ({ id, kind, name, text, want, tags, seed }: WorldCard): WorldCard => ({
+  id,
+  kind,
+  name,
+  text,
+  ...(want?.trim() ? { want } : {}),
+  tags,
+  ...(seed ? { seed } : {}),
+});
+
 /** 同じ id のカードを差し替える。無ければ、最後に足す */
 export const withCard = (w: World, card: WorldCard): World => ({
   ...w,
   cards: byId(w.cards, card.id)
-    ? w.cards.map((c) => (c.id === card.id ? card : c))
-    : [...w.cards, card],
+    ? w.cards.map((c) => (c.id === card.id ? tidy(card) : c))
+    : [...w.cards, tidy(card)],
 });
 
 /**
- * 新しいカード。まだ決めていないので、種の印を付けておく。
+ * 新しいカード。まだ決めていないので、未定の印を付けておく。
  * unique は乱数から作る。番号順にすると、別々に足したカードの id が重なり、片方がもう片方を消してしまう
  */
 export const newWorldCard = (unique: string): WorldCard => ({
@@ -53,14 +63,15 @@ export const tagsFrom = (text: string): string[] => [
 function mergeCard(old: WorldCard, next: WorldCard, now: WorldCard): WorldCard {
   const pick = <K extends keyof WorldCard>(k: K): WorldCard[K] =>
     same(old[k], next[k]) ? now[k] : next[k];
-  const card: WorldCard = {
+  return tidy({
     id: now.id,
     kind: pick('kind'),
     name: pick('name'),
     text: pick('text'),
+    want: pick('want'),
     tags: pick('tags'),
-  };
-  return setOptional(card, 'seed', pick('seed'));
+    seed: pick('seed'),
+  });
 }
 
 /**
