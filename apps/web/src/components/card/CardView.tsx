@@ -17,7 +17,7 @@ interface Props {
   chosen?: boolean;
 }
 
-/** 手札・シーンのカード */
+/** 手札・行動カード */
 export function CardView({ card, onPlay, label, mark, note, chosen }: Props) {
   const body = (
     <>

@@ -43,7 +43,7 @@ export function outcomesOf(s: Scenario): Found[] {
     [
       ...b.sceneCards.map((c) => ({
         beat,
-        label: `シーンのカード「${c.card.name}」`,
+        label: `行動カード「${c.card.name}」`,
         outcome: c.outcome,
       })),
       ...Object.entries(b.byCard).map(([id, outcome]) => ({

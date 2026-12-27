@@ -25,7 +25,7 @@ const sceneIds = (s: Scenario, tried: string[]) =>
     x.type === 'card' ? [x.card.id] : [],
   );
 
-describe('あとから出てくるシーンのカード（#44）', () => {
+describe('あとから出てくる行動カード（#44）', () => {
   it('整ったシナリオは問題なし', () => {
     expect(checkScenario(withPlan(), book)).toEqual([]);
   });
@@ -60,7 +60,7 @@ describe('観察と判定の置き場所（#48）', () => {
     if (s.beats.a) s.beats.a.byKind.観察 = { text: [''], from: 'seed' };
     expect(rules(s)).toEqual(['observe-by-scene']);
   });
-  it('判定は、シーンのカードの結果にだけ置く', () => {
+  it('判定は、行動カードの結果にだけ置く', () => {
     const s = scenario();
     const roll = { target: 7, failure: { text: [''], to: 'b', from: 'seed' as const } };
     if (s.beats.a) s.beats.a.byCard.talk = { text: [''], from: 'seed', roll };

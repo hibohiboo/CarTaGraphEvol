@@ -182,7 +182,7 @@ function linesOf(paths: Path[], lanes: Lane[]): Board['lines'] {
   });
 }
 
-/** シナリオを、シーンのカードの盤にする（#237）。フェイズごとに、話の順に上から並べ、行き先を線で結ぶ */
+/** シナリオを、シーンカードの盤にする（#237）。フェイズごとに、話の順に上から並べ、行き先を線で結ぶ */
 export function boardOf(s: Scenario): Board {
   const { bands, cards, lanes, height } = placeCards(s);
   return { height, bands, cards, lines: linesOf(joinsOf(s, cards), lanes) };

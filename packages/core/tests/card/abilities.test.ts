@@ -6,7 +6,7 @@ import { playCard, startPlay, type Dice } from '../../src/game/play.ts';
 
 const fixed = (d: Dice) => (): Dice => d;
 
-/** 観察のシーンのカードで、目標 8 の判定をする小さなシナリオ */
+/** 観察の行動カードで、目標 8 の判定をする小さなシナリオ */
 function search(): Scenario {
   return {
     id: 'search',
@@ -42,7 +42,7 @@ describe('能力値（#72）', () => {
     // 手札：押す（力）・話す（話術）・のぞく（観察）
     expect(abilitiesOf(book, character)).toEqual({ 力: 1, 話術: 1, 観察: 1 });
   });
-  it('判定では、出したシーンのカードの種類の能力値を 2d6 に足す', () => {
+  it('判定では、出した行動カードの種類の能力値を 2d6 に足す', () => {
     const play = startPlay(search(), character, { abilities: { 観察: 2 }, hp: 3, mp: 0, speed: 6 });
     const done = playCard(play, searchCard, fixed([3, 3]));
     expect(done.last?.roll).toEqual({ dice: [3, 3], bonus: 2, target: 8, ok: true });

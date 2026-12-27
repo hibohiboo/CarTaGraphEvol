@@ -57,7 +57,7 @@ export const standing = (members: Member[]): number[] =>
 
 /**
  * そのカードを持っている人の位置（#147）。だれかの手札のカードなら、その人たち。
- * シーンのカード・配られたカード（仲間・持ち物）など、だれの手札でもないカードは、全員で持っているとみる
+ * 行動カード・配られたカード（仲間・持ち物）など、だれの手札でもないカードは、全員で持っているとみる
  */
 export function holdersOf(members: Member[], card: Card): number[] {
   const own = members.flatMap((m, i) => (!m.cards || m.cards.includes(card.id) ? [i] : []));

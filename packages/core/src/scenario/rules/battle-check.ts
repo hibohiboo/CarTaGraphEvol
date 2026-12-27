@@ -26,7 +26,7 @@ export const battleRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'battle-has-no-cards',
     description:
-      '戦闘のシーンには、シーンのカードも結果も置かない。戦闘の中では技を出し、勝敗で先へ進む',
+      '戦闘のシーンには、行動カードも結果も置かない。戦闘の中では技を出し、勝敗で先へ進む',
     origin: 102,
     check: ({ scenario: s }) =>
       Object.entries(s.beats)
@@ -37,7 +37,7 @@ export const battleRules: Rule<ScenarioWithBook>[] = [
               Object.keys(b.byCard).length > 0 ||
               Object.keys(b.byKind).length > 0),
         )
-        .map(([id]) => `戦闘のシーン "${id}" に、シーンのカードか結果があります`),
+        .map(([id]) => `戦闘のシーン "${id}" に、行動カードか結果があります`),
   },
   {
     id: 'battle-not-end',

@@ -40,7 +40,7 @@ export const contents: Section[] = [
       { id: 'w-story', title: '話の組み立て' },
       { id: 'w-beat', title: 'シーン' },
       { id: 'w-aim', title: 'シーンの目的と終了条件' },
-      { id: 'w-scene-cards', title: 'シーンのカードと「見る」カード' },
+      { id: 'w-scene-cards', title: '行動カードと「見る」カード' },
       { id: 'w-answers', title: 'カードごとの結果' },
       { id: 'w-dealt', title: '仲間・持ち物' },
       { id: 'w-field', title: '場のカード（field・flip）' },

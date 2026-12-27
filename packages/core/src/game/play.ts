@@ -67,7 +67,7 @@ export interface Play {
   tried: string[];
   /** 配られて持っている仲間・持ち物のカード（#42）。シナリオの終わりまで持つ */
   held: Dealt[];
-  /** 冒険者の基本の値（#72・#100）。判定で、出したシーンのカードの種類の能力値を足す */
+  /** 冒険者の基本の値（#72・#100）。判定で、出した行動カードの種類の能力値を足す */
   stats: Stats;
   /** いまの HP（#100）。受けたダメージだけ減り、0以下で倒れる。マイナスのまま持つ（#209） */
   hp: number;
@@ -76,7 +76,7 @@ export interface Play {
   /** 持っている装備のカード（#111）。タグ「装備中」のカードを装備していて、ほかは袋に入っている */
   gear: Equip[];
   /**
-   * しぼり（#54）：新しいシーンのカードを出したカードの id。そのカードから出てきたカードと白紙のカードだけを選ばせる。
+   * しぼり（#54）：新しい行動カードを出したカードの id。そのカードから出てきたカードと白紙のカードだけを選ばせる。
    * 「見る」カードや相談のカードを出したときに付き、シーンを移るか、ほかのカードに戻ると外れる
    */
   focus?: string;
@@ -357,7 +357,7 @@ export function currentBeat(play: Play): Beat {
   return beat;
 }
 
-/** カードを出したとき、シーンがどう応じるか：シーンのカード → カードそのもの → 種類 */
+/** カードを出したとき、シーンがどう応じるか：行動カード → カードそのもの → 種類 */
 export function respond(
   beat: Beat,
   card: Card,
@@ -369,7 +369,7 @@ export function respond(
 }
 
 /**
- * シーンのカードが、いま出ているか。after のカードをこのシーンで出していれば出てくる（#44）。
+ * 行動カードが、いま出ているか。after のカードをこのシーンで出していれば出てくる（#44）。
  * when があれば、持っているカード（having：仲間・持ち物の id）で決まる（#63）
  */
 export function isOpen(scene: SceneCard, tried: string[], having: string[] = []): boolean {
@@ -404,7 +404,7 @@ export function responder(
 }
 
 /**
- * 自分のカードを、このシーンで出せるか（#37）。シーンのカード・カードごとの結果・カードの種類ごとの結果のどれかに当たるカードだけを出せる。
+ * 自分のカードを、このシーンで出せるか（#37）。行動カード・カードごとの結果・カードの種類ごとの結果のどれかに当たるカードだけを出せる。
  */
 export const answers = (beat: Beat, card: Card, held = false): boolean =>
   responder(beat, card, held) !== undefined;

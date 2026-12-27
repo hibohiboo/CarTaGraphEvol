@@ -113,7 +113,7 @@ export type Abilities = Partial<Record<Kind, number>>;
 
 /**
  * 能力値（#72）：手札（生まれ・職業・共通のカード）にある、その種類のカードの枚数。
- * 判定では、出したシーンのカードの種類の能力値を 2d6 に足す。データには書かず、手札から数える。
+ * 判定では、出した行動カードの種類の能力値を 2d6 に足す。データには書かず、手札から数える。
  */
 export function abilitiesOf(book: CharacterBook, ch: Character): Abilities {
   return kindsOf(handOf(book, ch));

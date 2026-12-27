@@ -83,7 +83,7 @@ describe('判定・ダメージ・配られたカード（#42）', () => {
     const play = startPlay(s, character);
     const items = handItems(currentBeat(play), [push], [], play.held);
     expect(items.map((x) => (x.type === 'card' ? [x.card.id, x.group] : 'blank'))).toEqual([
-      ['sword', 'このシーンのカード'],
+      ['sword', 'このシーンの行動'],
       ['push', '手札'],
       'blank',
     ]);

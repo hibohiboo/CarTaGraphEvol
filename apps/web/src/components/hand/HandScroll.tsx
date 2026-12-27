@@ -13,7 +13,7 @@ import { SWIPE_DISTANCE } from './swipe.ts';
 import { useHandGesture } from './useHandGesture.ts';
 
 /** シーンで配られたカードか */
-const isScene = (it: HandItem): boolean => groupOf(it) === 'このシーンのカード';
+const isScene = (it: HandItem): boolean => groupOf(it) === 'このシーンの行動';
 
 /** 新しく出てきたカードを、列の真ん中へ送る（ページは動かさない、#44） */
 const centerInRail = (el: HTMLDivElement | null) => {
@@ -34,7 +34,7 @@ export function HandScroll({ items, onPlay, lead }: HandProps) {
   // 選んだときの時刻。選んだ直後の素早い2度押しでは出さない（#129）
   const [selectedAt, setSelectedAt] = useState(0);
   const chosen = items.find((it) => keyOf(it) === selected);
-  // カードの顔ぶれが変わったら（シーンが進んだ・新しくカードが出てきた）、列を作り直して、シーンのカードのある左端から見せる（#44）
+  // カードの顔ぶれが変わったら（シーンが進んだ・新しくカードが出てきた）、列を作り直して、行動カードのある左端から見せる（#44）
   const lineup = items.map(keyOf).join('|');
   const play = (it: HandItem) => {
     setSelected(undefined);
@@ -42,7 +42,7 @@ export function HandScroll({ items, onPlay, lead }: HandProps) {
   };
   const gesture = useHandGesture(play);
 
-  // シーンのカード・仲間・持ち物・自分のカードは混ぜず、まとまりごとに見出しを付けて並べる（#37・#42）
+  // 行動カード・仲間・持ち物・自分のカードは混ぜず、まとまりごとに見出しを付けて並べる（#37・#42）
   const groups = HAND_GROUPS.map((label) => ({
     label,
     items: items.filter((it) => groupOf(it) === label),

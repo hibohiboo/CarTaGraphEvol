@@ -12,7 +12,7 @@ const big = { id: 'big', name: '大柄', kind: '力', text: '' } as const;
 const own = { id: 'trap-sense', name: '罠の勘', kind: '観察', text: '' } as const;
 const book: CharacterBook = { ...base, features: { big } };
 
-/** はじめのシーンのカード「進む」で、共通の特徴 big と、シナリオだけの特徴を見つけるシナリオ */
+/** はじめの行動カード「進む」で、共通の特徴 big と、シナリオだけの特徴を見つけるシナリオ */
 function finding(
   feature: Scenario['beats'][string]['sceneCards'][number]['outcome']['feature'],
 ): Scenario {

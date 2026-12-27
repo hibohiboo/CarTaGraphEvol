@@ -87,11 +87,11 @@ export function Catalog() {
         ))}
       </div>
 
-      <h2>出せるカード・シーンのカード</h2>
+      <h2>出せるカード・行動カード</h2>
       <div className="hand">
         {sampleHand[1] ? <CardView card={sampleHand[1]} onPlay={noop} /> : null}
         {scene ? (
-          <CardView card={scene.card} label={`シーンのカード・${scene.card.kind}`} onPlay={noop} />
+          <CardView card={scene.card} label={`行動カード・${scene.card.kind}`} onPlay={noop} />
         ) : null}
       </div>
 

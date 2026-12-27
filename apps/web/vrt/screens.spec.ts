@@ -464,7 +464,7 @@ test('冒険者試験を通しで遊ぶ', async ({ page }) => {
   await start(page, '冒険者試験');
   await shot(page, 'exam-1-desk.png');
   await card(page, 'よろしくお願いします').click();
-  // 選んだカードは持ち上がるが、「このシーンのカード」「手札」の見出しには重ならない（#170）
+  // 選んだカードは持ち上がるが、「このシーンの行動」「手札」の見出しには重ならない（#170）
   await page.waitForTimeout(400);
   await shot(page, 'exam-1-chosen.png');
   await page.getByRole('button', { name: /を出す$/ }).click();
@@ -914,7 +914,7 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
 
 /** 窓を閉じるボタン */
 const CLOSE = '閉じる';
-/** 「シナリオ編集」の盤に並ぶ、シーンのカード（#237）。上から話の順 */
+/** 「シナリオ編集」の盤に並ぶ、シーンカード（#237）。上から話の順 */
 const scenes = (page: Page) => page.locator('.scene-card');
 
 test('書くで、冒険者試験のシーンを部品のフォームで直す', async ({ page }) => {
@@ -957,10 +957,10 @@ test('書くで、冒険者試験のシーンを部品のフォームで直す',
   await expect(page.getByRole('heading', { name: 'クライマックス' })).toBeVisible();
   await expect(page.getByRole('button', { name: '1シーンの直しを PR にする' })).toBeEnabled();
   await scenes(page).first().click();
-  // シーンのカードを足すと、空のカードのフォームが増える
+  // 行動カードを足すと、空のカードのフォームが増える
   const names = page.getByLabel('カード名');
   const before = await names.count();
-  await page.getByRole('button', { name: 'シーンのカードを足す' }).click();
+  await page.getByRole('button', { name: '行動カードを足す' }).click();
   await expect(names).toHaveCount(before + 1);
 });
 

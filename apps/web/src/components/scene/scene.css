@@ -1,4 +1,4 @@
-/* シーンのカード（#237）。寸法は core の board/board.ts（BOARD.card）と同じにする */
+/* シーンカード（#237）。寸法は core の board/board.ts（BOARD.card）と同じにする */
 .scene-card {
   --edge: var(--line);
   display: flex;

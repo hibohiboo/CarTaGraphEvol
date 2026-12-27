@@ -10,7 +10,7 @@ export const book = parseCharacterBook(bookJson);
 export const cave = parseScenario(caveJson);
 export const character = { name: 'リオ', origin: 'mountain', job: 'warrior' };
 
-/** そのシーンのシーンのカード・配られたカード・自分のカードから、id でカードを出す */
+/** そのシーンの行動カード・配られたカード・自分のカードから、id でカードを出す */
 export const put = (play: Play, id: string, dice?: [number, number]): Play => {
   const card =
     currentBeat(play).sceneCards.find((c) => c.card.id === id)?.card ??

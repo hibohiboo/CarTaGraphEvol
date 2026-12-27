@@ -65,6 +65,6 @@ describe('「シナリオ編集」でしたこと（#168）', () => {
     expect(isNewScenarioId(['exam'], 'Exam2')).toBe(false);
   });
   it('シーンへ行く結果を、シーンの題とカードで並べる', () => {
-    expect(leadsTo(scenario(), 'b')).toEqual(['はじめのシーンのカード「進む」', 'はじめの種類 力']);
+    expect(leadsTo(scenario(), 'b')).toEqual(['はじめの行動カード「進む」', 'はじめの種類 力']);
   });
 });

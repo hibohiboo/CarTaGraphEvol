@@ -45,7 +45,7 @@ const out = [
     .filter((c) => play.focus === undefined || c.after === play.focus)
     .map(
       (c) =>
-        `  ${c.card.name}（このシーンのカード）${play.tried.includes(c.card.id) ? '・もう出した' : ''}`,
+        `  ${c.card.name}（このシーンの行動）${play.tried.includes(c.card.id) ? '・もう出した' : ''}`,
     ),
   ...(play.focus === undefined
     ? [

@@ -14,21 +14,21 @@ const book = parseCharacterBook(bookJson);
 const village = () => parseScenario(villageJson);
 const character = { name: 'リオ', origin: 'harbor', job: 'swordsman' };
 
-/** いまのシーンで出てくるシーンのカードの id */
+/** いまのシーンで出てくる行動カードの id */
 const sceneIds = (play: Play) =>
   handItems(currentBeat(play), [], play.tried, play.held).flatMap((x) =>
-    x.type === 'card' && x.group === 'このシーンのカード' ? [x.card.id] : [],
+    x.type === 'card' && x.group === 'このシーンの行動' ? [x.card.id] : [],
   );
-/** シーンのカードを、id で出す */
+/** 行動カードを、id で出す */
 const put = (play: Play, id: string, dice: [number, number] = [6, 6]) => {
   const card: Card | undefined = currentBeat(play).sceneCards.find((c) => c.card.id === id)?.card;
-  if (!card) throw new Error(`シーンのカード ${id} がありません`);
+  if (!card) throw new Error(`行動カード ${id} がありません`);
   return playCard(play, card, () => dice);
 };
 const atSquare = () => put(startPlay(village(), character), 'to-square');
 const held = (play: Play) => play.held.map((h) => h.card.id);
 
-describe('持っているカードで、出てくるシーンのカードが変わる（#63）', () => {
+describe('持っているカードで、出てくる行動カードが変わる（#63）', () => {
   it('村の頼まれごとは、シナリオの検査に通る', () => {
     expect(checkScenario(village(), book)).toEqual([]);
   });

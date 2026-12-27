@@ -59,7 +59,7 @@ function nextId(used: Set<string>, prefix: string): string {
 }
 
 /**
- * シーンのカード・配るカード・手に入れるカードの新しい id：シーンの id と番号で、まだ使っていないもの。
+ * 行動カード・配るカード・手に入れるカードの新しい id：シーンの id と番号で、まだ使っていないもの。
  * 配るカード・手に入れるカード・シナリオだけの特徴の id とも重ねない（#168）
  */
 export function newCardId(s: Scenario, beatId: string): string {

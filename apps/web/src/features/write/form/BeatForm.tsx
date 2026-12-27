@@ -12,7 +12,7 @@ import { SceneCardsForm } from './SceneCardsForm.tsx';
 const KIND_OPTIONS: AnswerOption[] = KINDS.map((k) => ({ key: k, label: k }));
 
 /**
- * シーンのフォーム（#168）：題・種別・フェイズ・目的・終了条件・シーンの描写・状況・結末か、と、配るカード・戦闘・シーンのカード・カードごとの結果・カードの種類ごとの結果の部品。
+ * シーンのフォーム（#168）：題・種別・フェイズ・目的・終了条件・シーンの描写・状況・結末か、と、配るカード・戦闘・行動カード・カードごとの結果・カードの種類ごとの結果の部品。
  * 酒場に登録する仲間（join）は、このフォームでは直さず、そのまま残す
  */
 export function BeatForm({

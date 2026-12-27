@@ -115,7 +115,7 @@
 .rail .slot.is-selected {
   transform: translateY(calc(-1 * var(--lift)));
 }
-/* 見出し（このシーンのカード・手札など）とカードのあいだに、持ち上げる分だけ空ける。カードが見出しに重ならない（#170） */
+/* 見出し（このシーンの行動・手札など）とカードのあいだに、持ち上げる分だけ空ける。カードが見出しに重ならない（#170） */
 .hand-scroll.is-choosing .rail-cards {
   padding-top: var(--lift);
 }

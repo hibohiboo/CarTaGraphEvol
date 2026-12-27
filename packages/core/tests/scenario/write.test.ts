@@ -36,7 +36,7 @@ describe('「シナリオ編集」で直す（#168）', () => {
     expect(isNewBeatId(s, 'Gate')).toBe(false);
     expect(isNewBeatId(s, '2nd')).toBe(false);
   });
-  it('シーンのカードの新しい id は、シーンの id と、まだ使っていない番号', () => {
+  it('行動カードの新しい id は、シーンの id と、まだ使っていない番号', () => {
     const s = scenario();
     expect(newCardId(s, 'a')).toBe('a-1');
     const a = s.beats.a;

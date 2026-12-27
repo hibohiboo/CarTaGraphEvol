@@ -114,7 +114,7 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'can-advance',
     description:
-      '結末でないシーンには、だれでも出せて先へ進めるシーンのカードがある（行き詰まらない）。after や when の付いたカードは数えない。戦闘のシーンは、勝敗で先へ進む',
+      '結末でないシーンには、だれでも出せて先へ進める行動カードがある（行き詰まらない）。after や when の付いたカードは数えない。戦闘のシーンは、勝敗で先へ進む',
     origin: 7,
     check: ({ scenario: s }) =>
       Object.entries(s.beats)
@@ -126,12 +126,12 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
               (c) => c.after === undefined && c.when === undefined && advances(c.outcome, id),
             ),
         )
-        .map(([id]) => `シーン "${id}" に、先へ進めるシーンのカードがありません`),
+        .map(([id]) => `シーン "${id}" に、先へ進める行動カードがありません`),
   },
   {
     id: 'after-stays',
     description:
-      'あとから出てくるシーンのカード（after）は、同じシーンで出せて、とどまるカードのあとに出てくる',
+      'あとから出てくる行動カード（after）は、同じシーンで出せて、とどまるカードのあとに出てくる',
     origin: 44,
     check: ({ scenario: s }) =>
       Object.entries(s.beats).flatMap(([id, b]) =>
@@ -151,7 +151,7 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'roll-only-scene',
     description:
-      '判定は、だれでも出せるシーンのカードの結果にだけ置く。状況に合うカード（カードごと・種類ごとの結果）は判定なしで成功する',
+      '判定は、だれでも出せる行動カードの結果にだけ置く。状況に合うカード（カードごと・種類ごとの結果）は判定なしで成功する',
     origin: 48,
     check: ({ scenario: s }) =>
       Object.entries(s.beats).flatMap(([id, b]) =>

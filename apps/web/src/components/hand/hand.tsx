@@ -26,7 +26,7 @@ export type HandItem =
   | { type: 'blank' };
 
 /** 手札のまとまり。この順に並べる */
-export const HAND_GROUPS = ['このシーンのカード', '仲間', '持ち物', '手札'] as const;
+export const HAND_GROUPS = ['このシーンの行動', '仲間', '持ち物', '手札'] as const;
 export type HandGroup = (typeof HAND_GROUPS)[number];
 
 export const groupOf = (item: HandItem): HandGroup =>
@@ -40,7 +40,7 @@ export interface HandProps {
 }
 
 /**
- * シーンで持つ手札：このシーンのカード・仲間・持ち物・自分のカード・白紙のカード（#37・#42）。
+ * シーンで持つ手札：このシーンの行動・仲間・持ち物・自分のカード・白紙のカード（#37・#42）。
  * このシーンで使えないカード（もう出したカード・シーンが応じないカード）は、並べない（#74）。
  */
 export const handItems = (
@@ -53,14 +53,14 @@ export const handItems = (
 ): HandItem[] => {
   const usable = (card: Card, isHeld: boolean) =>
     !tried.includes(card.id) && answers(beat, card, isHeld);
-  // 出てきていないシーンのカードは、まだ見せない。出てきたカードには、そう書き添える（#44）。
-  // 一度出してとどまったシーンのカードは、もう出せないので並べない（#54・#74）
+  // 出てきていない行動カードは、まだ見せない。出てきたカードには、そう書き添える（#44）。
+  // 一度出してとどまった行動カードは、もう出せないので並べない（#54・#74）
   const scene = beat.sceneCards
     .filter((c) => isOpen(c, tried, havingOf(held)) && !tried.includes(c.card.id))
     .map((c): HandItem => ({
       type: 'card',
       card: c.card,
-      group: 'このシーンのカード',
+      group: 'このシーンの行動',
       ...(c.after === undefined ? {} : { note: '新しく出てきた', fresh: true }),
     }));
   // しぼっているときは、そのカードから出てきたカードと白紙のカードだけ（#54）

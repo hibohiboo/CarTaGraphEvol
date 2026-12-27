@@ -48,13 +48,13 @@ export const cardsByKind: Card[] = KINDS.flatMap((k) => {
   return c ? [c] : [];
 });
 
-/** 始まりのシーンで、シーンのカードを1枚出したところ */
+/** 始まりのシーンで、行動カードを1枚出したところ */
 export const startedPlay: Play = beginPlay(sampleScenario, book, sampleCharacter);
 
 /** 見本では出目を決めておく（見た目の比べ合わせで変わらないように） */
 const six = (): Dice => [6, 6];
 
-/** 戦闘のあるシナリオで、シーンのカードだけを出し、戦闘では職業の最初の技を出して（#106）、結末まで進めたところ */
+/** 戦闘のあるシナリオで、行動カードだけを出し、戦闘では職業の最初の技を出して（#106）、結末まで進めたところ */
 const finishedPlay: Play = (() => {
   const act = book.acts[first(jobOf(book, sampleCharacter).acts, '技')];
   const withBattle = first(
@@ -66,7 +66,7 @@ const finishedPlay: Play = (() => {
     play =
       play.battle && act
         ? playAct(play, act, undefined, six)
-        : playCard(play, first(currentBeat(play).sceneCards, 'シーンのカード').card, six);
+        : playCard(play, first(currentBeat(play).sceneCards, '行動カード').card, six);
   }
   return play;
 })();
@@ -77,7 +77,7 @@ export const finishedTrail: TrailScene[] = trailOf(finishedPlay, book);
 /** 1手目を出したあと（結果が見える） */
 export const firstStep: Play = playCard(
   startedPlay,
-  first(currentBeat(startedPlay).sceneCards, 'シーンのカード').card,
+  first(currentBeat(startedPlay).sceneCards, '行動カード').card,
 );
 
 /** 手札の試しに持たせるカード（1枚はもう出したので並ばない） */

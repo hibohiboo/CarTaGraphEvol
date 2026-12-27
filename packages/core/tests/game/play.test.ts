@@ -20,11 +20,11 @@ describe('カードを出す', () => {
     expect(next.beatId).toBe('a');
     expect(next.last?.outcome.text).toEqual(['それでは、何も変わらなかった。']);
   });
-  it('シーンのカードで進むと、出せなかったカードの記録は消える', () => {
+  it('行動カードで進むと、出せなかったカードの記録は消える', () => {
     const s = scenario();
     let play = playCard(startPlay(s, character), card('peek'));
     const go = currentBeat(play).sceneCards[0]?.card;
-    if (!go) throw new Error('シーンのカードが無い');
+    if (!go) throw new Error('行動カードが無い');
     play = playCard(play, go);
     expect(play.beatId).toBe('b');
     expect(play.tried).toEqual([]);

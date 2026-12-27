@@ -8,7 +8,7 @@ import obstacle from './icons/obstacle.svg';
 import talk from './icons/talk.svg';
 
 /**
- * シーンのカードの絵（#237）。世界観カードの絵（components/world/arts.ts）と同じく、1つ1ファイル（icons/）で、正方形の枠に収めて出す。
+ * シーンカードの絵（#237）。世界観カードの絵（components/world/arts.ts）と同じく、1つ1ファイル（icons/）で、正方形の枠に収めて出す。
  * 好みの絵に差し替えるときは、icons/ のファイルを入れ替え（形式を変えるなら import も）、credit を書き直す。色の付いた絵でもよい
  */
 export const SCENE_ARTS: Record<SceneType, Art> = {

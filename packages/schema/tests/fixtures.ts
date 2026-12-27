@@ -66,7 +66,7 @@ export const beat = (b: Partial<Beat> & Pick<Beat, 'title'>): Beat => ({
 /** 結末のシーン（文は無い） */
 export const ending = (): Beat => beat({ title: 'おわり', end: true });
 
-/** テスト用の小さなシナリオ：a で力を出すか、シーンのカードで b へ。b は結末 */
+/** テスト用の小さなシナリオ：a で力を出すか、行動カードで b へ。b は結末 */
 export function scenario(): Scenario {
   return {
     id: 't',

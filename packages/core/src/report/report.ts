@@ -52,7 +52,7 @@ export const reportState = (play: Play): ReportState => ({
   focused: play.focus !== undefined,
 });
 
-/** そのシーンで出せたカードを id から引く：シーンのカード・配られたカード・自分のカードの順 */
+/** そのシーンで出せたカードを id から引く：行動カード・配られたカード・自分のカードの順 */
 function cardIn(play: Play, book: CharacterBook, id: string): Card {
   const scene = currentBeat(play).sceneCards.find((c) => c.card.id === id);
   if (scene) return scene.card;

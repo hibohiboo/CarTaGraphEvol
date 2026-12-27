@@ -3,7 +3,7 @@ import { scenarios } from '../../../src/app/data.ts';
 import { own } from '../../../src/components/credit/credit.ts';
 import { BEAT_ARTS, SCENE_ARTS, sceneArtOf } from '../../../src/components/scene/arts.ts';
 
-describe('シーンのカードの絵（#237）', () => {
+describe('シーンカードの絵（#237）', () => {
   test('シーンごとの絵があればそれを、無ければ種別の絵を出す', () => {
     const yard = { label: '竜のすみか', icon: 'yard.png', credit: own('庭') };
     const arts = { 'barn/yard': yard };

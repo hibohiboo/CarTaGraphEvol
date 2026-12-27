@@ -22,7 +22,7 @@ describe('シナリオの検査', () => {
     s.beats.c = { title: '', text: [], sceneCards: [], byCard: {}, byKind: {}, end: true };
     expect(rulesOf(s)).toEqual(['reachable']);
   });
-  it('結末でないのに、先へ進めるシーンのカードが無い', () => {
+  it('結末でないのに、先へ進める行動カードが無い', () => {
     const s = scenario();
     if (s.beats.a) s.beats.a.sceneCards = [];
     expect(rulesOf(s)).toEqual(['can-advance']);
