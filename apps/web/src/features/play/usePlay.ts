@@ -37,7 +37,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
   const [run, setRun] = useState(newId);
   // 結果とシーンの描写は、メッセージの窓で読む（#50）。読み終えると、状況と手札に戻る
   const [reading, setReading] = useState(true);
-  // 窓で何通目を読んでいるか（#115）。戦闘の盤と HP を、読んだところに合わせる。
+  // 窓で何通目を読んでいるか（#115）。戦闘ボードと HP を、読んだところに合わせる。
   // 窓でなくここに持つので、窓が作り直されても読んだところを失わない（#125）。読むたびに1通目へ戻す
   const [at, setAt] = useState(0);
   const read = () => {
@@ -92,7 +92,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     hand,
     items: handItems(beat, hand, play.tried, play.held, play.focus, owners),
     messages,
-    // 見せる戦闘の盤（#115）：窓で読んでいるあいだは、読んだところまでの様子。戦闘でなければ undefined
+    // 見せる戦闘ボード（#115）：窓で読んでいるあいだは、読んだところまでの様子。戦闘でなければ undefined
     board: listening ? boardAt(play, at) : play.battle,
     onAt: setAt,
     trail,

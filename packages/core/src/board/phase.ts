@@ -3,7 +3,7 @@ import { battleTargets } from '../scenario/rules/battle-check.ts';
 import { outcomesOf } from '../scenario/dealt.ts';
 import type { Beat, Scenario } from '../scenario/types.ts';
 
-/** フェイズ：盤の区切り（#237・#243）。上から順に並べる */
+/** フェイズ：ボードの区切り（#237・#243）。上から順に並べる */
 export const PHASES = {
   opening: 'オープニング',
   middle: 'ミドル',
@@ -44,7 +44,7 @@ function stepsOf(s: Scenario, pairs: { from: string; to: string }[]): Steps {
   );
 }
 
-/** カードを出した結果と、戦闘の勝敗の行き先。盤では、これを線で結ぶ */
+/** カードを出した結果と、戦闘の勝敗の行き先。ボードでは、これを線で結ぶ */
 export function pathsOf(s: Scenario): Steps {
   return stepsOf(s, [
     ...outcomesOf(s).flatMap(({ beat, outcome: { to } }) =>

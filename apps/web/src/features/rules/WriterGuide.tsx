@@ -46,7 +46,7 @@ export function WriterGuide() {
         </li>
         <li>
           <b>種別（type）</b>
-          ：会話（talk）・選択（choice）・探索（explore）・障害（obstacle）。「シナリオ編集」の盤に、種別の絵が出る。戦闘と結末は、書かなくても自動で付き、書けばそちらを優先する。シーンごとの絵を付けるときは、
+          ：会話（talk）・選択（choice）・探索（explore）・障害（obstacle）。「シナリオ編集」のボードに、種別の絵が出る。戦闘と結末は、書かなくても自動で付き、書けばそちらを優先する。シーンごとの絵を付けるときは、
           <code>apps/web/src/components/scene/arts.ts</code> に書く。
         </li>
         <li>

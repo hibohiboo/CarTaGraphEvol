@@ -216,14 +216,14 @@ describe('戦闘（#102）', () => {
   });
 });
 
-describe('知らせを読んだところまでの盤（#115）', () => {
-  it('戦闘に入ったときは、「戦闘が始まった」を読むまで盤を出さない', () => {
+describe('知らせを読んだところまでのボード（#115）', () => {
+  it('戦闘に入ったときは、「戦闘が始まった」を読むまでボードを出さない', () => {
     const play = toFight();
     const start = messagesOf(play).length - play.lines.length;
     expect(boardAt(play, start - 1)).toBeUndefined();
     expect(boardAt(play, start)?.round).toBe(1);
   });
-  it('ダメージは、その知らせを読むまで盤に出ない', () => {
+  it('ダメージは、その知らせを読むまでボードに出ない', () => {
     const play = playAct(toFight(), act('hit'), undefined, fixed([3, 3]));
     const hit = play.lines.findIndex((l) => l.startsWith('ゴブリンに'));
     const hpAt = (at: number) => {
@@ -235,7 +235,7 @@ describe('知らせを読んだところまでの盤（#115）', () => {
     expect(hpAt(hit)).toBe(2);
     expect(boardAt(play, play.lines.length - 1)).toEqual(play.battle);
   });
-  it('勝ってシーンを移っても、知らせを読み終えるまで盤を出す', () => {
+  it('勝ってシーンを移っても、知らせを読み終えるまでボードを出す', () => {
     const play = playAct(toFight(arena([goblin({ hp: 2 })])), act('hit'), undefined, fixed([6, 6]));
     const b = boardAt(play, play.lines.length - 1);
     expect(play.battle).toBeUndefined();

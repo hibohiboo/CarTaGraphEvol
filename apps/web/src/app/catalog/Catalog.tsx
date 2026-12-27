@@ -179,7 +179,7 @@ export function Catalog() {
       <CreditList credits={Object.values(WORLD_ARTS).map((a) => a.credit)} />
 
       <h2>シーンカード</h2>
-      <p className="lead">「シナリオ編集」の盤に並ぶ。絵は、シーンの種別ごとに1つ：</p>
+      <p className="lead">「シナリオ編集」のボードに並ぶ。絵は、シーンの種別ごとに1つ：</p>
       <div className="catalog-kinds">
         <SceneCard id="" beat={sampleBeat} cast={world.cards.slice(0, 7)} changed onPick={noop} />
         <SceneCard

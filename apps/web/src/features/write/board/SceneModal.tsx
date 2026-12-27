@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { Modal } from '../../../components/modal/Modal.tsx';
 
-/** 盤のカードを押すと開く、1つのシーンを直す窓（#237）。children にシーンのフォームを入れる */
+/** ボードのカードを押すと開く、1つのシーンを直す窓（#237）。children にシーンのフォームを入れる */
 export function SceneModal({
   scenario,
   at,

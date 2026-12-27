@@ -6,7 +6,7 @@ import type { Dice } from './dice.ts';
  * 戦闘（#102）。手番は CarTaGraphBoard の DR-0018 のカウント制：
  * ラウンドの初めに、戦う者はみな速さの分のカウントを持つ。カウントのいちばん大きい者が手番を取り、
  * 行動のカウントを払う（残りより多いカウントの行動もしてよい）。全員が0以下になったらラウンドが終わる。
- * 冒険者の攻撃だけ 2d6＋能力値 ≥ 敵の回避で当てる。敵と仲間の攻撃は振らずに当たる。盤面（マス目）は無い。
+ * 冒険者の攻撃だけ 2d6＋能力値 ≥ 敵の回避で当てる。敵と仲間の攻撃は振らずに当たる。戦う者の位置や距離は無い。
  * 指示する仲間（command、#109）は、手番が来たら遊ぶ人が行動と狙いを選ぶ。
  */
 
@@ -219,8 +219,8 @@ function targetOf(b: BattleState, f: Fighter): Fighter | undefined {
 type Turn = { b: BattleState; lines: string[] };
 
 /**
- * 盤の一コマ（#115）：知らせの upto 行目までを読んだら、盤はこの様子になる。
- * 知らせを読み進めるのに合わせて盤を変えるのに使う（ダメージが、文より先に盤へ出ないように）
+ * ボードの一コマ（#115）：知らせの upto 行目までを読んだら、ボードはこの様子になる。
+ * 知らせを読み進めるのに合わせてボードを変えるのに使う（ダメージが、文より先にボードへ出ないように）
  */
 export interface Frame {
   upto: number;
@@ -290,7 +290,7 @@ export const roundLine = (n: number): string => `ラウンド${String(n)}`;
 
 /**
  * 勝敗がつくか、冒険者か指示する仲間（#109）の手番が来るまで、敵と仲間の手番を進める。
- * frames は、ラウンドの変わり目と手番ごとの盤の様子（#115）
+ * frames は、ラウンドの変わり目と手番ごとのボードの様子（#115）
  */
 export function advance(start: BattleState): { b: BattleState; lines: string[]; frames: Frame[] } {
   let b = start;

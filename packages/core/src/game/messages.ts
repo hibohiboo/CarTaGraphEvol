@@ -66,7 +66,7 @@ export function messagesOf(play: Play): Message[] {
 }
 
 /**
- * at 通目（0 から）まで読んだときの、戦闘の盤の様子（#115）。盤を出さないとき（戦闘の前・外）は undefined。
+ * at 通目（0 から）まで読んだときの、戦闘ボードの様子（#115）。ボードを出さないとき（戦闘の前・外）は undefined。
  * 戦闘の知らせは窓の後ろにまとまっているので、その前の通数を引いて、知らせの何行目まで読んだかに直す
  */
 export function boardAt(play: Play, at: number): BattleState | undefined {

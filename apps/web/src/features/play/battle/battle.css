@@ -1,4 +1,4 @@
-/* 戦闘の盤（#104） */
+/* 戦闘ボード（#104） */
 .battle {
   --side-pc: var(--accent);
   --side-ally: color-mix(in srgb, var(--accent) 60%, #fff);
@@ -10,7 +10,7 @@
   color: var(--muted);
   margin: 0 0 0.4rem;
 }
-/* 盤：左に縦のカウントのマス、右にカード。開いた欄は、その下にまたがる */
+/* ボード：左に縦のカウントのマス、右にカード。開いた欄は、その下にまたがる */
 .battle-field {
   display: grid;
   grid-template-columns: 4.2rem 1fr;
@@ -230,11 +230,11 @@
 span.count-icon {
   cursor: inherit;
 }
-/* 戦闘の知らせの窓（#115）：盤の手前に重ね、盤を透かして見せる */
+/* 戦闘の知らせの窓（#115）：ボードの手前に重ね、ボードを透かして見せる */
 .battle-scene {
   display: contents;
 }
-/* 上にタブが付いたぶん（#213）、題のまわりを詰めて、狭い画面でも盤が手札に隠れないようにする */
+/* 上にタブが付いたぶん（#213）、題のまわりを詰めて、狭い画面でもボードが手札に隠れないようにする */
 .battle-scene h1 {
   margin: 0;
   font-size: 1.1rem;
@@ -272,7 +272,7 @@ dialog.battle-modal {
   border: 0;
   color: inherit;
 }
-/* 窓の中の知らせは短いので、盤が隠れすぎないよう低くする */
+/* 窓の中の知らせは短いので、ボードが隠れすぎないよう低くする */
 .battle-modal .message {
   min-height: 5rem;
 }
