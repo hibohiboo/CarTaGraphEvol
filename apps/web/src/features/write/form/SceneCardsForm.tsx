@@ -4,7 +4,7 @@ import { blankCard, type FormContext } from './context.ts';
 import { OutcomeForm } from './OutcomeForm.tsx';
 
 /**
- * 場面の札のフォーム（#168）：札（名前・系統・文）と、出したときの結果。足す・消すもできる。
+ * 行動カードのフォーム（#168）：カード（名前・種類・文）と、出したときの結果。足す・消すもできる。
  * 出てくる条件（after・when）は、このフォームでは直さず、そのまま残す
  */
 export function SceneCardsForm({
@@ -21,7 +21,7 @@ export function SceneCardsForm({
   };
   return (
     <fieldset className="part">
-      <legend>場面の札</legend>
+      <legend>行動カード</legend>
       {cards.map((c, i) => (
         <div key={c.card.id} className="part-item">
           <CardFields
@@ -55,7 +55,7 @@ export function SceneCardsForm({
           ]);
         }}
       >
-        場面の札を足す
+        行動カードを足す
       </button>
     </fieldset>
   );

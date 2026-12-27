@@ -59,7 +59,7 @@ export function ReportForm({
   return (
     <section className="report" aria-label="気づきを送る">
       <p className="report-lead">
-        この画面で気づいたこと（おかしい・分かりにくい・こうしたい）を書く。いまの場面と、ここまでに出した札が添えられる。
+        この画面で気づいたこと（おかしい・分かりにくい・こうしたい）を書く。いまのシーンと、ここまでに出したカードが添えられる。
       </p>
       <textarea
         rows={3}

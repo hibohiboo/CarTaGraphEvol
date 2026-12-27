@@ -4,7 +4,7 @@ import { FieldCard } from '../field/FieldCard.tsx';
 import { PlayedCard } from './PlayedCard.tsx';
 import piece from './piece.svg';
 
-/** 旅路ボードの1つの場所（#213）：場所の札と、そこで出した札。結末なら、結末カードを置く */
+/** 旅路ボードの1つの場所（#213）：場所のカードと、そこで出したカード。結末なら、結末カードを置く */
 export function TrailStop({
   scene: s,
   here,
@@ -41,7 +41,7 @@ export function TrailStop({
           <span>{endWord(s.battle.end)}</span>
         </span>
       ) : null}
-      {/* 装備の付け外しは、出した札ではないので、押したときだけ見せる */}
+      {/* 装備の付け外しは、出したカードではないので、押したときだけ見せる */}
       {s.cards.map((c, i) =>
         c.equip ? null : (
           <PlayedCard key={`${String(i)}:${c.card.id}`} card={c.card} roll={c.roll} />

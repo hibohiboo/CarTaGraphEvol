@@ -3,7 +3,7 @@ import { dealtIn, featuresIn, keepsakesIn } from './dealt.ts';
 import type { Beat, Foe, Scenario } from './types.ts';
 
 /**
- * アプリの「書く」（#168）で、シナリオを部品のフォームで直すための小道具。
+ * アプリの「シナリオ編集」（#168）で、シナリオを部品のフォームで直すための小道具。
  * 直したシナリオは、シナリオの JSON 全体を書き換えて PR にする（文だけを直すのは edit.ts の #29）。
  */
 
@@ -27,7 +27,7 @@ export function keepOrder(raw: unknown, next: unknown): unknown {
   return out;
 }
 
-/** 場面を差し替える（無ければ足す）。元のシナリオは変えない */
+/** シーンを差し替える（無ければ足す）。元のシナリオは変えない */
 export const withBeat = (s: Scenario, id: string, beat: Beat): Scenario => ({
   ...s,
   beats: { ...s.beats, [id]: beat },
@@ -40,7 +40,7 @@ export const linesOf = (text: string): string[] =>
     .map((l) => l.trim())
     .filter((l) => l !== '');
 
-/** 新しく足す場面の id として使えるか：英小文字・数字・ハイフンで、まだ無いもの */
+/** 新しく足すシーンの id として使えるか：英小文字・数字・ハイフンで、まだ無いもの */
 export const isNewBeatId = (s: Scenario, id: string): boolean =>
   /^[a-z][a-z0-9-]*$/.test(id) && !(id in s.beats);
 
@@ -59,8 +59,8 @@ function nextId(used: Set<string>, prefix: string): string {
 }
 
 /**
- * 場面の札・配る札・手に入れる札の新しい id：場面の id と番号で、まだ使っていないもの。
- * 配る札・手に入れる札・シナリオだけの特徴の id とも重ねない（#168）
+ * 行動カード・配るカード・手に入れるカードの新しい id：シーンの id と番号で、まだ使っていないもの。
+ * 配るカード・手に入れるカード・シナリオだけの特徴の id とも重ねない（#168）
  */
 export function newCardId(s: Scenario, beatId: string): string {
   const used = new Set([
@@ -75,7 +75,7 @@ export function newCardId(s: Scenario, beatId: string): string {
 /** 敵の新しい id：その戦闘の敵と重ならない「foe-番号」（#168） */
 export const newFoeId = (foes: Foe[]): string => nextId(new Set(foes.map((f) => f.id)), 'foe');
 
-/** 場面の種別・フェイズ・目的・終わり条件（#237）を書く。空なら消す。JSON で題のすぐ下に並ぶようにする */
+/** シーンの種別・フェイズ・目的・終了条件（#237）を書く。空なら消す。JSON で題のすぐ下に並ぶようにする */
 export function withNote(
   beat: Beat,
   note: Partial<Pick<Beat, 'type' | 'phase' | 'aim' | 'until'>>,

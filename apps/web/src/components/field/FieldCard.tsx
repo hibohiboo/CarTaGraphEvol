@@ -2,7 +2,7 @@ import type { TrailField } from '@cartagraph/core/game/trail.ts';
 import '../card/card.css';
 import './field.css';
 
-/** 場の札（#216）：場面にある物や人。back を渡すと、裏返った面になる */
+/** 場のカード（#216）：シーンにある物や人。back を渡すと、裏返った面になる */
 export function FieldCard({ face, back }: { face: TrailField['front']; back?: boolean }) {
   return (
     <div className={back ? 'card field-card is-back' : 'card field-card'}>

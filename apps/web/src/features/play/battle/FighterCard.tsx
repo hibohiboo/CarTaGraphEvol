@@ -3,7 +3,7 @@ import { iconOf } from './CountIcon.tsx';
 
 /**
  * 敵の HP の見え方（#115）：数字は見せず、残りが半分・四分の一を切ったら色と言葉が変わる。
- * 鑑定のような札ができたら、数字を見せる道を足す
+ * 鑑定のようなカードができたら、数字を見せる道を足す
  */
 function foeState(f: Fighter): { label: string; tone: string } {
   const rate = f.hp / f.maxHp;
@@ -15,7 +15,7 @@ function foeState(f: Fighter): { label: string; tone: string } {
 }
 
 /**
- * 戦う者のカード（#104・#115）：白銀比の縦長の札に、マスと同じ印・名前・HP を書く。
+ * 戦う者のカード（#104・#115）：白銀比の縦長のカードに、マスと同じ印・名前・HP を書く。
  * 敵の HP は様子の言葉と色だけ、冒険者側は数字。かばっていれば、そう書く（#109）
  */
 export function FighterCard({ f }: { f: Fighter }) {

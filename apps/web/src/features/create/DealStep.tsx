@@ -4,8 +4,8 @@ import type { Character, CharacterBook, Job, Trait } from '@cartagraph/core/card
 import { ChoiceCard } from '../../components/card/ChoiceCard.tsx';
 
 /**
- * 二人目からの登録（#132）：生まれと職業の札を2枚ずつ配り、生まれ → 職業の順に1枚ずつ選ぶ。
- * 配る札は、この画面を開いたときに1回だけ決める（選び直しても変わらない）
+ * 二人目からの登録（#132）：生まれと職業のカードを2枚ずつ配り、生まれ → 職業の順に1枚ずつ選ぶ。
+ * 配るカードは、この画面を開いたときに1回だけ決める（選び直しても変わらない）
  */
 export function DealStep({
   book,
@@ -26,8 +26,8 @@ export function DealStep({
       <h1>冒険者の登録</h1>
       <p className="lead">
         {origin
-          ? `${name}は${origin.name}の生まれ。次は職業の札が2枚。1枚選ぶ。`
-          : `受付の台に、生まれの札が2枚配られた。${name}の生まれを1枚選ぶ。`}
+          ? `${name}は${origin.name}の生まれ。次は職業のカードが2枚。1枚選ぶ。`
+          : `受付の台に、生まれのカードが2枚配られた。${name}の生まれを1枚選ぶ。`}
       </p>
       <div className="hand">
         {list.map((t) => (
@@ -36,7 +36,7 @@ export function DealStep({
             top={what}
             name={t.name}
             text={t.text}
-            note={`${vitalsLabel(t)}札：${names(t)}`}
+            note={`${vitalsLabel(t)}カード：${names(t)}`}
             onChoose={() => {
               if (origin) onDone({ name, origin: origin.id, job: t.id });
               else setOrigin(t);

@@ -20,18 +20,18 @@ import { DraftBar } from './DraftBar.tsx';
 import { IdTitleForm } from './IdTitleForm.tsx';
 import { ScenarioHead } from './ScenarioHead.tsx';
 
-/** 場面を消す前に確かめる。その場面へ行く結果があれば並べる */
+/** シーンを消す前に確かめる。そのシーンへ行く結果があれば並べる */
 function confirmRemove(s: Scenario, id: string): boolean {
   const from = leadsTo(s, id);
   const note =
     from.length > 0
-      ? `\nこの場面へ行く結果があります。消したあと、行き先を直してください。\n${from.map((f) => `・${f}`).join('\n')}`
+      ? `\nこのシーンへ行く結果があります。消したあと、行き先を直してください。\n${from.map((f) => `・${f}`).join('\n')}`
       : '';
-  return window.confirm(`場面「${s.beats[id]?.title ?? id}」を消しますか？${note}`);
+  return window.confirm(`シーン「${s.beats[id]?.title ?? id}」を消しますか？${note}`);
 }
 
 /**
- * シナリオを直す（#168）：場面を札の盤で見渡し、札を押すと、その場面を窓で直す（#237）。場面を足す・消す、
+ * シナリオを直す（#168）：シーンをカードの盤で見渡し、カードを押すと、そのシーンを窓で直す（#237）。シーンを足す・消す、
  * シナリオをコピーして新しいシナリオにする、もできる。直したものは、PR にするまでこの画面に持つ
  */
 export function ScenarioEditor({
@@ -49,7 +49,7 @@ export function ScenarioEditor({
   onBack: () => void;
 }) {
   const [draft, setDraft] = useState(original);
-  /** 窓で直している場面 */
+  /** 窓で直しているシーン */
   const [at, setAt] = useState<string>();
   const copied = draft.id !== original.id;
   return (
@@ -84,8 +84,9 @@ export function ScenarioEditor({
         </SceneModal>
       )}
       <IdTitleForm
-        summary="場面を足す"
-        idLabel="id（英小文字・数字・ハイフン）"
+        summary="シーンを足す"
+        idLabel="シーンの id（英小文字・数字・ハイフン）"
+        nameLabel="新しいシーン名"
         button="足す"
         valid={(id) => isNewBeatId(draft, id)}
         onSubmit={(id, title) => {
@@ -103,6 +104,7 @@ export function ScenarioEditor({
         <IdTitleForm
           summary="コピーして新しいシナリオにする"
           idLabel="新しいシナリオの id（英小文字・数字・ハイフン）"
+          nameLabel="新しいシナリオ名"
           button="コピーする"
           valid={(id) => isNewScenarioId(ids, id)}
           onSubmit={(id, title) => {

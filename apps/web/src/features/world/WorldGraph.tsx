@@ -7,7 +7,7 @@ const placeOf = ({ x, y }: Spot) => ({ left: pct(x), top: pct(y) });
 const lineOf = (a: Spot, b: Spot) => ({ x1: pct(a.x), y1: pct(a.y), x2: pct(b.x), y2: pct(b.y) });
 const classes = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ');
 
-/** つながりの図：札を点に、つながりを線にして、短いことばを添える。重なって出せないことばは、その札を選ぶと出す（#236）。選んだ札があれば、つながっていないものを薄くする */
+/** つながりの図：カードを点に、つながりを線にして、短いことばを添える。重なって出せないことばは、そのカードを選ぶと出す（#236）。選んだカードがあれば、つながっていないものを薄くする */
 export function WorldGraph({
   world,
   picked,
@@ -24,7 +24,7 @@ export function WorldGraph({
   const tips = useMemo(() => tipsOf(world, layout, words), [world, layout, words]);
   const { spots, height } = layout;
   const graph = useRef<HTMLDivElement>(null);
-  // 札を選んだまま図へ移ってきたら、その札が見える所から始める
+  // カードを選んだまま図へ移ってきたら、そのカードが見える所から始める
   useLayoutEffect(() => {
     graph.current?.querySelector("[aria-pressed='true']")?.scrollIntoView({ block: 'center' });
   }, []);
@@ -38,7 +38,7 @@ export function WorldGraph({
     const key = `${String(i)}:${link.from}:${link.to}:${link.text}`;
     const word = words[i];
     const tip = tips[i] ?? 0.72;
-    // 向きの矢印は、線の途中の、札にもことばにも隠れないところに置く
+    // 向きの矢印は、線の途中の、カードにもことばにも隠れないところに置く
     const arrow = a && b ? lineOf(between(a, b, tip - 0.12), between(a, b, tip)) : undefined;
     return a && b
       ? [{ key, link, a, b, word, arrow, name: classes(link.seed && 'seed', off && 'dim') }]
@@ -99,8 +99,10 @@ export function WorldGraph({
         ))}
       </div>
       <p className="world-key">
-        点線は、まだ決めていない「種」
-        {words.includes(undefined) ? '。ことばの無い線は、札を選んで「くわしく」で読める' : null}
+        点線は「未定」のつながり
+        {words.includes(undefined)
+          ? '。ことばの無い線は、カードを選んで「くわしく」で読める'
+          : null}
       </p>
     </>
   );

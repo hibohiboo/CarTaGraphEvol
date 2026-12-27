@@ -4,8 +4,8 @@ import { CardView } from '../card/CardView.tsx';
 import './pick.css';
 
 /**
- * 1人ぶん（#201）：初めはすべて加える形で、要らない札を外してから決める（#220）。
- * 決めると取り消せないので、2段にする（決定 0046）。決めたあとは、選んだ札だけを残す
+ * 1人ぶん（#201）：初めはすべて加える形で、要らないカードを外してから決める（#220）。
+ * 決めると取り消せないので、2段にする（決定 0046）。決めたあとは、選んだカードだけを残す
  */
 export function Pick({
   name,
@@ -15,9 +15,9 @@ export function Pick({
 }: {
   /** 見つけた人の名前 */
   name: string;
-  /** 見つけた札 */
+  /** 見つけたカード */
   cards: Card[];
-  /** もう決めていれば、冒険者デッキに加えた札 */
+  /** もう決めていれば、冒険者デッキに加えたカード */
   kept: Card[] | undefined;
   onKeep: (cards: Card[]) => void;
 }) {
@@ -39,7 +39,7 @@ export function Pick({
   }
   return (
     <>
-      <p className="end-note">{name}のデッキに加える札。要らない札は、押すと外せる。</p>
+      <p className="end-note">{name}のデッキに加えるカード。要らないカードは、押すと外せる。</p>
       <div className="picks">
         {cards.map((card) => (
           <CardView

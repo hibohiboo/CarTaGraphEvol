@@ -4,9 +4,9 @@ import { INN, type Place } from './art.ts';
 import '../../../components/hand/hand.css';
 
 /**
- * 酒場の手札（#195）：行き先の札を画面の下に持つ。
+ * 酒場の手札（#195）：行き先のカードを画面の下に持つ。
  * 取り返しがつくので、シナリオの手札のように選んでから出すのではなく、1回押すだけで移る。
- * 「パーティー」の札は移らずに、手札のすぐ上に顔ぶれを開く（#197）
+ * 「パーティー」のカードは移らずに、手札のすぐ上に顔ぶれを開く（#197）
  */
 export function InnHand({
   places,
@@ -15,7 +15,7 @@ export function InnHand({
   party,
 }: {
   places: Place[];
-  /** 上に読むものがあるページでは、札を低く持つ */
+  /** 上に読むものがあるページでは、カードを低く持つ */
   low: boolean;
   onPut: (place: Place) => void;
   /** 開いているパーティーの顔ぶれ。閉じていれば省く */

@@ -20,13 +20,13 @@ const plays = (...steps: [beat: string, name: string, dice?: Dice][]) =>
   );
 const ACCEPT: [string, string] = ['gate', '護衛を引き受ける'];
 
-/** i 番目の場面の、裏返った場の札の名前。裏返っていなければ undefined */
+/** i 番目のシーンの、裏返った場のカード名。裏返っていなければ undefined */
 const backAt = (play: Play, i: number) => trailOf(play, book)[i]?.field?.[0]?.back?.name;
 const cross = (dice: Dice) =>
   backAt(plays(ACCEPT, ['road', '会釈して通り過ぎる'], ['bridge', '橋を渡る', dice]), 2);
 
-describe('場の札が、出した札で裏返る（#216）', () => {
-  it('場面に着くと表で置かれ、出した札の結果で裏返る。裏返さない札なら表のまま', () => {
+describe('場のカードが、出したカードで裏返る（#216）', () => {
+  it('シーンに着くと表で置かれ、出したカードの結果で裏返る。裏返さないカードなら表のまま', () => {
     const at = plays(ACCEPT);
     expect(trailOf(at, book).at(-1)?.field).toMatchObject([{ front: { name: '座りこむ剣士' } }]);
     expect(backAt(at, 1)).toBeUndefined();
@@ -37,11 +37,11 @@ describe('場の札が、出した札で裏返る（#216）', () => {
     expect(backAt(passed, 1)).toBeUndefined();
     expect(flipsOf(passed)).toEqual([]);
   });
-  it('判定に失敗したときだけ裏返る札は、成功なら表のまま', () => {
+  it('判定に失敗したときだけ裏返るカードは、成功なら表のまま', () => {
     expect(cross([1, 1])).toBe('板の割れた橋');
     expect(cross([6, 6])).toBeUndefined();
   });
-  it('同じ場面にとどまっても、戻ってきても、裏返したままにする', () => {
+  it('同じシーンにとどまっても、戻ってきても、裏返したままにする', () => {
     const back = structuredClone(escort);
     const talk = back.beats.gate?.sceneCards.find((c) => c.card.name === '荷を確かめる');
     const pass = back.beats.road?.sceneCards.find((c) => c.card.name === '会釈して通り過ぎる');
@@ -56,7 +56,7 @@ describe('場の札が、出した札で裏返る（#216）', () => {
     const names = [0, 1, 2].map((i) => backAt(play, i));
     expect(names).toEqual(['幌の下の荷', undefined, '幌の下の荷']);
   });
-  it('その場面に無い場の札を裏返したり、id が重なったりしたら知らせる', () => {
+  it('そのシーンに無い場のカードを裏返したり、id が重なったりしたら知らせる', () => {
     const rulesOf = (s: typeof escort) => checkScenario(s, book).map((p) => p.rule);
     expect(rulesOf(escort)).toEqual([]);
     const bad = structuredClone(escort);

@@ -80,22 +80,22 @@ export function Catalog() {
       <h1>見本帳</h1>
       <p className="lead">画面の部品を、本物で並べたもの。見た目の相談はここを見ながら。</p>
 
-      <h2>札（系統ごと）</h2>
+      <h2>カード（種類ごと）</h2>
       <div className="hand">
         {cardsByKind.map((c) => (
           <CardView key={c.id} card={c} />
         ))}
       </div>
 
-      <h2>出せる札・場面の札</h2>
+      <h2>出せるカード・行動カード</h2>
       <div className="hand">
         {sampleHand[1] ? <CardView card={sampleHand[1]} onPlay={noop} /> : null}
         {scene ? (
-          <CardView card={scene.card} label={`場面の札・${scene.card.kind}`} onPlay={noop} />
+          <CardView card={scene.card} label={`行動カード・${scene.card.kind}`} onPlay={noop} />
         ) : null}
       </div>
 
-      <h2>白紙の札</h2>
+      <h2>白紙のカード</h2>
       <BlankCard play={startedPlay} trail={[]} hand={sampleHand} />
       <p className="lead">手札の端に持つときの面：</p>
       <div className="hand">
@@ -106,7 +106,7 @@ export function Catalog() {
       <SentStatus sent={{ at: 'error', message: 'したいことを書いてください' }} pending={false} />
       <SentStatus sent={{ at: 'done', number: 42, url: '#/catalog' }} pending={false} />
 
-      <h2>選ぶ札（生まれ・職業・シナリオ・冒険者）</h2>
+      <h2>選ぶカード（生まれ・職業・シナリオ・冒険者）</h2>
       <div className="hand">
         {origin ? (
           <ChoiceCard
@@ -128,7 +128,7 @@ export function Catalog() {
           top="冒険者"
           picture={<Portrait face="woman" />}
           name={sampleCharacter.name}
-          text="選んでいる札"
+          text="選んでいるカード"
           note="リーダー"
           chosen
           onChoose={noop}
@@ -143,7 +143,7 @@ export function Catalog() {
         <EndCardView end="合格" title={sampleScenario.title} note="2026/12/24" />
       </div>
 
-      <p className="lead">思い出札（結末と冒険者証に出す）：</p>
+      <p className="lead">思い出のカード（結末と冒険者証に出す）：</p>
       <div className="hand">
         <KeepsakeView
           card={{ id: 'k', name: '初めての洞窟', text: '灯りを持って、奥まで歩いた。' }}
@@ -151,7 +151,7 @@ export function Catalog() {
       </div>
 
       <h2>依頼の種別</h2>
-      <p className="lead">白黒2色のアイコン。貼り紙の題の下と、依頼の札の上の段に出す：</p>
+      <p className="lead">白黒2色のアイコン。貼り紙の題の下と、依頼のカードの上の段に出す：</p>
       <div className="catalog-kinds">
         {KIND_IDS.map((k) => (
           <KindMark key={k} kind={k} size="large" />
@@ -168,8 +168,8 @@ export function Catalog() {
       <FacePicker onPick={noop} />
       <Credits credits={FACE_IDS.map((f) => FACES[f].credit)} />
 
-      <h2>世界の札の絵</h2>
-      <p className="lead">札の種類ごとに1つ。札ごとの絵が無いときに出す：</p>
+      <h2>世界観カードの絵</h2>
+      <p className="lead">カードの種類ごとに1つ。カードごとの絵が無いときに出す：</p>
       <div className="catalog-kinds">
         {WORLD_KIND_IDS.map((kind) => (
           <WorldArt key={kind} card={{ id: '', kind }} />
@@ -177,8 +177,8 @@ export function Catalog() {
       </div>
       <CreditList credits={Object.values(WORLD_ARTS).map((a) => a.credit)} />
 
-      <h2>場面の札</h2>
-      <p className="lead">「書く」の盤に並ぶ。絵は、場面の種別ごとに1つ：</p>
+      <h2>シーンカード</h2>
+      <p className="lead">「シナリオ編集」の盤に並ぶ。絵は、シーンの種別ごとに1つ：</p>
       <div className="catalog-kinds">
         <SceneCard id="" beat={sampleBeat} cast={world.cards.slice(0, 7)} changed onPick={noop} />
         <SceneCard
@@ -194,7 +194,7 @@ export function Catalog() {
       <Help about="話の組み立て">
         <StoryGuide />
       </Help>
-      <Help about="目的と終わり条件">
+      <Help about="目的と終了条件">
         <AimGuide />
       </Help>
 
@@ -203,7 +203,7 @@ export function Catalog() {
       <ModalDemo />
 
       <h2>パーティー</h2>
-      <p className="lead">「パーティー」の札を押すと、顔ぶれが開く：</p>
+      <p className="lead">「パーティー」のカードを押すと、顔ぶれが開く：</p>
       <PartyStrip book={book} party={[sampleCharacter]} onWho={noop} />
       <div className="tall places is-low">
         <PlaceCard art={PARTY} open onPut={noop} />
@@ -213,7 +213,7 @@ export function Catalog() {
       <h2>冒険者証</h2>
       <p className="lead">上の段（酒場では、顔を変えられる）：</p>
       <LicenseHead top="冒険者証" name="見本" meta="生まれと職業" face="man" onFace={noop} />
-      <p className="lead">だれのものかを切り替える顔の札：</p>
+      <p className="lead">だれのものかを切り替える顔のカード：</p>
       <LicenseSwitch
         people={[
           { top: 'リーダー', name: 'リオ', face: 'man' },
@@ -232,7 +232,7 @@ export function Catalog() {
         now={{ hp: 1, mp: 0 }}
       />
 
-      <p className="lead">装備の札（#111）：</p>
+      <p className="lead">装備のカード（#111）：</p>
       <div className="hand">
         {startingGear(book, sampleCharacter).map((g) => (
           <EquipCard key={g.id} equip={g} />
@@ -244,7 +244,7 @@ export function Catalog() {
       <p className="lead">仲間の冒険者証だけ：</p>
       {duringSample.met[0] ? <CompanionLicense met={duringSample.met[0]} /> : null}
 
-      <h2>場面の文と、札を出した結果</h2>
+      <h2>シーンの描写と、カードを出した結果</h2>
       {firstStep.last ? (
         <Outcome last={firstStep.last}>
           <Prose lines={firstStep.last.outcome.text} fill={fill} />
@@ -263,7 +263,7 @@ export function Catalog() {
         open={() => Promise.reject(new Error())}
       />
 
-      <h2>見つけた札を選ぶ</h2>
+      <h2>見つけたカードを選ぶ</h2>
       <Pick name="見本" cards={sampleHand.slice(0, 2)} kept={undefined} onKeep={noop} />
 
       <h2>結末と旅路ボード</h2>
@@ -291,7 +291,7 @@ export function Catalog() {
         </>
       ) : null}
       {sampleHand[1] ? <PlayedCard card={sampleHand[1]} /> : null}
-      <p className="lead">場の札。表と、裏返った面：</p>
+      <p className="lead">場のカード。表と、裏返った面：</p>
       <div className="hand">
         <FieldCard face={fieldSample.front} />
         <FieldCard face={fieldSample.back} back />
@@ -307,18 +307,18 @@ export function Catalog() {
 
       <h2>手札</h2>
       <p className="lead">
-        触れる。指で左右に送り、札を選ぶと持ち上がり、「出す」で場に置かれる。札を上へはじいても出せる。「手札に戻す」でやり直せる。
+        触れる。指で左右に送り、カードを選ぶと持ち上がり、「出す」で場に置かれる。カードを上へはじいても出せる。「手札に戻す」でやり直せる。
       </p>
       <HandDemo hand={HandScroll} />
 
       <h2>書く欄</h2>
-      <p className="lead">段落を1行ずつ書く欄（「書く」で使う）：</p>
+      <p className="lead">段落を1行ずつ書く欄（「シナリオ編集」で使う）：</p>
       <LinesField
-        label="場面の文"
+        label="シーンの描写"
         lines={['ギルドの受付は、朝から混んでいた。', '奥の机で、試験官が手招きしている。']}
         onChange={noop}
       />
-      <p className="lead">数を入れる欄（HP・ダメージ・目標など）：</p>
+      <p className="lead">数を入れる欄（HP・ダメージ・目標値など）：</p>
       <div className="field-row">
         <NumberField label="HP" value={6} min={1} onChange={noop} />
       </div>

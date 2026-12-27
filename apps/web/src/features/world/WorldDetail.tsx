@@ -10,9 +10,9 @@ import { Credits } from '../../components/credit/Credits.tsx';
 import { artOf } from '../../components/world/arts.ts';
 import { WorldArt } from '../../components/world/WorldArt.tsx';
 
-const SEED = <span className="world-seed">種</span>;
+const SEED = <span className="world-seed">未定</span>;
 
-/** 選んだ世界の札：絵・ひとこと・タグ・つながっている札と、出てくる話と場面 */
+/** 選んだ世界観カード：絵・ひとこと・タグ・つながっているカードと、出てくる話とシーン */
 export function WorldDetail({
   card,
   world,
@@ -30,7 +30,7 @@ export function WorldDetail({
   onGraph: (() => void) | undefined;
 }) {
   const top = useRef<HTMLElement>(null);
-  // 窓の中で別の札へ移ったときに、上から読めるようにする
+  // 窓の中で別のカードへ移ったときに、上から読めるようにする
   useEffect(() => {
     top.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }, []);
@@ -81,7 +81,7 @@ export function WorldDetail({
       )}
       <div className="row">
         <button type="button" className="secondary" onClick={onEdit}>
-          この札を直す
+          このカードを直す
         </button>
         {onGraph ? (
           <button type="button" className="secondary" onClick={onGraph}>

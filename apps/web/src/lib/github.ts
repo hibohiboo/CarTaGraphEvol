@@ -32,7 +32,7 @@ import {
 } from '@cartagraph/schema/github/api.ts';
 import { readEach, type Schema } from '@cartagraph/schema/read.ts';
 
-/** GitHub とのやりとり。提案は Issue が正（AGENTS.md「どこが正か」）。文の直し（#29）と「書く」（#168）は PR にする */
+/** GitHub とのやりとり。提案は Issue が正（AGENTS.md「どこが正か」）。文の直し（#29）と「シナリオ編集」（#168）は PR にする */
 
 const API = `https://api.github.com/repos/${REPO.owner}/${REPO.name}`;
 
@@ -195,7 +195,7 @@ async function existsOnMain(path: string, token: string): Promise<boolean> {
 }
 
 /**
- * 「書く」で直したシナリオを、main から切ったブランチにコミットし、PR を作る（#168）。
+ * 「シナリオ編集」で直したシナリオを、main から切ったブランチにコミットし、PR を作る（#168）。
  * シナリオ全体を書き換えるので、アプリが読んだシナリオ（before）と main が違えば止める。
  * 書き出すときは、main の JSON のキーの並びにそろえる。
  * after の id が before と違えば、コピーして新しく作ったシナリオなので、新しいファイルとして足す
@@ -230,8 +230,8 @@ export async function openScenarioPr(
 }
 
 /**
- * 「世界」で直した世界の札を、main から切ったブランチにコミットし、PR を作る（#225）。
- * いまの main に直しを当て直すので、ほかの札の変更は消さない
+ * 「世界観」で直した世界観カードを、main から切ったブランチにコミットし、PR を作る（#225）。
+ * いまの main に直しを当て直すので、ほかのカードの変更は消さない
  */
 export async function openWorldPr(before: World, after: World, token: string): Promise<Created> {
   const main = await mainFile(WORLD_FILE, token);

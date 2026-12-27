@@ -12,7 +12,7 @@ const big = { id: 'big', name: '大柄', kind: '力', text: '' } as const;
 const own = { id: 'trap-sense', name: '罠の勘', kind: '観察', text: '' } as const;
 const book: CharacterBook = { ...base, features: { big } };
 
-/** はじめの場面の札「進む」で、共通の特徴 big と、シナリオだけの特徴を見つけるシナリオ */
+/** はじめの行動カード「進む」で、共通の特徴 big と、シナリオだけの特徴を見つけるシナリオ */
 function finding(
   feature: Scenario['beats'][string]['sceneCards'][number]['outcome']['feature'],
 ): Scenario {
@@ -33,7 +33,7 @@ const rules = (s: Scenario) =>
   checkScenario(s, book).filter((p) => p.rule === 'features-exist' || p.rule === 'known-cards');
 const goCard = { id: 'go', name: '進む', kind: '身軽', text: '' } as const;
 
-describe('特徴の札（#161）', () => {
+describe('特徴のカード（#161）', () => {
   it('付けた特徴は手札に入り、能力値にも数える', () => {
     const ch = adopt(character, big);
     expect(handOf(book, ch).map((c) => c.id)).toEqual(['push', 'talk', 'peek', 'big']);
@@ -48,7 +48,7 @@ describe('特徴の札（#161）', () => {
     const once = adopt(character, big);
     expect(adopt(once, big)).toBe(once);
   });
-  it('id なら共通の特徴から引き、札ならそのまま。無い id は投げる', () => {
+  it('id なら共通の特徴から引き、カードならそのまま。無い id は投げる', () => {
     expect(featureOf(book, 'big')).toBe(big);
     expect(featureOf(book, own)).toBe(own);
     expect(() => featureOf(book, 'none')).toThrow();
@@ -59,7 +59,7 @@ describe('特徴の札（#161）', () => {
     expect(findFeatures(one, ['big'], 0).found).toEqual([{ feature: 'big', by: 0 }]);
     expect(findFeatures(one, ['big'], 1).found).toHaveLength(2);
   });
-  it('札を出した人が見つけ、遊んでいるあいだは知らせない', () => {
+  it('カードを出した人が見つけ、遊んでいるあいだは知らせない', () => {
     const play = playCard(beginParty(finding(['big', own]), book, [character]), goCard);
     expect(play.found).toEqual([
       { feature: 'big', by: 0 },
@@ -67,7 +67,7 @@ describe('特徴の札（#161）', () => {
     ]);
     expect(play.last?.outcome.text).toEqual(['進んだ']);
   });
-  it('足跡には、どの札の結果に特徴が書かれていたかと、札を出した人を残す（#165）', () => {
+  it('足跡には、どのカードの結果に特徴が書かれていたかと、カードを出した人を残す（#165）', () => {
     const play = playCard(beginParty(finding(['big', own]), book, [character]), goCard);
     const cards = trailOf(play, book).flatMap((t) => t.cards);
     expect(cards.map((c) => c.features)).toEqual([{ cards: [big, own], by: 'リオ' }]);
@@ -162,17 +162,17 @@ describe('特徴の検査（#161）', () => {
     const gil = { name: 'ギル', text: '', battle: { hp: 1, speed: 1, moves } };
     expect(rules({ ...s, companions: { gil } })).toHaveLength(1);
   });
-  it('共通の特徴と、ほかの札と重ならないシナリオだけの特徴なら、問題なし', () => {
+  it('共通の特徴と、ほかのカードと重ならないシナリオだけの特徴なら、問題なし', () => {
     expect(rules(finding(['big', own]))).toEqual([]);
   });
-  it('無い共通の特徴と、ほかの札と重なる id は、問題', () => {
+  it('無い共通の特徴と、ほかのカードと重なる id は、問題', () => {
     const clash = { ...own, id: 'push' };
     expect(rules(finding(['none', clash])).map((p) => p.rule)).toEqual([
       'features-exist',
       'features-exist',
     ]);
   });
-  it('場面は、特徴の札に応じられる', () => {
+  it('シーンは、特徴のカードに応じられる', () => {
     const s = finding([own]);
     const a = s.beats.a;
     if (!a) throw new Error('a');

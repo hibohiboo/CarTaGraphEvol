@@ -12,7 +12,7 @@ export function WorldChanges({
   scenarios,
   onDiscard,
 }: {
-  /** 直す前の世界の札 */
+  /** 直す前の世界観カード */
   released: World;
   world: World;
   scenarios: Scenario[];

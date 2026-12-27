@@ -31,7 +31,7 @@ const issueOf = (url: string): number => Number(/\/issues\/(\d+)$/.exec(url)?.[1
 export function checkSections(): CheckSection[] {
   return [
     {
-      title: 'シナリオと札の検査',
+      title: 'シナリオとカードの検査',
       lead: 'scenarios/ と data/character.json・data/world.json を、次の決まりで検査している（npm run check:scenarios）。',
       lines: [...scenarioRules, ...bookRules, ...worldRules].map((r) => ({
         description: r.description,

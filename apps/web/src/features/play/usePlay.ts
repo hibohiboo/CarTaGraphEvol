@@ -26,7 +26,7 @@ import type { Ending } from '../../lib/memories.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 
 /**
- * シナリオの進み方：札を出す・メッセージの窓で読む・やり直す（#11）。
+ * シナリオの進み方：カードを出す・メッセージの窓で読む・やり直す（#11）。
  * 規則は @cartagraph/core にあり、ここは画面が持つ状態とつなぐだけ。
  * party は遊ぶパーティー（#147）。先頭がリーダー
  */
@@ -35,7 +35,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
   const [play, setPlay] = useState(start);
   // 遊んでいる回の番号。冒険の記憶（#205）を、回ごとに1つにする
   const [run, setRun] = useState(newId);
-  // 結果と場面の説明は、メッセージの窓で読む（#50）。読み終えると、いまの状況と手札に戻る
+  // 結果とシーンの描写は、メッセージの窓で読む（#50）。読み終えると、状況と手札に戻る
   const [reading, setReading] = useState(true);
   // 窓で何通目を読んでいるか（#115）。戦闘の盤と HP を、読んだところに合わせる。
   // 窓でなくここに持つので、窓が作り直されても読んだところを失わない（#125）。読むたびに1通目へ戻す
@@ -46,7 +46,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     window.scrollTo(0, 0);
   };
   const beat = currentBeat(play);
-  // パーティーの手札（#147）：同じ札は1枚にまとめ、2人以上なら、だれの札かを書き添える
+  // パーティーの手札（#147）：同じカードは1枚にまとめ、2人以上なら、だれのカードかを書き添える
   const cards = partyHand(book, membersOf(play));
   const hand = cards.map((c) => c.card);
   const owners =
@@ -54,11 +54,11 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
   // 戦闘で狙う敵（#104）。倒れた敵を選んでいたら、core が残りの前の敵を狙う
   const [target, setTarget] = useState<string>();
 
-  // 結末で冒険者デッキに加えた札（#161・#201）。人の位置で引く。
+  // 結末で冒険者デッキに加えたカード（#161・#201）。人の位置で引く。
   // 知らせを読み返して結末が作り直されても、選び直せないように、ここに持つ
   const [kept, setKept] = useState<Partial<Record<number, Card[]>>>({});
 
-  // 足跡を場面ごとにまとめたもの（#106）。旅路ボード（#213）・結末・提案と気づきの本文で使う
+  // 足跡をシーンごとにまとめたもの（#106）。旅路ボード（#213）・結末・提案と気づきの本文で使う
   const trail = useMemo(() => trailOf(play, book), [play, book]);
   // 亡くなった人（#209）。並びはパーティーと同じ
   const fallen = useMemo(() => membersOf(play).map(isDead), [play]);
@@ -73,7 +73,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     [play, book, fallen],
   );
 
-  // 結末で見せる思い出札（#222）
+  // 結末で見せる思い出のカード（#222）
   const keepings = useMemo(
     () =>
       keepingsOf(
@@ -100,7 +100,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     joined: useMemo(() => joinersOf(play), [play]),
     offers,
     keepings,
-    // 冒険の記憶（#205）に残すもの。結末に着いたときと、札を選んだときだけ作り直す
+    // 冒険の記憶（#205）に残すもの。結末に着いたときと、カードを選んだときだけ作り直す
     ending: useMemo((): Ending | undefined => {
       const { title, end } = currentBeat(play);
       if (!end) return undefined;
@@ -120,7 +120,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     doneReading: () => {
       setReading(false);
     },
-    /** 直したシナリオ（#168）を、遊んでいるところに当てる。いる場面と持っている札はそのまま */
+    /** 直したシナリオ（#168）を、遊んでいるところに当てる。いるシーンと持っているカードはそのまま */
     retell: (s: Scenario) => {
       setPlay((p) => ({ ...p, scenario: s }));
     },
@@ -132,7 +132,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     lost: membersOf(play)
       .filter(isDead)
       .map((m) => m.character.name),
-    /** 生死判定を振る（#209）。失敗したあとなら、運命の札を使う */
+    /** 生死判定を振る（#209）。失敗したあとなら、運命のカードを使う */
     fate: () => {
       setPlay((p) => playFate(p));
       read();

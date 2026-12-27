@@ -21,7 +21,7 @@ const ENDS = [
 ] as const;
 
 /**
- * 戦闘のフォーム（#168）：この場面に入ると始まる戦闘。敵の並び（足す・複製・消す）と、勝ち・負け・逃げたときの行き先
+ * 戦闘のフォーム（#168）：このシーンに入ると始まる戦闘。敵の並び（足す・複製・消す）と、勝ち・負け・逃げたときの行き先
  */
 export function BattleForm({
   battle,
@@ -49,7 +49,7 @@ export function BattleForm({
             );
           }}
         />
-        この場面に入ると戦闘が始まる
+        このシーンに入ると戦闘が始まる
       </label>
       {battle ? (
         <p className="part-note">

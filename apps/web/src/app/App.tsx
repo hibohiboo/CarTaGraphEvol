@@ -15,12 +15,12 @@ const routes: Record<string, { label?: string; gm?: boolean; page: () => ReactNo
   '#/': { label: '遊ぶ', page: () => <Adventure /> },
   '#/proposals': { label: '提案', page: () => <Proposals /> },
   '#/write': {
-    label: '書く',
+    label: 'シナリオ編集',
     gm: true,
     page: () => <Write book={book} world={world} scenarios={scenarios} />,
   },
   '#/world': {
-    label: '世界',
+    label: '世界観',
     gm: true,
     page: () => <World world={world} scenarios={scenarios} />,
   },

@@ -1,18 +1,20 @@
 import { useState } from 'react';
 
 /**
- * id と題を入れて、何かを新しく作る小さなフォーム（#168）。開くと欄が出る。
- * 場面を足す・シナリオをコピーして新しく作る、で使う
+ * id と名前を入れて、何かを新しく作る小さなフォーム（#168）。開くと欄が出る。
+ * シーンを足す・シナリオをコピーして新しく作る、で使う
  */
 export function IdTitleForm({
   summary,
   idLabel,
+  nameLabel,
   button,
   valid,
   onSubmit,
 }: {
   summary: string;
   idLabel: string;
+  nameLabel: string;
   button: string;
   /** その id で作れるか */
   valid: (id: string) => boolean;
@@ -34,7 +36,7 @@ export function IdTitleForm({
           />
         </label>
         <label>
-          題
+          {nameLabel}
           <input
             value={title}
             onChange={(e) => {

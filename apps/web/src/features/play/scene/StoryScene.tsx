@@ -5,7 +5,7 @@ import type { EditScene } from './EditScene.tsx';
 import { SceneText } from './SceneText.tsx';
 
 /**
- * 読み終えたあとの場面。入ったばかりの場面は説明（と受け取った札）を、とどまったあとは、いまの状況を出す（#50）
+ * 読み終えたあとのシーン。入ったばかりのシーンは説明（と受け取ったカード）を、とどまったあとは、状況を出す（#50）
  */
 export function StoryScene({ play, fill, ed }: ComponentProps<typeof EditScene>) {
   const beat = currentBeat(play);
@@ -21,7 +21,7 @@ export function StoryScene({ play, fill, ed }: ComponentProps<typeof EditScene>)
           </div>
           {dealt.length > 0 ? (
             <p className="dealt">
-              受け取った札：{dealt.map((d) => `「${d.card.name}」（${d.group}）`).join('・')}
+              受け取ったカード：{dealt.map((d) => `「${d.card.name}」（${d.group}）`).join('・')}
             </p>
           ) : null}
         </>

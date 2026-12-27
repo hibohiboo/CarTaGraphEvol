@@ -10,7 +10,7 @@ import { Trail } from '../../../components/trail/Trail.tsx';
 /**
  * 結末：結末カード（#211）と、旅路ボード（#213）を見せ、もう一度かシナリオ選びへ。
  * 仲間が冒険者として酒場に登録されたら（#147）、そう知らせる。
- * 特徴を見つけていたら（#161）、冒険者デッキに加える札を、1人ずつ選ばせる（#201）。思い出札（#222）は、見せるだけ
+ * 特徴を見つけていたら（#161）、冒険者デッキに加えるカードを、1人ずつ選ばせる（#201）。思い出のカード（#222）は、見せるだけ
  */
 export function End({
   card,
@@ -35,13 +35,13 @@ export function End({
   lost: string[];
   /** 見つけた特徴（#161）を、見つけた人ごとに */
   offers: Offer[];
-  /** 見つけた思い出札（#222）を、見つけた人ごとに */
+  /** 見つけた思い出のカード（#222）を、見つけた人ごとに */
   keepings: Keeping[];
-  /** もう決めた人が、冒険者デッキに加えた札。人の位置で引く */
+  /** もう決めた人が、冒険者デッキに加えたカード。人の位置で引く */
   kept: Partial<Record<number, Card[]>>;
   /** 冒険の記憶（#205）に残せなかったときや、残りが少ないときの知らせ */
   note?: string | undefined;
-  /** デバッグモード（#165）なら、旅路ボードに、どの札で特徴が見つかったかを出す */
+  /** デバッグモード（#165）なら、旅路ボードに、どのカードで特徴が見つかったかを出す */
   debug?: boolean;
   onAdopt: (by: number, cards: Card[]) => void;
   /** また受けられないとき（#211）は渡さない */
@@ -66,7 +66,7 @@ export function End({
       ) : null}
       {offers.length > 0 ? <h2>この冒険で見つけたもの</h2> : null}
       {offers.map((offer) => (
-        <section key={offer.by} className="growth" aria-label={`${offer.name}の札`}>
+        <section key={offer.by} className="growth" aria-label={`${offer.name}のカード`}>
           <Pick
             name={offer.name}
             cards={offer.cards}

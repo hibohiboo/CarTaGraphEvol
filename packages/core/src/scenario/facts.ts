@@ -8,7 +8,7 @@ export interface Fact {
   value: string;
 }
 
-/** 長さの目安の分け目（仮）：場面の数がここまでなら、その言葉。どれも超えたら「長め」 */
+/** 長さの目安の分け目（仮）：シーンの数がここまでなら、その言葉。どれも超えたら「長め」 */
 const LENGTHS = [
   { upTo: 6, label: '短め' },
   { upTo: 10, label: 'ふつう' },
@@ -18,7 +18,7 @@ const lengthOf = (beats: number): string => LENGTHS.find((l) => beats <= l.upTo)
 
 /**
  * シナリオの情報：人数・戦闘・長さ（#187）。どれもシナリオのデータから出すので、作者は書かなくてよい。
- * 長さは、場面の数（結末も入れる。だれか亡くなったときにだけ着く場面は除く。#209）から目安の言葉にする。counted なら、作る人向けに数も添える
+ * 長さは、シーンの数（結末も入れる。だれか亡くなったときにだけ着くシーンは除く。#209）から目安の言葉にする。counted なら、作る人向けに数も添える
  */
 export function factsOf(s: Scenario, counted = false): Fact[] {
   const beats = Object.values(s.beats);
@@ -27,6 +27,6 @@ export function factsOf(s: Scenario, counted = false): Fact[] {
   return [
     { label: '人数', value: partyLabel(partyRangeOf(s)) },
     { label: '戦闘', value: beats.some((b) => b.battle) ? 'あり' : 'なし' },
-    { label: '長さ', value: counted ? `${length}（${String(count)}場面）` : length },
+    { label: '長さ', value: counted ? `${length}（${String(count)}シーン）` : length },
   ];
 }

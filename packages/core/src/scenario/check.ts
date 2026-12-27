@@ -31,7 +31,7 @@ export interface ScenarioWithBook {
   book: CharacterBook;
 }
 
-/** 場面から行ける場面：結果の行き先と、ダメージを受ける結果があれば倒れたときの行き先（#42）、戦闘の勝敗の行き先（#102） */
+/** シーンから行けるシーン：結果の行き先と、ダメージを受ける結果があれば倒れたときの行き先（#42）、戦闘の勝敗の行き先（#102） */
 function edgesOf(s: Scenario): Map<string, string[]> {
   const next = new Map<string, string[]>();
   const add = (from: string, to: string) => next.set(from, [...(next.get(from) ?? []), to]);
@@ -43,13 +43,13 @@ function edgesOf(s: Scenario): Map<string, string[]> {
   return next;
 }
 
-/** 進める結果：行き先が別の場面。判定があれば、失敗しても別の場面へ行くか、傷を負う */
+/** 進める結果：行き先が別のシーン。判定があれば、失敗しても別のシーンへ行くか、傷を負う */
 const advances = (o: Outcome, here: string): boolean => {
   const moves = (x: Outcome) => x.to !== undefined && x.to !== here;
   return moves(o) && (!o.roll || moves(o.roll.failure) || (o.roll.failure.hurt ?? 0) > 0);
 };
 
-/** とどまる結果：行き先が無いか、同じ場面 */
+/** とどまる結果：行き先が無いか、同じシーン */
 const stays = (o: Outcome | undefined, here: string): boolean =>
   o !== undefined && (o.to === undefined || o.to === here);
 
@@ -61,39 +61,41 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'scenario-equip-has-part',
     description:
-      'シナリオで手に入る装備の札には、部位のタグ（片手・両手・頭・体）がちょうど1つある',
+      'シナリオで手に入る装備のカードには、部位のタグ（片手・両手・頭・体）がちょうど1つある',
     origin: 111,
     check: ({ scenario: s }) =>
       outcomesOf(s).flatMap((f) =>
-        (f.outcome.equip ?? []).flatMap((g) => partProblems(g, `場面 "${f.beat}" の${f.label}`)),
+        (f.outcome.equip ?? []).flatMap((g) => partProblems(g, `シーン "${f.beat}" の${f.label}`)),
       ),
   },
   {
     id: 'start-exists',
-    description: '始まりの場面が、場面の中にある',
+    description: '始まりのシーンが、シーンの中にある',
     origin: 1,
     check: ({ scenario: s }) =>
-      s.beats[s.start] ? [] : [`始まりの場面 "${s.start}" がありません`],
+      s.beats[s.start] ? [] : [`始まりのシーン "${s.start}" がありません`],
   },
   {
     id: 'target-exists',
-    description: '札を出した結果の行き先の場面がある',
+    description: 'カードを出した結果の行き先のシーンがある',
     origin: 1,
     check: ({ scenario: s }) => [
       ...outcomesOf(s)
         .filter((o) => o.outcome.to !== undefined && !s.beats[o.outcome.to])
-        .map((o) => `場面 "${o.beat}" の${o.label}の行き先 "${String(o.outcome.to)}" がありません`),
+        .map(
+          (o) => `シーン "${o.beat}" の${o.label}の行き先 "${String(o.outcome.to)}" がありません`,
+        ),
       ...limitTargets(s)
         .filter((to) => !s.beats[to])
         .map((to) => `倒れたときの行き先 "${to}" がありません`),
       ...battleTargets(s)
         .filter(({ to }) => !s.beats[to])
-        .map(({ beat, end, to }) => `場面 "${beat}" の戦闘の${end}の行き先 "${to}" がありません`),
+        .map(({ beat, end, to }) => `シーン "${beat}" の戦闘の${end}の行き先 "${to}" がありません`),
     ],
   },
   {
     id: 'reachable',
-    description: 'どの場面も、始まりからたどり着ける',
+    description: 'どのシーンも、始まりからたどり着ける',
     origin: 1,
     check: ({ scenario: s }) => {
       const next = edgesOf(s);
@@ -106,13 +108,13 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
       }
       return Object.keys(s.beats)
         .filter((id) => !seen.has(id))
-        .map((id) => `場面 "${id}" に、始まりからたどり着けません`);
+        .map((id) => `シーン "${id}" に、始まりからたどり着けません`);
     },
   },
   {
     id: 'can-advance',
     description:
-      '結末でない場面には、だれでも出せて先へ進める場面の札がある（行き詰まらない）。after や when の付いた札は数えない。戦闘の場面は、勝敗で先へ進む',
+      '結末でないシーンには、だれでも出せて先へ進める行動カードがある（行き詰まらない）。after や when の付いたカードは数えない。戦闘のシーンは、勝敗で先へ進む',
     origin: 7,
     check: ({ scenario: s }) =>
       Object.entries(s.beats)
@@ -124,12 +126,12 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
               (c) => c.after === undefined && c.when === undefined && advances(c.outcome, id),
             ),
         )
-        .map(([id]) => `場面 "${id}" に、先へ進める場面の札がありません`),
+        .map(([id]) => `シーン "${id}" に、先へ進める行動カードがありません`),
   },
   {
     id: 'after-stays',
     description:
-      'あとから出てくる場面の札（after）は、同じ場面で出せて、とどまる札のあとに出てくる',
+      'あとから出てくる行動カード（after）は、同じシーンで出せて、とどまるカードのあとに出てくる',
     origin: 44,
     check: ({ scenario: s }) =>
       Object.entries(s.beats).flatMap(([id, b]) =>
@@ -142,48 +144,48 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
           })
           .map(
             (c) =>
-              `場面 "${id}" の札「${c.card.name}」の after "${c.after ?? ''}" は、この場面でとどまる札ではありません`,
+              `シーン "${id}" のカード「${c.card.name}」の after "${c.after ?? ''}" は、このシーンでとどまるカードではありません`,
           ),
       ),
   },
   {
     id: 'roll-only-scene',
     description:
-      '判定は、だれでも出せる場面の札の結果にだけ置く。状況に合う札（札・系統に応じた結果）は判定なしで成功する',
+      '判定は、だれでも出せる行動カードの結果にだけ置く。状況に合うカード（カードごと・種類ごとの結果）は判定なしで成功する',
     origin: 48,
     check: ({ scenario: s }) =>
       Object.entries(s.beats).flatMap(([id, b]) =>
         [
-          ...Object.entries(b.byCard).map(([k, o]) => ({ label: `札 ${k}`, o })),
-          ...Object.entries(b.byKind).map(([k, o]) => ({ label: `系統 ${k}`, o })),
+          ...Object.entries(b.byCard).map(([k, o]) => ({ label: `カード ${k}`, o })),
+          ...Object.entries(b.byKind).map(([k, o]) => ({ label: `種類 ${k}`, o })),
         ]
           .filter(({ o }) => o.roll !== undefined)
-          .map(({ label }) => `場面 "${id}" の結果（${label}）に、判定があります`),
+          .map(({ label }) => `シーン "${id}" の結果（${label}）に、判定があります`),
       ),
   },
   {
     id: 'observe-by-scene',
     description:
-      '系統「観察」に応じた結果は置かない。見るものは、場面の「見る」札と、そのあとに出てくる札で選ばせる',
+      '種類「観察」に応じた結果は置かない。見るものは、シーンの「見る」カードと、そのあとに出てくるカードで選ばせる',
     origin: 48,
     check: ({ scenario: s }) =>
       Object.entries(s.beats)
         .filter(([, b]) => b.byKind.観察 !== undefined)
-        .map(([id]) => `場面 "${id}" に、系統「観察」に応じた結果があります`),
+        .map(([id]) => `シーン "${id}" に、種類「観察」に応じた結果があります`),
   },
   {
     id: 'has-situation',
     description:
-      '結末でない場面には「いまの状況」を書く。場面の説明は入ったときだけ読み、札を選ぶ間はいまの状況を見せる',
+      '結末でないシーンには「状況」を書く。シーンの描写は入ったときだけ読み、カードを選ぶ間は状況を見せる',
     origin: 50,
     check: ({ scenario: s }) =>
       Object.entries(s.beats)
         .filter(([, b]) => !b.end && !(b.situation ?? []).some((t) => t.trim()))
-        .map(([id]) => `場面 "${id}" に、いまの状況（situation）がありません`),
+        .map(([id]) => `シーン "${id}" に、状況（situation）がありません`),
   },
   {
     id: 'end-has-no-cards',
-    description: '結末の場面には、札も結果も無い',
+    description: '結末のシーンには、カードも結果も無い',
     origin: 7,
     check: ({ scenario: s }) =>
       Object.entries(s.beats)
@@ -194,12 +196,12 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
               Object.keys(b.byCard).length > 0 ||
               Object.keys(b.byKind).length > 0),
         )
-        .map(([id]) => `結末の場面 "${id}" に、札か結果があります`),
+        .map(([id]) => `結末のシーン "${id}" に、カードか結果があります`),
   },
   {
     id: 'known-cards',
     description:
-      '場面が応じる札は、キャラクターが持ちうる札か、シナリオで配られる札か、特徴の札（共通か、このシナリオで見つかるもの。#161）である',
+      'シーンが応じるカードは、キャラクターが持ちうるカードか、シナリオで配られるカードか、特徴のカード（共通か、このシナリオで見つかるもの。#161）である',
     origin: 7,
     check: ({ scenario: s, book }) => {
       const known = new Set([
@@ -211,14 +213,17 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
       return Object.entries(s.beats).flatMap(([id, b]) =>
         Object.keys(b.byCard)
           .filter((card) => !known.has(card))
-          .map((card) => `場面 "${id}" が応じる札 "${card}" は、キャラクターの札にありません`),
+          .map(
+            (card) =>
+              `シーン "${id}" が応じるカード "${card}" は、キャラクターのカードにありません`,
+          ),
       );
     },
   },
   {
     id: 'when-cards-dealt',
     description:
-      '札が出てくる条件（when）と、手放す札（lose）に書く札は、このシナリオで配るか、手に入る札である',
+      'カードが出てくる条件（when）と、失うカード（lose）に書くカードは、このシナリオで配るか、手に入るカードである',
     origin: 63,
     check: ({ scenario: s }) => {
       const dealt = new Set(dealtIn(s).map((d) => d.card.id));
@@ -228,7 +233,7 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
             .filter((x) => !dealt.has(x))
             .map(
               (x) =>
-                `場面 "${id}" の札「${c.card.name}」の when の "${x}" は、配る札にも手に入る札にもありません`,
+                `シーン "${id}" のカード「${c.card.name}」の when の "${x}" は、配るカードにも手に入るカードにもありません`,
             ),
         ),
         ...outcomesOf(s)
@@ -238,7 +243,7 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
               .filter((x) => !dealt.has(x))
               .map(
                 (x) =>
-                  `場面 "${id}" の${o.label}で手放す "${x}" は、配る札にも手に入る札にもありません`,
+                  `シーン "${id}" の${o.label}で失う "${x}" は、配るカードにも手に入るカードにもありません`,
               ),
           ),
       ]);
@@ -247,19 +252,20 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'companion-cards',
     description:
-      '仲間の札は companion で、シナリオの companions にいる仲間を指す。持ち物の札には companion を書かない',
+      '仲間のカードは companion で、シナリオの companions にいる仲間を指す。持ち物のカードには companion を書かない',
     origin: 76,
     check: ({ scenario: s }) =>
       dealtIn(s).flatMap(({ group, card, companion }) => {
         if (group === '持ち物') {
           return companion === undefined
             ? []
-            : [`持ち物の札「${card.name}」に companion "${companion}" があります`];
+            : [`持ち物のカード「${card.name}」に companion "${companion}" があります`];
         }
-        if (companion === undefined) return [`仲間の札「${card.name}」に companion がありません`];
+        if (companion === undefined)
+          return [`仲間のカード「${card.name}」に companion がありません`];
         return s.companions?.[companion]
           ? []
-          : [`仲間の札「${card.name}」の companion "${companion}" は、companions にいません`];
+          : [`仲間のカード「${card.name}」の companion "${companion}" は、companions にいません`];
       }),
   },
   {
@@ -278,7 +284,7 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
   },
   {
     id: 'has-source',
-    description: "札を出した結果の出どころは 'seed' か、提案の Issue 番号（1以上の整数）",
+    description: "カードを出した結果の出どころは 'seed' か、提案の Issue 番号（1以上の整数）",
     origin: 1,
     check: ({ scenario: s }) =>
       outcomesOf(s)
@@ -288,7 +294,7 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
         )
         .map(
           (o) =>
-            `場面 "${o.beat}" の${o.label}の出どころ ${String(o.outcome.from)} が、Issue 番号になっていません`,
+            `シーン "${o.beat}" の${o.label}の出どころ ${String(o.outcome.from)} が、Issue 番号になっていません`,
         ),
   },
   {
@@ -309,7 +315,7 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
 export const bookRules: Rule<CharacterBook>[] = [
   {
     id: 'card-id-matches',
-    description: '札と技と特徴（#161）の id は、置き場所のキーと同じ',
+    description: 'カードと技と特徴（#161）の id は、置き場所のキーと同じ',
     origin: 7,
     check: (book) =>
       [
@@ -318,12 +324,12 @@ export const bookRules: Rule<CharacterBook>[] = [
         ...Object.entries(book.features ?? {}),
       ]
         .filter(([key, c]) => key !== c.id)
-        .map(([key, c]) => `札 "${key}" の id が "${c.id}" になっています`),
+        .map(([key, c]) => `カード "${key}" の id が "${c.id}" になっています`),
   },
   {
     id: 'equip-has-part',
     description:
-      '装備の札には、部位のタグ（片手・両手・頭・体）がちょうど1つある。職業の初めの装備は、装備の一覧にある',
+      '装備のカードには、部位のタグ（片手・両手・頭・体）がちょうど1つある。職業の初めの装備は、装備の一覧にある',
     origin: 111,
     check: (book) => [
       ...Object.values(book.equips ?? {}).flatMap((g) => partProblems(g, '装備の一覧')),
@@ -347,7 +353,7 @@ export const bookRules: Rule<CharacterBook>[] = [
   },
   {
     id: 'trait-cards-exist',
-    description: '生まれ・職業・共通の札は、札の一覧にある',
+    description: '生まれ・職業・共通のカードは、カードの一覧にある',
     origin: 7,
     check: (book) =>
       [
@@ -358,7 +364,7 @@ export const bookRules: Rule<CharacterBook>[] = [
         ...book.common.map((c) => ({ where: '共通', c })),
       ]
         .filter(({ c }) => !book.cards[c])
-        .map(({ where, c }) => `${where}の札 "${c}" が、札の一覧にありません`),
+        .map(({ where, c }) => `${where}のカード "${c}" が、カードの一覧にありません`),
   },
   {
     id: 'names-valid',

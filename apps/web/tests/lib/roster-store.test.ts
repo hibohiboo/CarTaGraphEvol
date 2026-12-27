@@ -11,7 +11,7 @@ const b = { name: 'ベル', origin, job };
 describe('名簿の保存（#132）', () => {
   const stored = fakeStorage();
 
-  test('シナリオの仲間から加わった冒険者も読む。元データに無い札を持つ仲間は除く（#147）', () => {
+  test('シナリオの仲間から加わった冒険者も読む。元データに無いカードを持つ仲間は除く（#147）', () => {
     const act = book.jobs[0]?.acts[0] ?? '';
     const mina = {
       name: 'ミナ',
@@ -28,7 +28,7 @@ describe('名簿の保存（#132）', () => {
     saveRoster({ list: [a, child], party: [1] });
     expect(loadRoster(book)).toEqual({ list: [a, child], party: [1] });
   });
-  test('まだ決めていない札（#220）も残す。形が違えば、札だけ無かったことにする', () => {
+  test('まだ決めていないカード（#220）も残す。形が違えば、カードだけ無かったことにする', () => {
     const finds = [{ id: 'r:a', title: '納屋裏', cards: [] }];
     saveRoster({ list: [{ ...a, finds }], party: [0] });
     expect(loadRoster(book).list).toEqual([{ ...a, finds }]);

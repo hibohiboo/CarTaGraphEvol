@@ -29,7 +29,7 @@ const ids = (e: Ending) => memoriesOf(e, '').map((m) => m.id);
 const at = (t: string) => memoriesOf(ending, t).slice(0, 1);
 
 describe('冒険の記憶（#205）', () => {
-  test('行った全員に残し、札はその人のものだけを、加えたものと加えなかったものに分ける', () => {
+  test('行った全員に残し、カードはその人のものだけを、加えたものと加えなかったものに分ける', () => {
     const [rio, mio] = memoriesOf(ending, '2026-12-24');
     expect(rio).toMatchObject({ who: 'x', kept: [card('b')], left: [card('a')] });
     expect(mio).toMatchObject({ who: 'y', title: '狼退治', end: '逃げ帰る', kept: [], left: [] });

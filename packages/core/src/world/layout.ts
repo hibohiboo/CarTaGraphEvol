@@ -1,6 +1,6 @@
 import type { World } from './world.ts';
 
-/** 図：札の位置と、図の高さ（rem） */
+/** 図：カードの位置と、図の高さ（rem） */
 export interface Layout {
   spots: Map<string, Spot>;
   height: number;
@@ -24,7 +24,7 @@ function spread(values: number[]): number[] {
   return values.map((v) => (size < 1e-6 ? 0.5 : (v - min) / size));
 }
 
-/** いちばん狭い画面での、図の横幅と、札の大きさ・ことばの1字の幅・左右の余白（rem） */
+/** いちばん狭い画面での、図の横幅と、カードの大きさ・ことばの1字の幅・左右の余白（rem） */
 const WIDTH = 11;
 const CARD = { x: 6.2, y: 4.4 };
 const LETTER = 0.7;
@@ -35,8 +35,8 @@ const WORD = 1.4;
 const TIP = 0.8;
 
 /**
- * 札どうしが重ならず、つながりのことばが札に隠れないように、縦にずらす（rem）。
- * linked は、つながっている札の組（「小さいほうの番号:大きいほうの番号」）。
+ * カードどうしが重ならず、つながりのことばがカードに隠れないように、縦にずらす（rem）。
+ * linked は、つながっているカードの組（「小さいほうの番号:大きいほうの番号」）。
  * ことばを書き直しているあいだに図が動かないように、ことばの長さは見ない
  */
 function part(spots: Spot[], linked: Set<string>): Spot[] {
@@ -85,7 +85,7 @@ const PLACES = placesOf(
   [0.45, 0.5, 0.55, 0.4, 0.6, 0.35, 0.65, 0.3, 0.7, 0.25, 0.75, 0.2, 0.8],
   [0, 0.45, -0.45],
 );
-/** 選んだ札のことばは、もっと細かく試す */
+/** 選んだカードのことばは、もっと細かく試す */
 const MORE = [
   ...PLACES,
   ...placesOf(
@@ -103,7 +103,7 @@ function distance(p: Spot, [a, b]: Line): number {
 }
 type Line = readonly [Spot, Spot];
 
-/** 図の左右の外。札の半分だけはみ出してよいので、その外を壁にして、ことばが画面の端で切れないようにする */
+/** 図の左右の外。カードの半分だけはみ出してよいので、その外を壁にして、ことばが画面の端で切れないようにする */
 const WALLS: Box[] = [-1, 1].map((way) => ({
   x: WIDTH / 2 + way * (WIDTH / 2 + CARD.x / 2 + WIDTH),
   y: 0,
@@ -114,7 +114,7 @@ const WALLS: Box[] = [-1, 1].map((way) => ({
 /** これより広く重なると読みにくい（rem の2乗） */
 const HIDDEN = 0.1;
 
-/** 図の中の線と、ことばや矢印を隠すもの（札と、図の外の壁）を、rem で測る */
+/** 図の中の線と、ことばや矢印を隠すもの（カードと、図の外の壁）を、rem で測る */
 function measure({ links }: World, { spots, height }: Layout) {
   const rem = (id: string): Spot => {
     const { x, y } = spots.get(id) ?? { x: 0, y: 0 };
@@ -132,7 +132,7 @@ function measure({ links }: World, { spots, height }: Layout) {
     const w = (links[i]?.text.length ?? 0) * LETTER + PAD;
     return { x: x + side * w, y, w, h: WORD };
   };
-  /** i 本目の線が、両端ではない札（ids のどれか）の下を通る */
+  /** i 本目の線が、両端ではないカード（ids のどれか）の下を通る */
   const isUnder = (i: number, ids: string[]): boolean => {
     const l = links[i];
     const line = lines[i];
@@ -155,10 +155,10 @@ const hiddenBy = (box: Box, taken: Box[]): number =>
 
 /**
  * つながりのことばを、線のどこに置くか。links と同じ並び（#236）。
- * 札が増えると、すべては置ききれない。札やほかのことばに重なるものや、別の線のことばに見えるもの、
- * 線がほかの札の下を通っていて、その札とのつながりに見えるものは出さず（undefined）、
- * その札を選んだとき（picked）に、もっと細かく探して出す。それでも置けなければ、「くわしく」の窓で読む。
- * 選んでも、出ていたことばは動かさない。選んだ札のことばに重なるものだけ、引っこめる
+ * カードが増えると、すべては置ききれない。カードやほかのことばに重なるものや、別の線のことばに見えるもの、
+ * 線がほかのカードの下を通っていて、そのカードとのつながりに見えるものは出さず（undefined）、
+ * そのカードを選んだとき（picked）に、もっと細かく探して出す。それでも置けなければ、「くわしく」の窓で読む。
+ * 選んでも、出ていたことばは動かさない。選んだカードのことばに重なるものだけ、引っこめる
  */
 export function wordsOf(world: World, layout: Layout, picked?: string): (Word | undefined)[] {
   const { links } = world;
@@ -197,7 +197,7 @@ export function wordsOf(world: World, layout: Layout, picked?: string): (Word | 
       const at = words.get(i);
       return at ? [boxOf(i, at)] : [];
     });
-    // つながっていない札と線は薄くなるので、つながっているものだけを見分けられればよい
+    // つながっていないカードと線は薄くなるので、つながっているものだけを見分けられればよい
     const near = mine.flatMap((i) => [links[i]?.from ?? '', links[i]?.to ?? '']);
     for (const i of mine) if (!words.has(i) && !isUnder(i, near)) put(i, MORE, front, mine);
     for (const [i, at] of words) {
@@ -207,7 +207,7 @@ export function wordsOf(world: World, layout: Layout, picked?: string): (Word | 
   return links.map((_, i) => words.get(i));
 }
 
-/** つながりを見る順。直したつながりが並びの後ろへ移っても（rebase）図が変わらないように、両端の札で決める */
+/** つながりを見る順。直したつながりが並びの後ろへ移っても（rebase）図が変わらないように、両端のカードで決める */
 const orderOf = ({ cards, links }: World): number[] =>
   cards.flatMap((from) =>
     cards.flatMap((to) =>
@@ -221,7 +221,7 @@ const TIPS = [
   0.54, 0.27, 0.51, 0.9, 0.48, 0.45, 0.24, 0.2,
 ];
 
-/** 向きの矢印の先を、線のどこに置くか。links と同じ並び。札にもことばにも、いちばん隠れないところ */
+/** 向きの矢印の先を、線のどこに置くか。links と同じ並び。カードにもことばにも、いちばん隠れないところ */
 export function tipsOf(world: World, layout: Layout, words: (Word | undefined)[]): number[] {
   const { fixed, lines, boxOf } = measure(world, layout);
   const taken = [...fixed, ...words.flatMap((at, i) => (at ? [boxOf(i, at)] : []))];
@@ -237,8 +237,8 @@ export function tipsOf(world: World, layout: Layout, words: (Word | undefined)[]
 }
 
 /**
- * 世界の札を図に置く：札どうしは離し、つながっている札は近づける（力学モデル）。
- * 乱数は使わないので、同じ札とつながりなら、いつも同じ図になる
+ * 世界観カードを図に置く：カードどうしは離し、つながっているカードは近づける（力学モデル）。
+ * 乱数は使わないので、同じカードとつながりなら、いつも同じ図になる
  */
 export function layoutOf(world: World): Layout {
   const { cards, links } = world;

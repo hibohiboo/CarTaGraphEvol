@@ -12,7 +12,7 @@ const push = book.cards.push;
 if (!push) throw new Error('push');
 const fixed = (d: Dice) => (): Dice => d;
 
-/** 判定・ダメージ・配られた札を試す小さなシナリオ（#42）：a で仲間を受け取り、斬れば b へ。HP が0で c へ */
+/** 判定・ダメージ・配られたカードを試す小さなシナリオ（#42）：a で仲間を受け取り、斬れば b へ。HP が0で c へ */
 /** HP 2 の冒険者（#100） */
 const hp2 = { abilities: {}, hp: 2, mp: 0, speed: 6 };
 
@@ -51,11 +51,11 @@ function battle(): Scenario {
   };
 }
 
-describe('判定・ダメージ・配られた札（#42）', () => {
+describe('判定・ダメージ・配られたカード（#42）', () => {
   it('整ったシナリオは問題なし', () => {
     expect(checkScenario(battle(), book)).toEqual([]);
   });
-  it('場面に入ると、配られた札を持つ', () => {
+  it('シーンに入ると、配られたカードを持つ', () => {
     expect(startPlay(battle(), character).held.map((h) => h.card.id)).toEqual(['friend']);
   });
   it('2d6 が目標以上なら成功の結果', () => {
@@ -77,24 +77,24 @@ describe('判定・ダメージ・配られた札（#42）', () => {
     expect(next.last?.fell).toBe(true);
     expect(next.beatId).toBe('c');
   });
-  it('配られた札には、系統では応じない。応じない札は並ばない（#74）', () => {
+  it('配られたカードには、種類では応じない。応じないカードは並ばない（#74）', () => {
     const s = battle();
     if (s.beats.a) s.beats.a.byCard = {};
     const play = startPlay(s, character);
     const items = handItems(currentBeat(play), [push], [], play.held);
     expect(items.map((x) => (x.type === 'card' ? [x.card.id, x.group] : 'blank'))).toEqual([
-      ['sword', 'この場面の札'],
+      ['sword', 'このシーンの行動'],
       ['push', '手札'],
       'blank',
     ]);
   });
-  it('ダメージを受ける結果があるのに倒れたときの行き先が無い、その行き先の場面が無い', () => {
+  it('ダメージを受ける結果があるのに倒れたときの行き先が無い、その行き先のシーンが無い', () => {
     const { limit: _, ...noLimit } = battle();
     expect(checkScenario(noLimit, book).map((p) => p.rule)).toContain('limit-needs-hurt');
     const s = { ...battle(), limit: { to: 'x' } };
     expect(checkScenario(s, book).map((p) => p.rule)).toContain('target-exists');
   });
-  it('判定の失敗が先へ進まずダメージも受けなければ、進める札にならない', () => {
+  it('判定の失敗が先へ進まずダメージも受けなければ、進めるカードにならない', () => {
     const s = battle();
     const o = s.beats.a?.sceneCards[0]?.outcome.roll;
     if (o) o.failure = { text: [''], from: 'seed' };

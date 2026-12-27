@@ -6,7 +6,7 @@ import { SceneCard } from '../../../components/scene/SceneCard.tsx';
 import './board.css';
 
 const rem = (n: number) => `${String(n)}rem`;
-/** 矢印の先が札に隠れないように、線の端を札から少し離す */
+/** 矢印の先がカードに隠れないように、線の端をカードから少し離す */
 const TIP = 0.12;
 const pathOf = (points: Point[]) =>
   points
@@ -16,7 +16,7 @@ const pathOf = (points: Point[]) =>
     })
     .join(' ');
 
-/** シナリオの盤（#237）：場面の札を話の順に並べ、行き先を線で結ぶ。札を押すと、その場面を直す */
+/** シナリオの盤（#237）：シーンカードを話の順に並べ、行き先を線で結ぶ。カードを押すと、そのシーンを直す */
 export function SceneBoard({
   scenario,
   world,
@@ -25,7 +25,7 @@ export function SceneBoard({
 }: {
   scenario: Scenario;
   world: World;
-  /** 直した場面の id */
+  /** 直したシーンの id */
   changed: string[];
   onPick: (id: string) => void;
 }) {

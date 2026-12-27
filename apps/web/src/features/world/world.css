@@ -1,4 +1,4 @@
-/* 札の種類の色（#234）。カードと図で、同じ色にする */
+/* カードの種類の色（#234）。カードと図で、同じ色にする */
 .world .place {
   --kc: #6b7f3a;
 }
@@ -31,7 +31,7 @@
   color: var(--accent);
   font-weight: bold;
 }
-/* 札は位置を中心に置くので、札の半分だけ、まわりを空ける */
+/* カードは位置を中心に置くので、カードの半分だけ、まわりを空ける */
 .world-graph {
   position: relative;
   margin: 3.2rem 3rem 2.5rem;
@@ -111,8 +111,8 @@
   margin: 0.3rem 0;
 }
 .world-seed {
-  margin-left: 0.5rem;
-  padding: 0 0.5rem;
+  margin-left: 0.25rem;
+  padding: 0 0.25rem;
   border: 1px dashed var(--muted);
   border-radius: 1rem;
   font-size: 0.75rem;
@@ -133,7 +133,7 @@
   border-color: var(--line);
   font-size: 0.9rem;
 }
-/* 札を直すフォーム（#225） */
+/* カードを直すフォーム（#225） */
 .world-form {
   scroll-margin-top: 1rem;
   padding-top: 1rem;
@@ -200,14 +200,14 @@
 .world-link-ends select {
   padding: 0.5rem 0.2rem;
 }
-/* 長い名前で札が大きくなり、つながりのことばを隠さないように、2行までにする */
+/* 長い名前でカードが大きくなり、つながりのことばを隠さないように、2行までにする */
 .world-name {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-/* カードプール（#228）。ほかの札と同じ白銀比で並べる */
+/* カードプール（#228）。ほかのカードと同じ白銀比で並べる */
 .world-pool {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(9rem, 45%), 1fr));
@@ -216,7 +216,7 @@
 }
 .world-pool .card {
   min-width: 0;
-  /* 文が入りきらない札は、枠からはみ出さずに伸びる */
+  /* 文が入りきらないカードは、枠からはみ出さずに伸びる */
   min-height: auto;
   aspect-ratio: 1 / 1.414;
 }
@@ -274,7 +274,7 @@
   padding-inline: 0.6rem;
   white-space: nowrap;
 }
-/* 図で選んだ札の短い説明。下のメニューの上に浮かべ、図は動かさない */
+/* 図で選んだカードの短い説明。下のメニューの上に浮かべ、図は動かさない */
 .world-peek {
   position: fixed;
   right: 0.8rem;

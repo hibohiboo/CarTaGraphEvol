@@ -1,7 +1,7 @@
 import type { Card } from '@cartagraph/core/card/types.ts';
 import { KINDS } from '@cartagraph/schema/game/card.ts';
 
-/** 札の欄（#168）：名前・系統・文と、札を消すボタン。id は自動で付け、見せるだけ */
+/** カードの欄（#168）：名前・種類・文と、カードを消すボタン。id は自動で付け、見せるだけ */
 export function CardFields({
   card,
   onChange,
@@ -15,7 +15,7 @@ export function CardFields({
     <>
       <div className="field-row">
         <label>
-          札の名前
+          カード名
           <input
             value={card.name}
             onChange={(e) => {
@@ -24,7 +24,7 @@ export function CardFields({
           />
         </label>
         <label>
-          系統
+          カードの種類
           <select
             value={card.kind}
             onChange={(e) => {
@@ -37,11 +37,11 @@ export function CardFields({
           </select>
         </label>
         <button type="button" className="secondary" onClick={onRemove}>
-          この札を消す
+          このカードを消す
         </button>
       </div>
       <label className="field-block">
-        <span className="field-label">札の文（id：{card.id}）</span>
+        <span className="field-label">カードの文章（id：{card.id}）</span>
         <input
           value={card.text}
           onChange={(e) => {

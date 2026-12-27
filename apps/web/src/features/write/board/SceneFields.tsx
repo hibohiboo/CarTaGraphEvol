@@ -11,14 +11,14 @@ import { beatTypeSchema, phaseSchema } from '@cartagraph/schema/game/scenario.ts
 import { AimGuide } from '../../../components/guide/AimGuide.tsx';
 import { Help } from '../../../components/guide/Help.tsx';
 
-/** 場面の種別・フェイズ・目的・終わり条件（#237）。書く人のためのもので、遊ぶ画面には出さない。戦闘と結末の種別と、フェイズは自動で付き、選べばそちらを優先する */
+/** シーンの種別・フェイズ・目的・終了条件（#237）。書く人のためのもので、遊ぶ画面には出さない。戦闘と結末の種別と、フェイズは自動で付き、選べばそちらを優先する */
 export function SceneFields({
   beat,
   autoPhase,
   onChange,
 }: {
   beat: Beat;
-  /** フェイズを選ばないときの、この場面のフェイズ */
+  /** フェイズを選ばないときの、このシーンのフェイズ */
   autoPhase: Phase;
   onChange: (b: Beat) => void;
 }) {
@@ -26,7 +26,7 @@ export function SceneFields({
   return (
     <>
       <label className="field-block">
-        <span className="field-label">場面の種別</span>
+        <span className="field-label">シーンの種別</span>
         <select
           value={beat.type ?? ''}
           onChange={(e) => {
@@ -58,7 +58,7 @@ export function SceneFields({
         </select>
       </label>
       <label className="field-block">
-        <span className="field-label">目的（この場面で、何が起きてほしいか）</span>
+        <span className="field-label">シーンの目的（起きてほしいこと）</span>
         <input
           value={beat.aim ?? ''}
           onChange={(e) => {
@@ -67,7 +67,7 @@ export function SceneFields({
         />
       </label>
       <label className="field-block">
-        <span className="field-label">終わり条件（何が決まったら、次へ移るか）</span>
+        <span className="field-label">終了条件（次へ移る条件）</span>
         <input
           value={beat.until ?? ''}
           onChange={(e) => {
@@ -75,7 +75,7 @@ export function SceneFields({
           }}
         />
       </label>
-      <Help about="目的と終わり条件">
+      <Help about="目的と終了条件">
         <AimGuide />
       </Help>
     </>

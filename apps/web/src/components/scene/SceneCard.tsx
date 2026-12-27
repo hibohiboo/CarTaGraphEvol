@@ -5,10 +5,10 @@ import { artOf } from '../world/arts.ts';
 import { sceneArtOf } from './arts.ts';
 import './scene.css';
 
-/** 札の下に並べる、世界の札のアイコンの数。これより多ければ、残りは数で出す */
+/** カードの下に並べる、世界観カードのアイコンの数。これより多ければ、残りは数で出す */
 const SHOWN = 5;
 
-/** 場面の札（#237）：種別・題・絵・目的・出てくる世界の札。押すと、その場面を直す */
+/** シーンカード（#237）：種別・題・絵・目的・出てくる世界観カード。押すと、そのシーンを直す */
 export function SceneCard({
   id,
   beat,
@@ -16,10 +16,10 @@ export function SceneCard({
   changed,
   onPick,
 }: {
-  /** 「シナリオの id/場面の id」。場面ごとの絵を引く */
+  /** 「シナリオの id/シーンの id」。シーンごとの絵を引く */
   id: string;
   beat: Beat;
-  /** この場面に出る世界の札 */
+  /** このシーンに出る世界観カード */
   cast: WorldCard[];
   /** 直してあるか */
   changed: boolean;

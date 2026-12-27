@@ -7,7 +7,7 @@ import { SentStatus, sentOf, type Sent } from '../../../components/SentStatus.ts
 import { newIssueUrl, postProposal } from '../../../lib/github.ts';
 import { loadToken } from '../../../lib/token-store.ts';
 
-/** 白紙の札：手札に無いことを書いて出すと、提案になる。open なら開いた形で出す */
+/** 白紙のカード：手札に無いことを書いて出すと、提案になる。open なら開いた形で出す */
 export function BlankCard({
   play,
   trail,
@@ -44,11 +44,11 @@ export function BlankCard({
     <details className="card blank" open={open}>
       <summary>
         <span className="card-top">
-          <i>白</i>白紙の札
+          <i>白</i>白紙
         </span>
         <span className="card-name">手札に無いことをする</span>
         <span className="card-text">
-          書いて出すと、作者への提案になる。取り込まれたら、次からこの場面で出せる札になる。
+          書いて出すと、作者への提案になる。取り込まれたら、次からこのシーンで出せるカードになる。
         </span>
       </summary>
       <textarea
@@ -67,7 +67,7 @@ export function BlankCard({
         }}
         disabled={pending}
       >
-        白紙の札を出す
+        白紙のカードを出す
       </button>
       <SentStatus sent={sent} pending={pending} />
     </details>

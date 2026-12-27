@@ -3,9 +3,9 @@ import type { Character, CharacterBook } from '../card/types.ts';
 import type { Equip } from '@cartagraph/schema/game/equip.ts';
 
 /**
- * 装備（#111）。持っている装備の札のうち、タグ「装備中」の付いたものを装備している。ほかは袋に入っている。
+ * 装備（#111）。持っている装備のカードのうち、タグ「装備中」の付いたものを装備している。ほかは袋に入っている。
  * 部位のタグで、いっしょに付けられるかが決まる。部位は手・頭・体で、手は2つぶん。
- * 「片手」は手を1つ、「両手」は2つ使うので、両手の札を付けると片手の札は付けられない。
+ * 「片手」は手を1つ、「両手」は2つ使うので、両手のカードを付けると片手のカードは付けられない。
  */
 
 export type { Equip } from '@cartagraph/schema/game/equip.ts';
@@ -30,11 +30,11 @@ export const EQUIP_COUNT = 2;
 
 export const isEquipped = (g: Equip): boolean => g.tags.includes(EQUIPPED);
 
-/** 札の部位（部位のタグの最初の1つから） */
+/** カードの部位（部位のタグの最初の1つから） */
 export const partOf = (g: Equip): { slot: Slot; uses: number } | undefined =>
   g.tags.map((t) => PARTS[t]).find((p) => p !== undefined);
 
-/** その札を、いま付けられるか：袋に入っていて、部位が空いている */
+/** そのカードを、いま付けられるか：袋に入っていて、部位が空いている */
 export function canEquip(gear: Equip[], g: Equip): boolean {
   const part = partOf(g);
   if (!part || isEquipped(g)) return false;
@@ -98,7 +98,7 @@ export function startingGear(book: CharacterBook, ch: Character): Equip[] {
   }, []);
 }
 
-/** 装備の札のタグの問題（#111）：部位のタグがちょうど1つで、知らないタグが無いか。where はどこの札か */
+/** 装備のカードのタグの問題（#111）：部位のタグがちょうど1つで、知らないタグが無いか。where はどこのカードか */
 export function partProblems(g: Equip, where: string): string[] {
   const parts = g.tags.filter((t) => PARTS[t]);
   const unknown = g.tags.filter((t) => !PARTS[t]);

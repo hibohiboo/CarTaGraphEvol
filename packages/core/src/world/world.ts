@@ -3,7 +3,7 @@ import type { World, WorldCard, WorldLink } from '@cartagraph/schema/game/world.
 
 export type { World, WorldCard, WorldLink } from '@cartagraph/schema/game/world.ts';
 
-/** 札 id に付いているつながりと、その相手の札 */
+/** カード id に付いているつながりと、その相手のカード */
 export const linksOf = (w: World, id: string): { link: WorldLink; other: WorldCard }[] =>
   w.links.flatMap((link) => {
     if (link.from !== id && link.to !== id) return [];
@@ -11,7 +11,7 @@ export const linksOf = (w: World, id: string): { link: WorldLink; other: WorldCa
     return other ? [{ link, other }] : [];
   });
 
-/** 札 id が出てくる話と、その場面の題。場面の world から数える */
+/** カード id が出てくる話と、そのシーンの題。シーンの world から数える */
 export const appearancesOf = (
   scenarios: Scenario[],
   id: string,
@@ -24,7 +24,7 @@ export const appearancesOf = (
 /** 使われているタグ。書かれた順で、重ねない */
 export const tagsOf = (w: World): string[] => [...new Set(w.cards.flatMap((c) => c.tags))];
 
-/** 札の種類の呼び名（#228・#234）。画面には、この順に並べる */
+/** カードの種類の呼び名（#228・#234）。画面には、この順に並べる */
 export const WORLD_KINDS: Record<WorldCard['kind'], string> = {
   place: 'ロケーション',
   person: 'NPC',
@@ -38,23 +38,23 @@ export const WORLD_KIND_IDS: WorldCard['kind'][] = Object.keys(WORLD_KINDS).filt
 /** ロケーションによく付けるタグ（#228）。フォームに並べ、押すだけで付ける */
 export const PLACE_TAGS: string[] = ['建物', '室内', '屋外', '道', '街'];
 
-/** カードプールの絞り込み（#228）。書いたものすべてに合う札だけを残す */
+/** カードプールの絞り込み（#228）。書いたものすべてに合うカードだけを残す */
 export interface PoolFilter {
   kind?: WorldCard['kind'];
   tag?: string;
-  /** シナリオの id。UNUSED なら、まだどの話にも出ていない札 */
+  /** シナリオの id。UNUSED なら、まだどの話にも出ていないカード */
   story?: string;
 }
 
 export const UNUSED = '-';
 
-/** 絞り込んだ札。beats は、シナリオで絞ったときの、その話で出る場面の題 */
+/** 絞り込んだカード。beats は、シナリオで絞ったときの、その話で出るシーンの題 */
 export function poolOf(
   w: World,
   scenarios: Scenario[],
   { kind, tag, story }: PoolFilter,
 ): { card: WorldCard; beats: string[] }[] {
-  // 札を直して、どの札にも無くなったタグでは絞らない（0枚のまま、戻せなくなる）
+  // カードを直して、どのカードにも無くなったタグでは絞らない（0枚のまま、戻せなくなる）
   const live = tag !== undefined && tagsOf(w).includes(tag) ? tag : undefined;
   return w.cards.flatMap((card) => {
     if ((kind && card.kind !== kind) || (live && !card.tags.includes(live))) return [];
@@ -65,6 +65,6 @@ export function poolOf(
   });
 }
 
-/** 世界の札が出てくる話 */
+/** 世界観カードが出てくる話 */
 export const storiesOf = (w: World, scenarios: Scenario[]): Scenario[] =>
   scenarios.filter((s) => poolOf(w, scenarios, { story: s.id }).length > 0);

@@ -1,4 +1,4 @@
-/* 手札（#11）。札は縦長（白銀比 1:√2 を目安） */
+/* 手札（#11）。カードは縦長（白銀比 1:√2 を目安） */
 .tall .card {
   width: 100%;
   min-height: 0;
@@ -44,7 +44,7 @@
   font-size: 0.85rem;
 }
 
-/* 手札の左端に置く札（パーティー。#197）。手札だけが横に流れる。札を選んでいるあいだは、手札を広く使う */
+/* 手札の左端に置くカード（パーティー。#197）。手札だけが横に流れる。カードを選んでいるあいだは、手札を広く使う */
 .hand-row {
   display: flex;
   align-items: flex-end;
@@ -60,7 +60,7 @@
 .hand-scroll:not(.is-choosing) .hand-lead ~ .rail {
   padding-left: 0.6rem;
 }
-/* 左端の札を隠した分だけ空け、選んだときに手札が横へずれないようにする */
+/* 左端のカードを隠した分だけ空け、選んだときに手札が横へずれないようにする */
 .hand-scroll.is-choosing .hand-lead ~ .rail {
   padding-left: 5.2rem;
 }
@@ -73,11 +73,11 @@
   width: 1.7rem;
   height: 1.7rem;
 }
-/* 低く持つ札の文字の大きさ（下の .card-name）より優先し、「パーティー」を1行に収める */
+/* 低く持つカードの文字の大きさ（下の .card-name）より優先し、「パーティー」を1行に収める */
 .hand-scroll:not(.is-choosing) .hand-lead .card-name {
   font-size: 0.68rem;
 }
-/* 顔ぶれは、左端の札の真上から並べる */
+/* 顔ぶれは、左端のカードの真上から並べる */
 .hand-dock:has(.hand-lead) .tall.party-strip {
   justify-content: start;
 }
@@ -86,7 +86,7 @@
   display: none;
 }
 
-/* 横にめくる（#11 の案B）。--lift は選んだ札を持ち上げる高さ */
+/* 横にめくる（#11 の案B）。--lift は選んだカードを持ち上げる高さ */
 .rail {
   --lift: 0.8rem;
   display: flex;
@@ -99,7 +99,7 @@
 .rail .slot {
   flex: 0 0 7.2rem;
   scroll-snap-align: center;
-  /* 横は指で送り、縦の動きは札を上へはじくのに使う */
+  /* 横は指で送り、縦の動きはカードを上へはじくのに使う */
   touch-action: pan-x;
   user-select: none;
   -webkit-user-select: none;
@@ -115,12 +115,12 @@
 .rail .slot.is-selected {
   transform: translateY(calc(-1 * var(--lift)));
 }
-/* 見出し（この場面の札・手札など）と札のあいだに、持ち上げる分だけ空ける。札が見出しに重ならない（#170） */
+/* 見出し（このシーンの行動・手札など）とカードのあいだに、持ち上げる分だけ空ける。カードが見出しに重ならない（#170） */
 .hand-scroll.is-choosing .rail-cards {
   padding-top: var(--lift);
 }
 
-/* ふだんは低く持つ（#21）。札を選んでいる間（is-choosing）は、上の大きさに広げる */
+/* ふだんは低く持つ（#21）。カードを選んでいる間（is-choosing）は、上の大きさに広げる */
 .hand-scroll:not(.is-choosing) .rail {
   padding: 0.6rem calc(50% - 3rem) 0.3rem;
 }
@@ -135,7 +135,7 @@
 .hand-scroll:not(.is-choosing) .card-note {
   display: none;
 }
-/* 低く持つ間は、見出しを系統の印だけにして、札の名前を見せる */
+/* 低く持つ間は、見出しを種類の印だけにして、カード名を見せる */
 .hand-scroll:not(.is-choosing) .card-top {
   font-size: 0;
 }
@@ -144,7 +144,7 @@
   line-height: 1.35;
 }
 
-/* 場面で配られた札と自分の札を分ける（#37） */
+/* シーンで配られたカードと自分のカードを分ける（#37） */
 .rail-group {
   flex: 0 0 auto;
   display: flex;

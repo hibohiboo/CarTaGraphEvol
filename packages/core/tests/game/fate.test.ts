@@ -41,20 +41,20 @@ const deadlyWolves = withFoe(wolves, 'den', { hp: 9, speed: 30, damage: 9 });
 const fallen = (s = deadlyWolves) => put(put(beginParty(s, book, [rio]), 'accept'), 'follow');
 
 describe('生死判定（#209）', () => {
-  it('要る目は、マイナスの量だけ上がり、得た札3枚ごとに1を足す', () => {
+  it('要る目は、マイナスの量だけ上がり、得たカード3枚ごとに1を足す', () => {
     const features = ['a', 'b', 'c'].map((id) => ({ id, name: id, kind: '力', text: '' }) as const);
     const m = memberOf(book, { ...rio, features });
     expect(fateOf({ ...m, hp: 0 })).toEqual({ minus: 0, bonus: 1, needs: 5 });
     expect(fateOf({ ...m, hp: -2 })).toEqual({ minus: 2, bonus: 1, needs: 7 });
   });
-  it('倒れたら、次の場面へ進む前に待つ。助かれば、いつもの負けの場面へ進む', () => {
+  it('倒れたら、次のシーンへ進む前に待つ。助かれば、いつもの負けのシーンへ進む', () => {
     const p = fallen();
     expect(p.beatId).toBe('den');
     expect(p.trial).toBeDefined();
     const saved = roll(p, 6, 6);
     expect([saved.beatId, saved.trial]).toEqual(['saved', undefined]);
   });
-  it('失敗したら1回だけ振り直せる。また失敗すると亡くなり、全滅の場面へ進む', () => {
+  it('失敗したら1回だけ振り直せる。また失敗すると亡くなり、全滅のシーンへ進む', () => {
     const wait = roll(fallen(), 1, 1);
     expect(wait.trial?.failed).toEqual([1, 1]);
     expect(roll(wait, 6, 6).beatId).toBe('saved');
@@ -63,7 +63,7 @@ describe('生死判定（#209）', () => {
     expect(membersOf(dead).map(isDead)).toEqual([true]);
     expect(messagesOf(dead).at(-1)?.text).toContain('息を引き取った');
   });
-  it('判定を待つあいだは、札を出すことも装備を替えることもできない', () => {
+  it('判定を待つあいだは、カードを出すことも装備を替えることもできない', () => {
     const p = fallen();
     expect(put(p, 'strike')).toBe(p);
     expect(playEquip(p, p.gear[0]?.id ?? '', false)).toBe(p);
@@ -101,7 +101,7 @@ describe('パーティーの生死判定（#209）', () => {
     const dead = roll(roll(p, 1, 1), 1, 1);
     expect(dead.beatId).toBe('cut');
     expect(partyHand(book, membersOf(dead)).flatMap((c) => c.owners)).not.toContain('リオ');
-    // 亡くなった人がいるので、勝っても「だれか死亡」の場面へ
+    // 亡くなった人がいるので、勝っても「だれか死亡」のシーンへ
     const fight = put(dead, 'dash', [6, 6]);
     const act = book.acts[book.jobs.find((j) => j.id === mio.job)?.acts[0] ?? ''];
     if (!act) throw new Error('技がありません');
@@ -113,7 +113,7 @@ describe('パーティーの生死判定（#209）', () => {
     const fight = put(saved, 'dash', [6, 6]);
     expect(fight.trial).toBeUndefined();
   });
-  it('全員が倒れたら1人ずつ振り、だれか死亡・全滅で場面が替わる', () => {
+  it('全員が倒れたら1人ずつ振り、だれか死亡・全滅でシーンが替わる', () => {
     const s = withFoe(escort, 'ambush', { hp: 9, speed: 90, damage: 9 });
     const start = beginParty(s, book, [rio, mio]);
     const down = put(put(put(put(start, 'take-job'), 'pass-by'), 'cross', [6, 6]), 'dash', [6, 6]);
@@ -136,7 +136,7 @@ describe('命の危険の検査（#209）', () => {
     const { deadly: _, ...safe } = wolves;
     expect(rulesOf(safe)).toContain('grief-needs-deadly');
   });
-  it('長さの目安には、だれか亡くなったときにだけ着く場面を数えない', () => {
+  it('長さの目安には、だれか亡くなったときにだけ着くシーンを数えない', () => {
     expect(factsOf(wolves).find((f) => f.label === '長さ')?.value).toBe('短め');
   });
 });

@@ -7,7 +7,7 @@ const WHEN = new Intl.DateTimeFormat('ja-JP', { dateStyle: 'medium', timeStyle: 
 
 const names = (cards: Card[]): string => cards.map((c) => `「${c.name}」`).join('');
 
-/** 1つの冒険の記憶（#205）：題と結末と日付。開くと、札と旅路ボードが見える。picked があれば、消すために選べる */
+/** 1つの冒険の記憶（#205）：題と結末と日付。開くと、カードと旅路ボードが見える。picked があれば、消すために選べる */
 export function MemoryItem({
   memory: m,
   picked,
@@ -42,9 +42,11 @@ export function MemoryItem({
       <details>
         <summary>{head}</summary>
         {m.kept.length > 0 ? (
-          <p className="memory-cards">デッキに加えた札：{names(m.kept)}</p>
+          <p className="memory-cards">デッキに加えたカード：{names(m.kept)}</p>
         ) : null}
-        {m.left.length > 0 ? <p className="memory-cards">加えなかった札：{names(m.left)}</p> : null}
+        {m.left.length > 0 ? (
+          <p className="memory-cards">加えなかったカード：{names(m.left)}</p>
+        ) : null}
         <Trail trail={m.trail} />
       </details>
     </li>

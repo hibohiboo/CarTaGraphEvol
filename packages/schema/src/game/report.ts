@@ -5,7 +5,7 @@ import { read } from '../read.ts';
 const die = z.int().min(1).max(6);
 
 /**
- * 1手：出した札（戦闘では技）の id と、判定の出目（#58）、戦闘で狙った敵（#102）。
+ * 1手：出したカード（戦闘では技）の id と、判定の出目（#58）、戦闘で狙った敵（#102）。
  * 指示する仲間の手（#109）なら、by に仲間の id、card に行動の名前
  */
 export const stepSchema = z.strictObject({
@@ -20,7 +20,7 @@ export const stepSchema = z.strictObject({
 });
 export type Step = z.output<typeof stepSchema>;
 
-/** 気づきから場面を作り直すための状態。Issue の本文の末尾に JSON で置く（#58） */
+/** 気づきからシーンを作り直すための状態。Issue の本文の末尾に JSON で置く（#58） */
 export const reportStateSchema = z.strictObject({
   scenario: z.string(),
   character: characterSchema,

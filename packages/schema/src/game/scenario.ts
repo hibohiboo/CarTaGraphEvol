@@ -16,52 +16,52 @@ export type Source = z.output<typeof sourceSchema>;
 /** 1以上の整数 */
 const count = z.int().min(1);
 
-/** 札のまとまり。仲間と持ち物は、場面に入ると配られ、シナリオの終わりまで持つ（#42） */
+/** カードのまとまり。仲間と持ち物は、シーンに入ると配られ、シナリオの終わりまで持つ（#42） */
 export const dealtGroupSchema = z.enum(['仲間', '持ち物'], { error: '仲間・持ち物 のどれか' });
 export type DealtGroup = z.output<typeof dealtGroupSchema>;
 
 export const dealtSchema = z.strictObject({
   group: dealtGroupSchema,
   card: cardSchema,
-  /** 仲間の札のとき、だれの札か（シナリオの companions の id。#76） */
+  /** 仲間のカードのとき、だれのカードか（シナリオの companions の id。#76） */
   companion: z.string().optional(),
 });
 export type Dealt = z.output<typeof dealtSchema>;
 
-/** 見つける特徴（#161）。id なら character.json の features（どのシナリオでも使える）、札ならこのシナリオだけの特徴 */
+/** 見つける特徴（#161）。id なら character.json の features（どのシナリオでも使える）、カードならこのシナリオだけの特徴 */
 const featureSchema = z.array(z.union([z.string(), cardSchema])).optional();
 
-/** 場の札（#216）の1つの面：名前と文 */
+/** 場のカード（#216）の1つの面：名前と文 */
 export const fieldFaceSchema = z.strictObject({ name: z.string(), text: z.string() });
 export type FieldFace = z.output<typeof fieldFaceSchema>;
 
-/** 場の札（#216）：場面にある物や人。手札には入らず、旅路ボードに置く。id は、その場面の中で重ならない */
+/** 場のカード（#216）：シーンにある物や人。手札には入らず、旅路ボードに置く。id は、そのシーンの中で重ならない */
 const fieldSchema = fieldFaceSchema.extend({ id: z.string() });
 
 /** 判定のない結果。判定に失敗したときの結果も、この形（判定を重ねない） */
 const plainOutcomeSchema = z.strictObject({
   text: z.array(z.string()),
-  /** 行き先の場面。無ければ、同じ場面にとどまる */
+  /** 行き先のシーン。無ければ、同じシーンにとどまる */
   to: z.string().optional(),
   from: sourceSchema,
   /** 受けるダメージ（#42）。HP をこの数だけ減らす（#100） */
   hurt: count.optional(),
   /**
-   * パーティーで遊ぶとき（#147）、だれがダメージを受けるか。書かなければ、札を出した人。
+   * パーティーで遊ぶとき（#147）、だれがダメージを受けるか。書かなければ、カードを出した人。
    * all はパーティーの全員（倒れていない人）、random は倒れていない人からランダムにひとり
    */
   hurtWho: z.enum(['all', 'random']).optional(),
-  /** 手に入れる札（#63）。仲間・持ち物として、シナリオの終わりまで持つ */
+  /** 手に入れるカード（#63）。仲間・持ち物として、シナリオの終わりまで持つ */
   gain: z.array(dealtSchema).optional(),
-  /** 手放す札の id（#63）。持っている仲間・持ち物の札から除く */
+  /** 失うカードの id（#63）。持っている仲間・持ち物のカードから除く */
   lose: z.array(z.string()).optional(),
-  /** 手に入れる装備の札（#111）。袋に入る */
+  /** 手に入れる装備のカード（#111）。袋に入る */
   equip: z.array(equipSchema).optional(),
-  /** 見つける特徴（#161）。札を出した人が見つけ、結末で、冒険者デッキに加えるかを遊ぶ人が選ぶ。遊んでいるあいだは知らせない */
+  /** 見つける特徴（#161）。カードを出した人が見つけ、結末で、冒険者デッキに加えるかを遊ぶ人が選ぶ。遊んでいるあいだは知らせない */
   feature: featureSchema,
-  /** 見つける思い出札（#222）。札を出した人が見つけ、結末で見せる。選ばなくても、冒険者証に残る */
+  /** 見つける思い出のカード（#222）。カードを出した人が見つけ、結末で見せる。選ばなくても、冒険者証に残る */
   keepsake: z.array(keepsakeSchema).optional(),
-  /** 裏返す場の札（#216）。id はその場面の field の札で、名前と文は裏返ったあとの面 */
+  /** 裏返す場のカード（#216）。id はそのシーンの field のカードで、名前と文は裏返ったあとの面 */
   flip: z.array(fieldSchema).optional(),
 });
 
@@ -72,29 +72,29 @@ export const rollSchema = z.strictObject({
 });
 export type Roll = z.output<typeof rollSchema>;
 
-/** 札を出した結果 */
+/** カードを出した結果 */
 export const outcomeSchema = plainOutcomeSchema.extend({ roll: rollSchema.optional() });
 export type Outcome = z.output<typeof outcomeSchema>;
 
-/** 札が出てくる条件（#63）。どちらも仲間・持ち物の札の id */
+/** カードが出てくる条件（#63）。どちらも仲間・持ち物のカードの id */
 export const whenSchema = z.strictObject({
   has: z.array(z.string()).optional(),
   lacks: z.array(z.string()).optional(),
 });
 export type When = z.output<typeof whenSchema>;
 
-/** その場面にだけある札。だれの手札にも加わる */
+/** そのシーンにだけあるカード。だれの手札にも加わる */
 export const sceneCardSchema = z.strictObject({
   card: cardSchema,
   outcome: outcomeSchema,
   /**
-   * この札の id を、この場面で出したあとにだけ出てくる（#44）。
-   * 例：仲間と相談して、とどまったあとに増える札
+   * このカードの id を、このシーンで出したあとにだけ出てくる（#44）。
+   * 例：仲間と相談して、とどまったあとに増えるカード
    */
   after: z.string().optional(),
   /**
-   * 持っている札で、出てくるかを決める（#63）。has の札をすべて持ち、lacks の札をどれも持たないときだけ出てくる。
-   * 例：依頼を済ませた札を持っていたら、その依頼は広場に出ない
+   * 持っているカードで、出てくるかを決める（#63）。has のカードをすべて持ち、lacks のカードをどれも持たないときだけ出てくる。
+   * 例：依頼を済ませたカードを持っていたら、その依頼は広場に出ない
    */
   when: whenSchema.optional(),
 });
@@ -155,44 +155,44 @@ export const battleSchema = z.strictObject({
 });
 export type Battle = z.output<typeof battleSchema>;
 
-/** 場面のフェイズ（#243）：オープニング・ミドル・クライマックス・エンディング */
+/** シーンのフェイズ（#243）：オープニング・ミドル・クライマックス・エンディング */
 export const phaseSchema = z.enum(['opening', 'middle', 'climax', 'ending']);
 
-/** 書く人が選ぶ場面の種別（#237）。戦闘と結末は、場面の中身から自動で付くので、ここには無い。選べば、自動より優先する */
+/** 書く人が選ぶシーンの種別（#237）。戦闘と結末は、シーンの中身から自動で付くので、ここには無い。選べば、自動より優先する */
 export const beatTypeSchema = z.enum(['talk', 'choice', 'explore', 'obstacle']);
 
-/** 場面。結果の無い札は出せないので、「それ以外」の結果（otherwise）は置かない（#40） */
+/** シーン。結果の無いカードは出せないので、「それ以外」の結果（otherwise）は置かない（#40） */
 export const beatSchema = z.strictObject({
   title: z.string(),
-  /** 場面の種別（#237）：会話・選択・探索・障害。「書く」の盤にだけ出す */
+  /** シーンの種別（#237）：会話・選択・探索・障害。「シナリオ編集」の盤にだけ出す */
   type: beatTypeSchema.optional(),
-  /** 場面のフェイズ（#243）。書かなければ、話の流れから決まる。「書く」の盤を区切るのに使い、遊ぶ画面には出さない */
+  /** シーンのフェイズ（#243）。書かなければ、話の流れから決まる。「シナリオ編集」の盤を区切るのに使い、遊ぶ画面には出さない */
   phase: phaseSchema.optional(),
-  /** 場面の目的（#237）：この場面で、何が起きてほしいか。書く人のためのもので、遊ぶ画面には出さない */
+  /** シーンの目的（#237）：このシーンで、何が起きてほしいか。書く人のためのもので、遊ぶ画面には出さない */
   aim: z.string().optional(),
-  /** 場面の終わり条件（#237）：何が決まったら、次へ移るか。書く人のためのもので、遊ぶ画面には出さない */
+  /** シーンの終了条件（#237）：何が決まったら、次へ移るか。書く人のためのもので、遊ぶ画面には出さない */
   until: z.string().optional(),
-  /** 場面に入ったときに一度だけ読む説明（#50） */
+  /** シーンに入ったときに一度だけ読む説明（#50） */
   text: z.array(z.string()),
-  /** いまの状況（#50）。説明を読み終えたあと、札を選ぶ間ずっと見せる短い文 */
+  /** 状況（#50）。説明を読み終えたあと、カードを選ぶ間ずっと見せる短い文 */
   situation: z.array(z.string()).optional(),
   sceneCards: z.array(sceneCardSchema),
-  /** 特定の札に応じた結果（キャラクターの札の id） */
+  /** 特定のカードごとの結果（キャラクターのカードの id） */
   byCard: z.record(z.string(), outcomeSchema),
-  /** 系統に応じた結果 */
+  /** カードの種類ごとの結果 */
   byKind: z.partialRecord(kindSchema, outcomeSchema),
   end: z.boolean().optional(),
   /** 話が残る結末か（#211）。付けると、この結末のあとも、また受けられる。冒険者証の「終えた依頼」にも出ない */
   open: z.boolean().optional(),
-  /** この場面に入ったときに配られる札（#42） */
+  /** このシーンに入ったときに配られるカード（#42） */
   deal: z.array(dealtSchema).optional(),
-  /** この場面にある場の札（#216） */
+  /** このシーンにある場のカード（#216） */
   field: z.array(fieldSchema).optional(),
-  /** この場面に出る世界の札（#221）の id。遊ぶ画面には出さず、世界の札の図で、どの話に出るかを数える */
+  /** このシーンに出る世界観カード（#221）の id。遊ぶ画面には出さず、世界観カードの図で、どの話に出るかを数える */
   world: z.array(z.string()).optional(),
-  /** この場面に入ると始まる戦闘（#102）。終わると、勝敗の行き先へ移る */
+  /** このシーンに入ると始まる戦闘（#102）。終わると、勝敗の行き先へ移る */
   battle: battleSchema.optional(),
-  /** 結末の場面で、酒場に登録する仲間の id（#147）。この場面に着いたとき、いっしょにいる仲間だけ */
+  /** 結末のシーンで、酒場に登録する仲間の id（#147）。このシーンに着いたとき、いっしょにいる仲間だけ */
   join: z.array(z.string()).optional(),
 });
 export type Beat = z.output<typeof beatSchema>;
@@ -207,7 +207,7 @@ export const companionSchema = z.strictObject({
   battle: fighterSchema.optional(),
   /** 戦闘で、遊ぶ人が行動と狙いを選ぶ仲間か（#109）。無ければ、決まりで自分で動く */
   command: z.boolean().optional(),
-  /** 酒場に登録できる仲間の、冒険者としての値（#147）。結末の場面の join に書くと、登録する */
+  /** 酒場に登録できる仲間の、冒険者としての値（#147）。結末のシーンの join に書くと、登録する */
   adventurer: adventurerSchema.optional(),
 });
 export type Companion = z.output<typeof companionSchema>;
@@ -226,13 +226,13 @@ export const scenarioKindSchema = z.enum([
 ]);
 export type ScenarioKind = z.output<typeof scenarioKindSchema>;
 
-/** 雰囲気の言葉の長さ。札の上の段に、種別と並べて1行に収まる長さ（#187） */
+/** 雰囲気の言葉の長さ。カードの上の段に、種別と並べて1行に収まる長さ（#187） */
 export const MOOD_MAX = 6;
 /** 雰囲気の言葉を付けられる数（#187） */
 export const MOODS_MAX = 3;
 /**
  * 雰囲気の言葉（#187）：「討伐×共闘」のように、種別に添えて出す。3つまで。無ければ書かない。
- * 貼り紙にはすべて、札には最初の1つを出す
+ * 貼り紙にはすべて、カードには最初の1つを出す
  */
 const moodsSchema = z
   .array(z.string().regex(/\S/, '空にはできません').max(MOOD_MAX))
@@ -251,7 +251,7 @@ export const scenarioSchema = z.strictObject({
   hidden: z.boolean().optional(),
   start: z.string(),
   beats: z.record(z.string(), beatSchema),
-  /** 倒れたとき（#42・#100）。全員の HP が0以下になったら、to の場面へ行く。dead・wiped は戦闘と同じ（#209） */
+  /** 倒れたとき（#42・#100）。全員の HP が0以下になったら、to のシーンへ行く。dead・wiped は戦闘と同じ（#209） */
   limit: z
     .strictObject({
       to: z.string(),
@@ -265,7 +265,7 @@ export const scenarioSchema = z.strictObject({
   repeat: z.boolean().optional(),
   /** 済んだかを、人ごとに見るか（#218）。キャンペーンの話に付ける。ほかの人が終えていても、終えていない人なら受けられる */
   each: z.boolean().optional(),
-  /** このシナリオで出会う仲間（#76）。仲間の札は companion で、ここの id を指す */
+  /** このシナリオで出会う仲間（#76）。仲間のカードは companion で、ここの id を指す */
   companions: z.record(z.string(), companionSchema).optional(),
   /**
    * 何人のパーティーで遊ぶか（#147）。固定なら min と max を同じにする。書かなければ1人。
@@ -279,7 +279,7 @@ export type Scenario = z.output<typeof scenarioSchema>;
 export const parseScenario = (data: unknown, where = 'シナリオ'): Scenario =>
   read(scenarioSchema, data, where);
 
-/** 準備中のシナリオ（題・ひとこと・種別・雰囲気） */
+/** 準備中のシナリオ（シナリオ名・ひとこと・依頼の種別・雰囲気） */
 export const comingScenarioSchema = z.strictObject({
   title: z.string(),
   summary: z.string(),

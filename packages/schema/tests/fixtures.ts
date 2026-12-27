@@ -45,7 +45,7 @@ export const book: CharacterBook = {
   names: ['リオ', 'テラス'],
 };
 
-/** book の札を id で取り出す。無ければ投げる */
+/** book のカードを id で取り出す。無ければ投げる */
 export function card(id: string): CharacterBook['cards'][string] {
   const c = book.cards[id];
   if (!c) throw new Error(id);
@@ -54,7 +54,7 @@ export function card(id: string): CharacterBook['cards'][string] {
 
 export const character = { name: 'リオ', origin: 'o', job: 'f' };
 
-/** 場面。結果も文も無い形から、ほしい所だけを書く */
+/** シーン。結果も文も無い形から、ほしい所だけを書く */
 export const beat = (b: Partial<Beat> & Pick<Beat, 'title'>): Beat => ({
   text: [],
   sceneCards: [],
@@ -63,10 +63,10 @@ export const beat = (b: Partial<Beat> & Pick<Beat, 'title'>): Beat => ({
   ...b,
 });
 
-/** 結末の場面（文は無い） */
+/** 結末のシーン（文は無い） */
 export const ending = (): Beat => beat({ title: 'おわり', end: true });
 
-/** テスト用の小さなシナリオ：a で力を出すか、場面の札で b へ。b は結末 */
+/** テスト用の小さなシナリオ：a で力を出すか、行動カードで b へ。b は結末 */
 export function scenario(): Scenario {
   return {
     id: 't',
@@ -78,7 +78,7 @@ export function scenario(): Scenario {
       a: {
         title: 'はじめ',
         text: ['{名前}は{生まれ}の出'],
-        situation: ['はじめの場面'],
+        situation: ['はじめのシーン'],
         sceneCards: [
           {
             card: { id: 'go', name: '進む', kind: '身軽', text: '' },

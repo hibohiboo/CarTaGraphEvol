@@ -14,7 +14,7 @@ export function Join({
   onStart,
   onCancel,
 }: {
-  /** もう冒険者がいるか（二人目からは、生まれと職業の札を配る。#132） */
+  /** もう冒険者がいるか（二人目からは、生まれと職業のカードを配る。#132） */
   deal: boolean;
   onDone: (ch: Character) => void;
   onStart: (ch: Character) => void;

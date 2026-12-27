@@ -15,8 +15,8 @@ interface Props {
 }
 
 /**
- * メッセージの窓（#50）。結果や場面の説明を、一文ずつタップで送って読む。
- * 読み終えると onDone で、いまの状況と手札に戻る。
+ * メッセージの窓（#50）。結果やシーンの描写を、一文ずつタップで送って読む。
+ * 読み終えると onDone で、状況と手札に戻る。
  */
 export function MessageWindow({ messages, show, onDone, at, onAt }: Props) {
   const m = messages[at];

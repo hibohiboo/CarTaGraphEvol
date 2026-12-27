@@ -21,11 +21,12 @@ export function battleTargets(s: Scenario): { beat: string; end: string; to: str
   });
 }
 
-/** 戦闘の場面の検査（#102）。シナリオの検査（check.ts の scenarioRules）に並ぶ */
+/** 戦闘のシーンの検査（#102）。シナリオの検査（check.ts の scenarioRules）に並ぶ */
 export const battleRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'battle-has-no-cards',
-    description: '戦闘の場面には、場面の札も結果も置かない。戦闘の中では技を出し、勝敗で先へ進む',
+    description:
+      '戦闘のシーンには、行動カードも結果も置かない。戦闘の中では技を出し、勝敗で先へ進む',
     origin: 102,
     check: ({ scenario: s }) =>
       Object.entries(s.beats)
@@ -36,16 +37,16 @@ export const battleRules: Rule<ScenarioWithBook>[] = [
               Object.keys(b.byCard).length > 0 ||
               Object.keys(b.byKind).length > 0),
         )
-        .map(([id]) => `戦闘の場面 "${id}" に、場面の札か結果があります`),
+        .map(([id]) => `戦闘のシーン "${id}" に、行動カードか結果があります`),
   },
   {
     id: 'battle-not-end',
-    description: '結末の場面では、戦闘をしない',
+    description: '結末のシーンでは、戦闘をしない',
     origin: 102,
     check: ({ scenario: s }) =>
       Object.entries(s.beats)
         .filter(([, b]) => b.battle !== undefined && b.end === true)
-        .map(([id]) => `結末の場面 "${id}" に、戦闘があります`),
+        .map(([id]) => `結末のシーン "${id}" に、戦闘があります`),
   },
   {
     id: 'command-needs-battle',

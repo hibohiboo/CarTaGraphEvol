@@ -131,8 +131,8 @@ function change(r: Roster, id: string, f: (ch: Character) => Character): Roster 
 }
 
 /**
- * 結末で見つけた札を、加えるかをまだ決めていない札として持たせる（#220）。決めずに離れても、冒険者証で選べる。
- * もう決めた人には足さず、前の冒険から持っている札は重ねない。何も足さなければ、同じ名簿を返す
+ * 結末で見つけたカードを、加えるかをまだ決めていないカードとして持たせる（#220）。決めずに離れても、冒険者証で選べる。
+ * もう決めた人には足さず、前の冒険から持っているカードは重ねない。何も足さなければ、同じ名簿を返す
  */
 export const holdFinds = (r: Roster, e: Ending): Roster =>
   e.offers.reduce((acc, { by, cards }) => {
@@ -151,7 +151,7 @@ export const holdFinds = (r: Roster, e: Ending): Roster =>
     });
   }, r);
 
-/** 見つけた思い出札を、冒険者に残す（#222）。もう持っている札は重ねない。何も足さなければ、同じ名簿を返す */
+/** 見つけた思い出のカードを、冒険者に残す（#222）。もう持っているカードは重ねない。何も足さなければ、同じ名簿を返す */
 export const keepKeepsakes = (r: Roster, e: Ending): Roster =>
   e.keepings.reduce((acc, { by, cards }) => {
     const who = e.members[by]?.id;
@@ -164,8 +164,8 @@ export const keepKeepsakes = (r: Roster, e: Ending): Roster =>
   }, r);
 
 /**
- * 見せた札（shown）のうち、picked を冒険者デッキに加える（#161・#220）。picked が空なら、どれも加えない。
- * 見せた札は決めたことにし、前の冒険から持っている同じ札も、もう選ばせない
+ * 見せたカード（shown）のうち、picked を冒険者デッキに加える（#161・#220）。picked が空なら、どれも加えない。
+ * 見せたカードは決めたことにし、前の冒険から持っている同じカードも、もう選ばせない
  */
 export const decideFinds = (r: Roster, who: string, shown: Card[], picked: Card[]): Roster =>
   change(r, who, (ch) => {

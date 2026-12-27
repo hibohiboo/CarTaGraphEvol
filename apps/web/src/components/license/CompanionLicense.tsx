@@ -5,7 +5,7 @@ import { CardView } from '../card/CardView.tsx';
 import { LicenseHead } from './LicenseHead.tsx';
 import './license.css';
 
-/** 仲間の冒険者証（#76）：名前・紹介と、その仲間の札、札から数えた能力値 */
+/** 仲間の冒険者証（#76）：名前・紹介と、その仲間のカード、カードから数えた能力値 */
 export function CompanionLicense({ met }: { met: Met }) {
   const abilities = kindsOf(met.cards);
   return (

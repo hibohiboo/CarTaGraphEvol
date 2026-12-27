@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { Modal } from '../../../components/modal/Modal.tsx';
 
-/** 盤の札を押すと開く、1つの場面を直す窓（#237）。children に場面のフォームを入れる */
+/** 盤のカードを押すと開く、1つのシーンを直す窓（#237）。children にシーンのフォームを入れる */
 export function SceneModal({
   scenario,
   at,
@@ -11,7 +11,7 @@ export function SceneModal({
   children,
 }: {
   scenario: Scenario;
-  /** 直す場面の id */
+  /** 直すシーンの id */
   at: string;
   onRemove: () => void;
   onClose: () => void;
@@ -25,7 +25,7 @@ export function SceneModal({
         {children}
         {isStart ? null : (
           <button type="button" className="secondary" onClick={onRemove}>
-            この場面を消す
+            このシーンを消す
           </button>
         )}
       </div>

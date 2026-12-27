@@ -31,18 +31,18 @@ interface Props {
   onJoin: (joined: Joined[], run: string) => void;
   /** onJoin で、新しく名簿に入った仲間の名前。run は、その遊びの回 */
   newcomers?: Newcomers | undefined;
-  /** 結末で、見つけた特徴を、パーティーの by 番目の冒険者のデッキに加える（#161）。shown は、見せた札のすべて */
+  /** 結末で、見つけた特徴を、パーティーの by 番目の冒険者のデッキに加える（#161）。shown は、見せたカードのすべて */
   onAdopt: (by: number, cards: Card[], shown: Card[]) => void;
-  /** 結末に着いたら（札を選んだあとも）、冒険の記憶に残す（#205）。描画のたびに作り直さない関数を渡す */
+  /** 結末に着いたら（カードを選んだあとも）、冒険の記憶に残す（#205）。描画のたびに作り直さない関数を渡す */
   onEnd: (ending: Ending) => void;
   /** 結末に着いたら、結末カードを酒場に残し（#211）、亡くなった人がいれば「旅の終わり」に移す（#209） */
   onFinish: (ending: Ending) => void;
   /** 記憶に残せなかったときなどの、結末に出す知らせ */
   note?: string | undefined;
-  /** デバッグモード（#165）。旅路ボードに、どの札で特徴が見つかったかを出す */
+  /** デバッグモード（#165）。旅路ボードに、どのカードで特徴が見つかったかを出す */
   debug?: boolean;
   /**
-   * GM モード（#168）なら、いまの場面を部品のフォームで直す画面。直したシナリオ（draft）はここが持ち、
+   * GM モード（#168）なら、いまのシーンを部品のフォームで直す画面。直したシナリオ（draft）はここが持ち、
    * 直すたびに、遊んでいるシナリオにも当てる（すぐ遊んで確かめられる）
    */
   SceneEditor?: SceneEditor | undefined;
@@ -50,7 +50,7 @@ interface Props {
 
 /**
  * シナリオを、手札を1枚ずつ出して進める。手札は画面の下に持ち、上で物語を読む（#11）。
- * 進み方は usePlay、文の直しは useTextEdits が持ち、ここは場面ごとの部品を並べるだけ。
+ * 進み方は usePlay、文の直しは useTextEdits が持ち、ここはシーンごとの部品を並べるだけ。
  */
 export function Play({
   book,
@@ -80,17 +80,17 @@ export function Play({
   useEffect(() => {
     if (ending) onFinish(ending);
   }, [ending, onFinish]);
-  // 白紙の札を書いているか。場面を直す画面と行き来しても、書く欄に戻れるように、ここに持つ
+  // 白紙のカードを書いているか。シーンを直す画面と行き来しても、書く欄に戻れるように、ここに持つ
   const [writing, setWriting] = useState(false);
-  // 冒険者証は、遊んでいる途中でも手札の「パーティー」の札から開ける（#74・#197）
+  // 冒険者証は、遊んでいる途中でも手札の「パーティー」のカードから開ける（#74・#197）
   const sheet = usePartySheet();
-  // 場面を直しているか（#168）と、直したシナリオ
+  // シーンを直しているか（#168）と、直したシナリオ
   const [scene, setScene] = useState(false);
   const [draft, setDraft] = useState(scenario);
 
   const fill = (t: string) => fillText(t, book, character);
   const listening = p.reading && !ed.editing && p.messages.length > 0;
-  // 読み返せるのは、知らせを読んでいないときで、戦闘の盤か、直前の知らせか、場面の文があるとき
+  // 読み返せるのは、知らせを読んでいないときで、戦闘の盤か、直前の知らせか、シーンの描写があるとき
   const rereadable =
     !listening && (Boolean(play.battle) || Boolean(play.last) || play.lines.length > 0);
   const back = () => {

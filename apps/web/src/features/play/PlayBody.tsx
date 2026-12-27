@@ -15,7 +15,7 @@ import { ViewTabs } from './view/ViewTabs.tsx';
 import { PlayStage } from './scene/PlayStage.tsx';
 import type { usePlay } from './usePlay.ts';
 
-/** 遊びながら、いまの場面を直す画面（#168）。GM モードのときだけ、app から渡る */
+/** 遊びながら、いまのシーンを直す画面（#168）。GM モードのときだけ、app から渡る */
 export type SceneEditor = ComponentType<{
   original: Scenario;
   draft: Scenario;
@@ -24,7 +24,7 @@ export type SceneEditor = ComponentType<{
 }>;
 
 /**
- * 帯の下に見せるもの。場面を直しているあいだは場面のフォーム（#168）、冒険者証を開いているあいだは冒険者証（#74）、
+ * 帯の下に見せるもの。シーンを直しているあいだはシーンのフォーム（#168）、冒険者証を開いているあいだは冒険者証（#74）、
  * それ以外は、物語か旅路ボード（#213）と、手札を見せる。
  */
 export function PlayBody({
@@ -51,7 +51,7 @@ export function PlayBody({
   ed: TextEdits;
   book: CharacterBook;
   scenario: Scenario;
-  /** 場面を直しているか（#168） */
+  /** シーンを直しているか（#168） */
   scene: boolean;
   draft: Scenario;
   onDraft: (draft: Scenario) => void;

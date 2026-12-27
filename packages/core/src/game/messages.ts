@@ -5,7 +5,7 @@ import type { Last, Play } from './play.ts';
 
 /**
  * メッセージの窓で、一文ずつ読ませるもの（#50）。
- * line は結果の文、note は札の出入り（#63）とダメージの知らせ（#100）、戦闘の知らせ（#104）。
+ * line は結果の文、note はカードの出入り（#63）とダメージの知らせ（#100）、戦闘の知らせ（#104）。
  * path は文の場所（文を直したものを当てるのに使う、#29）。
  */
 export interface Message {
@@ -14,7 +14,7 @@ export interface Message {
   path?: TextPath;
 }
 
-/** 手放した札の名前。手放したあとなので、シナリオの中から探す（#63） */
+/** 失ったカード名。失ったあとなので、シナリオの中から探す（#63） */
 const lostName = (play: Play, id: string): string =>
   dealtIn(play.scenario).find((d) => d.card.id === id)?.card.name ?? id;
 
@@ -28,27 +28,27 @@ export const partyDamageNote = (who: string[], n: number): string =>
 /** HP が0になって倒れたときの知らせ（#100） */
 export const FELL_NOTE = 'HP が0になり、倒れた……';
 
-/** 出した札の結果の知らせ：札の出入り（#63）・ダメージ・倒れた（#100）。足跡でも使う（#106） */
+/** 出したカードの結果の知らせ：カードの出入り（#63）・ダメージ・倒れた（#100）。足跡でも使う（#106） */
 export function outcomeNotes(play: Play, last: Last): string[] {
   const { outcome } = last;
   return [
     ...(outcome.gain ?? []).map((g) => `「${g.card.name}」を手に入れた`),
     ...(outcome.equip ?? []).map((g) => `「${g.name}」を手に入れた（袋に入れた）`),
-    ...(outcome.lose ?? []).map((id) => `「${lostName(play, id)}」を手放した`),
+    ...(outcome.lose ?? []).map((id) => `「${lostName(play, id)}」を失った`),
     ...(outcome.hurt && last.hurtWho ? [partyDamageNote(last.hurtWho, outcome.hurt)] : []),
     ...(outcome.hurt && !last.hurtWho && !last.by ? [damageNote(outcome.hurt)] : []),
     ...(last.fell ? [FELL_NOTE] : []),
   ];
 }
 
-/** 場面を移ったか（始めたばかりも、移ったことにする） */
+/** シーンを移ったか（始めたばかりも、移ったことにする） */
 export const entered = (play: Play): boolean =>
   play.footprints.length === 0 || play.footprints.at(-1)?.beatId !== play.beatId;
 
 /**
- * 窓で読ませるもの：直前に出した札の結果と、ダメージの知らせ。
- * 場面の説明は窓に出さず、場面に入ったときに画面へまとめて出す（テンポを落とさない）。
- * とどまったあとは、場面の説明の代わりに、いまの状況を出す。
+ * 窓で読ませるもの：直前に出したカードの結果と、ダメージの知らせ。
+ * シーンの描写は窓に出さず、シーンに入ったときに画面へまとめて出す（テンポを落とさない）。
+ * とどまったあとは、シーンの描写の代わりに、状況を出す。
  */
 export function messagesOf(play: Play): Message[] {
   const out: Message[] = [];

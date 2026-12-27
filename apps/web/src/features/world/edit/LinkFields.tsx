@@ -27,7 +27,7 @@ export function LinkFields({
   others,
   onChange,
 }: {
-  /** 直している札の id */
+  /** 直しているカードの id */
   me: string;
   link: WorldLink;
   others: WorldCard[];
@@ -83,7 +83,7 @@ export function LinkFields({
               onChange(setOptional(link, 'seed', e.target.checked || undefined));
             }}
           />
-          種
+          未定
         </label>
         <button
           type="button"

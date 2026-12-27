@@ -65,7 +65,7 @@
   flex-wrap: wrap;
   column-gap: 1em;
 }
-/* 能力値（#72）：系統ごとの札の枚数 */
+/* 能力値（#72）：種類ごとのカードの枚数 */
 .license-abilities {
   font-size: 0.85rem;
   margin: 0.2rem 0 0.6rem;
@@ -98,7 +98,7 @@
   gap: 0.3rem;
   justify-items: stretch;
 }
-/* だれの冒険者証かを切り替える、顔の札（#195）。入りきらなければ横に送る */
+/* だれの冒険者証かを切り替える、顔のカード（#195）。入りきらなければ横に送る */
 .license-switch {
   display: flex;
   gap: 0.4rem;

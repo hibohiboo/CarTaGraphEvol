@@ -2,21 +2,21 @@ import { outcomesOf } from './dealt.ts';
 import type { Scenario } from './types.ts';
 
 /**
- * アプリの「書く」（#168）で、シナリオに何をしたか：コピーして新しく作ったか、直した・消した場面、見出し（題・ひとこと・種別・雰囲気・クライマックス）を直したか。
+ * アプリの「シナリオ編集」（#168）で、シナリオに何をしたか：コピーして新しく作ったか、直した・消したシーン、見出し（シナリオ名・ひとこと・依頼の種別・雰囲気）を直したか。
  * PR のボタンと、PR の題・本文はここから作る
  */
 export interface Changes {
   /** コピーして新しく作ったなら、元のシナリオの題 */
   copyOf?: string;
-  /** 足した場面と、中身の変わった場面 */
+  /** 足したシーンと、中身の変わったシーン */
   beats: string[];
-  /** 消した場面 */
+  /** 消したシーン */
   removed: string[];
-  /** 題・ひとこと・種別・雰囲気のどれかを直したか */
+  /** シナリオ名・ひとこと・依頼の種別・雰囲気のどれかを直したか */
   head: boolean;
 }
 
-/** 掲示板の札と貼り紙に出る、シナリオの見出しの欄 */
+/** 掲示板のカードと貼り紙に出る、シナリオの見出しの欄 */
 const HEAD_KEYS = ['title', 'summary', 'kind', 'moods'] as const;
 
 /** 直す前（before）と直したもの（after）を比べる。after の id が違えば、コピーして新しく作ったもの */
@@ -47,15 +47,15 @@ export function draftScenarioPr(title: string, c: Changes): { title: string; bod
   return {
     title:
       c.copyOf === undefined
-        ? `「${title}」を直す（アプリの「書く」から）`
-        : `「${title}」を「${c.copyOf}」のコピーから作る（アプリの「書く」から）`,
+        ? `「${title}」を直す（アプリの「シナリオ編集」から）`
+        : `「${title}」を「${c.copyOf}」のコピーから作る（アプリの「シナリオ編集」から）`,
     body: [
-      'アプリの「書く」から作った PR（#168）。',
+      'アプリの「シナリオ編集」から作った PR（#168）。',
       ...(c.head && c.copyOf === undefined
-        ? ['', '題・ひとこと・種別・雰囲気のどれかを直した。']
+        ? ['', 'シナリオ名・ひとこと・依頼の種別・雰囲気のどれかを直した。']
         : []),
-      ...listOf('直した場面：', c.beats),
-      ...listOf('消した場面：', c.removed),
+      ...listOf('直したシーン：', c.beats),
+      ...listOf('消したシーン：', c.removed),
     ].join('\n'),
   };
 }
@@ -70,13 +70,13 @@ export function copyScenario(s: Scenario, id: string, title: string): Scenario {
   return { ...rest, id, title };
 }
 
-/** 場面を消す。始まりの場面は消さない。その場面へ行く結果は、そのまま残す（検査が問題として出す） */
+/** シーンを消す。始まりのシーンは消さない。そのシーンへ行く結果は、そのまま残す（検査が問題として出す） */
 export function withoutBeat(s: Scenario, id: string): Scenario {
   if (id === s.start) return s;
   return { ...s, beats: Object.fromEntries(Object.entries(s.beats).filter(([k]) => k !== id)) };
 }
 
-/** その場面へ行く結果：ほかの場面の、どの札か系統の結果か（場面を消す前に見せる） */
+/** そのシーンへ行く結果：ほかのシーンの、どのカードか種類の結果か（シーンを消す前に見せる） */
 export const leadsTo = (s: Scenario, id: string): string[] =>
   outcomesOf(s)
     .filter((o) => o.beat !== id && o.outcome.to === id)

@@ -7,8 +7,8 @@ import { CardView } from '../card/CardView.tsx';
 import './hand.css';
 
 /**
- * 手札（#11）の1枚は、ふつうの札か白紙の札。
- * 札を選ぶと持ち上がり、「出す」で場に出る（2段にして、押しまちがいで出さない）。上へはじいても出せる。
+ * 手札（#11）の1枚は、ふつうのカードか白紙のカード。
+ * カードを選ぶと持ち上がり、「出す」で場に出る（2段にして、押しまちがいで出さない）。上へはじいても出せる。
  */
 export type HandItem =
   | {
@@ -17,16 +17,16 @@ export type HandItem =
       /** まとまり（#37・#42）。まとまりごとに分けて並べる。省くと「手札」 */
       group?: HandGroup;
       label?: string;
-      /** 上の段の丸い印。省くと系統の印 */
+      /** 上の段の丸い印。省くと種類の印 */
       mark?: string;
       note?: string;
-      /** この場面で新しく出てきた札（#44）。手札を開いたとき、真ん中に見せる */
+      /** このシーンで新しく出てきたカード（#44）。手札を開いたとき、真ん中に見せる */
       fresh?: boolean;
     }
   | { type: 'blank' };
 
 /** 手札のまとまり。この順に並べる */
-export const HAND_GROUPS = ['この場面の札', '仲間', '持ち物', '手札'] as const;
+export const HAND_GROUPS = ['このシーンの行動', '仲間', '持ち物', '手札'] as const;
 export type HandGroup = (typeof HAND_GROUPS)[number];
 
 export const groupOf = (item: HandItem): HandGroup =>
@@ -35,13 +35,13 @@ export const groupOf = (item: HandItem): HandGroup =>
 export interface HandProps {
   items: HandItem[];
   onPlay: (item: HandItem) => void;
-  /** 手札の左端に、いつも見せておく札（#197） */
+  /** 手札の左端に、いつも見せておくカード（#197） */
   lead?: ReactNode;
 }
 
 /**
- * 場面で持つ手札：この場面の札・仲間・持ち物・自分の札・白紙の札（#37・#42）。
- * この場面で使えない札（もう出した札・場面が応じない札）は、並べない（#74）。
+ * シーンで持つ手札：このシーンの行動・仲間・持ち物・自分のカード・白紙のカード（#37・#42）。
+ * このシーンで使えないカード（もう出したカード・シーンが応じないカード）は、並べない（#74）。
  */
 export const handItems = (
   beat: Beat,
@@ -53,17 +53,17 @@ export const handItems = (
 ): HandItem[] => {
   const usable = (card: Card, isHeld: boolean) =>
     !tried.includes(card.id) && answers(beat, card, isHeld);
-  // 出てきていない場面の札は、まだ見せない。出てきた札には、そう書き添える（#44）。
-  // 一度出してとどまった場面の札は、もう出せないので並べない（#54・#74）
+  // 出てきていない行動カードは、まだ見せない。出てきたカードには、そう書き添える（#44）。
+  // 一度出してとどまった行動カードは、もう出せないので並べない（#54・#74）
   const scene = beat.sceneCards
     .filter((c) => isOpen(c, tried, havingOf(held)) && !tried.includes(c.card.id))
     .map((c): HandItem => ({
       type: 'card',
       card: c.card,
-      group: 'この場面の札',
+      group: 'このシーンの行動',
       ...(c.after === undefined ? {} : { note: '新しく出てきた', fresh: true }),
     }));
-  // しぼっているときは、その札から出てきた札と白紙の札だけ（#54）
+  // しぼっているときは、そのカードから出てきたカードと白紙のカードだけ（#54）
   if (focus !== undefined) {
     const opened = beat.sceneCards.filter((c) => c.after === focus).map((c) => c.card.id);
     return [
@@ -79,7 +79,7 @@ export const handItems = (
     ...hand
       .filter((card) => usable(card, false))
       .map((card): HandItem => {
-        // パーティーで遊ぶとき（#147）、だれの札かを書き添える
+        // パーティーで遊ぶとき（#147）、だれのカードかを書き添える
         const who = owners[card.id];
         return { type: 'card', card, group: '手札', ...(who ? { note: who.join('・') } : {}) };
       }),
@@ -90,7 +90,7 @@ export const handItems = (
 export const keyOf = (item: HandItem): string => (item.type === 'blank' ? '白紙' : item.card.id);
 
 export const nameOf = (item: HandItem): string =>
-  item.type === 'blank' ? '白紙の札' : item.card.name;
+  item.type === 'blank' ? '白紙のカード' : item.card.name;
 
 /** 手札の1枚の面 */
 export function face(item: HandItem, onSelect: () => void) {
@@ -106,7 +106,7 @@ export function face(item: HandItem, onSelect: () => void) {
   );
 }
 
-/** 選んだ札を出すボタンと、選ぶのをやめる「戻す」（#129）。出し方の案内は、ルールブックに書く（#195） */
+/** 選んだカードを出すボタンと、選ぶのをやめる「戻す」（#129）。出し方の案内は、ルールブックに書く（#195） */
 export function playBar(
   chosen: HandItem | undefined,
   onPlay: (item: HandItem) => void,
@@ -123,7 +123,7 @@ export function playBar(
       >
         「{nameOf(chosen)}」を出す
       </button>
-      {/* 選んだ札を、もう一度押すと出るので、引っ込めるのはこちら（#129） */}
+      {/* 選んだカードを、もう一度押すと出るので、引っ込めるのはこちら（#129） */}
       <button type="button" className="secondary" onClick={onCancel}>
         戻す
       </button>

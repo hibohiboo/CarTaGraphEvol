@@ -12,36 +12,36 @@ const nameIn = (cards: WorldCard[], id: string): string =>
 
 const repeated = (list: string[]): string[] => list.filter((x, i) => list.indexOf(x) !== i);
 
-/** 世界の札の検査（#221）。一覧は、検査の一覧のページ（scripts/checks/）に出る */
+/** 世界観カードの検査（#221）。一覧は、検査の一覧のページ（scripts/checks/）に出る */
 export const worldRules: Rule<WorldWithScenarios>[] = [
   {
     id: 'world-id-unique',
-    description: '世界の札の id は、重ならない',
+    description: '世界観カードの id は、重ならない',
     origin: 221,
     check: ({ world: { cards } }) =>
       cards
         .filter((c, i) => cards.findIndex((x) => x.id === c.id) !== i)
-        .map((c) => `世界の札「${c.name}」の id "${c.id}" が重なっています`),
+        .map((c) => `世界観カード「${c.name}」の id "${c.id}" が重なっています`),
   },
   {
     id: 'world-links-exist',
-    description: 'つながりの両端は、世界の札にある、別々の札である',
+    description: 'つながりの両端は、世界観カードにある、別々のカードである',
     origin: 221,
     check: ({ world: { cards, links } }) => {
       const known = new Set(cards.map((c) => c.id));
       return links.flatMap((l) => [
         ...[l.from, l.to]
           .filter((id) => !known.has(id))
-          .map((id) => `つながり「${l.text}」の札 "${id}" が、世界の札にありません`),
+          .map((id) => `つながり「${l.text}」のカード "${id}" が、世界観カードにありません`),
         ...(l.from === l.to
-          ? [`つながり「${l.text}」が、同じ札 "${l.from}" どうしを結んでいます`]
+          ? [`つながり「${l.text}」が、同じカード "${l.from}" どうしを結んでいます`]
           : []),
       ]);
     },
   },
   {
     id: 'world-in-beat-exists',
-    description: '場面に出る世界の札（world）は、世界の札にある',
+    description: 'シーンに出る世界観カード（world）は、世界観カードにある',
     origin: 221,
     check: ({ world, scenarios }) => {
       const known = new Set(world.cards.map((c) => c.id));
@@ -49,20 +49,22 @@ export const worldRules: Rule<WorldWithScenarios>[] = [
         Object.entries(s.beats).flatMap(([beat, b]) =>
           (b.world ?? [])
             .filter((id) => !known.has(id))
-            .map((id) => `「${s.title}」の場面 "${beat}" の "${id}" が、世界の札にありません`),
+            .map(
+              (id) => `「${s.title}」のシーン "${beat}" の "${id}" が、世界観カードにありません`,
+            ),
         ),
       );
     },
   },
   {
     id: 'world-not-empty',
-    description: '世界の札には名前が、つながりには短いことばがある',
+    description: '世界観カードには名前が、つながりには短いことばがある',
     origin: 225,
     check: ({ world: { cards, links } }) => {
       return [
         ...cards
           .filter((c) => !c.name.trim())
-          .map((c) => `名前の無い世界の札があります（${c.id}）`),
+          .map((c) => `名前の無い世界観カードがあります（${c.id}）`),
         ...links
           .filter((l) => !l.text.trim())
           .map(
@@ -74,19 +76,20 @@ export const worldRules: Rule<WorldWithScenarios>[] = [
   },
   {
     id: 'world-no-repeat',
-    description: '同じつながり・1枚の札の同じタグ・1つの場面の同じ世界の札を、2回書かない',
+    description:
+      '同じつながり・1枚のカードの同じタグ・1つのシーンの同じ世界観カードを、2回書かない',
     origin: 221,
     check: ({ world: { cards, links }, scenarios }) => [
       ...repeated(
         links.map((l) => `「${nameIn(cards, l.from)}」→「${nameIn(cards, l.to)}」の「${l.text}」`),
       ).map((l) => `つながり${l}を2回書いています`),
       ...cards.flatMap((c) =>
-        repeated(c.tags).map((t) => `世界の札「${c.name}」に、タグ「${t}」を2回書いています`),
+        repeated(c.tags).map((t) => `世界観カード「${c.name}」に、タグ「${t}」を2回書いています`),
       ),
       ...scenarios.flatMap((s) =>
         Object.entries(s.beats).flatMap(([beat, b]) =>
           repeated(b.world ?? []).map(
-            (id) => `「${s.title}」の場面 "${beat}" に、世界の札 "${id}" を2回書いています`,
+            (id) => `「${s.title}」のシーン "${beat}" に、世界観カード "${id}" を2回書いています`,
           ),
         ),
       ),

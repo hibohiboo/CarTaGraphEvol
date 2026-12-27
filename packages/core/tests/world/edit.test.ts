@@ -23,8 +23,8 @@ const link = (from: string, to: string, text: string): WorldLink => ({ from, to,
 const ab = link('a', 'b', 'となり');
 const base: World = { cards: [card('a'), card('b')], links: [ab] };
 
-describe('世界の札を直す（#225）', () => {
-  it('別々に足した札は、どちらも残る。新しい札には、種の印が付く', () => {
+describe('世界観カードを直す（#225）', () => {
+  it('別々に足したカードは、どちらも残る。新しいカードには、種の印が付く', () => {
     const [mine, theirs] = [newWorldCard('0123456789'), newWorldCard('abcdefghij')];
     expect(mine).toMatchObject({ id: 'card-01234567', seed: true });
     const next = rebase(base, withCard(base, mine), withCard(base, theirs));
@@ -34,7 +34,7 @@ describe('世界の札を直す（#225）', () => {
     const blank = withCard(base, { ...card('a'), name: '' });
     expect(worldChangesOf(base, blank).cards).toEqual(['a']);
   });
-  it('札を消すと、その札へのつながりも消える', () => {
+  it('カードを消すと、そのカードへのつながりも消える', () => {
     expect(withoutCard(base, 'b')).toEqual({ cards: [card('a')], links: [] });
   });
   it('つながりを差し替えるか、消す', () => {
@@ -58,7 +58,7 @@ describe('世界の札を直す（#225）', () => {
     // 自分の直しがそのまま main に入っていれば、直したところは無くなる
     expect(isWorldChanged(worldChangesOf(mine, rebase(base, mine, mine)))).toBe(false);
   });
-  it('同じ札をどちらも直していたら、直した項目だけを当てる（#234）', () => {
+  it('同じカードをどちらも直していたら、直した項目だけを当てる（#234）', () => {
     const mine = withCard(base, { ...card('a', '直した'), seed: true });
     const now = withCard(base, { ...card('a'), kind: 'object', tags: ['動物'] });
     expect(rebase(base, mine, now).cards[0]).toEqual({
@@ -68,15 +68,15 @@ describe('世界の札を直す（#225）', () => {
       seed: true,
     });
   });
-  it('PR の本文に、直した札とつながりが並ぶ', () => {
+  it('PR の本文に、直したカードとつながりが並ぶ', () => {
     const after = withoutCard(withCard(base, card('c')), 'b');
     expect(draftWorldPr(worldChangesOf(base, after)).body.split('\n')).toEqual([
-      'アプリの「世界」から作った PR（#225）。',
+      'アプリの「世界観」から作った PR（#225）。',
       '',
-      '足した・直した札：',
+      '足した・直したカード：',
       '- c',
       '',
-      '消した札：',
+      '消したカード：',
       '- b',
       '',
       '変わったつながり：',

@@ -8,7 +8,7 @@ import obstacle from './icons/obstacle.svg';
 import talk from './icons/talk.svg';
 
 /**
- * 場面の札の絵（#237）。世界の札の絵（components/world/arts.ts）と同じく、1つ1ファイル（icons/）で、正方形の枠に収めて出す。
+ * シーンカードの絵（#237）。世界観カードの絵（components/world/arts.ts）と同じく、1つ1ファイル（icons/）で、正方形の枠に収めて出す。
  * 好みの絵に差し替えるときは、icons/ のファイルを入れ替え（形式を変えるなら import も）、credit を書き直す。色の付いた絵でもよい
  */
 export const SCENE_ARTS: Record<SceneType, Art> = {
@@ -21,13 +21,13 @@ export const SCENE_ARTS: Record<SceneType, Art> = {
 };
 
 /**
- * 場面ごとの絵。書いていない場面には、上の絵を出す。
- * 付けるときは、icons/ に絵を置いて import し、「シナリオの id/場面の id」を鍵に書く（例：'barn/yard'）。
+ * シーンごとの絵。書いていないシーンには、上の絵を出す。
+ * 付けるときは、icons/ に絵を置いて import し、「シナリオの id/シーンの id」を鍵に書く（例：'barn/yard'）。
  * 借りた絵なら、credit に作者・利用規約・配布ページを書く
  */
 export const BEAT_ARTS: Partial<Record<string, Art>> = {};
 
-/** 場面の絵。種別を選んでいなくて、場面ごとの絵も無ければ、undefined */
+/** シーンの絵。種別を選んでいなくて、シーンごとの絵も無ければ、undefined */
 export const sceneArtOf = (
   key: string,
   type: SceneType | undefined,

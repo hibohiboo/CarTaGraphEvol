@@ -12,7 +12,7 @@ import { SceneCardsForm } from './SceneCardsForm.tsx';
 const KIND_OPTIONS: AnswerOption[] = KINDS.map((k) => ({ key: k, label: k }));
 
 /**
- * 場面のフォーム（#168）：題・種別・フェイズ・目的・終わり条件・場面の文・いまの状況・結末か、と、配る札・戦闘・場面の札・札に応じた結果・系統に応じた結果の部品。
+ * シーンのフォーム（#168）：題・種別・フェイズ・目的・終了条件・シーンの描写・状況・結末か、と、配るカード・戦闘・行動カード・カードごとの結果・カードの種類ごとの結果の部品。
  * 酒場に登録する仲間（join）は、このフォームでは直さず、そのまま残す
  */
 export function BeatForm({
@@ -22,7 +22,7 @@ export function BeatForm({
   onChange,
 }: {
   beat: Beat;
-  /** 札に応じた結果の相手にできる札 */
+  /** カードごとの結果の相手にできるカード */
   cards: AnswerOption[];
   ctx: FormContext;
   onChange: (b: Beat) => void;
@@ -30,7 +30,7 @@ export function BeatForm({
   return (
     <div className="beat-form">
       <label className="field-block">
-        <span className="field-label">場面の題</span>
+        <span className="field-label">シーン名</span>
         <input
           value={beat.title}
           onChange={(e) => {
@@ -40,14 +40,14 @@ export function BeatForm({
       </label>
       <SceneFields beat={beat} autoPhase={ctx.autoPhase} onChange={onChange} />
       <LinesField
-        label="場面の文（入ったときに一度だけ読む）"
+        label="シーンの描写（最初に一度だけ表示）"
         lines={beat.text}
         onChange={(text) => {
           onChange({ ...beat, text });
         }}
       />
       <LinesField
-        label="いまの状況（札を選ぶあいだ見せる）"
+        label="状況（カードを選ぶ間、表示）"
         lines={beat.situation ?? []}
         onChange={(situation) => {
           onChange(setOptional(beat, 'situation', situation.length > 0 ? situation : undefined));
@@ -61,13 +61,13 @@ export function BeatForm({
             onChange(setOptional(beat, 'end', e.target.checked || undefined));
           }}
         />
-        結末の場面（ここでシナリオが終わる）
+        結末のシーン（ここでシナリオが終わる）
       </label>
       {beat.join ? (
         <p className="part-note">酒場に登録する仲間は、このフォームでは直せない（そのまま残す）</p>
       ) : null}
       <DealtForm
-        title="配る札"
+        title="配るカード"
         dealt={beat.deal ?? []}
         ctx={ctx}
         onChange={(deal) => {
@@ -89,7 +89,7 @@ export function BeatForm({
         }}
       />
       <AnswersForm
-        title="札に応じた結果"
+        title="カードごとの結果"
         answers={beat.byCard}
         options={cards}
         ctx={ctx}
@@ -98,7 +98,7 @@ export function BeatForm({
         }}
       />
       <AnswersForm
-        title="系統に応じた結果"
+        title="カードの種類ごとの結果"
         answers={beat.byKind}
         options={KIND_OPTIONS}
         ctx={ctx}

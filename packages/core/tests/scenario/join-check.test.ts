@@ -27,12 +27,12 @@ describe('酒場に登録する仲間の検査（#147）', () => {
     expect(problems(plain).map((p) => p.rule)).toEqual(['join-at-end']);
     expect(problems(withJoin({}, ['gil'])).map((p) => p.rule)).toEqual(['join-at-end']);
   });
-  it('結末でない場面には join を書かない', () => {
+  it('結末でないシーンには join を書かない', () => {
     const s = withJoin();
     if (s.beats.a) s.beats.a.join = ['mina'];
     expect(problems(s).map((p) => p.rule)).toEqual(['join-at-end']);
   });
-  it('ふつうの冒険者と釣り合わない値・元データに無い札・長すぎる名前は、見つける', () => {
+  it('ふつうの冒険者と釣り合わない値・元データに無いカード・長すぎる名前は、見つける', () => {
     const odd = {
       name: 'とても長い名前の魔法使いさん',
       adventurer: { ...adventurer, origin: 'x', hp: 9, cards: ['push', 'peek'], acts: ['nope'] },
@@ -41,8 +41,8 @@ describe('酒場に登録する仲間の検査（#147）', () => {
       '仲間 "mina"の名前が1〜10文字ではありません',
       '仲間 "mina"の生まれ "x" が元データにありません',
       '仲間 "mina"のHP 9 が、3〜3 の外です',
-      '仲間 "mina"の職業に当たる札の枚数 2 が、1〜1 の外です',
-      '仲間 "mina"の札 "peek" は、元データに無いか、共通の札です',
+      '仲間 "mina"の職業に当たるカードの枚数 2 が、1〜1 の外です',
+      '仲間 "mina"のカード "peek" は、元データに無いか、共通のカードです',
       '仲間 "mina"の技 "nope" が元データにありません',
     ]);
   });
