@@ -11,7 +11,7 @@ import { beat, book, card, character, ending } from '@cartagraph/schema/tests/fi
 const party: CharacterBook = {
   ...book,
   cards: { ...book.cards, shove: { id: 'shove', name: '突き飛ばす', kind: '力', text: '' } },
-  jobs: [...book.jobs, { ...book.jobs[0]!, id: 'strong', abilities: { 筋力: 6, 魅力: 3 } }],
+  jobs: [...book.jobs, { ...book.jobs[0]!, id: 'strong', abilities: { 筋力: 6 } }],
   origins: [...book.origins, { id: 'o2', name: '港', text: '', cards: ['push', 'shove'] }],
 };
 const rio = character;

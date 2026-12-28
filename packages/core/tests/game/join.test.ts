@@ -74,7 +74,7 @@ describe('シナリオの仲間を酒場に登録する（#147）', () => {
     expect(profileOf(book, joined)).toBe('村生まれ、洞窟で加わった仲間');
     expect(handOf(book, joined).map((c) => c.id)).toEqual(['push', 'talk', 'peek']);
     expect(statsOf(book, joined)).toEqual({
-      abilities: { 筋力: 2, 敏捷: 2, 知力: 6, 魅力: 2, 知覚: 2 },
+      abilities: { 筋力: 3, 敏捷: 3, 知力: 6, 魅力: 3, 知覚: 3 },
       hp: 3,
       mp: 0,
       speed: 6,

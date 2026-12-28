@@ -81,8 +81,9 @@ export function Rulebook({ book, gm }: { book: CharacterBook; gm: boolean }) {
         {ABILITY_MIN}より下がらない）。
       </p>
       <p>
-        能力値を{ABILITY_PER_BONUS}で割った数（切り捨て）が<b>ボーナス</b>になる。能力値
-        {ABILITY_PER_BONUS}なら＋1、{ABILITY_PER_BONUS * 2}なら＋2。冒険者証には「敏捷
+        能力値を{ABILITY_PER_BONUS}で割った数が<b>ボーナス</b>
+        になる。割り算の端数は、どこでも切り上げる。能力値{ABILITY_PER_BONUS}までなら＋1、
+        {ABILITY_PER_BONUS + 1}から{ABILITY_PER_BONUS * 2}なら＋2。冒険者証には「敏捷
         3（＋1）」のように出る。判定では、出したカードの種類に対応する能力値のボーナスを 2d6
         に足す（下の「判定」）：
         {KINDS.map((k) => `${k}は${abilityOf(k)}`).join('、')}。
@@ -177,7 +178,7 @@ export function Rulebook({ book, gm }: { book: CharacterBook; gm: boolean }) {
       <p>
         2d6 を振って、5以上なら助かる。残りの HP
         より大きなダメージを受けて倒れたら、はみ出した分だけ、要る目が上がる（HP
-        2で3のダメージなら、6以上）。冒険で見つけてデッキに加えたカードが3枚あるごとに、目に1を足す。数はどれも仮。
+        2で3のダメージなら、6以上）。冒険で見つけてデッキに加えたカードの枚数を3で割って（切り上げ）、目に足す。1枚あれば＋1、4枚で＋2。数はどれも仮。
       </p>
       <p>
         届かなければ「運命のカード」が手札に来て、1回だけ振り直せる。1つの依頼で1人1枚。それでも届かなければ、その人は亡くなる。助かった人も、その依頼のあいだは倒れたまま。

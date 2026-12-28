@@ -59,11 +59,11 @@ describe('判定・ダメージ・配られたカード（#42）', () => {
   it('2d6 が目標以上なら成功の結果', () => {
     const next = playCard(startPlay(battle(), character), sword, fixed([4, 4]));
     expect(next.beatId).toBe('b');
-    expect(next.last?.roll).toEqual({ dice: [4, 4], bonus: 0, target: 8, ok: true });
+    expect(next.last?.roll).toEqual({ dice: [4, 4], bonus: 1, target: 8, ok: true });
     expect(next.last?.at).toEqual(['beats', 'a', 'sceneCards', 0, 'outcome']);
   });
   it('目標に届かなければ失敗の結果になり、ダメージを受ける', () => {
-    const next = playCard(startPlay(battle(), character, hp2), sword, fixed([3, 4]));
+    const next = playCard(startPlay(battle(), character, hp2), sword, fixed([3, 3]));
     expect(next.beatId).toBe('a');
     expect(next.last?.outcome.text).toEqual(['打たれた']);
     expect(next.last?.at).toEqual(['beats', 'a', 'sceneCards', 0, 'outcome', 'roll', 'failure']);

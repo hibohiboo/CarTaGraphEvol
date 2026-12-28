@@ -47,9 +47,7 @@
           "swallow"
         ],
         "abilities": {
-          "筋力": 6,
-          "敏捷": 3,
-          "知覚": 3
+          "筋力": 6
         },
         "equips": [
           "long-sword",

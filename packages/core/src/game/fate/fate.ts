@@ -15,7 +15,7 @@ export interface FateCheck {
 
 export const fateOf = ({ hp, character }: Member): FateCheck => {
   const minus = Math.max(0 - hp, 0);
-  const bonus = Math.floor((character.features?.length ?? 0) / CARDS_PER_BONUS);
+  const bonus = Math.ceil((character.features?.length ?? 0) / CARDS_PER_BONUS);
   return { minus, bonus, needs: NEED_AT_ZERO_HP + minus };
 };
 
