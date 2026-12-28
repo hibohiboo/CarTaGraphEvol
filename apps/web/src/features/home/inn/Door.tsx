@@ -1,22 +1,41 @@
 import { ChoiceCard } from '../../../components/card/ChoiceCard.tsx';
 import { Credits } from '../../../components/credit/Credits.tsx';
 import { TO_HAND } from '../../../components/party/places.ts';
-import { INN } from './art.ts';
+import { GUILD, INN } from './art.ts';
 import '../home.css';
 
-/** 酒場の絵の利用素材は、よく見る酒場の中ではなく、ここに置く */
-export function Door({ onEnter }: { onEnter: () => void }) {
+/** 絵の利用素材は、よく見る納屋裏や酒場の中ではなく、ここに置く */
+export function Door({
+  tavern,
+  onEnter,
+}: {
+  tavern: boolean;
+  onEnter: (page: 'guild' | 'top') => void;
+}) {
   return (
     <section className="home">
       <h1>遊ぶ</h1>
       <div className="hand tall inn-door">
         <ChoiceCard
-          picture={<img src={INN.inn.icon} alt="" aria-hidden />}
-          name={INN.inn.label}
-          onChoose={onEnter}
+          picture={<img src={GUILD.guild.icon} alt="" aria-hidden />}
+          name={GUILD.guild.label}
+          onChoose={() => {
+            onEnter('guild');
+          }}
         />
+        {tavern ? (
+          <ChoiceCard
+            picture={<img src={INN.inn.icon} alt="" aria-hidden />}
+            name={INN.inn.label}
+            onChoose={() => {
+              onEnter('top');
+            }}
+          />
+        ) : null}
       </div>
-      <Credits credits={[...Object.values(INN), TO_HAND].map((a) => a.credit)} />
+      <Credits
+        credits={[...Object.values(GUILD), ...Object.values(INN), TO_HAND].map((a) => a.credit)}
+      />
     </section>
   );
 }

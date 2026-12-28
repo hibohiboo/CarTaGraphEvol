@@ -5,7 +5,7 @@ import { License } from '../../components/license/License.tsx';
 import { LicenseSwitch } from '../../components/license/LicenseSwitch.tsx';
 import { Pick } from '../../components/pick/Pick.tsx';
 import { Past } from './memory/Past.tsx';
-import { roleOf, type Roster } from '../../lib/roster.ts';
+import type { Roster } from '../../lib/roster.ts';
 
 /** 冒険の記憶に書き終えるまで待つ */
 export type Decide = (who: string, finds: Finds, picked: Card[]) => Promise<void>;
@@ -15,6 +15,7 @@ export function LicensePage({
   roster,
   clears,
   rosterIndex,
+  people = [],
   onWho,
   onFace,
   onDecide,
@@ -25,28 +26,27 @@ export function LicensePage({
   /** だれの分も入っている */
   clears: EndCard[];
   rosterIndex: number;
-  onWho: (i: number) => void;
+  /** 見る人を替えられるときだけ渡す。i は名簿の中の位置 */
+  people?: { i: number; top: string }[];
+  onWho?: (i: number) => void;
   onFace: (i: number, face: Face) => void;
   onDecide: Decide;
   onRemove: (i: number) => void;
 }) {
   // 冒険の記憶に書き足すたびに、読み直す
   const [noted, setNoted] = useState(0);
-  const rest = roster.list.map((_, i) => i).filter((i) => !roster.party.includes(i));
-  const order = [...roster.party, ...rest];
-  const people = order.flatMap((i) => {
-    const ch = roster.list[i];
-    return ch ? [{ top: roleOf(roster, i), name: ch.name, face: ch.face }] : [];
-  });
   const ch = roster.list[rosterIndex];
   if (!ch) return null;
   return (
     <>
       <LicenseSwitch
-        people={people}
-        at={order.indexOf(rosterIndex)}
+        people={people.flatMap(({ i, top }) => {
+          const p = roster.list[i];
+          return p ? [{ top, name: p.name, face: p.face }] : [];
+        })}
+        at={people.findIndex((p) => p.i === rosterIndex)}
         onPick={(at) => {
-          onWho(order[at] ?? rosterIndex);
+          onWho?.(people[at]?.i ?? rosterIndex);
         }}
       />
       {/* 名簿から外すと位置がずれるので、番号で見分ける */}

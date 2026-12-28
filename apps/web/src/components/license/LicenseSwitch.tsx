@@ -8,7 +8,7 @@ export function LicenseSwitch({
   at,
   onPick,
 }: {
-  people: { top: string; name: string; face?: Face | undefined }[];
+  people: { top?: string; name: string; face?: Face | undefined }[];
   at: number;
   onPick: (at: number) => void;
 }) {
@@ -19,7 +19,7 @@ export function LicenseSwitch({
         <ChoiceCard
           // 名前は同じでもよいので、並びの位置も添えて見分ける
           key={`${String(i)}-${p.name}`}
-          top={p.top}
+          {...(p.top ? { top: p.top } : {})}
           picture={<Portrait face={p.face} />}
           name={p.name}
           chosen={i === at}

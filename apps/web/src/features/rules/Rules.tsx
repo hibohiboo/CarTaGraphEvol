@@ -1,4 +1,5 @@
 import type { CharacterBook } from '@cartagraph/core/card/types.ts';
+import { gmMode } from '../../lib/mode-store.ts';
 import { Rulebook } from './Rulebook.tsx';
 import { Toc } from './Toc.tsx';
 import { WriterGuide } from './WriterGuide.tsx';
@@ -12,7 +13,7 @@ export function Rules({ book }: { book: CharacterBook }) {
       <div className="rules-body">
         <Toc />
         <div className="rules-text">
-          <Rulebook book={book} />
+          <Rulebook book={book} gm={gmMode.load()} />
           <WriterGuide />
         </div>
       </div>

@@ -3,8 +3,8 @@ import type { CharacterBook, Face } from '@cartagraph/core/card/types.ts';
 import type { ComingScenario, Scenario } from '@cartagraph/core/scenario/types.ts';
 import { clearsIn } from '@cartagraph/core/scenario/ending.ts';
 import { PARTY_MAX } from '@cartagraph/core/game/party.ts';
-import { partyOf, type Roster } from '../../lib/roster.ts';
-import { openTo, postedIn } from './open.ts';
+import { partyOf, roleOf, type Roster } from '../../lib/roster.ts';
+import { openTo } from './open.ts';
 import { Board } from './Board.tsx';
 import { INN, type Place } from './inn/art.ts';
 import { InnHand } from './inn/InnHand.tsx';
@@ -12,10 +12,10 @@ import { GonePage } from './gone/GonePage.tsx';
 import { LicensePage, type Decide } from './LicensePage.tsx';
 import { PartyStrip } from '../../components/party/PartyStrip.tsx';
 import { RosterPanel } from './RosterPanel.tsx';
-import { goInn, type InnPage } from './useInnPage.ts';
+import { goInn, type GuildPage, type InnPage } from './useInnPage.ts';
 import './home.css';
 
-type Inside = Exclude<InnPage, 'door' | 'join'>;
+type Inside = Exclude<InnPage, 'door' | 'join' | GuildPage>;
 
 const HEADS = {
   top: INN.inn,
@@ -40,6 +40,11 @@ const handOf = (page: Inside, roster: Roster): Place[] =>
 
 const whoOf = (roster: Roster, picked: number | undefined): number =>
   picked !== undefined && picked < roster.list.length ? picked : (roster.party[0] ?? 0);
+
+const peopleOf = (roster: Roster) => {
+  const rest = roster.list.map((_, i) => i).filter((i) => !roster.party.includes(i));
+  return [...roster.party, ...rest].map((i) => ({ i, top: roleOf(roster, i) }));
+};
 
 export function Home({
   page,
@@ -69,8 +74,7 @@ export function Home({
   const size = roster.party.length;
   const clears = clearsIn(scenarios, roster.endings);
   const who = partyOf(roster).map((c) => c.id ?? '');
-  const posted = postedIn(scenarios);
-  const playable = openTo(posted, who, roster.endings).length;
+  const playable = openTo(scenarios, who, roster.endings).length;
   // 冒険者証を見て戻ったときは、開いたままにする
   const [open, setOpen] = useState(false);
   const put = (place: Place) => {
@@ -104,7 +108,7 @@ export function Home({
       ) : null}
       {page === 'board' ? (
         <Board
-          scenarios={posted}
+          scenarios={scenarios}
           coming={coming}
           who={who}
           endings={roster.endings}
@@ -117,16 +121,20 @@ export function Home({
           roster={roster}
           clears={clears}
           rosterIndex={whoOf(roster, picked)}
+          people={peopleOf(roster)}
           onWho={setPicked}
           onFace={onFace}
           onDecide={onDecide}
           onRemove={(i) => {
-            if (onRemove(i)) setPicked(undefined);
+            if (!onRemove(i)) return;
+            setPicked(undefined);
+            if (roster.list.length === 1) goInn('top');
           }}
         />
       ) : null}
       {page === 'gone' ? <GonePage book={book} gone={roster.gone ?? []} clears={clears} /> : null}
       <InnHand
+        arts={INN}
         places={handOf(page, roster)}
         low={page !== 'top'}
         onPut={put}

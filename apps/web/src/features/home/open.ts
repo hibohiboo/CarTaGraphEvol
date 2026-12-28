@@ -11,5 +11,5 @@ export const isClosed = (s: Scenario, endings: EndCard[], who: string[]): boolea
 export const openTo = (scenarios: Scenario[], who: string[], endings: EndCard[] = []): Scenario[] =>
   scenarios.filter((s) => fitsParty(s, who.length) && !isClosed(s, endings, who));
 
-export const postedIn = (scenarios: Scenario[]): Scenario[] =>
-  scenarios.filter((s) => !s.hidden || gmMode.load());
+/** 納屋裏に出るのは、キャンペーンの話だけ */
+export const campaignOf = (scenarios: Scenario[]): Scenario[] => scenarios.filter((s) => !s.hidden);

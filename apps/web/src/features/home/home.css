@@ -20,6 +20,9 @@
   grid-template-columns: min(12rem, 60vw);
   justify-content: center;
 }
+.inn-door:has(.card + .card) {
+  grid-template-columns: repeat(2, minmax(0, 12rem));
+}
 .inn-door .card {
   justify-content: center;
   text-align: center;

@@ -208,7 +208,7 @@ export function Catalog() {
       </div>
 
       <h2>冒険者証</h2>
-      <p className="lead">上の段（酒場では、顔を変えられる）：</p>
+      <p className="lead">上の段（納屋裏では、顔を変えられる）：</p>
       <LicenseHead top="冒険者証" name="見本" meta="生まれと職業" face="man" onFace={noop} />
       <p className="lead">だれのものかを切り替える顔のカード：</p>
       <LicenseSwitch

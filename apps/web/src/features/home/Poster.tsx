@@ -92,7 +92,7 @@ export function Poster({
         </div>
         <div className="poster-actions">
           <button type="button" className="secondary" onClick={onClose}>
-            掲示板に戻す
+            戻す
           </button>
           <button type="button" disabled={!onAccept} onClick={onAccept}>
             この依頼を受ける
