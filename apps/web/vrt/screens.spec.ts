@@ -895,7 +895,7 @@ test('書くで、冒険者試験のシーンを部品のフォームで直す',
   await expect(page).toHaveScreenshot('write-1-scene.png');
   const cast = page.getByRole('group', { name: '登場するもの' });
   const goose = cast.getByRole('button', { name: 'ガチョウの母さん' });
-  await cast.getByRole('button', { name: TOTO }).click();
+  await cast.getByRole('button', { name: TOTO, exact: true }).click();
   await goose.click();
   await expect(goose).toHaveAttribute(PRESSED, 'true');
   await expect(page).toHaveScreenshot('write-1-cast.png');
@@ -1009,9 +1009,7 @@ test('世界観カード（#221）', async ({ page }) => {
   await page.getByRole('button', { name: 'つながり', exact: true }).click();
   await expect(page.locator(WORLD_LINK, { hasText: '友だち' })).toBeVisible();
   await shotFromTop(page, 'world-1-graph.png');
-  await page.getByRole('button', { name: '冒険者ギルド', exact: true }).click();
-  await expect(page.locator('.world-node:not(.dim)')).toHaveCount(2);
-  // カードを押しても画面は動かず、短い説明が浮かぶ
+  // カードを押すと、そのカードがまん中になり、短い説明が浮かぶ。画面は動かない
   const y = await page.evaluate(() => window.scrollY);
   await worldNode(page, 'ガチョウ').dispatchEvent('click');
   await expect(page.locator(PEEK)).toContainText('庭でひなを育てている');
@@ -1026,11 +1024,13 @@ test('世界観カード（#221）', async ({ page }) => {
   await page.getByRole('button', { name: CLOSE }).click();
   await expect(detail).toHaveCount(0);
   expect(await page.evaluate(() => window.scrollY)).toBe(y);
+  // 窓の中でたどった先が、図のまん中になる
+  await expect(page.locator(WORLD_LINK, { hasText: 'あこがれる？' })).toBeVisible();
   await expect(worldNode(page, TOTO)).toHaveAttribute(PRESSED, 'true');
   await worldNode(page, TOTO).click();
   await expect(page.locator(PEEK)).toHaveCount(0);
   // 低い画面で、下に出すとカードを隠すときは、上に出す。× でもやめられる
-  await page.setViewportSize({ width: 390, height: 664 });
+  await page.setViewportSize({ width: 390, height: 420 });
   await page.evaluate(() => {
     window.scrollTo(0, 0);
   });
@@ -1038,7 +1038,10 @@ test('世界観カード（#221）', async ({ page }) => {
   await expect(page.locator(`${PEEK}.high`)).toBeVisible();
   await page.getByRole('button', { name: '選ぶのをやめる' }).click();
   await expect(page.locator(PEEK)).toHaveCount(0);
-  await expect(page.locator('.world-node.dim')).toHaveCount(0);
+  await page.getByLabel('まん中に出すカード').selectOption('鍛冶屋');
+  await expect(page.locator('.world')).toContainText('つながりは、まだ無い');
+  await page.getByLabel('まん中に出すカード').selectOption('ポヨ');
+  await expect(page.locator(WORLD_LINK, { hasText: 'ついていく' })).toBeVisible();
 });
 
 test('世界観カードを、図の画面から直す（#225）', async ({ page }) => {
@@ -1047,8 +1050,8 @@ test('世界観カードを、図の画面から直す（#225）', async ({ page
   await page.getByRole('button', { name: 'つながり', exact: true }).click();
   const node = (name: string) => worldNode(page, name);
   await page.getByRole('button', { name: 'カードを足す' }).click();
-  await page.getByLabel('名前').fill('水車小屋');
-  await expect(node('水車小屋')).toBeVisible();
+  await page.getByLabel('名前').fill('パン焼き小屋');
+  await expect(node('パン焼き小屋')).toBeVisible();
   // 続けて足して1本消しても、図には1本だけ残る
   await page.getByRole('button', { name: 'つながりを足す' }).click();
   await page.getByRole('button', { name: 'つながりを足す' }).click();
@@ -1069,13 +1072,15 @@ test('世界観カードを、図の画面から直す（#225）', async ({ page
   // 読み込み直しても、直しは残る。話に出てくるカードは消せず、足したカードは消せる
   await page.reload();
   await page.getByRole('button', { name: 'つながり', exact: true }).click();
+  await page.getByLabel('まん中に出すカード').selectOption('ネル');
   await node('ネル').click();
   await page.getByRole('button', { name: MORE }).click();
   await edit.click();
   await expect(page.getByRole('button', { name: 'このカードを消す' })).toBeDisabled();
   await page.getByRole('button', { name: '直し終える' }).click();
   await page.getByRole('button', { name: CLOSE }).click();
-  await node('水車小屋').click();
+  await page.getByLabel('まん中に出すカード').selectOption('パン焼き小屋');
+  await node('パン焼き小屋').click();
   await page.getByRole('button', { name: MORE }).click();
   await edit.click();
   page.once('dialog', (d) => {
@@ -1083,7 +1088,7 @@ test('世界観カードを、図の画面から直す（#225）', async ({ page
     void d.accept();
   });
   await page.getByRole('button', { name: 'このカードを消す' }).click();
-  await expect(node('水車小屋')).toHaveCount(0);
+  await expect(node('パン焼き小屋')).toHaveCount(0);
   await expect(pr).toHaveCount(0);
 });
 
@@ -1091,7 +1096,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await gmOn(page);
   await page.goto('./#/world');
   const cards = page.locator('.world-pool .card');
-  await expect(cards).toHaveCount(8);
+  await expect(cards).toHaveCount(24);
   await shotFromTop(page, 'world-4-pool.png');
   await page.getByRole('button', { name: 'NPC', exact: true }).click();
   await expect(cards).toHaveCount(3);
@@ -1103,11 +1108,24 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await expect(cards.filter({ hasText: 'ネル' })).toHaveCount(0);
   await story.selectOption('すべてのシナリオ');
   await page.getByRole('button', { name: 'NPC', exact: true }).click();
+  // モンスター図鑑（#269）
+  await page.getByRole('button', { name: 'モンスター', exact: true }).click();
+  await expect(cards).toHaveCount(3);
+  await cards.filter({ hasText: 'ポヨ' }).click();
+  await expect(page.getByRole('dialog')).toContainText('洞窟のスライムと、同じ生き物');
+  await expect(page).toHaveScreenshot('world-7-monster.png');
+  await page.getByRole('dialog').getByRole('button', { name: '庭' }).click();
+  // どこの中にあるかをたどって、外へ出たり、中へ入ったりできる
+  await page.getByRole('navigation', { name: 'どこの中にあるか' }).getByText('トトの家').click();
+  await expect(page.getByRole('dialog').getByRole('heading')).toHaveText('トトの家');
+  await expect(page).toHaveScreenshot('world-7-inside.png');
+  await page.getByRole('button', { name: CLOSE }).click();
+  await page.getByRole('button', { name: 'モンスター', exact: true }).click();
   // 押すと、窓が重なって詳しく見える。閉じると、見ていた位置のまま
   await cards.filter({ hasText: 'ギルドのある街' }).scrollIntoViewIfNeeded();
   const at = await page.evaluate(() => window.scrollY);
   // click() は押す前に自分で動かすので、押すことだけを送る
-  await cards.filter({ hasText: TOTO }).dispatchEvent('click');
+  await cards.filter({ hasText: '先輩の冒険者' }).dispatchEvent('click');
   const modal = page.getByRole('dialog');
   await expect(modal).toContainText('友だち');
   await expect(modal.locator('.world-art')).toBeVisible();

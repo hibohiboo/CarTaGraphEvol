@@ -7,6 +7,9 @@
 .world .object {
   --kc: #45808f;
 }
+.world .monster {
+  --kc: #9c4a5e;
+}
 .world .info {
   --kc: #8b68a3;
 }
@@ -92,10 +95,6 @@
 .world-link.dim {
   color: color-mix(in srgb, var(--fg) 40%, var(--bg));
 }
-.world-node.dim {
-  border-top-color: var(--line);
-  color: color-mix(in srgb, var(--fg) 40%, var(--card));
-}
 .world-key {
   color: var(--muted);
   font-size: 0.8rem;
@@ -108,6 +107,32 @@
 }
 .world-detail p {
   margin: 0.3rem 0;
+}
+/* 書いたときの改行を残す */
+.world-detail .long {
+  white-space: pre-line;
+}
+.world-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.3rem;
+  font-size: 0.85rem;
+}
+.world-path button,
+.world-inside button {
+  min-height: 2.75rem;
+}
+.world-path button {
+  padding: 0 0.2rem;
+  border: 0;
+  background: none;
+  color: var(--accent);
+}
+.world-inside {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
 }
 .world-seed {
   margin-left: 0.25rem;

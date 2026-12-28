@@ -4,10 +4,15 @@ import { read } from '../read.ts';
 /** そのシーンだけでの見え方は、場のカード（scenario.ts の field）に書く */
 export const worldCardSchema = z.strictObject({
   id: z.string(),
-  /** place はロケーション、person は NPC（話が通じる）、object はオブジェクト（動物も。話は通じない）、info は情報（形は無い） */
-  kind: z.enum(['place', 'person', 'object', 'info']),
+  /** place はロケーション、person は NPC（話が通じる）、object はオブジェクト（家畜も。話は通じない）、monster は野や森にいる生き物、info は情報（形は無い） */
+  kind: z.enum(['place', 'person', 'object', 'monster', 'info']),
   name: z.string(),
+  /** 入っているカードの id。人なら家。役割や、よく行く所は、つながりに書く */
+  in: z.string().optional(),
   text: z.string(),
+  more: z.string().optional(),
+  /** 世界観カードを遊ぶ人に見せるようにしても、これは隠す */
+  secret: z.string().optional(),
   /** NPC の欲しいもの。遊ぶ画面には出さない */
   want: z.string().optional(),
   /** 相手のカードが決まっていない関わりは、つながりでなくタグで書く */

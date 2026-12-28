@@ -3,6 +3,7 @@ import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { tagsFrom, withCard, withLink, withoutCard } from '@cartagraph/core/world/edit.ts';
 import {
   appearancesOf,
+  homesFor,
   linksOf,
   PLACE_TAGS,
   WORLD_KIND_IDS,
@@ -13,6 +14,11 @@ import {
 import { GrowField } from '../../../components/form/GrowField.tsx';
 import { Chips } from '../Chips.tsx';
 import { LinkFields } from './LinkFields.tsx';
+
+const LONG_TEXTS = [
+  { key: 'more', label: 'くわしく' },
+  { key: 'secret', label: '秘密（遊ぶ人に見せないこと）' },
+] as const;
 
 export function WorldForm({
   card,
@@ -70,6 +76,22 @@ export function WorldForm({
         </select>
       </label>
       <label>
+        どこの中にあるか（NPC なら家）
+        <select
+          value={card.in ?? ''}
+          onChange={(e) => {
+            set({ in: e.target.value || undefined });
+          }}
+        >
+          <option value="">決めない</option>
+          {homesFor(world, card).map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
         ひとこと
         <textarea
           value={card.text}
@@ -78,6 +100,17 @@ export function WorldForm({
           }}
         />
       </label>
+      {LONG_TEXTS.map(({ key, label }) => (
+        <label key={key}>
+          {label}
+          <textarea
+            value={card[key] ?? ''}
+            onChange={(e) => {
+              set({ [key]: e.target.value });
+            }}
+          />
+        </label>
+      ))}
       {/* 種類を変えても、書いたものを隠したまま残さない */}
       {card.kind === 'person' || card.want ? (
         <GrowField

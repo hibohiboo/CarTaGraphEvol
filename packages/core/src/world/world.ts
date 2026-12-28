@@ -11,6 +11,15 @@ export const linksOf = (w: World, id: string): { link: WorldLink; other: WorldCa
     return other ? [{ link, other }] : [];
   });
 
+/** 全部を1枚の図にすると、カードが増えたとき、線とことばが重なって読めない（#269） */
+export function aroundOf(w: World, id: string): World {
+  const ids = new Set([id, ...linksOf(w, id).map((l) => l.other.id)]);
+  return {
+    cards: w.cards.filter((c) => ids.has(c.id)),
+    links: w.links.filter((l) => ids.has(l.from) && ids.has(l.to)),
+  };
+}
+
 export const appearancesOf = (
   scenarios: Scenario[],
   id: string,
@@ -19,6 +28,32 @@ export const appearancesOf = (
     const beats = Object.values(s.beats).flatMap((b) => (b.world?.includes(id) ? [b.title] : []));
     return beats.length > 0 ? [{ id: s.id, title: s.title, beats }] : [];
   });
+
+/** 外側から順に。自分は入れない */
+export function pathTo(w: World, id: string): WorldCard[] {
+  const path: WorldCard[] = [];
+  let up = w.cards.find((c) => c.id === id)?.in;
+  while (up !== undefined) {
+    const card = w.cards.find((c) => c.id === up);
+    // 別々の直しが合わさって輪になっても、止まらなくならないように
+    if (!card || card.id === id || path.includes(card)) break;
+    path.unshift(card);
+    up = card.in;
+  }
+  return path;
+}
+
+export const insideOf = (w: World, id: string): WorldCard[] => w.cards.filter((c) => c.in === id);
+
+const HOLDERS = new Set<WorldCard['kind']>(['place', 'object']);
+
+/** カードを入れられる先。自分の中にあるものへは入れられない */
+export const homesFor = (w: World, card: WorldCard): WorldCard[] =>
+  w.cards.filter(
+    (c) =>
+      c.id === card.in ||
+      (HOLDERS.has(c.kind) && c.id !== card.id && !pathTo(w, c.id).some((x) => x.id === card.id)),
+  );
 
 /** 外して戻せば元と同じになるように、種類ごと・カードプールの順にそろえる */
 export function withCast(w: World, beat: Beat, id: string, on: boolean): Beat {
@@ -41,6 +76,7 @@ export const WORLD_KINDS: Record<WorldCard['kind'], string> = {
   place: 'ロケーション',
   person: 'NPC',
   object: 'オブジェクト',
+  monster: 'モンスター',
   info: '情報',
 };
 

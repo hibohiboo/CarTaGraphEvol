@@ -4,10 +4,14 @@ import worldJson from '../../../../data/world.json';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 import { parseWorld } from '@cartagraph/schema/game/world.ts';
 import { checkWorld } from '../../src/world/check.ts';
-import { layoutOf } from '../../src/world/layout.ts';
+import { layoutOf, wordsOf } from '../../src/world/layout.ts';
 import {
   appearancesOf,
+  aroundOf,
+  homesFor,
+  insideOf,
   linksOf,
+  pathTo,
   poolOf,
   storiesOf,
   tagsOf,
@@ -17,6 +21,10 @@ import {
 
 const world = parseWorld(worldJson);
 const barn = parseScenario(barnJson);
+const put = (id: string, home: string) => ({
+  ...world,
+  cards: world.cards.map((c) => (c.id === id ? { ...c, in: home } : c)),
+});
 const rulesOf = (w: typeof world) => checkWorld(w, [barn]).map((p) => p.rule);
 
 describe('世界観カード（#221）', () => {
@@ -37,6 +45,23 @@ describe('世界観カード（#221）', () => {
       'world-in-beat-exists',
     ]);
   });
+  it('どこの中にあるかを、外側から順にたどる。中にあるものも引ける（#269）', () => {
+    expect(pathTo(world, 'goose').map((c) => c.id)).toEqual(['village', 'farm', 'yard']);
+    expect(pathTo(world, 'poyo')).toEqual([]);
+    expect(insideOf(world, 'farm').map((c) => c.id)).toEqual(['toto', 'barn-back', 'yard']);
+  });
+  it('入れられる先に、自分と、自分の中にあるものは並べない', () => {
+    const farm = world.cards.find((c) => c.id === 'farm');
+    if (!farm) throw new Error('farm がありません');
+    const homes = homesFor(world, farm).map((c) => c.id);
+    expect(homes).toEqual(expect.arrayContaining(['village', 'inn']));
+    for (const id of ['farm', 'yard', 'goose', 'nel', 'poyo']) expect(homes).not.toContain(id);
+  });
+  it('入っている先が無いか、輪になっていたら見つける', () => {
+    expect(rulesOf(put('town', 'nowhere'))).toEqual(['world-in-exists']);
+    expect(rulesOf(put('town', 'town'))).toEqual(['world-in-exists']);
+    expect(new Set(rulesOf(put('village', 'farm')))).toEqual(new Set(['world-in-exists']));
+  });
   it('同じことを2回書いたり、ことばの無いつながりがあったりしたら見つける', () => {
     const [card] = world.cards;
     if (!card) throw new Error('カードがありません');
@@ -51,6 +76,20 @@ describe('世界観カード（#221）', () => {
   it('つながっているカードは、どちらの端からも引ける', () => {
     expect(linksOf(world, 'goose').map((l) => l.other.name)).toEqual(['ネル', 'トト', '庭']);
     expect(linksOf(world, 'town').map((l) => l.other.name)).toEqual(['村の道']);
+  });
+  it('図には、まん中のカードと、つながっているカードだけを描く。どのカードも、ことばが隠れない（#269）', () => {
+    expect(aroundOf(world, 'poyo').cards.map((c) => c.id)).toEqual([
+      'yard',
+      'hunter',
+      'forest',
+      'poyo',
+      'wolf',
+    ]);
+    for (const { id } of world.cards) {
+      const near = aroundOf(world, id);
+      const words = wordsOf(near, layoutOf(near), id);
+      expect(near.links.filter((l, i) => !words[i] && (l.from === id || l.to === id))).toEqual([]);
+    }
   });
   it('出てくる話とシーンを、シーンから数える', () => {
     expect(appearancesOf([barn], 'nel')).toEqual([

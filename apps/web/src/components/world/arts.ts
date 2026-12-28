@@ -3,15 +3,18 @@ import { WORLD_KINDS } from '@cartagraph/core/world/world.ts';
 import { type Art, own } from '../credit/credit.ts';
 import goose from './icons/goose.svg';
 import info from './icons/info.svg';
+import monster from './icons/monster.svg';
 import object from './icons/object.svg';
 import person from './icons/person.svg';
 import place from './icons/place.svg';
+import poyo from './icons/poyo.svg';
 
 /** 好みの絵に差し替えるときは、icons/ のファイルを入れ替え（形式を変えるなら import も）、credit を書き直す */
 export const WORLD_ARTS: Record<WorldCard['kind'], Art> = {
   place: { label: WORLD_KINDS.place, icon: place, credit: own('道しるべ') },
   person: { label: WORLD_KINDS.person, icon: person, credit: own('人の影絵') },
   object: { label: WORLD_KINDS.object, icon: object, credit: own('宝箱') },
+  monster: { label: WORLD_KINDS.monster, icon: monster, credit: own('足あと') },
   info: { label: WORLD_KINDS.info, icon: info, credit: own('ふきだし') },
 };
 
@@ -21,6 +24,7 @@ export const WORLD_ARTS: Record<WorldCard['kind'], Art> = {
  */
 export const CARD_ARTS: Partial<Record<string, Art>> = {
   goose: { label: 'ガチョウの母さん', icon: goose, credit: own('ガチョウ') },
+  poyo: { label: 'ポヨ', icon: poyo, credit: own('ポヨ') },
 };
 
 export const artOf = (card: Pick<WorldCard, 'id' | 'kind'>, arts = CARD_ARTS): Art =>

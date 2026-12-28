@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { between, layoutOf, tipsOf, wordsOf, type Spot } from '@cartagraph/core/world/layout.ts';
-import { linksOf, WORLD_KINDS, type World, type WorldCard } from '@cartagraph/core/world/world.ts';
+import { WORLD_KINDS, type World } from '@cartagraph/core/world/world.ts';
 
 const pct = (v: number): string => `${String(v * 100)}%`;
 const placeOf = ({ x, y }: Spot) => ({ left: pct(x), top: pct(y) });
@@ -10,17 +10,15 @@ const classes = (...names: (string | false | undefined)[]) => names.filter(Boole
 /** 重なって出せないことばは、そのカードを選ぶと出す（#236） */
 export function WorldGraph({
   world,
-  picked,
-  tag,
+  center,
   onPick,
 }: {
   world: World;
-  picked: string | undefined;
-  tag: string | undefined;
+  center: string;
   onPick: (id: string) => void;
 }) {
   const layout = useMemo(() => layoutOf(world), [world]);
-  const words = useMemo(() => wordsOf(world, layout, picked), [world, layout, picked]);
+  const words = useMemo(() => wordsOf(world, layout, center), [world, layout, center]);
   const tips = useMemo(() => tipsOf(world, layout, words), [world, layout, words]);
   const { spots, height } = layout;
   const graph = useRef<HTMLDivElement>(null);
@@ -28,13 +26,9 @@ export function WorldGraph({
   useLayoutEffect(() => {
     graph.current?.querySelector("[aria-pressed='true']")?.scrollIntoView({ block: 'center' });
   }, []);
-  const near = new Set(picked ? linksOf(world, picked).map((l) => l.other.id) : []);
-  const dim = (c: WorldCard) =>
-    (picked !== undefined && c.id !== picked && !near.has(c.id)) ||
-    (tag !== undefined && !c.tags.includes(tag));
   const lines = world.links.flatMap((link, i) => {
     const [a, b] = [spots.get(link.from), spots.get(link.to)];
-    const off = picked !== undefined && link.from !== picked && link.to !== picked;
+    const off = link.from !== center && link.to !== center;
     const key = `${String(i)}:${link.from}:${link.to}:${link.text}`;
     const word = words[i];
     const tip = tips[i] ?? 0.72;
@@ -86,9 +80,9 @@ export function WorldGraph({
           <button
             key={c.id}
             type="button"
-            className={classes('world-node', c.kind, c.seed && 'seed', dim(c) && 'dim')}
+            className={classes('world-node', c.kind, c.seed && 'seed')}
             style={placeOf(spots.get(c.id) ?? { x: 0.5, y: 0.5 })}
-            aria-pressed={c.id === picked}
+            aria-pressed={c.id === center}
             onClick={() => {
               onPick(c.id);
             }}
@@ -99,7 +93,7 @@ export function WorldGraph({
         ))}
       </div>
       <p className="world-key">
-        点線は「未定」のつながり
+        {lines.length === 0 ? 'つながりは、まだ無い' : '点線は「未定」のつながり'}
         {words.includes(undefined)
           ? '。ことばの無い線は、カードを選んで「くわしく」で読める'
           : null}

@@ -1,9 +1,13 @@
 import { useState } from 'react';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { newWorldCard, withCard } from '@cartagraph/core/world/edit.ts';
-import { tagsOf, type PoolFilter, type World as WorldData } from '@cartagraph/core/world/world.ts';
+import {
+  aroundOf,
+  linksOf,
+  type PoolFilter,
+  type World as WorldData,
+} from '@cartagraph/core/world/world.ts';
 import { newId } from '../../lib/id.ts';
-import { Chips } from './Chips.tsx';
 import { loadWorldDraft, saveWorldDraft } from './world-draft.ts';
 import { WorldChanges } from './edit/WorldChanges.tsx';
 import { WorldAbout, type Focus } from './WorldAbout.tsx';
@@ -29,10 +33,18 @@ export function World({ world: released, scenarios }: { world: WorldData; scenar
   };
   const [filter, setFilter] = useState<PoolFilter>({});
   const [focus, setFocus] = useState<Focus>({});
-  const { card: picked, tag } = focus;
+  const [lastSeen, setLastSeen] = useState<string>();
+  const { card: picked } = focus;
   const card = world.cards.find((c) => c.id === picked);
+  const center =
+    world.cards.find((c) => c.id === lastSeen) ??
+    world.cards.find((c) => linksOf(world, c.id).length > 0);
+  const look = (next: Focus) => {
+    setFocus(next);
+    if (next.card !== undefined) setLastSeen(next.card);
+  };
   const pick = (id: string) => {
-    setFocus(id === picked ? {} : { card: id });
+    look(id === picked ? {} : { card: id });
   };
   const change = (next: WorldData) => {
     setWorld(next);
@@ -71,19 +83,26 @@ export function World({ world: released, scenarios }: { world: WorldData; scenar
           }}
           onPick={pick}
         />
-      ) : (
+      ) : center ? (
         <>
-          <Chips
-            label="タグ"
-            items={tagsOf(world).map((t) => ({ id: t, name: t }))}
-            chosen={tag ? [tag] : []}
-            onChange={(t, on) => {
-              setFocus(on ? { tag: t } : {});
+          <select
+            className="world-story"
+            aria-label="まん中に出すカード"
+            value={center.id}
+            onChange={(e) => {
+              setFocus({});
+              setLastSeen(e.target.value);
             }}
-          />
-          <WorldGraph world={world} picked={picked} tag={tag} onPick={pick} />
+          >
+            {world.cards.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+          <WorldGraph world={aroundOf(world, center.id)} center={center.id} onPick={pick} />
         </>
-      )}
+      ) : null}
       {card ? (
         <WorldAbout
           card={card}
@@ -91,11 +110,11 @@ export function World({ world: released, scenarios }: { world: WorldData; scenar
           scenarios={scenarios}
           inPool={view === 'pool'}
           focus={focus}
-          onFocus={setFocus}
+          onFocus={look}
           onChange={change}
           onGraph={() => {
             show('graph');
-            setFocus({ card: card.id });
+            look({ card: card.id });
           }}
         />
       ) : null}
@@ -107,7 +126,7 @@ export function World({ world: released, scenarios }: { world: WorldData; scenar
           change(withCard(world, made));
           // 絞り込んだままだと、足したカードが隠れる
           setFilter({});
-          setFocus({ card: made.id, edit: true });
+          look({ card: made.id, edit: true });
         }}
       >
         カードを足す
