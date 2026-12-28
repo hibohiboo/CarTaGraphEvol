@@ -206,7 +206,7 @@ export const scenarioSchema = z.strictObject({
   summary: z.string(),
   kind: scenarioKindSchema,
   moods: moodsSchema,
-  /** GM モードのときだけ、掲示板に出る */
+  /** キャンペーンの話でないもの。GM モードで入る酒場にだけ出る */
   hidden: z.boolean().optional(),
   start: z.string(),
   beats: z.record(z.string(), beatSchema),

@@ -1,5 +1,6 @@
 import { type Art, own } from '../../../components/credit/credit.ts';
 import { PARTY } from '../../../components/party/places.ts';
+import barrel from './icons/barrel.svg';
 import board from './icons/board.svg';
 import candle from './icons/candle.svg';
 import door from './icons/door.svg';
@@ -9,6 +10,7 @@ import ledger from './icons/ledger.svg';
 import license from './icons/license.svg';
 
 const jokki = own('ジョッキ');
+const taru = own('樽');
 
 /** 好みの絵に差し替えるときは、icons/ のファイルを入れ替え（形式を変えるなら import も）、credit を書き直す */
 export const INN = {
@@ -23,4 +25,13 @@ export const INN = {
   door: { label: '酒場を出る', icon: door, credit: own('扉') },
 } satisfies Record<string, Art>;
 
+export const GUILD = {
+  guild: { label: '納屋裏', icon: barrel, credit: taru },
+  license: INN.license,
+  join: { ...INN.join, label: '新しく始める' },
+  back: { label: '納屋裏に戻る', icon: barrel, credit: taru },
+  door: { ...INN.door, label: '納屋裏を出る' },
+} satisfies Record<string, Art>;
+
 export type Place = keyof typeof INN;
+export type GuildPlace = keyof typeof GUILD;

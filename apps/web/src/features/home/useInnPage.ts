@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react';
 
-export type InnPage = 'door' | 'top' | 'ledger' | 'board' | 'license' | 'join' | 'gone';
+/** 前の依頼を試すための酒場。GM モードのときだけ入れる（#265） */
+type TavernPage = 'top' | 'ledger' | 'board' | 'license' | 'join' | 'gone';
+export type GuildPage = 'guild' | 'guild-license' | 'guild-join';
+export type InnPage = 'door' | TavernPage | GuildPage;
 
 /** スマホの「戻る」で前のページへ戻れるように、#/ の後ろで分ける */
-const HASH: Record<Exclude<InnPage, 'door'>, string> = {
+const HASH: Record<TavernPage | GuildPage, string> = {
+  guild: '#/barn',
+  'guild-license': '#/barn/license',
+  'guild-join': '#/barn/join',
   top: '#/inn',
   ledger: '#/ledger',
   board: '#/board',
@@ -12,9 +18,18 @@ const HASH: Record<Exclude<InnPage, 'door'>, string> = {
   gone: '#/gone',
 };
 
+const GUILD_PAGES = ['guild', 'guild-license', 'guild-join'] as const;
+const TAVERN_PAGES = ['top', 'ledger', 'board', 'license', 'join', 'gone'] as const;
+
 const pageOf = (hash: string): InnPage =>
-  (['top', 'ledger', 'board', 'license', 'join', 'gone'] as const).find((p) => HASH[p] === hash) ??
-  'door';
+  [...GUILD_PAGES, ...TAVERN_PAGES].find((p) => HASH[p] === hash) ?? 'door';
+
+export const isGuildPage = (page: InnPage): page is GuildPage =>
+  GUILD_PAGES.some((p) => p === page);
+
+/** 前に開いた酒場の URL に戻ってきても、GM モードでなければ納屋裏を出す */
+export const pageFor = (page: InnPage, gm: boolean): InnPage =>
+  gm || page === 'door' || isGuildPage(page) ? page : 'guild';
 
 export function useInnPage(): InnPage {
   const [page, setPage] = useState(() => pageOf(location.hash));

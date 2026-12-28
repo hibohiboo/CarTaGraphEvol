@@ -4,6 +4,9 @@ import type { Ending } from '../../src/lib/memories.ts';
 import {
   addTo,
   canJoin,
+  childrenIn,
+  playerIn,
+  playAs,
   leaderOf,
   decideFinds,
   EMPTY_ROSTER,
@@ -199,4 +202,18 @@ test('同じ結末に別の人も着いたら、結末カードに書き足す�
   const more = fileEnding(one, { ...card, at: '2026-12-25', who: ['b', 'c'] });
   expect(more.endings).toEqual([{ ...card, who: ['a', 'b', 'c'] }]);
   expect(fileEnding(more, { ...card, who: ['c'] })).toBe(more);
+});
+
+describe('納屋裏で遊ぶ子供（#265）', () => {
+  const rio: Character = { name: 'リオ' };
+  const mio: Character = { name: 'ミオ' };
+  const mixed = [a, rio, mio].reduce(addTo, EMPTY_ROSTER);
+  test('納屋裏に並ぶのは、生まれも職業も持たない子供だけ', () => {
+    expect(childrenIn(mixed)).toEqual([1, 2]);
+    expect(playerIn(addTo(EMPTY_ROSTER, a))).toBeUndefined();
+  });
+  test('遊ぶのはリーダーの子供。リーダーが子供でなければ、最後に始めた子供', () => {
+    expect(playerIn(mixed)).toBe(2);
+    expect(playerIn(playAs(mixed, 1))).toBe(1);
+  });
 });

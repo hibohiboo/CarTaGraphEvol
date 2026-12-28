@@ -1,5 +1,5 @@
 import { PARTY_MAX } from '@cartagraph/core/game/party.ts';
-import { isJoined } from '@cartagraph/core/card/character.ts';
+import { isChild, isJoined } from '@cartagraph/core/card/character.ts';
 import { adopt } from '@cartagraph/core/card/features.ts';
 import { addKeepsakes } from '@cartagraph/core/card/keepsakes.ts';
 import type { EndCard, Gone } from '@cartagraph/schema/game/memory.ts';
@@ -43,6 +43,18 @@ export const startWith = (r: Roster, child: Character): Roster => ({
   list: [...r.list, child],
   party: [r.list.length],
 });
+
+/** 納屋裏で遊べるのは、キャンペーンの子供だけ */
+export const childrenIn = (r: Roster): number[] =>
+  r.list.flatMap((ch, i) => (isChild(ch) ? [i] : []));
+
+/** リーダーが子供でなければ、最後に始めた子供にする */
+export function playerIn(r: Roster): number | undefined {
+  const children = childrenIn(r);
+  return children.find((i) => i === r.party[0]) ?? children.at(-1);
+}
+
+export const playAs = (r: Roster, i: number): Roster => ({ ...r, party: [i] });
 
 const isSameCompanion = (a: Character, b: Joined): boolean =>
   isJoined(a) && a.name === b.name && a.from === b.from;
