@@ -7,14 +7,15 @@ import type { CharacterBook } from '../../src/card/types.ts';
 import type { Outcome, Scenario } from '../../src/scenario/types.ts';
 import { beat, book, card, character, ending } from '@cartagraph/schema/tests/fixtures.ts';
 
-// 力のカードを2枚持つ生まれ。この生まれの冒険者は、力の能力値が2になる
+// ミオのほうが、力のカードで使う筋力が高い
 const party: CharacterBook = {
   ...book,
   cards: { ...book.cards, shove: { id: 'shove', name: '突き飛ばす', kind: '力', text: '' } },
+  jobs: [...book.jobs, { ...book.jobs[0]!, id: 'strong', abilities: { 筋力: 6, 魅力: 3 } }],
   origins: [...book.origins, { id: 'o2', name: '港', text: '', cards: ['push', 'shove'] }],
 };
 const rio = character;
-const mio = { name: 'ミオ', origin: 'o2', job: 'f' };
+const mio = { name: 'ミオ', origin: 'o2', job: 'strong' };
 
 const hurt = (extra: Partial<Outcome> = {}): Outcome => ({
   text: ['罠だ'],
@@ -47,10 +48,10 @@ const hpOf = (s: Scenario, ...cards: string[]) => {
 };
 
 describe('パーティーでカードを出す（#147）', () => {
-  it('同じカードを何人も持つときは、その種類の能力値がいちばん高い人が出す', () => {
+  it('同じカードを何人も持つときは、その種類のボーナスがいちばん高い人が出す', () => {
     const members = membersOf(beginParty(trap(), party, [rio, mio]));
     expect(actorOf(members, card('push'))).toBe(1);
-    // 話すカードは、リオだけが持つ（ミオも剣士なので持つ。どちらも話術1なので、先に並ぶリオ）
+    // 話すカードは、リオもミオも持つ（どちらも魅力3なので、先に並ぶリオ）
     expect(actorOf(members, card('talk'))).toBe(0);
   });
   it('ダメージは、書かなければカードを出した人が受ける', () => {

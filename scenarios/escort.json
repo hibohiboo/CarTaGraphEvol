@@ -46,6 +46,11 @@
           "slash",
           "swallow"
         ],
+        "abilities": {
+          "筋力": 6,
+          "敏捷": 3,
+          "知覚": 3
+        },
         "equips": [
           "long-sword",
           "leather"
@@ -416,7 +421,7 @@
             "name": "頭目",
             "hp": 9,
             "speed": 5,
-            "evade": 8,
+            "evade": 7,
             "moves": [
               {
                 "name": "大鉈",

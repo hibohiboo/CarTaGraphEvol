@@ -28,6 +28,24 @@
           },
           "text": {
             "type": "string"
+          },
+          "up": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "enum": [
+                "筋力",
+                "敏捷",
+                "知力",
+                "魅力",
+                "知覚"
+              ]
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
           }
         },
         "required": [
@@ -189,6 +207,24 @@
           },
           "text": {
             "type": "string"
+          },
+          "up": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "enum": [
+                "筋力",
+                "敏捷",
+                "知力",
+                "魅力",
+                "知覚"
+              ]
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
           }
         },
         "required": [
@@ -270,6 +306,24 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "abilities": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "enum": [
+                "筋力",
+                "敏捷",
+                "知力",
+                "魅力",
+                "知覚"
+              ]
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
             }
           },
           "equips": {
@@ -360,6 +414,24 @@
               "type": "array",
               "items": {
                 "type": "string"
+              }
+            },
+            "abilities": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": [
+                  "筋力",
+                  "敏捷",
+                  "知力",
+                  "魅力",
+                  "知覚"
+                ]
+              },
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
               }
             },
             "equips": {

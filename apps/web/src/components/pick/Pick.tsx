@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { upText } from '@cartagraph/core/card/character.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import { CardView } from '../card/CardView.tsx';
 import './pick.css';
@@ -23,7 +24,7 @@ export function Pick({
       <>
         <div className="picks">
           {kept.map((card) => (
-            <CardView key={card.id} card={card} />
+            <CardView key={card.id} card={card} note={upText(card)} />
           ))}
         </div>
         <p className="found-taken">
@@ -40,6 +41,7 @@ export function Pick({
           <CardView
             key={card.id}
             card={card}
+            note={upText(card)}
             chosen={chosen.includes(card)}
             onPlay={() => {
               // 見つけた順のまま残す

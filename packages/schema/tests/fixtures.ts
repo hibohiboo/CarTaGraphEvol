@@ -25,7 +25,17 @@ export const book: CharacterBook = {
   },
   origins: [{ id: 'o', name: '村', text: '', cards: ['push'] }],
   jobs: [
-    { id: 'f', name: '剣士', text: '', hp: 3, mp: 0, speed: 6, acts: ['hit'], cards: ['talk'] },
+    {
+      id: 'f',
+      name: '剣士',
+      text: '',
+      hp: 3,
+      mp: 0,
+      speed: 6,
+      acts: ['hit'],
+      cards: ['talk'],
+      abilities: { 筋力: 3, 魅力: 3, 知覚: 3 },
+    },
   ],
   child: {
     origin: { id: 'field', name: '農村', text: '', cards: [] },

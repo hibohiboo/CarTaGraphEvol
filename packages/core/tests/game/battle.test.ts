@@ -66,7 +66,7 @@ function arena(foes: Foe[] = [goblin()], flee = true): Scenario {
     },
   };
 }
-const stats = { abilities: { 力: 1 }, hp: 3, mp: 2, speed: 6 };
+const stats = { abilities: { 筋力: 3 }, hp: 3, mp: 2, speed: 6 };
 const toFight = (s = arena(), st = stats) => {
   const start = startPlay(s, character, st);
   const go = currentBeat(start).sceneCards[0]?.card;

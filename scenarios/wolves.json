@@ -309,7 +309,7 @@
             "name": "群れの長",
             "hp": 8,
             "speed": 4,
-            "evade": 8,
+            "evade": 7,
             "moves": [
               {
                 "name": "飛びかかり",

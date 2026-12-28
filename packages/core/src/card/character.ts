@@ -1,3 +1,5 @@
+import type { Abilities, Ability } from '@cartagraph/schema/game/card.ts';
+import { signed } from '../signed.ts';
 import type { Card, Character, CharacterBook, Job, Joined, Kind, Trait } from './types.ts';
 
 export const NAME_MAX = 10;
@@ -88,20 +90,47 @@ export const dealChoices = (
   jobs: dealFrom(book.jobs, DEAL_SIZE, rnd),
 });
 
-export type Abilities = Partial<Record<Kind, number>>;
+/** シナリオには種類だけを書けばよいように、使う能力値は種類から決める */
+const ABILITY_OF: Record<Kind, Ability> = {
+  力: '筋力',
+  身軽: '敏捷',
+  知恵: '知力',
+  話術: '魅力',
+  観察: '知覚',
+};
+
+const ABILITIES = Object.values(ABILITY_OF);
+
+export const abilityOf = (kind: Kind): Ability => ABILITY_OF[kind];
+
+export const ABILITY_BASE = 2;
+export const ABILITY_MIN = 1;
+export const ABILITY_PER_BONUS = 3;
 
 export function abilitiesOf(book: CharacterBook, ch: Character): Abilities {
-  return countKinds(handOf(book, ch));
+  const base = jobOf(book, ch).abilities ?? {};
+  const cards = handOf(book, ch);
+  return Object.fromEntries(
+    ABILITIES.map((a) => {
+      const sum = cards.reduce((n, c) => n + (c.up?.[a] ?? 0), base[a] ?? ABILITY_BASE);
+      return [a, Math.max(ABILITY_MIN, sum)];
+    }),
+  );
 }
 
-/** 仮の値（#161） */
-export const ABILITY_MAX = 4;
+const bonusIn = (abilities: Abilities, a: Ability): number =>
+  Math.floor((abilities[a] ?? ABILITY_BASE) / ABILITY_PER_BONUS);
 
-export function countKinds(cards: Card[]): Abilities {
-  const out: Abilities = {};
-  for (const c of cards) out[c.kind] = Math.min((out[c.kind] ?? 0) + 1, ABILITY_MAX);
-  return out;
-}
+export const bonusFor = (stats: Stats, kind: Kind): number =>
+  bonusIn(stats.abilities, abilityOf(kind));
+
+export const abilityTexts = (abilities: Abilities): string[] =>
+  ABILITIES.map(
+    (a) => `${a} ${String(abilities[a] ?? ABILITY_BASE)}（${signed(bonusIn(abilities, a))}）`,
+  );
+
+export const upText = (card: Card): string =>
+  ABILITIES.flatMap((a) => (card.up?.[a] ? [`${a}${signed(card.up[a])}`] : [])).join('・');
 
 export interface Stats {
   abilities: Abilities;

@@ -1,5 +1,5 @@
-import { handOf, isJoined, type Stats } from '../card/character.ts';
-import type { Card, Character, CharacterBook, Kind } from '../card/types.ts';
+import { bonusFor, handOf, isJoined, type Stats } from '../card/character.ts';
+import type { Card, Character, CharacterBook } from '../card/types.ts';
 import type { Outcome } from '../scenario/types.ts';
 import type { Equip } from './gear.ts';
 import type { Play } from './play.ts';
@@ -62,10 +62,12 @@ export function actorsOf(members: Member[], card: Card): number[] {
 }
 
 export function actorOf(members: Member[], card: Card): number | undefined {
-  const ability = (i: number, kind: Kind) => members[i]?.stats.abilities[kind] ?? 0;
+  const bonus = (i: number) => {
+    const m = members[i];
+    return m ? bonusFor(m.stats, card.kind) : 0;
+  };
   return actorsOf(members, card).reduce<number | undefined>(
-    (best, i) =>
-      best === undefined || ability(i, card.kind) > ability(best, card.kind) ? i : best,
+    (best, i) => (best === undefined || bonus(i) > bonus(best) ? i : best),
     undefined,
   );
 }

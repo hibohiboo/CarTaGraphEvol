@@ -65,6 +65,12 @@
 .license-abilities {
   font-size: 0.85rem;
   margin: 0.2rem 0 0.6rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.8rem;
+}
+.license-abilities span {
+  white-space: nowrap;
 }
 .license .card {
   min-height: 0;

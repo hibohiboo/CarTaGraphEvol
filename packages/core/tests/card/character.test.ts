@@ -36,9 +36,9 @@ describe('キャラクター', () => {
       'リオは村の出、職業は剣士',
     );
   });
-  it('HP・MP は職業から、能力値は手札から（#100）', () => {
+  it('HP・MP は職業から、能力値の基本値も職業から（#100）', () => {
     expect(statsOf(book, character)).toEqual({
-      abilities: { 力: 1, 話術: 1, 観察: 1 },
+      abilities: { 筋力: 3, 敏捷: 2, 知力: 2, 魅力: 3, 知覚: 3 },
       hp: 3,
       mp: 0,
       speed: 6,

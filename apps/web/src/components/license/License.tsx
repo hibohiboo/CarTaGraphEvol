@@ -1,17 +1,18 @@
 import {
   abilitiesOf,
+  abilityTexts,
   handOf,
   isJoined,
   isChild,
   jobOf,
   originOf,
   profileOf,
+  upText,
 } from '@cartagraph/core/card/character.ts';
 import type { Character, CharacterBook, Face } from '@cartagraph/core/card/types.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { ReactNode } from 'react';
 import type { Met } from '@cartagraph/core/game/companions.ts';
-import { KINDS } from '@cartagraph/schema/game/card.ts';
 import { CardView } from '../card/CardView.tsx';
 import { Credits } from '../credit/Credits.tsx';
 import { FACES, NO_FACE } from '../face/faces.ts';
@@ -52,7 +53,6 @@ const metaOf = (book: CharacterBook, ch: Character) =>
       ));
 
 export function License({ book, character: ch, during, now, gear, onFace, children }: Props) {
-  const abilities = abilitiesOf(book, ch);
   const job = jobOf(book, ch);
   const items = gear?.items ?? startingGear(book, ch);
   const bonus = bonusOf(items);
@@ -67,7 +67,9 @@ export function License({ book, character: ch, during, now, gear, onFace, childr
         onFace={onFace}
       />
       <p className="license-abilities">
-        {KINDS.map((k) => `${k} ${String(abilities[k] ?? 0)}`).join('　')}
+        {abilityTexts(abilitiesOf(book, ch)).map((t) => (
+          <span key={t}>{t}</span>
+        ))}
       </p>
       <p className="license-vitals">{vitals(now, max)}</p>
       <p className="lbl">冒険者デッキ</p>
@@ -76,7 +78,9 @@ export function License({ book, character: ch, during, now, gear, onFace, childr
           <CardView
             key={c.id}
             card={c}
-            {...(ch.features?.some((f) => f.id === c.id) ? { note: '特徴' } : {})}
+            {...(ch.features?.some((f) => f.id === c.id)
+              ? { note: ['特徴', upText(c)].filter(Boolean).join('：') }
+              : {})}
           />
         ))}
       </div>

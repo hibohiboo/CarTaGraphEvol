@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { cardSchema, characterSchema } from './card.ts';
 import { fieldFaceSchema } from './scenario.ts';
 
-/** bonus は、足した能力値 */
+/** bonus は、足した能力値のボーナス */
 const rollSchema = z.strictObject({
   dice: z.tuple([z.number(), z.number()]),
   bonus: z.number(),

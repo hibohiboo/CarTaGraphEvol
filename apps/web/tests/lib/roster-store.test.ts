@@ -36,6 +36,17 @@ describe('名簿の保存（#132）', () => {
     stored.set('cartagraph.roster', JSON.stringify({ list: [{ ...a, finds: [1] }], party: [0] }));
     expect(loadRoster(book).list).toEqual([a]);
   });
+  test('能力値の無かったころに見つけた特徴のカードも、いまの元データのカードで読む（#271）', () => {
+    const now = book.features?.feint;
+    if (!now?.up) throw new Error('feint に up がありません');
+    const { up: _, ...before } = now;
+    const own = { ...before, id: 'only-here' };
+    const finds = [{ id: 'r:a', title: '納屋裏', cards: [before] }];
+    saveRoster({ list: [{ ...a, features: [before, own], finds }], party: [0] });
+    const [read] = loadRoster(book).list;
+    expect(read?.features).toEqual([now, own]);
+    expect(read?.finds?.[0]?.cards).toEqual([now]);
+  });
   test('選んだ顔も残す。知らない顔なら、冒険者は残して、選んでいないことにする（#193）', () => {
     stored.set(
       'cartagraph.roster',
