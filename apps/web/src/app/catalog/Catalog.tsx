@@ -43,7 +43,6 @@ import { SentStatus } from '../../components/SentStatus.tsx';
 import { GrowField } from '../../components/form/GrowField.tsx';
 import { LinesField } from '../../components/form/LinesField.tsx';
 import { NumberField } from '../../components/form/NumberField.tsx';
-import { cardOf } from '@cartagraph/core/card/character.ts';
 import { currentBeat, fillText } from '@cartagraph/core/game/play.ts';
 import { BlankCard } from '../../features/play/hand/BlankCard.tsx';
 import { PrBar } from '../../components/form/PrBar.tsx';
@@ -72,7 +71,6 @@ const noop = () => undefined;
 /** 部品を足したら、ここにも足す（tests/catalog.test.ts が見張る）。機能をまたいで並べるので、app に置く */
 export function Catalog() {
   const scene = currentBeat(startedPlay).sceneCards[0];
-  const origin = book.origins[0];
   return (
     <section className="catalog">
       <h1>見本帳</h1>
@@ -104,17 +102,8 @@ export function Catalog() {
       <SentStatus sent={{ at: 'error', message: 'したいことを書いてください' }} pending={false} />
       <SentStatus sent={{ at: 'done', number: 42, url: '#/catalog' }} pending={false} />
 
-      <h2>選ぶカード（生まれ・職業・シナリオ・冒険者）</h2>
+      <h2>選ぶカード（シナリオ・冒険者）</h2>
       <div className="hand">
-        {origin ? (
-          <ChoiceCard
-            top="生まれ"
-            name={origin.name}
-            text={origin.text}
-            note={origin.cards.map((id) => cardOf(book, id).name).join('・')}
-            onChoose={noop}
-          />
-        ) : null}
         <ChoiceCard
           top={kindWithMood(sampleScenario)}
           icon={KINDS[sampleScenario.kind].icon}

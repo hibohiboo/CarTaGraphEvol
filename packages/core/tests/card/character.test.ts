@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DEAL_SIZE,
-  dealChoices,
   dealFrom,
   drawCharacter,
   handOf,
@@ -56,10 +54,5 @@ describe('キャラクター', () => {
     expect(dealFrom(['a', 'b', 'c'], 2, first)).toEqual(['a', 'b']);
     expect(dealFrom(['a', 'b', 'c'], 2, () => 0.99)).toEqual(['c', 'b']);
     expect(dealFrom(['a'], 2, first)).toEqual(['a']);
-  });
-  it('二人目からの登録では、生まれと職業のカードを配る（#132）', () => {
-    const { origins, jobs } = dealChoices(book, first);
-    expect(origins).toEqual(book.origins.slice(0, DEAL_SIZE));
-    expect(jobs).toEqual(book.jobs.slice(0, DEAL_SIZE));
   });
 });

@@ -166,7 +166,6 @@ export function Adventure() {
     return (
       <Create
         book={book}
-        deal={Boolean(character)}
         onDone={(made) => {
           keep(addTo(roster, made));
           leaveTo(character ? 'ledger' : 'top');
