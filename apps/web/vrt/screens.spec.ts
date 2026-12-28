@@ -260,7 +260,8 @@ test('1話目を通しで遊び、納屋裏に戻ると、済んだ依頼にな�
   await shot(page, 'barn-3-end.png');
   await page.getByRole('button', { name: 'シナリオ選びへ' }).click();
   await expect(page.getByRole('heading', { name: HOME })).toBeVisible();
-  await expect(page.getByText('次の依頼は、まだ無い')).toBeVisible();
+  // 1話目を終えたので、2話目が出る（#230）
+  await expect(card(page, '雨あがりのポヨ')).not.toContainText('済');
   await expect(card(page, BARN)).toContainText('済');
   await expect(card(page, '冒険者試験')).toHaveCount(0);
   await shot(page, 'home-board-done.png');
@@ -1077,7 +1078,7 @@ test('世界観カードを、図の画面から直す（#225）', async ({ page
   await page.reload();
   await page.getByRole('button', { name: 'つながり', exact: true }).click();
   await page.getByLabel('まん中に出すカード').selectOption('ネル');
-  await node('ネル').click();
+  await page.locator('.world-node[aria-pressed=true]').click();
   await page.getByRole('button', { name: MORE }).click();
   await edit.click();
   await expect(page.getByRole('button', { name: 'このカードを消す' })).toBeDisabled();
@@ -1101,10 +1102,10 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await page.goto('./#/world');
   const cards = page.locator('.world-pool .card');
   await page.getByRole('button', { name: 'カード', exact: true }).click();
-  await expect(cards).toHaveCount(24);
+  await expect(cards).toHaveCount(27);
   await shotFromTop(page, 'world-4-pool.png');
   await page.getByRole('button', { name: 'NPC', exact: true }).click();
-  await expect(cards).toHaveCount(3);
+  await expect(cards).toHaveCount(5);
   const story = page.getByLabel('シナリオ');
   await story.selectOption('納屋裏の冒険者ギルド');
   await expect(cards.filter({ hasText: 'ネル' })).toContainText('樽の受付・報告・依頼達成');
@@ -1175,7 +1176,7 @@ test('世界観カードを、村から中へ辿る（#284）', async ({ page })
   await expect(place).toHaveText('村');
   await expect(cards).toHaveCount(11);
   await shotFromTop(page, 'world-8-village.png');
-  await cards.filter({ hasText: '中に3枚' }).click();
+  await cards.filter({ hasText: 'トトの家' }).click();
   await expect(place).toHaveText('トトの家');
   // 足したカードは、いまいる所に入る
   await page.getByRole('button', { name: 'カードを足す' }).click();
@@ -1189,13 +1190,13 @@ test('世界観カードを、村から中へ辿る（#284）', async ({ page })
   await page.getByRole('button', { name: CLOSE }).click();
   // いまいる所を消すと、中にあったカードといっしょに、1つ外へ出る
   await path.getByRole('button', { name: '村' }).click();
-  await cards.filter({ hasText: '宿屋' }).click();
+  await cards.filter({ hasText: '猟師の家' }).click();
   await page.getByRole('button', { name: MORE }).click();
   await page.getByRole('button', { name: 'このカードを直す' }).click();
   page.once('dialog', (d) => void d.accept());
   await page.getByRole('button', { name: 'このカードを消す' }).click();
   await expect(place.first()).toHaveText('村');
-  await expect(cards.filter({ hasText: 'ネル' })).toBeVisible();
+  await expect(cards.filter({ hasText: 'ポヨの数を見て' })).toBeVisible();
   await path.getByRole('button', { name: '世界全体' }).click();
   await expect(cards.filter({ hasText: 'ポヨ' })).toBeVisible();
   await shotFromTop(page, 'world-8-outside.png');

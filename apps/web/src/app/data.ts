@@ -17,7 +17,7 @@ const files = import.meta.glob<unknown>('../../../../scenarios/*.json', {
 });
 /** 新しく始めると、登録からそのままこの話が始まる */
 const OPENING = 'barn';
-const FIRST = [OPENING, 'exam', 'cave', 'village', 'wolves', 'escort'];
+const FIRST = [OPENING, 'rain', 'exam', 'cave', 'village', 'wolves', 'escort'];
 const all = Object.entries(files).map(([path, json]) =>
   parseScenario(json, path.replace(/^(\.\.\/)+/, '')),
 );

@@ -45,6 +45,16 @@
       ]
     },
     {
+      "id": "nel-mother",
+      "kind": "person",
+      "name": "ネルの母さん",
+      "in": "inn",
+      "text": "宿屋を切りもりしている。大事なお皿が3枚ある。",
+      "tags": [
+        "農村"
+      ]
+    },
+    {
       "id": "toto",
       "kind": "person",
       "name": "トト",
@@ -88,6 +98,17 @@
       "tags": [
         "農村",
         "屋外"
+      ]
+    },
+    {
+      "id": "kitchen",
+      "kind": "place",
+      "name": "宿屋の台所",
+      "in": "inn",
+      "text": "お皿の棚と、かまどがある。戸口の外は、すぐ庭。",
+      "tags": [
+        "農村",
+        "室内"
       ]
     },
     {
@@ -135,6 +156,16 @@
         "建物"
       ],
       "seed": true
+    },
+    {
+      "id": "hunter-person",
+      "kind": "person",
+      "name": "猟師",
+      "in": "hunter",
+      "text": "森と獣にくわしい。ポヨの数を見て、狼が近いかを知る。",
+      "tags": [
+        "農村"
+      ]
     },
     {
       "id": "herbalist",
@@ -352,9 +383,25 @@
       "text": "奥にいる"
     },
     {
-      "from": "hunter",
+      "from": "hunter-person",
       "to": "poyo",
       "text": "狼を追う目印"
+    },
+    {
+      "from": "nel",
+      "to": "nel-mother",
+      "text": "親子",
+      "mutual": true
+    },
+    {
+      "from": "poyo",
+      "to": "kitchen",
+      "text": "食べのこしに集まる"
+    },
+    {
+      "from": "hunter-person",
+      "to": "wolf",
+      "text": "追っている"
     }
   ]
 }

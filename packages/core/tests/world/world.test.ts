@@ -89,7 +89,8 @@ describe('世界観カード（#221）', () => {
   it('図には、まん中のカードと、つながっているカードだけを描く。どのカードも、ことばが隠れない（#269）', () => {
     expect(aroundOf(world, 'poyo').cards.map((c) => c.id)).toEqual([
       'yard',
-      'hunter',
+      'kitchen',
+      'hunter-person',
       'forest',
       'poyo',
       'wolf',

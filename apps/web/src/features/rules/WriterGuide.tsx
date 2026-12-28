@@ -289,6 +289,10 @@ export function WriterGuide() {
         true を書くと、どの結末に着いても何度でも受けられる。
       </p>
       <p>
+        キャンペーンの話には each: true を書く。follows に前の話の id
+        を書くと、その話を終えた人にだけ納屋裏に出る。
+      </p>
+      <p>
         結末に join（仲間の id
         の並び）を書くと、そこに着いたときいっしょにいる仲間が、冒険者として名簿に加わる。登録できる仲間には、companions
         のその仲間に adventurer（origin・hp・mp・speed・cards・acts、あれば

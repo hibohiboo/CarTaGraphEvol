@@ -52,7 +52,7 @@ export function Guild({
   const places: GuildPlace[] = top ? ['license', 'join', 'door'] : ['back'];
   const children = childrenIn(roster);
   const who = [roster.list[at]?.id ?? ''];
-  const campaign = campaignOf(scenarios);
+  const campaign = campaignOf(scenarios, who, roster.endings);
   return (
     <section className="home full-page">
       <h1>
