@@ -10,9 +10,8 @@ import {
   type PoolFilter,
   type World,
 } from '@cartagraph/core/world/world.ts';
-import { WorldArt } from '../../components/world/WorldArt.tsx';
 import { Chips } from './Chips.tsx';
-import '../../components/card/card.css';
+import { WorldTile } from './WorldTile.tsx';
 
 const KINDS = WORLD_KIND_IDS.map((id) => ({ id, name: WORLD_KINDS[id] }));
 
@@ -75,26 +74,15 @@ export function WorldPool({
       <p className="world-key">{pool.length}枚</p>
       <div className="world-pool">
         {pool.map(({ card, beats }) => (
-          <button
+          <WorldTile
             key={card.id}
-            type="button"
-            className={`card ${card.kind}${card.seed ? ' seed' : ''}${card.id === picked ? ' chosen' : ''}`}
-            aria-pressed={card.id === picked}
-            onClick={() => {
+            card={card}
+            note={(beats.length > 0 ? beats : card.tags).join('・')}
+            chosen={card.id === picked}
+            onPick={() => {
               onPick(card.id);
             }}
-          >
-            <span className="card-top">
-              {WORLD_KINDS[card.kind]}
-              {card.seed ? <span className="world-seed">未定</span> : null}
-            </span>
-            <span className="card-name">{card.name}</span>
-            <WorldArt card={card} />
-            <span className="card-text">{card.text}</span>
-            <span className="card-note">
-              {beats.length > 0 ? beats.join('・') : card.tags.join('・')}
-            </span>
-          </button>
+          />
         ))}
       </div>
     </>

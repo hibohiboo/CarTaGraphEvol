@@ -230,6 +230,19 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
+.world-here {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 0.8rem;
+}
+.world-here p {
+  flex: 1;
+  margin: 0;
+}
+.world-here button {
+  flex: none;
+}
 .world-pool {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(9rem, 45%), 1fr));

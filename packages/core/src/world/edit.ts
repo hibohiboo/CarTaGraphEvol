@@ -32,10 +32,11 @@ export const withCard = (w: World, card: WorldCard): World => ({
 });
 
 /** id を番号順にすると、別々に足したカードの id が重なり、片方がもう片方を消してしまう */
-export const newWorldCard = (unique: string): WorldCard => ({
+export const newWorldCard = (unique: string, home?: string): WorldCard => ({
   id: `card-${unique.slice(0, 8)}`,
   kind: 'place',
   name: '新しいカード',
+  ...(home === undefined ? {} : { in: home }),
   text: '',
   tags: [],
   seed: true,
