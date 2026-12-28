@@ -233,6 +233,8 @@ export const scenarioSchema = z.strictObject({
   repeat: z.boolean().optional(),
   /** 済んだかを、人ごとに見る。キャンペーンの話に付ける */
   each: z.boolean().optional(),
+  /** 前の話の id。その話を終えた人にだけ出る */
+  follows: z.string().optional(),
   companions: z.record(z.string(), companionSchema).optional(),
   /** 書かなければ1人。酒場で組めるのは4人までなので、max は4まで */
   party: z.strictObject({ min: z.int().min(1), max: z.int().min(1) }).optional(),

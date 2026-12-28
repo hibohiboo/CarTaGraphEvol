@@ -11,5 +11,14 @@ export const isClosed = (s: Scenario, endings: EndCard[], who: string[]): boolea
 export const openTo = (scenarios: Scenario[], who: string[], endings: EndCard[] = []): Scenario[] =>
   scenarios.filter((s) => fitsParty(s, who.length) && !isClosed(s, endings, who));
 
-/** 納屋裏に出るのは、キャンペーンの話だけ */
-export const campaignOf = (scenarios: Scenario[]): Scenario[] => scenarios.filter((s) => !s.hidden);
+/** 納屋裏に出るのは、キャンペーンの話だけ。前の話を終えるまで、次の話は出さない（GM モードなら出す） */
+export const campaignOf = (
+  scenarios: Scenario[],
+  who: string[],
+  endings: EndCard[] = [],
+): Scenario[] =>
+  scenarios.filter((s) => {
+    const before = scenarios.find((x) => x.id === s.follows);
+    const ready = s.follows === undefined || (before && isDone(before, endings, who));
+    return !s.hidden && (ready || gmMode.load());
+  });
