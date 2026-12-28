@@ -94,8 +94,7 @@ const GO_DESK = '受付へ行く';
 const BORN = 'よろず屋の生まれ';
 
 async function answerHome(page: Page, birth = BORN) {
-  await page.locator('.card.birth', { hasText: birth }).click();
-  await page.getByRole('button', { name: '答える' }).click();
+  await put(page, birth);
 }
 
 async function greet(page: Page, name: string) {
@@ -176,8 +175,12 @@ test('キャラクター作り', async ({ page }) => {
   await expect(page.locator('.status')).toHaveCount(0);
   await shot(page, 'create-1-name.png');
   await page.getByRole('button', { name: '名乗る' }).click();
-  await expect(page.getByRole('button', { name: '答える' })).toBeDisabled();
-  await shotFromTop(page, 'create-3-birth.png');
+  await shot(page, 'create-3-birth.png');
+  await card(page, '羊飼いの生まれ').click();
+  await expect(page.getByRole('button', { name: /を出す$/ })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByText('の判定に')).toHaveCount(0);
+  await shot(page, 'create-3-birth-picked.png');
+  await page.getByRole('button', { name: PUT_BACK }).click();
   await answerHome(page, '羊飼いの生まれ');
   await page.getByRole('radio', { name: '女' }).check({ force: true });
   await shot(page, 'create-2-face.png');

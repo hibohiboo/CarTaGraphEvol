@@ -17,3 +17,11 @@
   margin-top: 0.8rem;
   align-self: flex-start;
 }
+/* 左端に「パーティー」のカードが無い分だけ詰め、続きのカードがあると分かるようにする */
+.birth-hand .hand-scroll.tall .rail {
+  padding-left: 0.6rem;
+}
+/* 生まれは手札に入らないので、「手札」とは書かない */
+.birth-hand .rail-label {
+  display: none;
+}

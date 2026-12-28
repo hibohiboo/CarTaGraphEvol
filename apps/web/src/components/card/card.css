@@ -119,7 +119,7 @@ button.card:disabled {
 }
 /* 手札のカードと違い、種類の色を持たない */
 .card.birth {
-  --kc: #5f7a3a;
+  --kc: #b0832a;
 }
 .license-birth {
   margin: 0.6rem 0;

@@ -1,7 +1,7 @@
 import { birthOf } from '@cartagraph/core/card/character.ts';
 import type { Character } from '@cartagraph/core/card/types.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
-import { AskBirth } from '../features/create/AskBirth.tsx';
+import { BirthStep } from '../features/create/BirthStep.tsx';
 import { Greeting } from '../features/create/Greeting.tsx';
 import { Guild, type GuildPeople } from '../features/home/guild/Guild.tsx';
 import { leaveTo, type GuildPage } from '../features/home/useInnPage.ts';
@@ -38,12 +38,13 @@ export function Barn({
       />
     );
   }
+  // 生まれを選べるようになる前（#270）に始めた子供に聞く
   if (!birthOf(book, child)) {
     return (
-      <AskBirth
+      <BirthStep
         key={at}
         book={book}
-        name={child.name}
+        ask={`ネル：「${child.name}さんの冒険者証に、おうちを書くのを忘れていました。おうちは、どこですか？」`}
         onDone={(birth) => {
           onBirth(at, birth);
           window.scrollTo(0, 0);
