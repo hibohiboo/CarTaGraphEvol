@@ -16,13 +16,23 @@
               "place",
               "person",
               "object",
+              "monster",
               "info"
             ]
           },
           "name": {
             "type": "string"
           },
+          "in": {
+            "type": "string"
+          },
           "text": {
+            "type": "string"
+          },
+          "more": {
+            "type": "string"
+          },
+          "secret": {
             "type": "string"
           },
           "want": {

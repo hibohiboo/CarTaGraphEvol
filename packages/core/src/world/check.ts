@@ -1,6 +1,6 @@
 import type { Problem, Rule } from '../scenario/check.ts';
 import type { Scenario } from '../scenario/types.ts';
-import type { World, WorldCard } from './world.ts';
+import { pathTo, type World, type WorldCard } from './world.ts';
 
 interface WorldWithScenarios {
   world: World;
@@ -37,6 +37,19 @@ export const worldRules: Rule<WorldWithScenarios>[] = [
           : []),
       ]);
     },
+  },
+  {
+    id: 'world-in-exists',
+    description: '世界観カードが入っている先（in）は、世界観カードにあり、たどっても自分に戻らない',
+    origin: 269,
+    check: ({ world }) =>
+      world.cards.flatMap((c) => {
+        if (c.in === undefined) return [];
+        if (!world.cards.some((x) => x.id === c.in))
+          return [`「${c.name}」が入っている "${c.in}" が、世界観カードにありません`];
+        const outer = pathTo(world, c.id)[0] ?? c;
+        return outer.in === undefined ? [] : [`「${c.name}」が、自分の中に入っています`];
+      }),
   },
   {
     id: 'world-in-beat-exists',

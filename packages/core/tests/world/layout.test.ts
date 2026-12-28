@@ -3,7 +3,13 @@ import worldJson from '../../../../data/world.json';
 import { parseWorld, type World } from '@cartagraph/schema/game/world.ts';
 import { between, layoutOf, wordsOf, type Word } from '../../src/world/layout.ts';
 
-const world = parseWorld(worldJson);
+// カードを足しても図のテストが変わらないように、1話目のカードだけを使う
+const FIRST = ['nel', 'toto', 'goose', 'barn-back', 'yard', 'traveler', 'road', 'town'];
+const all = parseWorld(worldJson);
+const world: World = {
+  cards: all.cards.filter((c) => FIRST.includes(c.id)),
+  links: all.links.filter((l) => FIRST.includes(l.from) && FIRST.includes(l.to)),
+};
 
 function bigWorld(): World {
   const at = (i: number) => world.cards[i]?.id ?? `more-${String(i)}`;
@@ -56,7 +62,7 @@ describe('つながりの図のことば（#236）', () => {
     );
   };
 
-  it('いまのカードでは、すべてのことばが出る', () => {
+  it('カードが8枚なら、すべてのことばが出る', () => {
     expect(wordsOf(world, layoutOf(world))).not.toContain(undefined);
   });
   it('カードが20枚でも、出ていることばどうしも、カードとことばも、ほとんど重ならない', () => {

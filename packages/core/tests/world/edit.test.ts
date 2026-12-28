@@ -37,6 +37,21 @@ describe('世界観カードを直す（#225）', () => {
   it('カードを消すと、そのカードへのつながりも消える', () => {
     expect(withoutCard(base, 'b')).toEqual({ cards: [card('a')], links: [] });
   });
+  it('カードを消すと、中にあったカードは1つ外へ移る（#269）', () => {
+    const inside = (id: string, home: string) => ({ ...card(id), in: home });
+    const w = { cards: [card('a'), inside('b', 'a'), inside('c', 'b')], links: [] };
+    expect(withoutCard(w, 'b').cards).toEqual([card('a'), inside('c', 'a')]);
+    expect(withoutCard(w, 'a').cards).toEqual([card('b'), inside('c', 'b')]);
+  });
+  it('入っている先・くわしく・秘密は、当て直しても残り、消せば項目ごと消える（#269）', () => {
+    const more = { in: 'b', more: 'くわしい話', secret: 'じつは' };
+    const mine = withCard(base, { ...card('a'), ...more });
+    expect(rebase(base, mine, base).cards[0]).toEqual({ ...card('a'), ...more });
+    const [a] = mine.cards;
+    if (!a) throw new Error('カードがありません');
+    const back = withCard(mine, { ...a, in: undefined, more: '', secret: ' ' });
+    expect(isWorldChanged(worldChangesOf(base, back))).toBe(false);
+  });
   it('つながりを差し替えるか、消す', () => {
     const next = link('a', 'b', '遠い');
     expect(withLink(base, ab, next).links).toEqual([next]);

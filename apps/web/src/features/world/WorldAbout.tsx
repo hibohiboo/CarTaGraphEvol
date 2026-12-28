@@ -2,13 +2,11 @@ import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import type { World, WorldCard } from '@cartagraph/core/world/world.ts';
 import { Modal } from '../../components/modal/Modal.tsx';
 import { WorldForm } from './edit/WorldForm.tsx';
-import { WorldDetail } from './WorldDetail.tsx';
+import { WorldDetail } from './detail/WorldDetail.tsx';
 import { WorldPeek } from './WorldPeek.tsx';
 
-/** カードかタグの、どちらか1つ */
 export interface Focus {
   card?: string;
-  tag?: string;
   /** カードプールでは、選んだらいつも出す */
   open?: boolean;
   edit?: boolean;

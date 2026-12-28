@@ -7,15 +7,21 @@ const byId = (cards: WorldCard[], id: string) => cards.find((c) => c.id === id);
 
 const has = (links: WorldLink[], l: WorldLink): boolean => links.some((x) => same(x, l));
 
+const written = (c: WorldCard, key: 'more' | 'secret' | 'want'): Partial<WorldCard> =>
+  c[key]?.trim() ? { [key]: c[key] } : {};
+
 /** 項目の順が違うだけで「直した」と数えないように、schema の順にそろえる（#239） */
-const inSchemaOrder = ({ id, kind, name, text, want, tags, seed }: WorldCard): WorldCard => ({
-  id,
-  kind,
-  name,
-  text,
-  ...(want?.trim() ? { want } : {}),
-  tags,
-  ...(seed ? { seed } : {}),
+const inSchemaOrder = (c: WorldCard): WorldCard => ({
+  id: c.id,
+  kind: c.kind,
+  name: c.name,
+  ...(c.in ? { in: c.in } : {}),
+  text: c.text,
+  ...written(c, 'more'),
+  ...written(c, 'secret'),
+  ...written(c, 'want'),
+  tags: c.tags,
+  ...(c.seed ? { seed: c.seed } : {}),
 });
 
 export const withCard = (w: World, card: WorldCard): World => ({
@@ -35,8 +41,12 @@ export const newWorldCard = (unique: string): WorldCard => ({
   seed: true,
 });
 
+/** 中にあったカードは、1つ外へ移す */
 export const withoutCard = (w: World, id: string): World => ({
-  cards: w.cards.filter((c) => c.id !== id),
+  cards: w.cards.flatMap((c) => {
+    if (c.id === id) return [];
+    return [c.in === id ? inSchemaOrder({ ...c, in: byId(w.cards, id)?.in }) : c];
+  }),
   links: w.links.filter((l) => l.from !== id && l.to !== id),
 });
 
@@ -56,7 +66,10 @@ function mergeCard(old: WorldCard, next: WorldCard, now: WorldCard): WorldCard {
     id: now.id,
     kind: pick('kind'),
     name: pick('name'),
+    in: pick('in'),
     text: pick('text'),
+    more: pick('more'),
+    secret: pick('secret'),
     want: pick('want'),
     tags: pick('tags'),
     seed: pick('seed'),
