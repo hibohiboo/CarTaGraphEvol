@@ -70,7 +70,7 @@ export function WorldPool({
             {s.title}
           </option>
         ))}
-        <option value={UNUSED}>まだどの話にも出ていない</option>
+        <option value={UNUSED}>まだどのシナリオにも登場しない</option>
       </select>
       <p className="world-key">{pool.length}枚</p>
       <div className="world-pool">

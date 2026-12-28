@@ -91,9 +91,14 @@ describe('世界観カード（#221）', () => {
       expect(near.links.filter((l, i) => !words[i] && (l.from === id || l.to === id))).toEqual([]);
     }
   });
-  it('出てくる話とシーンを、シーンから数える', () => {
+  it('登場シナリオを、シーンに書いた id から拾う', () => {
     expect(appearancesOf([barn], 'nel')).toEqual([
-      { id: 'barn', title: barn.title, beats: ['樽の受付', '報告', '依頼達成'] },
+      {
+        id: 'barn',
+        title: barn.title,
+        summary: barn.summary,
+        beats: ['樽の受付', '報告', '依頼達成'],
+      },
     ]);
     expect(appearancesOf([barn], 'town')).toEqual([]);
   });

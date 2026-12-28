@@ -23,10 +23,10 @@ export function aroundOf(w: World, id: string): World {
 export const appearancesOf = (
   scenarios: Scenario[],
   id: string,
-): { id: string; title: string; beats: string[] }[] =>
+): { id: string; title: string; summary: string; beats: string[] }[] =>
   scenarios.flatMap((s) => {
     const beats = Object.values(s.beats).flatMap((b) => (b.world?.includes(id) ? [b.title] : []));
-    return beats.length > 0 ? [{ id: s.id, title: s.title, beats }] : [];
+    return beats.length > 0 ? [{ id: s.id, title: s.title, summary: s.summary, beats }] : [];
   });
 
 /** 外側から順に。自分は入れない */

@@ -196,7 +196,7 @@ export function WorldForm({
           このカードを消す
         </button>
       </div>
-      {used ? <p className="world-key">話に出てくるカードは消せない</p> : null}
+      {used ? <p className="world-key">シナリオに登場するカードは消せない</p> : null}
     </section>
   );
 }

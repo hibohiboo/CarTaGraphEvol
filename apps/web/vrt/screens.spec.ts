@@ -1018,6 +1018,7 @@ test('世界観カード（#221）', async ({ page }) => {
   const detail = page.locator('.world-detail');
   await detail.getByRole('button', { name: 'ネル' }).click();
   await expect(detail).toContainText('納屋裏の冒険者ギルド（樽の受付・報告・依頼達成）');
+  await expect(detail).toContainText('きょうの依頼は「ドラゴン退治」');
   await detail.getByRole('button', { name: TOTO }).click();
   await expect(detail.getByRole('heading')).toHaveText(TOTO);
   // 閉じると、図の見ていた位置のまま、カードも選ばれたまま。もう一度押すと、やめる
@@ -1104,7 +1105,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await story.selectOption('納屋裏の冒険者ギルド');
   await expect(cards.filter({ hasText: 'ネル' })).toContainText('樽の受付・報告・依頼達成');
   await shotFromTop(page, 'world-5-story.png');
-  await story.selectOption('まだどの話にも出ていない');
+  await story.selectOption('まだどのシナリオにも登場しない');
   await expect(cards.filter({ hasText: 'ネル' })).toHaveCount(0);
   await story.selectOption('すべてのシナリオ');
   await page.getByRole('button', { name: 'NPC', exact: true }).click();

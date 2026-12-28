@@ -76,12 +76,15 @@ export function WorldDetail({
       ) : (
         <p>まだ無い</p>
       )}
-      <p className="lbl">出てくる話</p>
+      <p className="lbl">登場シナリオ</p>
       {seen.length > 0 ? (
         seen.map((s) => (
-          <p key={s.id}>
-            {s.title}（{s.beats.join('・')}）
-          </p>
+          <div key={s.id}>
+            <p>
+              {s.title}（{s.beats.join('・')}）
+            </p>
+            <p className="world-key">{s.summary}</p>
+          </div>
         ))
       ) : (
         <p>まだ無い</p>
