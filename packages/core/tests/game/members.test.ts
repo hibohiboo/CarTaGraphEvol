@@ -7,10 +7,10 @@ import type { CharacterBook } from '../../src/card/types.ts';
 import type { Outcome, Scenario } from '../../src/scenario/types.ts';
 import { beat, book, card, character, ending } from '@cartagraph/schema/tests/fixtures.ts';
 
-// ミオのほうが、力のカードで使う筋力が高い
+// ミオのほうが、力わざのカードで使う筋力が高い
 const party: CharacterBook = {
   ...book,
-  cards: { ...book.cards, shove: { id: 'shove', name: '突き飛ばす', kind: '力', text: '' } },
+  cards: { ...book.cards, shove: { id: 'shove', name: '突き飛ばす', kind: '力わざ', text: '' } },
   jobs: [...book.jobs, { ...book.jobs[0]!, id: 'strong', abilities: { 筋力: 6 } }],
   origins: [...book.origins, { id: 'o2', name: '港', text: '', cards: ['push', 'shove'] }],
 };
@@ -32,7 +32,7 @@ const trap = (extra: Partial<Outcome> = {}): Scenario => ({
   start: 'a',
   party: { min: 1, max: 2 },
   limit: { to: 'fell' },
-  beats: { a: beat({ title: 'a', byKind: { 力: hurt(extra) } }), fell: ending() },
+  beats: { a: beat({ title: 'a', byKind: { 力わざ: hurt(extra) } }), fell: ending() },
 });
 
 const hpOf = (s: Scenario, ...cards: string[]) => {

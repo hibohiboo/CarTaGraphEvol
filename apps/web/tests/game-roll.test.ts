@@ -6,8 +6,8 @@ import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { book, character } from '@cartagraph/schema/tests/fixtures.ts';
 
-const sword: Card = { id: 'sword', name: '斬る', kind: '力', text: '' };
-const friend: Card = { id: 'friend', name: '仲間の矢', kind: '力', text: '' };
+const sword: Card = { id: 'sword', name: '斬る', kind: '力わざ', text: '' };
+const friend: Card = { id: 'friend', name: '仲間の矢', kind: '力わざ', text: '' };
 const push = book.cards.push;
 if (!push) throw new Error('push');
 const fixed = (d: Dice) => (): Dice => d;
@@ -41,7 +41,7 @@ function battle(): Scenario {
           },
         ],
         byCard: { friend: { text: ['矢が刺さった'], from: 'seed' } },
-        byKind: { 力: { text: ['転んだ'], from: 'seed', hurt: 2 } },
+        byKind: { 力わざ: { text: ['転んだ'], from: 'seed', hurt: 2 } },
       },
       b: { title: '勝ち', text: [], sceneCards: [], byCard: {}, byKind: {}, end: true },
       c: { title: '倒れた', text: [], sceneCards: [], byCard: {}, byKind: {}, end: true },

@@ -29,7 +29,7 @@ describe('シナリオの検査', () => {
   });
   it('結末にカードがある', () => {
     const s = scenario();
-    if (s.beats.b) s.beats.b.byKind.力 = { text: [''], from: 'seed' };
+    if (s.beats.b) s.beats.b.byKind.力わざ = { text: [''], from: 'seed' };
     expect(rulesOf(s)).toEqual(['end-has-no-cards']);
   });
   it('応じるカードが、キャラクターのカードに無い', () => {
@@ -39,7 +39,7 @@ describe('シナリオの検査', () => {
   });
   it('出どころが Issue 番号になっていない', () => {
     const s = scenario();
-    if (s.beats.a) s.beats.a.byKind.力 = { text: [''], to: 'b', from: 0 };
+    if (s.beats.a) s.beats.a.byKind.力わざ = { text: [''], to: 'b', from: 0 };
     expect(rulesOf(s)).toEqual(['has-source']);
   });
 });

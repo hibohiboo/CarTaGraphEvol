@@ -11,7 +11,7 @@ function moveItem(f: Fighter, m: Move): HandItem {
   ].filter(Boolean);
   return {
     type: 'card',
-    card: { id: m.name, name: m.name, kind: '力', text: `${f.name}の行動` },
+    card: { id: m.name, name: m.name, kind: '力わざ', text: `${f.name}の行動` },
     label: `${f.name}・${String(m.count)}カウント`,
     note: what.join('　'),
   };

@@ -45,7 +45,7 @@ describe('「シナリオ編集」で直す（#168）', () => {
       ...a,
       sceneCards: [
         {
-          card: { id: 'a-1', name: '', kind: '力', text: '' },
+          card: { id: 'a-1', name: '', kind: '力わざ', text: '' },
           outcome: { text: [], from: 'seed' },
         },
       ],
@@ -58,7 +58,7 @@ describe('「シナリオ編集」で直す（#168）', () => {
     if (!a) throw new Error('a');
     const dealt = withBeat(s, 'a', {
       ...a,
-      deal: [{ group: '持ち物', card: { id: 'a-1', name: '', kind: '力', text: '' } }],
+      deal: [{ group: '持ち物', card: { id: 'a-1', name: '', kind: '力わざ', text: '' } }],
     });
     expect(newCardId(dealt, 'a')).toBe('a-2');
   });

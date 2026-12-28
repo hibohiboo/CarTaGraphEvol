@@ -481,7 +481,12 @@ function flee(play: Play, b: BattleState, key: string): Play {
   return finish({ ...fled, battle: away }, 'flee');
 }
 
-export const FLEE: Card = { id: 'flee', name: '逃げる', kind: '身軽', text: '戦いから逃げ出す。' };
+export const FLEE: Card = {
+  id: 'flee',
+  name: '逃げる',
+  kind: '身のこなし',
+  text: '戦いから逃げ出す。',
+};
 
 export const canFlee = (play: Play): boolean =>
   play.battle !== undefined && currentBeat(play).battle?.flee !== undefined;
@@ -524,7 +529,7 @@ export function playMove(play: Play, by: string, name: string, target?: string):
   if (!turn) return play;
   const after = advanceToPlayerTurn(turn.b);
   const { last: _, ...base } = play;
-  const card: Card = { id: name, name, kind: '力', text: '' };
+  const card: Card = { id: name, name, kind: '力わざ', text: '' };
   const step: Footprint = {
     ...footprintOf(play, card, undefined, target),
     by,
@@ -552,7 +557,7 @@ export function playEquip(play: Play, id: string, on: boolean): Play {
   // 装備は、いまはリーダーの分だけ付け外しする（#147）。戦闘ではリーダーの手番に
   if (!gear || !g || play.trial || (b && turnOf(b)?.key !== pcKey(0))) return play;
   const { last: _, ...base } = play;
-  const card: Card = { id: g.id, name: g.name, kind: '力', text: g.text };
+  const card: Card = { id: g.id, name: g.name, kind: '力わざ', text: g.text };
   const step: Footprint = { ...footprintOf(play, card), equip: on ? 'on' : 'off' };
   const worn: Play = {
     ...base,

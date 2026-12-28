@@ -106,7 +106,7 @@ describe('シナリオの仲間を名簿に登録する（#147）', () => {
 });
 
 describe('特徴を付ける（#161）', () => {
-  const big = { id: 'big', name: '大柄', kind: '力', text: '' } as const;
+  const big = { id: 'big', name: '大柄', kind: '力わざ', text: '' } as const;
   const small = { ...big, id: 'small' };
   const ending = (run: string, kept: Ending['kept'] = {}): Ending => ({
     run,

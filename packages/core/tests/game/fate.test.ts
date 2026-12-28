@@ -42,7 +42,9 @@ const fallen = (s = deadlyWolves) => put(put(beginParty(s, book, [rio]), 'accept
 
 describe('生死判定（#209）', () => {
   it('要る目は、マイナスの量だけ上がり、得たカードの枚数÷3（切り上げ）を足す', () => {
-    const features = ['a', 'b', 'c'].map((id) => ({ id, name: id, kind: '力', text: '' }) as const);
+    const features = ['a', 'b', 'c'].map(
+      (id) => ({ id, name: id, kind: '力わざ', text: '' }) as const,
+    );
     const m = newMember(book, { ...rio, features });
     expect(fateOf({ ...m, hp: 0 })).toEqual({ minus: 0, bonus: 1, needs: 5 });
     const one = newMember(book, { ...rio, features: features.slice(0, 1) });

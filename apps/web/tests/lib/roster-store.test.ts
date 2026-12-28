@@ -47,6 +47,11 @@ describe('名簿の保存（#132）', () => {
     expect(read?.features).toEqual([now, own]);
     expect(read?.finds?.[0]?.cards).toEqual([now]);
   });
+  test('カードの種類が前の名前のまま残っている冒険者も、いまの名前で読む（#277）', () => {
+    const own = { id: 'only-here', name: '勘', kind: '身軽', text: '' };
+    stored.set('cartagraph.roster', JSON.stringify({ list: [{ ...a, features: [own] }] }));
+    expect(loadRoster(book).list[0]?.features).toEqual([{ ...own, kind: '身のこなし' }]);
+  });
   test('選んだ顔も残す。知らない顔なら、冒険者は残して、選んでいないことにする（#193）', () => {
     stored.set(
       'cartagraph.roster',
