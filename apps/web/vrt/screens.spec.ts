@@ -89,7 +89,10 @@ async function start(page: Page, title: string) {
   await setGm(page, false);
 }
 
+const GO_DESK = '受付へ行く';
+
 async function greet(page: Page, name: string) {
+  await page.getByRole('button', { name: GO_DESK }).click();
   await page.getByRole('textbox').fill(name);
   await page.getByRole('button', { name: '名乗る' }).click();
   await page.getByRole('button', { name: 'かいてもらう' }).click();
@@ -153,6 +156,8 @@ test('キャラクター作り', async ({ page }) => {
   await expect(page.getByText('酒場')).toHaveCount(0);
   await card(page, HOME).click();
   await expect(page.locator('.tabbar')).toBeHidden();
+  await shot(page, 'create-0-play.png');
+  await page.getByRole('button', { name: GO_DESK }).click();
   await expect(page.getByRole('heading', { name: BARN })).toBeVisible();
   await page.getByRole('button', { name: '名乗る' }).click();
   await expect(page.locator('.status')).toContainText('1〜10文字');
