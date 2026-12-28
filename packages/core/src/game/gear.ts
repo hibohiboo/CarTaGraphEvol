@@ -1,3 +1,4 @@
+import { signed } from '../signed.ts';
 import { jobOf } from '../card/character.ts';
 import type { Character, CharacterBook } from '../card/types.ts';
 import type { Equip } from '@cartagraph/schema/game/equip.ts';
@@ -61,8 +62,6 @@ export function bonusOf(gear: Equip[]): Bonus {
     speed: sum('speed'),
   };
 }
-
-const signed = (n: number) => (n >= 0 ? `＋${String(n)}` : `−${String(-n)}`);
 
 export function bonusText(g: Equip): string {
   const parts: [string, number | undefined][] = [

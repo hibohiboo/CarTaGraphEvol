@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Dealt, Scenario } from '@cartagraph/schema/game/scenario.ts';
 import { beat, book, ending } from '@cartagraph/schema/tests/fixtures.ts';
-import { countKinds } from '../src/card/character.ts';
 import { metOf } from '../src/game/companions.ts';
 import { checkScenario } from '../src/scenario/check.ts';
 
@@ -51,9 +50,6 @@ describe('仲間の冒険者証（#76）', () => {
     expect(met.map((m) => [m.id, m.companion.name, m.cards.map((c) => c.id)])).toEqual([
       ['mina', 'ミナ', ['arrow', 'ask']],
     ]);
-  });
-  it('仲間の能力値は、その仲間のカードの種類の枚数', () => {
-    expect(countKinds([arrow.card, ask.card])).toEqual({ 知恵: 1, 話術: 1 });
   });
   it('整ったシナリオは問題なし', () => {
     expect(checkScenario(party([arrow, ask, map]), book)).toEqual([]);

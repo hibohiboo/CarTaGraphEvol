@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { CharacterBook } from '@cartagraph/schema/game/card.ts';
 import type { Scenario } from '@cartagraph/schema/game/scenario.ts';
 import { book as base, character, scenario } from '@cartagraph/schema/tests/fixtures.ts';
-import { ABILITY_MAX, abilitiesOf, handOf } from '../../src/card/character.ts';
+import { handOf } from '../../src/card/character.ts';
 import { adopt, featureOf, findFeatures, offersOf } from '../../src/card/features.ts';
 import { beginParty, playAct, playCard, playMove } from '../../src/game/play.ts';
 import { trailOf } from '../../src/game/trail.ts';
@@ -33,15 +33,9 @@ const rules = (s: Scenario) =>
 const goCard = { id: 'go', name: '進む', kind: '身軽', text: '' } as const;
 
 describe('特徴のカード（#161）', () => {
-  it('付けた特徴は手札に入り、能力値にも数える', () => {
+  it('付けた特徴は手札に入る', () => {
     const ch = adopt(character, big);
     expect(handOf(book, ch).map((c) => c.id)).toEqual(['push', 'talk', 'peek', 'big']);
-    expect(abilitiesOf(book, ch)['力']).toBe(2);
-  });
-  it('能力値は、特徴を集めても上限（ABILITY_MAX）より上がらない', () => {
-    const many = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ ...big, id }));
-    const ch = many.reduce((acc, f) => adopt(acc, f), character);
-    expect(abilitiesOf(book, ch)['力']).toBe(ABILITY_MAX);
   });
   it('同じ特徴は、二度付けない', () => {
     const once = adopt(character, big);

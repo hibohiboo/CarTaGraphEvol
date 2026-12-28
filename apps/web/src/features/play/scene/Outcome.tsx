@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
+import { abilityOf } from '@cartagraph/core/card/character.ts';
 import { damageNote, FELL_NOTE } from '@cartagraph/core/game/messages.ts';
+import { signed } from '@cartagraph/core/signed.ts';
 import type { Last } from '@cartagraph/core/game/play.ts';
 import { debugMode } from '../../../lib/mode-store.ts';
 import { issueUrl } from '../../../lib/github.ts';
@@ -12,8 +14,9 @@ export function Outcome({ last, children }: { last: Last; children?: ReactNode }
     <div className="outcome">
       {roll ? (
         <p className={roll.ok ? 'roll is-ok' : 'roll is-ng'}>
-          判定 2d6＋{card.kind}：{roll.dice[0]}＋{roll.dice[1]}＋{roll.bonus}＝
-          {roll.dice[0] + roll.dice[1] + roll.bonus}（{roll.target}以上で成功）……
+          判定 2d6＋{abilityOf(card.kind)}：{roll.dice[0]}＋{roll.dice[1]}
+          {signed(roll.bonus)}＝{roll.dice[0] + roll.dice[1] + roll.bonus}（{roll.target}
+          以上で成功）……
           {roll.ok ? '成功' : '失敗'}
         </p>
       ) : null}

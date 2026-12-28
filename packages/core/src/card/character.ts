@@ -1,3 +1,5 @@
+import type { Abilities, Ability } from '@cartagraph/schema/game/card.ts';
+import { signed } from '../signed.ts';
 import type { Card, Character, CharacterBook, Job, Joined, Kind, Trait } from './types.ts';
 
 export const NAME_MAX = 10;
@@ -88,20 +90,31 @@ export const dealChoices = (
   jobs: dealFrom(book.jobs, DEAL_SIZE, rnd),
 });
 
-export type Abilities = Partial<Record<Kind, number>>;
+/** シナリオには種類だけを書けばよいように、足す能力値は種類から決める */
+const ABILITY_OF: Record<Kind, Ability> = {
+  力: '筋力',
+  身軽: '敏捷',
+  知恵: '知力',
+  話術: '魅力',
+  観察: '知覚',
+};
+
+const ABILITIES = Object.values(ABILITY_OF);
+
+export const abilityOf = (kind: Kind): Ability => ABILITY_OF[kind];
 
 export function abilitiesOf(book: CharacterBook, ch: Character): Abilities {
-  return countKinds(handOf(book, ch));
+  const base = jobOf(book, ch).abilities ?? {};
+  const cards = handOf(book, ch);
+  return Object.fromEntries(
+    ABILITIES.map((a) => [a, cards.reduce((n, c) => n + (c.up?.[a] ?? 0), base[a] ?? 0)]),
+  );
 }
 
-/** 仮の値（#161） */
-export const ABILITY_MAX = 4;
+export const bonusFor = (stats: Stats, kind: Kind): number => stats.abilities[abilityOf(kind)] ?? 0;
 
-export function countKinds(cards: Card[]): Abilities {
-  const out: Abilities = {};
-  for (const c of cards) out[c.kind] = Math.min((out[c.kind] ?? 0) + 1, ABILITY_MAX);
-  return out;
-}
+export const upText = (card: Card): string =>
+  ABILITIES.flatMap((a) => (card.up?.[a] ? [`${a}${signed(card.up[a])}`] : [])).join('・');
 
 export interface Stats {
   abilities: Abilities;

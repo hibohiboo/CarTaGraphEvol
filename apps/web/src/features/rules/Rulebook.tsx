@@ -1,7 +1,7 @@
 import { TavernRules } from './TavernRules.tsx';
-import { ABILITY_MAX, cardOf, NAME_MAX, vitalsLabel } from '@cartagraph/core/card/character.ts';
+import { abilityOf, cardOf, NAME_MAX, vitalsLabel } from '@cartagraph/core/card/character.ts';
 import type { CharacterBook, Job, Trait } from '@cartagraph/core/card/types.ts';
-import { KINDS } from '@cartagraph/schema/game/card.ts';
+import { ABILITIES, KINDS } from '@cartagraph/schema/game/card.ts';
 import { BattleRules } from './BattleRules.tsx';
 import { Heading } from './Heading.tsx';
 
@@ -67,16 +67,18 @@ export function Rulebook({ book, gm }: { book: CharacterBook; gm: boolean }) {
 
       <p>
         <b>能力値</b>
-        は、カードの種類ごとに、手札にあるその種類のカードの枚数。冒険者証に出る。判定で、出したカードの種類の能力値を
-        2d6
-        に足す（下の「判定」）。たとえば「足跡読み」（観察）を持っていれば、観察の判定で有利になる。能力値は
-        {ABILITY_MAX}（仮）までで、それより多くカードを持っても上がらない。
+        は、どれくらいできるかを表す数：{ABILITIES.join('・')}
+        。冒険者証に出る。子供は、すべて0から始まる。冒険者デッキに加えた特徴のカードに「敏捷＋1」のように書いてあれば、その分だけ変わる（減るものもある）。
+      </p>
+      <p>
+        判定では、出したカードの種類に対応する能力値を 2d6 に足す（下の「判定」）：
+        {KINDS.map((k) => `${k}は${abilityOf(k)}`).join('、')}。
       </p>
 
       <Heading id="cards" level={3} />
       <p>
         カードには種類がある：{KINDS.join('・')}
-        。シーンは、出されたカードそのものか、そのカードの種類に応じる。
+        。シーンは、出されたカードそのものか、そのカードの種類に応じる。種類は、どんなやり方をするかを表す言葉で、数は付かない。
       </p>
 
       <Heading id="features" level={3} />
@@ -84,14 +86,14 @@ export function Rulebook({ book, gm }: { book: CharacterBook; gm: boolean }) {
         シナリオの中での行動によって、冒険者の特徴（大柄・好奇心・号令、など）が見つかることがある。カードの出し方や、戦いでの仲間への指示、戦いの終わり方（勝ち・負け・逃げ）で見つかる。遊んでいるあいだは知らされず、結末に並び、冒険者デッキに加えられる。要らないカードは外してよい。決めずに離れても、納屋裏で開いた冒険者証で選べる。
       </p>
       <p>
-        加えた特徴は、その冒険者のデッキに入り、能力値にも数える（上限まで）。シーンによっては、特徴のカードそのものに応じる。どのシナリオでも見つかる特徴と、そのシナリオだけで見つかる特徴がある。加えなかった特徴も、また見つければ選べる。
+        加えた特徴は、その冒険者のデッキに入る。シーンによっては、特徴のカードそのものに応じる。どのシナリオでも見つかる特徴と、そのシナリオだけで見つかる特徴がある。加えなかった特徴も、また見つければ選べる。
       </p>
       <p>
         パーティーでは、カードを出した人が見つける。仲間への指示ならリーダーが、戦いの終わり方なら全員が見つける。
       </p>
 
       <p>
-        冒険で何をしたかは「思い出」のカードになり、選ばなくても、すべて冒険者証に残る。思い出は手札に入らず、能力値にも数えない。
+        冒険で何をしたかは「思い出」のカードになり、選ばなくても、すべて冒険者証に残る。思い出は手札に入らず、能力値も変えない。
       </p>
 
       <Heading id="play" level={3} />
@@ -139,7 +141,7 @@ export function Rulebook({ book, gm }: { book: CharacterBook; gm: boolean }) {
       <Heading id="roll" level={3} />
       <p>
         だれでも出せる行動カードには、うまくいくかを2d6（さいころ2つの和）で決めるものがある。2d6
-        に、出したカードの種類の能力値を足し、目標値以上なら成功、届かなければ失敗の結果になる。出目は結果の上に出る。状況に合う自分のカード・仲間や持ち物のカードを出せば、判定なしで成功する。
+        に、出したカードの種類に対応する能力値を足し、目標値以上なら成功、届かなければ失敗の結果になる。出目は結果の上に出る。状況に合う自分のカード・仲間や持ち物のカードを出せば、判定なしで成功する。
       </p>
       <p>
         行動カードの判定をするのは、成功と失敗で話が変わるところだけ。失敗しても、話は別の形で続く。

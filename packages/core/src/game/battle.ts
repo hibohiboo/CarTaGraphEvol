@@ -1,3 +1,5 @@
+import { signed } from '../signed.ts';
+import { abilityOf } from '../card/character.ts';
 import type { Act } from '../card/types.ts';
 import type { Battle, FighterSpec, Move } from '../scenario/types.ts';
 import type { Dice } from './dice.ts';
@@ -270,7 +272,7 @@ function rollHit(
   if (act.sure || d === undefined) return { ok: true };
   const sum = d[0] + d[1] + bonus;
   const ok = sum >= evade;
-  const text = `2d6＋${act.kind}：${String(d[0])}＋${String(d[1])}＋${String(bonus)}＝${String(sum)}（回避 ${String(evade)}）……${ok ? '命中' : '外れ'}`;
+  const text = `2d6＋${abilityOf(act.kind)}：${String(d[0])}＋${String(d[1])}${signed(bonus)}＝${String(sum)}（回避 ${String(evade)}）……${ok ? '命中' : '外れ'}`;
   return { ok, text };
 }
 

@@ -1,4 +1,4 @@
-import { handOf, jobOf, originOf, statsOf, type Stats } from '../card/character.ts';
+import { bonusFor, handOf, jobOf, originOf, statsOf, type Stats } from '../card/character.ts';
 import { findKeepsakes, type FoundKeepsake } from '../card/keepsakes.ts';
 import { findFeatures, type Found } from '../card/features.ts';
 import type { Act, Card, Character, CharacterBook } from '../card/types.ts';
@@ -373,7 +373,7 @@ function judge(outcome: Outcome, at: Last['at'], bonus: number, dice: () => Dice
 function respondTo(play: Play, card: Card, actor: Member, dice: () => Dice): Judged {
   const r = responder(currentBeat(play), card, isHeld(play, card), play.tried, heldIds(play.held));
   const at = r && ['beats', play.beatId, ...r.at];
-  return judge(r?.outcome ?? STAY, at, actor.stats.abilities[card.kind] ?? 0, dice);
+  return judge(r?.outcome ?? STAY, at, bonusFor(actor.stats, card.kind), dice);
 }
 
 interface Wounded {
@@ -506,7 +506,7 @@ export function playAct(
   const { last: _, ...base } = play;
   if (act === 'flee') return flee(play, b, pc.key);
   if (!canUse(act, member.mp, pc.hp)) return play;
-  const turn = pcTurn(b, pc, act, member.stats.abilities[act.kind] ?? 0, dice, target);
+  const turn = pcTurn(b, pc, act, bonusFor(member.stats, act.kind), dice, target);
   const after = advanceToPlayerTurn(turn.b);
   const paid = members.map((m, i) => (i === at ? { ...m, mp: m.mp - (act.mp ?? 0) } : m));
   const next: Play = {

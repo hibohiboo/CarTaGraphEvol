@@ -7,11 +7,22 @@ export const KINDS = ['力', '身軽', '知恵', '話術', '観察'] as const;
 export const kindSchema = z.enum(KINDS, { error: `${KINDS.join('・')} のどれか` });
 export type Kind = z.output<typeof kindSchema>;
 
+/** 魔力は、使う場面ができたときに足す（決定 0061） */
+export const ABILITIES = ['筋力', '敏捷', '知力', '魅力', '知覚'] as const;
+
+export const abilitySchema = z.enum(ABILITIES, { error: `${ABILITIES.join('・')} のどれか` });
+export type Ability = z.output<typeof abilitySchema>;
+
+export const abilitiesSchema = z.partialRecord(abilitySchema, z.int());
+export type Abilities = z.output<typeof abilitiesSchema>;
+
 export const cardSchema = z.strictObject({
   id: z.string(),
   name: z.string(),
   kind: kindSchema,
   text: z.string(),
+  /** 冒険者デッキにあるあいだ、能力値に足す。減るものもある */
+  up: abilitiesSchema.optional(),
 });
 export type Card = z.output<typeof cardSchema>;
 
@@ -23,7 +34,7 @@ export const traitSchema = z.strictObject({
 });
 export type Trait = z.output<typeof traitSchema>;
 
-/** 当てるのは 2d6＋種類（kind）の能力値 ≥ 敵の回避。sure なら振らずに当たる。mp・hp は、出すときに払う */
+/** 当てるのは 2d6＋種類（kind）に対応する能力値 ≥ 敵の回避。sure なら振らずに当たる。mp・hp は、出すときに払う */
 export const actSchema = z.strictObject({
   id: z.string(),
   name: z.string(),
@@ -38,14 +49,19 @@ export const actSchema = z.strictObject({
 });
 export type Act = z.output<typeof actSchema>;
 
-export const jobSchema = traitSchema.extend({
+/** 職業と、仲間から加わった冒険者（adventurer）が、同じように持つ値 */
+const fighterFields = {
   hp: z.int().min(1),
   mp: z.int().min(0),
   speed: z.int().min(1),
   acts: z.array(z.string()).min(1),
+  /** 能力値の基本値。書かなければ0 */
+  abilities: abilitiesSchema.optional(),
   /** 書いた順に、部位が空いていれば装備し、空いていなければ袋に入れる */
   equips: z.array(z.string()).optional(),
-});
+};
+
+export const jobSchema = traitSchema.extend(fighterFields);
 export type Job = z.output<typeof jobSchema>;
 
 export const characterBookSchema = z.strictObject({
@@ -116,12 +132,8 @@ export type Made = z.output<typeof madeSchema>;
 /** 職業の代わりに、値と技を持つ（#147）。cards は職業のカードに当たり、生まれと共通のカードは足される */
 export const adventurerSchema = z.strictObject({
   origin: z.string(),
-  hp: z.int().min(1),
-  mp: z.int().min(0),
-  speed: z.int().min(1),
   cards: z.array(z.string()),
-  acts: z.array(z.string()).min(1),
-  equips: z.array(z.string()).optional(),
+  ...fighterFields,
 });
 export type Adventurer = z.output<typeof adventurerSchema>;
 

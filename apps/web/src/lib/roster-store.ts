@@ -1,4 +1,4 @@
-import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
+import type { Card, Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import { characterSchema } from '@cartagraph/schema/game/card.ts';
 import { endCardSchema, goneSchema, type Gone } from '@cartagraph/schema/game/memory.ts';
 import { readEach } from '@cartagraph/schema/read.ts';
@@ -70,7 +70,18 @@ function goneOf(book: CharacterBook, x: unknown): Gone | undefined {
 function characterOf(book: CharacterBook, x: unknown): Character | undefined {
   const { success, data } = characterSchema.safeParse(x);
   if (!success) return undefined;
-  return isInBook(book, data) ? data : undefined;
+  return isInBook(book, data) ? refreshed(book, data) : undefined;
+}
+
+/** 特徴のカードはそのまま保存しているので、元データを直したら（能力値を足した、など）、読むときに合わせる */
+function refreshed(book: CharacterBook, ch: Character): Character {
+  const { features, finds } = ch;
+  const now = (cards: Card[]) => cards.map((c) => book.features?.[c.id] ?? c);
+  return {
+    ...ch,
+    ...(features ? { features: now(features) } : {}),
+    ...(finds ? { finds: finds.map((f) => ({ ...f, cards: now(f.cards) })) } : {}),
+  };
 }
 
 /** 子供は生まれも職業も持たないので、id が無ければ通す（#218） */
