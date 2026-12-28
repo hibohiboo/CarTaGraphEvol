@@ -238,11 +238,18 @@ export function unfocus(play: Play): Play {
   return rest;
 }
 
+/** 出てきたカードを出し切ったら、しぼりを外す（#296）。play は、card を出したあとのもの */
 function focusAfter(play: Play, card: Card): string | undefined {
   const scene = currentBeat(play).sceneCards;
-  if (scene.some((c) => c.after === card.id)) return card.id;
-  const inFocus = scene.some((c) => c.after === play.focus && c.card.id === card.id);
-  return play.focus !== undefined && inFocus ? play.focus : undefined;
+  const having = havingIds(play.held, birthsOf(play));
+  const isLeft = (from: string) =>
+    scene.some(
+      (c) => c.after === from && !play.tried.includes(c.card.id) && isOpen(c, play.tried, having),
+    );
+  if (isLeft(card.id)) return card.id;
+  const { focus } = play;
+  const inFocus = scene.some((c) => c.after === focus && c.card.id === card.id);
+  return focus !== undefined && inFocus && isLeft(focus) ? focus : undefined;
 }
 
 const DEFAULT_STATS: Stats = { abilities: {}, hp: 3, mp: 0, speed: 6 };
@@ -427,9 +434,9 @@ function lastOf(card: Card, { outcome, at, roll }: Judged, w: Wounded, actor: nu
 
 function land(play: Play, next: Play, card: Card, route: Route): Play {
   if (route.to !== undefined && route.to !== play.beatId) return arrive(next, route);
-  const focus = focusAfter(play, card);
-  const stay = { ...unfocus(next), tried: [...play.tried, card.id] };
-  return arrive(focus === undefined ? stay : { ...stay, focus }, {});
+  const stay = { ...next, tried: [...play.tried, card.id] };
+  const focus = focusAfter(stay, card);
+  return arrive(focus === undefined ? unfocus(stay) : { ...stay, focus }, {});
 }
 
 /** 気づきから作り直せるように、判定の出目と、ランダムにダメージを受けた人を残す */

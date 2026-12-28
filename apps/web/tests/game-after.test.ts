@@ -98,6 +98,15 @@ describe('見るカードを出したら、出てきたカードにしぼる（#
     expect(play.focus).toBe('look-here');
     expect(ids(play)).toEqual(['thing-b', '白紙']);
   });
+  it('出てきたカードを出し切ると、いつもの手札に戻る（#296）', () => {
+    const s = looking();
+    const last = s.beats.a?.sceneCards.find((c) => c.card.id === 'thing-b');
+    if (last) last.outcome = { text: ['bだった'], from: 'seed' };
+    const play = playCard(playCard(playCard(startPlay(s, character), look), a), b);
+    expect(play.beatId).toBe('a');
+    expect(play.focus).toBeUndefined();
+    expect(ids(play)).toEqual(['go', 'talk', '白紙']);
+  });
   it('ほかのカードに戻ると、いつもの手札。出した見るカードは並ばない', () => {
     const play = unfocus(playCard(startPlay(looking(), character), look));
     expect(ids(play)).toEqual(['go', 'thing-a', 'thing-b', 'talk', '白紙']);
