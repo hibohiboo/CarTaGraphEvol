@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
 import type { TrailScene } from '@cartagraph/core/game/trail.ts';
+import { usesHp } from '@cartagraph/core/scenario/facts.ts';
 import { ReportPanel } from '../report/ReportPanel.tsx';
 import { PlayMenu } from './PlayMenu.tsx';
 import { Vitals } from './Vitals.tsx';
@@ -41,7 +42,7 @@ export function PlayHead({
     <div className="play-head">
       <p className="prog">
         {title}
-        <Vitals play={play} hps={hps} />
+        {usesHp(play.scenario) ? <Vitals play={play} hps={hps} /> : null}
       </p>
       <button
         type="button"

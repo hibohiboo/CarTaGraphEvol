@@ -174,7 +174,7 @@ export function Rulebook({ book, gm }: { book: CharacterBook; gm: boolean }) {
       <Heading id="hurt" level={3} />
       <p>
         失敗すると、ダメージを受けることがある。受けた分だけ HP が減る。いまの HP（と
-        MP）は、遊ぶ画面の上の帯に出る。HP
+        MP）は、遊ぶ画面の上の帯に出る（戦闘も、傷つくことも無いシナリオでは出ない）。HP
         が0になると倒れ、その先へは進めず、シナリオの決めたシーンへ行く。
       </p>
       <p>

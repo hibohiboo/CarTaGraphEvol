@@ -1,4 +1,4 @@
-import { factsOf } from '../../src/scenario/facts.ts';
+import { factsOf, usesHp } from '../../src/scenario/facts.ts';
 import type { Beat, Scenario } from '../../src/scenario/types.ts';
 
 const beat: Beat = { title: 'て', text: [], sceneCards: [], byCard: {}, byKind: {} };
@@ -35,6 +35,12 @@ describe('貼り紙に並べるシナリオの情報（#187）', () => {
       { label: '戦闘', value: 'なし' },
       { label: '長さ', value: '短め' },
     ]);
+  });
+
+  it('HP を使うのは、戦闘か、倒れたときの行き先がある話だけ（#298）', () => {
+    expect(usesHp(base)).toBe(false);
+    expect(usesHp({ ...base, limit: { to: 'a' } })).toBe(true);
+    expect(usesHp({ ...base, beats: { a: beat, b: fight } })).toBe(true);
   });
 
   it('戦闘のあるシーンが1つでもあれば「あり」。人数は幅で書く', () => {
