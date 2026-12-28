@@ -5,17 +5,12 @@ import { FacePicker } from '../../components/face/FacePicker.tsx';
 import { FACE_IDS, NO_FACE } from '../../components/face/faces.ts';
 import { NAME_ERROR, NameField } from './NameField.tsx';
 
-const LEAD =
-  '受付で、登録用紙を渡された。名前を書いて、顔を選ぶ。ここに書いた名前で、ギルドに呼ばれる。';
-
 /** 「おまかせ」では顔もランダムに決めるが、自分で選んだ顔は変えない（#193） */
 export function NameStep({
   book,
-  lead = LEAD,
   onDone,
 }: {
   book: CharacterBook;
-  lead?: string | undefined;
   onDone: (name: string, face: Face) => void;
 }) {
   const [raw, setRaw] = useState('');
@@ -25,7 +20,9 @@ export function NameStep({
   return (
     <section>
       <h1>冒険者の登録</h1>
-      <p className="lead">{lead}</p>
+      <p className="lead">
+        受付で、登録用紙を渡された。名前を書いて、顔を選ぶ。ここに書いた名前で、ギルドに呼ばれる。
+      </p>
       <NameField
         book={book}
         name={raw}

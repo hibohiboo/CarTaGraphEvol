@@ -143,8 +143,6 @@ const ACCEPT = 'この依頼を受ける';
 const AGAIN = 'もう一度';
 const TODAY = '2026-12-24T12:00:00+09:00';
 
-const dealtTo = (page: Page) => page.locator('.hand .card');
-
 async function registerMio(page: Page) {
   await goInn(page, 'ledger');
   await putPlace(page, '新しく登録');
@@ -328,9 +326,6 @@ test('1話目を通しで遊び、納屋裏に戻ると、済んだ依頼にな�
   await expect(page.getByText('酒場')).toHaveCount(0);
   // 酒場で作った冒険者は名簿に残り、納屋裏には子供だけが並ぶ
   await registerMio(page);
-  await dealtTo(page).first().click();
-  await expect(dealtTo(page).first()).toContainText('職業');
-  await dealtTo(page).first().click();
   await expect(page.locator('.roster .card')).toHaveCount(3);
   await goBarn(page);
   await expect(page.locator(SWITCH).getByRole('button')).toHaveCount(2);
@@ -388,13 +383,6 @@ test('シナリオ選びと冒険者証', async ({ page }) => {
 test('冒険者の名簿', async ({ page }) => {
   await makeCharacter(page);
   await registerMio(page);
-  const dealt = dealtTo(page);
-  await expect(dealt).toHaveCount(2);
-  await shot(page, 'create-2-origin.png');
-  await dealt.first().click();
-  await expect(dealt.first()).toContainText('職業');
-  await shot(page, 'create-3-job.png');
-  await dealt.last().click();
   // 二人目は、空きがあるのでパーティーに入る（宿帳に戻る）。1人用の依頼は受けられなくなる（#147・#183）
   await expect(inParty(page)).toHaveCount(2);
   await shot(page, 'home-roster.png');
@@ -696,10 +684,6 @@ test('結末まで来た冒険を、冒険者証の「冒険の記憶」で振�
   await expect(page.locator('.license')).toContainText('引き際');
   // 先頭の人を名簿から外すと、次の人の記憶に替わる
   await registerMio(page);
-  const dealt = dealtTo(page);
-  await dealt.first().click();
-  await expect(dealt.first()).toContainText('職業');
-  await dealt.first().click();
   await expect(inParty(page)).toHaveCount(2);
   await goInn(page, 'license');
   await expect(memories(page)).toHaveCount(1);
@@ -786,9 +770,6 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   });
   await makeCharacter(page);
   await registerMio(page);
-  const dealt = dealtTo(page);
-  await dealt.first().click();
-  await dealt.last().click();
   await putPlace(page, BACK);
   await putPlace(page, '酒場を出る');
   await page.getByRole('link', { name: '設定' }).click();

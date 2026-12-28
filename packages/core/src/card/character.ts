@@ -83,16 +83,6 @@ export function dealFrom<T>(list: readonly T[], n: number, rnd: () => number = M
   return out;
 }
 
-export const DEAL_SIZE = 2;
-
-export const dealChoices = (
-  book: CharacterBook,
-  rnd: () => number = Math.random,
-): { origins: Trait[]; jobs: Job[] } => ({
-  origins: dealFrom(book.origins, DEAL_SIZE, rnd),
-  jobs: dealFrom(book.jobs, DEAL_SIZE, rnd),
-});
-
 /** シナリオには種類だけを書けばよいように、使う能力値は種類から決める */
 const ABILITY_OF: Record<Kind, Ability> = {
   力わざ: '筋力',
