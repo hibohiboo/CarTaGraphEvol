@@ -35,6 +35,9 @@
           "secret": {
             "type": "string"
           },
+          "look": {
+            "type": "string"
+          },
           "want": {
             "type": "string"
           },

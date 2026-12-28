@@ -15,6 +15,10 @@ import { GrowField } from '../../../components/form/GrowField.tsx';
 import { Chips } from '../Chips.tsx';
 import { LinkFields } from './LinkFields.tsx';
 
+const PERSON_TEXTS = [
+  { key: 'look', label: '見た目' },
+  { key: 'want', label: '欲しいもの' },
+] as const;
 const LONG_TEXTS = [
   { key: 'more', label: 'くわしく' },
   { key: 'secret', label: '秘密（遊ぶ人に見せないこと）' },
@@ -112,15 +116,18 @@ export function WorldForm({
         </label>
       ))}
       {/* 種類を変えても、書いたものを隠したまま残さない */}
-      {card.kind === 'person' || card.want ? (
-        <GrowField
-          label="欲しいもの"
-          value={card.want ?? ''}
-          onChange={(want) => {
-            set({ want });
-          }}
-        />
-      ) : null}
+      {PERSON_TEXTS.map(({ key, label }) =>
+        card.kind === 'person' || card[key] ? (
+          <GrowField
+            key={key}
+            label={label}
+            value={card[key] ?? ''}
+            onChange={(text) => {
+              set({ [key]: text });
+            }}
+          />
+        ) : null,
+      )}
       <label>
         タグ（「、」で区切る）
         <input

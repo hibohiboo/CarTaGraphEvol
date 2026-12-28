@@ -7,7 +7,7 @@ const byId = (cards: WorldCard[], id: string) => cards.find((c) => c.id === id);
 
 const has = (links: WorldLink[], l: WorldLink): boolean => links.some((x) => same(x, l));
 
-const written = (c: WorldCard, key: 'more' | 'secret' | 'want'): Partial<WorldCard> =>
+const written = (c: WorldCard, key: 'more' | 'secret' | 'look' | 'want'): Partial<WorldCard> =>
   c[key]?.trim() ? { [key]: c[key] } : {};
 
 /** 項目の順が違うだけで「直した」と数えないように、schema の順にそろえる（#239） */
@@ -19,6 +19,7 @@ const inSchemaOrder = (c: WorldCard): WorldCard => ({
   text: c.text,
   ...written(c, 'more'),
   ...written(c, 'secret'),
+  ...written(c, 'look'),
   ...written(c, 'want'),
   tags: c.tags,
   ...(c.seed ? { seed: c.seed } : {}),
@@ -71,6 +72,7 @@ function mergeCard(old: WorldCard, next: WorldCard, now: WorldCard): WorldCard {
     text: pick('text'),
     more: pick('more'),
     secret: pick('secret'),
+    look: pick('look'),
     want: pick('want'),
     tags: pick('tags'),
     seed: pick('seed'),
