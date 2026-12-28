@@ -46,7 +46,7 @@ export function Rulebook({ book, gm }: { book: CharacterBook; gm: boolean }) {
           文字）。「おまかせ」を押すと、候補から1つ入る。
         </li>
         <li>
-          <b>おうち</b>を聞かれるので、生まれのカードを1枚選ぶ：
+          <b>おうち</b>を聞かれるので、生まれのカードを1枚出す：
           {book.births.map((b) => `${b.name}（${b.topics.join('・')}）`).join('、')}。
         </li>
         <li>

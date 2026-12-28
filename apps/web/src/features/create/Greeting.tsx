@@ -51,6 +51,19 @@ export function Greeting({
       </div>
     );
   }
+  if (name && !birth) {
+    return (
+      <BirthStep
+        book={book}
+        ask={`ネル：「${name}さん、ですね。おうちは、どこですか？」`}
+        onDone={(b) => {
+          setBirth(b);
+          window.scrollTo(0, 0);
+        }}
+        onCancel={onCancel}
+      />
+    );
+  }
   return (
     <div className="full-page">
       <section>
@@ -68,15 +81,6 @@ export function Greeting({
               かいてもらう
             </button>
           </>
-        ) : name ? (
-          <BirthStep
-            book={book}
-            ask={`ネル：「${name}さん、ですね。おうちは、どこですか？」`}
-            onDone={(b) => {
-              setBirth(b);
-              window.scrollTo(0, 0);
-            }}
-          />
         ) : (
           <>
             <p className="lead">樽の向こうで、ネルがすましている。きょうのネルは、受付嬢だ。</p>
