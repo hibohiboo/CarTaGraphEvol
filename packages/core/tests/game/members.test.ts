@@ -11,7 +11,7 @@ import { beat, book, card, character, ending } from '@cartagraph/schema/tests/fi
 const party: CharacterBook = {
   ...book,
   cards: { ...book.cards, shove: { id: 'shove', name: '突き飛ばす', kind: '力', text: '' } },
-  jobs: [...book.jobs, { ...book.jobs[0]!, id: 'strong', abilities: { 筋力: 2, 魅力: 1 } }],
+  jobs: [...book.jobs, { ...book.jobs[0]!, id: 'strong', abilities: { 筋力: 6, 魅力: 3 } }],
   origins: [...book.origins, { id: 'o2', name: '港', text: '', cards: ['push', 'shove'] }],
 };
 const rio = character;
@@ -48,10 +48,10 @@ const hpOf = (s: Scenario, ...cards: string[]) => {
 };
 
 describe('パーティーでカードを出す（#147）', () => {
-  it('同じカードを何人も持つときは、その種類に対応する能力値がいちばん高い人が出す', () => {
+  it('同じカードを何人も持つときは、その種類のボーナスがいちばん高い人が出す', () => {
     const members = membersOf(beginParty(trap(), party, [rio, mio]));
     expect(actorOf(members, card('push'))).toBe(1);
-    // 話すカードは、リオもミオも持つ（ミオも持つ。どちらも魅力1なので、先に並ぶリオ）
+    // 話すカードは、リオもミオも持つ（どちらも魅力3なので、先に並ぶリオ）
     expect(actorOf(members, card('talk'))).toBe(0);
   });
   it('ダメージは、書かなければカードを出した人が受ける', () => {

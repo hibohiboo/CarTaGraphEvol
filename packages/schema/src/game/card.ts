@@ -34,7 +34,7 @@ export const traitSchema = z.strictObject({
 });
 export type Trait = z.output<typeof traitSchema>;
 
-/** 当てるのは 2d6＋種類（kind）に対応する能力値 ≥ 敵の回避。sure なら振らずに当たる。mp・hp は、出すときに払う */
+/** 当てるのは 2d6＋種類（kind）に対応する能力値のボーナス ≥ 敵の回避。sure なら振らずに当たる。mp・hp は、出すときに払う */
 export const actSchema = z.strictObject({
   id: z.string(),
   name: z.string(),
@@ -55,7 +55,7 @@ const fighterFields = {
   mp: z.int().min(0),
   speed: z.int().min(1),
   acts: z.array(z.string()).min(1),
-  /** 能力値の基本値。書かなければ0 */
+  /** 能力値の基本値。書かなければ2 */
   abilities: abilitiesSchema.optional(),
   /** 書いた順に、部位が空いていれば装備し、空いていなければ袋に入れる */
   equips: z.array(z.string()).optional(),

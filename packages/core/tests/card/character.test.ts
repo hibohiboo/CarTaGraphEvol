@@ -38,7 +38,7 @@ describe('キャラクター', () => {
   });
   it('HP・MP は職業から、能力値の基本値も職業から（#100）', () => {
     expect(statsOf(book, character)).toEqual({
-      abilities: { 筋力: 1, 敏捷: 0, 知力: 0, 魅力: 1, 知覚: 1 },
+      abilities: { 筋力: 3, 敏捷: 2, 知力: 2, 魅力: 3, 知覚: 3 },
       hp: 3,
       mp: 0,
       speed: 6,

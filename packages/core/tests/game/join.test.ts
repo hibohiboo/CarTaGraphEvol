@@ -14,7 +14,7 @@ const adventurer = {
   speed: 6,
   cards: ['talk'],
   acts: ['hit'],
-  abilities: { 知力: 2 },
+  abilities: { 知力: 6 },
 };
 const go = (id: string, to: string) => ({
   card: { id, name: id, kind: '身軽' as const, text: '' },
@@ -74,7 +74,7 @@ describe('シナリオの仲間を酒場に登録する（#147）', () => {
     expect(profileOf(book, joined)).toBe('村生まれ、洞窟で加わった仲間');
     expect(handOf(book, joined).map((c) => c.id)).toEqual(['push', 'talk', 'peek']);
     expect(statsOf(book, joined)).toEqual({
-      abilities: { 筋力: 0, 敏捷: 0, 知力: 2, 魅力: 0, 知覚: 0 },
+      abilities: { 筋力: 2, 敏捷: 2, 知力: 6, 魅力: 2, 知覚: 2 },
       hp: 3,
       mp: 0,
       speed: 6,

@@ -318,7 +318,7 @@
       "hp": 5,
       "mp": 0,
       "speed": 7,
-      "abilities": { "筋力": 2, "敏捷": 1, "魅力": 1, "知覚": 1 },
+      "abilities": { "筋力": 6, "敏捷": 3, "魅力": 3, "知覚": 3 },
       "acts": ["slash", "all-in", "swallow"],
       "cards": ["strike", "parry"],
       "equips": ["long-sword", "leather"]
@@ -330,7 +330,7 @@
       "hp": 3,
       "mp": 4,
       "speed": 6,
-      "abilities": { "敏捷": 1, "知力": 2, "知覚": 1, "魅力": 1 },
+      "abilities": { "敏捷": 3, "知力": 6, "知覚": 3, "魅力": 3 },
       "acts": ["staff", "fire-arrow", "flame"],
       "cards": ["salve", "spark"],
       "equips": ["oak-staff", "robe"]
@@ -342,7 +342,7 @@
       "hp": 6,
       "mp": 0,
       "speed": 6,
-      "abilities": { "筋力": 2, "敏捷": 1, "知力": 1, "知覚": 1 },
+      "abilities": { "筋力": 6, "敏捷": 3, "知力": 3, "知覚": 3 },
       "acts": ["bash"],
       "cards": ["mend", "rope"],
       "equips": ["axe", "buckler", "iron-helm"]

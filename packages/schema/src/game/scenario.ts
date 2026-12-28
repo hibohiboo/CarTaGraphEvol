@@ -52,7 +52,7 @@ const plainOutcomeSchema = z.strictObject({
   flip: z.array(fieldSchema).optional(),
 });
 
-/** 2d6＋能力値が target 以上なら成功で、もとの結果になる */
+/** 2d6＋ボーナスが target 以上なら成功で、もとの結果になる */
 export const rollSchema = z.strictObject({
   target: z.int().min(2).max(12),
   failure: plainOutcomeSchema,
@@ -100,7 +100,7 @@ export const fighterSchema = z.strictObject({
 });
 export type FighterSpec = z.output<typeof fighterSchema>;
 
-/** evade は、冒険者の攻撃が当たるのに要る 2d6＋能力値 */
+/** evade は、冒険者の攻撃が当たるのに要る 2d6＋ボーナス */
 export const foeSchema = fighterSchema.extend({
   id: z.string(),
   name: z.string(),

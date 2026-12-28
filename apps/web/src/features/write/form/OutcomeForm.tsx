@@ -30,7 +30,7 @@ export function OutcomeForm({
             onChange(setOptional(outcome, 'roll', e.target.checked ? FIRST_ROLL : undefined));
           }}
         />
-        判定する（2d6＋能力値が目標値以上で成功）
+        判定する（2d6＋ボーナスが目標値以上で成功）
       </label>
       {roll ? (
         <div className="roll-form">

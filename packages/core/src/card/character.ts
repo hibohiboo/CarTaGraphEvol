@@ -90,7 +90,7 @@ export const dealChoices = (
   jobs: dealFrom(book.jobs, DEAL_SIZE, rnd),
 });
 
-/** シナリオには種類だけを書けばよいように、足す能力値は種類から決める */
+/** シナリオには種類だけを書けばよいように、使う能力値は種類から決める */
 const ABILITY_OF: Record<Kind, Ability> = {
   力: '筋力',
   身軽: '敏捷',
@@ -103,15 +103,31 @@ const ABILITIES = Object.values(ABILITY_OF);
 
 export const abilityOf = (kind: Kind): Ability => ABILITY_OF[kind];
 
+export const ABILITY_BASE = 2;
+export const ABILITY_MIN = 1;
+export const ABILITY_PER_BONUS = 3;
+
 export function abilitiesOf(book: CharacterBook, ch: Character): Abilities {
   const base = jobOf(book, ch).abilities ?? {};
   const cards = handOf(book, ch);
   return Object.fromEntries(
-    ABILITIES.map((a) => [a, cards.reduce((n, c) => n + (c.up?.[a] ?? 0), base[a] ?? 0)]),
+    ABILITIES.map((a) => {
+      const sum = cards.reduce((n, c) => n + (c.up?.[a] ?? 0), base[a] ?? ABILITY_BASE);
+      return [a, Math.max(ABILITY_MIN, sum)];
+    }),
   );
 }
 
-export const bonusFor = (stats: Stats, kind: Kind): number => stats.abilities[abilityOf(kind)] ?? 0;
+const bonusIn = (abilities: Abilities, a: Ability): number =>
+  Math.floor((abilities[a] ?? ABILITY_BASE) / ABILITY_PER_BONUS);
+
+export const bonusFor = (stats: Stats, kind: Kind): number =>
+  bonusIn(stats.abilities, abilityOf(kind));
+
+export const abilityTexts = (abilities: Abilities): string[] =>
+  ABILITIES.map(
+    (a) => `${a} ${String(abilities[a] ?? ABILITY_BASE)}（${signed(bonusIn(abilities, a))}）`,
+  );
 
 export const upText = (card: Card): string =>
   ABILITIES.flatMap((a) => (card.up?.[a] ? [`${a}${signed(card.up[a])}`] : [])).join('・');

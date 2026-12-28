@@ -39,23 +39,23 @@ const searchCard = search().beats.a?.sceneCards[0]?.card;
 if (!searchCard) throw new Error('search');
 
 describe('能力値（#72）', () => {
-  it('基本値は職業から。特徴のカードの分だけ、増えたり減ったりする', () => {
-    expect(abilitiesOf(book, character)).toEqual({ 筋力: 1, 敏捷: 0, 知力: 0, 魅力: 1, 知覚: 1 });
-    const big: Card = { id: 'big', name: '大柄', kind: '力', text: '', up: { 筋力: 2, 敏捷: -1 } };
-    expect(abilitiesOf(book, adopt(character, big))).toMatchObject({ 筋力: 3, 敏捷: -1 });
-    expect(upText(big)).toBe('筋力＋2・敏捷−1');
+  it('基本値は職業から。特徴のカードの分だけ、増えたり減ったりするが、1より下がらない', () => {
+    expect(abilitiesOf(book, character)).toEqual({ 筋力: 3, 敏捷: 2, 知力: 2, 魅力: 3, 知覚: 3 });
+    const big: Card = { id: 'big', name: '大柄', kind: '力', text: '', up: { 筋力: 2, 敏捷: -4 } };
+    expect(abilitiesOf(book, adopt(character, big))).toMatchObject({ 筋力: 5, 敏捷: 1 });
+    expect(upText(big)).toBe('筋力＋2・敏捷−4');
   });
-  it('子供は、すべて0から始まる', () => {
-    expect(new Set(Object.values(abilitiesOf(book, { name: 'リオ' })))).toEqual(new Set([0]));
+  it('子供は、すべて2から始まる', () => {
+    expect(new Set(Object.values(abilitiesOf(book, { name: 'リオ' })))).toEqual(new Set([2]));
   });
-  it('判定では、出した行動カードの種類に対応する能力値を 2d6 に足す', () => {
-    const play = startPlay(search(), character, { abilities: { 知覚: 2 }, hp: 3, mp: 0, speed: 6 });
+  it('判定では、出した行動カードの種類に対応する能力値÷3（切り捨て）を 2d6 に足す', () => {
+    const play = startPlay(search(), character, { abilities: { 知覚: 8 }, hp: 3, mp: 0, speed: 6 });
     const done = playCard(play, searchCard, fixed([3, 3]));
     expect(done.last?.roll).toEqual({ dice: [3, 3], bonus: 2, target: 8, ok: true });
     expect(done.beatId).toBe('b');
   });
-  it('対応する能力値が無ければ、足さない', () => {
-    const play = startPlay(search(), character, { abilities: { 筋力: 3 }, hp: 3, mp: 0, speed: 6 });
+  it('対応しない能力値は、足さない', () => {
+    const play = startPlay(search(), character, { abilities: { 筋力: 9 }, hp: 3, mp: 0, speed: 6 });
     const done = playCard(play, searchCard, fixed([3, 3]));
     expect(done.last?.roll).toEqual({ dice: [3, 3], bonus: 0, target: 8, ok: false });
     expect(done.beatId).toBe('a');

@@ -1,5 +1,13 @@
 import { TavernRules } from './TavernRules.tsx';
-import { abilityOf, cardOf, NAME_MAX, vitalsLabel } from '@cartagraph/core/card/character.ts';
+import {
+  ABILITY_BASE,
+  ABILITY_MIN,
+  ABILITY_PER_BONUS,
+  abilityOf,
+  cardOf,
+  NAME_MAX,
+  vitalsLabel,
+} from '@cartagraph/core/card/character.ts';
 import type { CharacterBook, Job, Trait } from '@cartagraph/core/card/types.ts';
 import { ABILITIES, KINDS } from '@cartagraph/schema/game/card.ts';
 import { BattleRules } from './BattleRules.tsx';
@@ -68,10 +76,15 @@ export function Rulebook({ book, gm }: { book: CharacterBook; gm: boolean }) {
       <p>
         <b>能力値</b>
         は、どれくらいできるかを表す数：{ABILITIES.join('・')}
-        。冒険者証に出る。子供は、すべて0から始まる。冒険者デッキに加えた特徴のカードに「敏捷＋1」のように書いてあれば、その分だけ変わる（減るものもある）。
+        。冒険者証に出る。子供は、すべて{ABILITY_BASE}
+        から始まる。冒険者デッキに加えた特徴のカードに「敏捷＋1」のように書いてあれば、その分だけ変わる（減るものもあるが、
+        {ABILITY_MIN}より下がらない）。
       </p>
       <p>
-        判定では、出したカードの種類に対応する能力値を 2d6 に足す（下の「判定」）：
+        能力値を{ABILITY_PER_BONUS}で割った数（切り捨て）が<b>ボーナス</b>になる。能力値
+        {ABILITY_PER_BONUS}なら＋1、{ABILITY_PER_BONUS * 2}なら＋2。冒険者証には「敏捷
+        3（＋1）」のように出る。判定では、出したカードの種類に対応する能力値のボーナスを 2d6
+        に足す（下の「判定」）：
         {KINDS.map((k) => `${k}は${abilityOf(k)}`).join('、')}。
       </p>
 
@@ -141,7 +154,7 @@ export function Rulebook({ book, gm }: { book: CharacterBook; gm: boolean }) {
       <Heading id="roll" level={3} />
       <p>
         だれでも出せる行動カードには、うまくいくかを2d6（さいころ2つの和）で決めるものがある。2d6
-        に、出したカードの種類に対応する能力値を足し、目標値以上なら成功、届かなければ失敗の結果になる。出目は結果の上に出る。状況に合う自分のカード・仲間や持ち物のカードを出せば、判定なしで成功する。
+        に、出したカードの種類に対応する能力値のボーナスを足し、目標値以上なら成功、届かなければ失敗の結果になる。出目は結果の上に出る。状況に合う自分のカード・仲間や持ち物のカードを出せば、判定なしで成功する。
       </p>
       <p>
         行動カードの判定をするのは、成功と失敗で話が変わるところだけ。失敗しても、話は別の形で続く。
@@ -154,7 +167,7 @@ export function Rulebook({ book, gm }: { book: CharacterBook; gm: boolean }) {
         が0になると倒れ、その先へは進めず、シナリオの決めたシーンへ行く。
       </p>
       <p>
-        パーティーで遊ぶときは、全員の手札を1つにまとめて出す。カードには、持ち主の名前が付く。同じカードを何人かが持っていれば1枚にまとめ、判定には、持ち主のうち、その種類の能力値がいちばん高い人のものを足す。ダメージは、ふつうはカードを出した人が受ける。罠によっては、全員や、だれか1人が受ける。倒れた人のカードは出せない。全員が倒れたら、シナリオの決めたシーンへ行く。
+        パーティーで遊ぶときは、全員の手札を1つにまとめて出す。カードには、持ち主の名前が付く。同じカードを何人かが持っていれば1枚にまとめ、判定には、持ち主のうち、その種類のボーナスがいちばん高い人のものを足す。ダメージは、ふつうはカードを出した人が受ける。罠によっては、全員や、だれか1人が受ける。倒れた人のカードは出せない。全員が倒れたら、シナリオの決めたシーンへ行く。
       </p>
 
       <Heading id="fate" level={3} />
