@@ -42,7 +42,7 @@ describe('世界観カード（#221）', () => {
       { from: id, to: id, text: '自分' },
     ];
     expect(rulesOf({ ...world, links })).toEqual(['world-links-exist', 'world-links-exist']);
-    expect(rulesOf({ cards: world.cards.filter((c) => c.id !== 'road'), links: [] })).toEqual([
+    expect(rulesOf({ cards: world.cards.filter((c) => c.id !== 'goose'), links: [] })).toEqual([
       'world-in-beat-exists',
     ]);
   });
