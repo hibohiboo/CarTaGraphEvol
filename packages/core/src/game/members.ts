@@ -1,4 +1,4 @@
-import { bonusFor, handOf, isJoined, type Stats } from '../card/character.ts';
+import { bonusFor, handOf, isChild, isJoined, type Stats } from '../card/character.ts';
 import type { Card, Character, CharacterBook } from '../card/types.ts';
 import type { Outcome } from '../scenario/types.ts';
 import type { Equip } from './gear.ts';
@@ -90,11 +90,15 @@ export function hurtTargets(
 }
 
 export const characterLines = (play: Play): string[] =>
-  membersOf(play).map(({ character: c }) =>
-    isJoined(c)
-      ? `- キャラクター：${c.name}（生まれ ${c.adventurer.origin}・${c.from}で加わった仲間）`
-      : `- キャラクター：${c.name}（生まれ ${c.origin}・職業 ${c.job}）`,
-  );
+  membersOf(play).map(({ character: c, stats }) => {
+    if (isJoined(c)) {
+      return `- キャラクター：${c.name}（生まれ ${c.adventurer.origin}・${c.from}で加わった仲間）`;
+    }
+    const about = isChild(c)
+      ? `${stats.birth ? `${stats.birth.name}の` : ''}子供`
+      : `生まれ ${String(c.origin)}・職業 ${String(c.job)}`;
+    return `- キャラクター：${c.name}（${about}）`;
+  });
 
 export interface PartyCard {
   card: Card;

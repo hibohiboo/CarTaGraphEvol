@@ -161,3 +161,8 @@ export const withFace = (r: Roster, i: number, face: Face): Roster => ({
   ...r,
   list: r.list.map((c, j) => (j === i ? { ...c, face } : c)),
 });
+
+export const withBirth = (r: Roster, i: number, birth: string): Roster => ({
+  ...r,
+  list: r.list.map((c, j) => (j === i && !isJoined(c) ? { ...c, birth } : c)),
+});

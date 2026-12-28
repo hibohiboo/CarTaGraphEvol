@@ -7,6 +7,7 @@ import { membersOf, partyHand } from '@cartagraph/core/game/members.ts';
 import { canUse, memberIndexOf, turnOf } from '@cartagraph/core/game/battle.ts';
 import type { Act, Card, Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import {
+  birthsOf,
   currentBeat,
   playAct,
   playCard,
@@ -79,7 +80,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     play,
     beat,
     hand,
-    items: handItems(beat, hand, play.tried, play.held, play.focus, owners),
+    items: handItems(beat, hand, play.tried, play.held, play.focus, owners, birthsOf(play)),
     messages,
     board: listening ? boardAtMessage(play, at) : play.battle,
     onAt: setAt,

@@ -10,6 +10,7 @@ import { WorldArt } from '../../components/world/WorldArt.tsx';
 import { BlankFace } from '../../components/card/BlankFace.tsx';
 import { CardView } from '../../components/card/CardView.tsx';
 import { EndCardView } from '../../components/card/EndCardView.tsx';
+import { BirthView } from '../../components/card/BirthView.tsx';
 import { KeepsakeView } from '../../components/card/KeepsakeView.tsx';
 import { ChoiceCard } from '../../components/card/ChoiceCard.tsx';
 import { CreditList } from '../../components/credit/CreditList.tsx';
@@ -140,6 +141,12 @@ export function Catalog() {
         <EndCardView end="合格" title={sampleScenario.title} note="2026/12/24" />
       </div>
 
+      <p className="lead">生まれのカード（受付と冒険者証に出す）：</p>
+      <div className="hand">
+        {book.births.slice(0, 1).map((b) => (
+          <BirthView key={b.id} birth={b} />
+        ))}
+      </div>
       <p className="lead">思い出のカード（結末と冒険者証に出す）：</p>
       <div className="hand">
         <KeepsakeView

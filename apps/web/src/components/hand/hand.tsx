@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import type { Card } from '@cartagraph/core/card/types.ts';
-import { canAnswer, isOpen, heldIds } from '@cartagraph/core/game/play.ts';
-import type { Beat, Dealt } from '@cartagraph/core/scenario/types.ts';
+import type { Birth, Card } from '@cartagraph/core/card/types.ts';
+import { canAnswer, isOpen, havingIds } from '@cartagraph/core/game/play.ts';
+import type { Beat, Dealt, SceneCard } from '@cartagraph/core/scenario/types.ts';
 import { BlankFace } from '../card/BlankFace.tsx';
 import { CardView } from '../card/CardView.tsx';
 import './hand.css';
@@ -36,6 +36,11 @@ export interface HandProps {
   lead?: ReactNode;
 }
 
+const noteOf = (c: SceneCard, born: string | undefined) => {
+  if (c.after !== undefined) return { note: '新しく出てきた', fresh: true };
+  return born ? { note: born } : {};
+};
+
 /** このシーンで使えないカードは、並べない（#74） */
 export const handItems = (
   beat: Beat,
@@ -44,17 +49,20 @@ export const handItems = (
   held: Dealt[] = [],
   focus?: string,
   owners: Record<string, string[]> = {},
+  births: Birth[] = [],
 ): HandItem[] => {
+  const having = havingIds(held, births);
+  const bornFor = (c: SceneCard) => births.find((b) => c.when?.has?.includes(b.id))?.name;
   const usable = (card: Card, isHeld: boolean) =>
     !tried.includes(card.id) && canAnswer(beat, card, isHeld);
   // 一度出してとどまった行動カードは、もう出せないので並べない（#54）
   const scene = beat.sceneCards
-    .filter((c) => isOpen(c, tried, heldIds(held)) && !tried.includes(c.card.id))
+    .filter((c) => isOpen(c, tried, having) && !tried.includes(c.card.id))
     .map((c): HandItem => ({
       type: 'card',
       card: c.card,
       group: 'このシーンの行動',
-      ...(c.after === undefined ? {} : { note: '新しく出てきた', fresh: true }),
+      ...noteOf(c, bornFor(c)),
     }));
   if (focus !== undefined) {
     const opened = beat.sceneCards.filter((c) => c.after === focus).map((c) => c.card.id);

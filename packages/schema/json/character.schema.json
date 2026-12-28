@@ -460,6 +460,53 @@
       ],
       "additionalProperties": false
     },
+    "births": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "topics": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "畑",
+                "家畜",
+                "天気",
+                "森",
+                "足跡",
+                "罠",
+                "品物",
+                "商い",
+                "草",
+                "けが",
+                "病気",
+                "獣",
+                "丘",
+                "見張り"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "text",
+          "topics"
+        ],
+        "additionalProperties": false
+      }
+    },
     "common": {
       "type": "array",
       "items": {
@@ -479,6 +526,7 @@
     "origins",
     "jobs",
     "child",
+    "births",
     "common",
     "names"
   ],

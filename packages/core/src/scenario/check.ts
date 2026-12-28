@@ -216,17 +216,18 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'when-cards-dealt',
     description:
-      'カードが出てくる条件（when）と、失うカード（lose）に書くカードは、このシナリオで配るか、手に入るカードである',
+      'カードが出てくる条件（when）と、失うカード（lose）に書くカードは、このシナリオで配るか、手に入るカードである。when には、生まれも書ける',
     origin: 63,
-    check: ({ scenario: s }) => {
+    check: ({ scenario: s, book }) => {
       const dealt = new Set(dealtIn(s).map((d) => d.card.id));
+      const born = new Set(book.births.map((b) => b.id));
       return Object.entries(s.beats).flatMap(([id, b]) => [
         ...b.sceneCards.flatMap((c) =>
           [...(c.when?.has ?? []), ...(c.when?.lacks ?? [])]
-            .filter((x) => !dealt.has(x))
+            .filter((x) => !dealt.has(x) && !born.has(x))
             .map(
               (x) =>
-                `シーン "${id}" のカード「${c.card.name}」の when の "${x}" は、配るカードにも手に入るカードにもありません`,
+                `シーン "${id}" のカード「${c.card.name}」の when の "${x}" は、配るカードにも、手に入るカードにも、生まれにもありません`,
             ),
         ),
         ...outcomesOf(s)

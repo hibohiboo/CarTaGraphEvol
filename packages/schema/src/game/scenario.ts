@@ -1,6 +1,13 @@
 import { z } from 'zod';
 import { equipSchema } from './equip.ts';
-import { adventurerSchema, cardSchema, faceSchema, kindSchema, keepsakeSchema } from './card.ts';
+import {
+  adventurerSchema,
+  cardSchema,
+  faceSchema,
+  kindSchema,
+  keepsakeSchema,
+  topicSchema,
+} from './card.ts';
 import { read } from '../read.ts';
 
 /** 'seed' は作者が最初から置いたもの。数値は、その番号の Issue（遊んだ人の提案）から生まれたもの */
@@ -55,6 +62,8 @@ const plainOutcomeSchema = z.strictObject({
 /** 2d6＋ボーナスが target 以上なら成功で、もとの結果になる */
 export const rollSchema = z.strictObject({
   target: z.int().min(2).max(12),
+  /** 生まれの分野と合えば、＋1する */
+  topic: topicSchema.optional(),
   failure: plainOutcomeSchema,
 });
 export type Roll = z.output<typeof rollSchema>;
@@ -62,7 +71,7 @@ export type Roll = z.output<typeof rollSchema>;
 export const outcomeSchema = plainOutcomeSchema.extend({ roll: rollSchema.optional() });
 export type Outcome = z.output<typeof outcomeSchema>;
 
-/** どちらも、仲間・持ち物のカードの id */
+/** どちらも、仲間・持ち物のカードか、生まれの id */
 export const whenSchema = z.strictObject({
   has: z.array(z.string()).optional(),
   lacks: z.array(z.string()).optional(),

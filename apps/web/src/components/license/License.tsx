@@ -1,6 +1,7 @@
 import {
   abilitiesOf,
   abilityTexts,
+  birthOf,
   handOf,
   isJoined,
   isChild,
@@ -13,6 +14,7 @@ import type { Character, CharacterBook, Face } from '@cartagraph/core/card/types
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { ReactNode } from 'react';
 import type { Met } from '@cartagraph/core/game/companions.ts';
+import { BirthView } from '../card/BirthView.tsx';
 import { CardView } from '../card/CardView.tsx';
 import { Credits } from '../credit/Credits.tsx';
 import { FACES, NO_FACE } from '../face/faces.ts';
@@ -54,6 +56,7 @@ const metaOf = (book: CharacterBook, ch: Character) =>
 
 export function License({ book, character: ch, during, now, gear, onFace, children }: Props) {
   const job = jobOf(book, ch);
+  const birth = birthOf(book, ch);
   const items = gear?.items ?? startingGear(book, ch);
   const bonus = bonusOf(items);
   const max = { hp: job.hp + bonus.hp, mp: job.mp + bonus.mp };
@@ -72,6 +75,11 @@ export function License({ book, character: ch, during, now, gear, onFace, childr
         ))}
       </p>
       <p className="license-vitals">{vitals(now, max)}</p>
+      {birth ? (
+        <div className="license-birth">
+          <BirthView birth={birth} />
+        </div>
+      ) : null}
       <p className="lbl">冒険者デッキ</p>
       <div className="hand">
         {handOf(book, ch).map((c) => (
