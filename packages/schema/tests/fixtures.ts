@@ -34,7 +34,6 @@ export const book: CharacterBook = {
       speed: 6,
       acts: ['hit'],
       cards: ['talk'],
-      abilities: { 筋力: 3, 魅力: 3, 知覚: 3 },
     },
   ],
   child: {

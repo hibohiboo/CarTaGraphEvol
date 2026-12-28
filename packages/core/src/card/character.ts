@@ -103,7 +103,7 @@ const ABILITIES = Object.values(ABILITY_OF);
 
 export const abilityOf = (kind: Kind): Ability => ABILITY_OF[kind];
 
-export const ABILITY_BASE = 2;
+export const ABILITY_BASE = 3;
 export const ABILITY_MIN = 1;
 export const ABILITY_PER_BONUS = 3;
 
@@ -119,7 +119,7 @@ export function abilitiesOf(book: CharacterBook, ch: Character): Abilities {
 }
 
 const bonusIn = (abilities: Abilities, a: Ability): number =>
-  Math.floor((abilities[a] ?? ABILITY_BASE) / ABILITY_PER_BONUS);
+  Math.ceil((abilities[a] ?? ABILITY_BASE) / ABILITY_PER_BONUS);
 
 export const bonusFor = (stats: Stats, kind: Kind): number =>
   bonusIn(stats.abilities, abilityOf(kind));

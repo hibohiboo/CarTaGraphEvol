@@ -55,7 +55,7 @@ const fighterFields = {
   mp: z.int().min(0),
   speed: z.int().min(1),
   acts: z.array(z.string()).min(1),
-  /** 能力値の基本値。書かなければ2 */
+  /** 能力値の基本値。書かなければ3 */
   abilities: abilitiesSchema.optional(),
   /** 書いた順に、部位が空いていれば装備し、空いていなければ袋に入れる */
   equips: z.array(z.string()).optional(),
