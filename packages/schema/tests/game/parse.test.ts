@@ -14,6 +14,14 @@ describe('データの読み込み', () => {
     expect(parseScenario(raw)).toEqual(scenario());
     expect(parseCharacterBook(JSON.parse(JSON.stringify(book)))).toEqual(book);
   });
+  it('カードの種類が前の名前（力・身軽）でも、いまの名前で読める（#277）', () => {
+    const before = JSON.stringify(scenario())
+      .replaceAll('"力わざ"', '"力"')
+      .replaceAll('"身のこなし"', '"身軽"');
+    expect(before).toContain('"byKind":{"力":');
+    expect(before).toContain('"kind":"身軽"');
+    expect(parseScenario(JSON.parse(before))).toEqual(scenario());
+  });
   it('出どころの形が違えば、どこが違うかを添えて止まる', () => {
     const s = scenario();
     const raw = {

@@ -3,12 +3,12 @@ import type { Beat, Scenario } from '../src/game/scenario.ts';
 
 export const book: CharacterBook = {
   cards: {
-    push: { id: 'push', name: '押す', kind: '力', text: '' },
+    push: { id: 'push', name: '押す', kind: '力わざ', text: '' },
     peek: { id: 'peek', name: 'のぞく', kind: '観察', text: '' },
     talk: { id: 'talk', name: '話す', kind: '話術', text: '' },
   },
   acts: {
-    hit: { id: 'hit', name: '殴る', kind: '力', text: '', count: 3, damage: 2 },
+    hit: { id: 'hit', name: '殴る', kind: '力わざ', text: '', count: 3, damage: 2 },
     fire: { id: 'fire', name: '火の矢', kind: '知恵', text: '', count: 3, damage: 4, mp: 1 },
     storm: {
       id: 'storm',
@@ -21,7 +21,15 @@ export const book: CharacterBook = {
       all: true,
       sure: true,
     },
-    smash: { id: 'smash', name: '渾身の一撃', kind: '力', text: '', count: 4, damage: 5, hp: 1 },
+    smash: {
+      id: 'smash',
+      name: '渾身の一撃',
+      kind: '力わざ',
+      text: '',
+      count: 4,
+      damage: 5,
+      hp: 1,
+    },
   },
   origins: [{ id: 'o', name: '村', text: '', cards: ['push'] }],
   jobs: [
@@ -85,12 +93,12 @@ export function scenario(): Scenario {
         situation: ['はじめのシーン'],
         sceneCards: [
           {
-            card: { id: 'go', name: '進む', kind: '身軽', text: '' },
+            card: { id: 'go', name: '進む', kind: '身のこなし', text: '' },
             outcome: { text: ['進んだ'], to: 'b', from: 'seed' },
           },
         ],
         byCard: { talk: { text: ['話した'], from: 'seed' } },
-        byKind: { 力: { text: ['押し通った'], to: 'b', from: 3 } },
+        byKind: { 力わざ: { text: ['押し通った'], to: 'b', from: 3 } },
       },
       b: { title: 'おわり', text: ['おわり'], sceneCards: [], byCard: {}, byKind: {}, end: true },
     },

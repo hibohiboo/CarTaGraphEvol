@@ -43,7 +43,13 @@ describe('能力値（#72）', () => {
     expect(abilitiesOf(book, character)).toEqual({ 筋力: 3, 敏捷: 3, 知力: 3, 魅力: 3, 知覚: 3 });
     const jobs = book.jobs.map((j) => ({ ...j, abilities: { 筋力: 6 } }));
     expect(abilitiesOf({ ...book, jobs }, character)).toMatchObject({ 筋力: 6, 敏捷: 3 });
-    const big: Card = { id: 'big', name: '大柄', kind: '力', text: '', up: { 筋力: 2, 敏捷: -4 } };
+    const big: Card = {
+      id: 'big',
+      name: '大柄',
+      kind: '力わざ',
+      text: '',
+      up: { 筋力: 2, 敏捷: -4 },
+    };
     expect(abilitiesOf(book, adopt(character, big))).toMatchObject({ 筋力: 5, 敏捷: 1 });
     expect(upText(big)).toBe('筋力＋2・敏捷−4');
   });

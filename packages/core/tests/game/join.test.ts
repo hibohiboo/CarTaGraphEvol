@@ -17,7 +17,7 @@ const adventurer = {
   abilities: { 知力: 6 },
 };
 const go = (id: string, to: string) => ({
-  card: { id, name: id, kind: '身軽' as const, text: '' },
+  card: { id, name: id, kind: '身のこなし' as const, text: '' },
   outcome: { text: [''], to, from: 'seed' as const },
 });
 const mina = {

@@ -43,14 +43,14 @@ export function routeTo(members: Member[], { to, dead, wiped }: Route): string |
 export const FATE: Card = {
   id: 'fate',
   name: '生死の境',
-  kind: '力',
+  kind: '力わざ',
   text: '倒れた者が、戻ってこられるか。',
 };
 
 export const RETRY: Card = {
   id: 'retry',
   name: '運命のカード',
-  kind: '力',
+  kind: '力わざ',
   text: 'まだ終われない。もう一度だけ、運命に抗う。',
 };
 

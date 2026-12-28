@@ -6,7 +6,7 @@ import type { Beat, Scenario } from '../../src/scenario/types.ts';
 const fork = (...to: string[]): Beat => ({
   ...ending(),
   sceneCards: to.map((id) => ({
-    card: { id: `go-${id}`, name: id, kind: '身軽', text: id },
+    card: { id: `go-${id}`, name: id, kind: '身のこなし', text: id },
     outcome: { text: [id], to: id, from: 'seed' },
   })),
 });

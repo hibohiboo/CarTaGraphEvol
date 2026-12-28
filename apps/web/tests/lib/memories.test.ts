@@ -9,7 +9,7 @@ import {
 } from '../../src/lib/memories.ts';
 import { addTo, EMPTY_ROSTER, withIds } from '../../src/lib/roster.ts';
 
-const card = (id: string) => ({ id, name: id, kind: '力', text: '' }) as const;
+const card = (id: string) => ({ id, name: id, kind: '力わざ', text: '' }) as const;
 const who = (name: string, id?: string) => ({ name, origin: 'o', job: 'j', ...(id ? { id } : {}) });
 const ending: Ending = {
   run: 'r1',

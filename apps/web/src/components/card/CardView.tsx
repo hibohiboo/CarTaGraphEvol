@@ -2,7 +2,13 @@ import type { Card, Kind } from '@cartagraph/core/card/types.ts';
 import type { ReactNode } from 'react';
 import './card.css';
 
-const GLYPH: Record<Kind, string> = { 力: '力', 身軽: '軽', 知恵: '知', 話術: '話', 観察: '観' };
+const GLYPH: Record<Kind, string> = {
+  力わざ: '力',
+  身のこなし: '身',
+  知恵: '知',
+  話術: '話',
+  観察: '観',
+};
 
 interface Props {
   card: Card;

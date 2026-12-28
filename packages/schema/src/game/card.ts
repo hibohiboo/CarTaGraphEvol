@@ -2,10 +2,16 @@ import { z } from 'zod';
 import { read } from '../read.ts';
 import { equipSchema } from './equip.ts';
 
-export const KINDS = ['力', '身軽', '知恵', '話術', '観察'] as const;
+export const KINDS = ['力わざ', '身のこなし', '知恵', '話術', '観察'] as const;
 
-export const kindSchema = z.enum(KINDS, { error: `${KINDS.join('・')} のどれか` });
-export type Kind = z.output<typeof kindSchema>;
+/** 端末や GitHub に残っている、名前を変える前（#277）のデータも読めるように */
+const OLD_KINDS: Partial<Record<string, Kind>> = { 力: '力わざ', 身軽: '身のこなし' };
+
+export const kindSchema = z.preprocess(
+  (k) => (typeof k === 'string' ? (OLD_KINDS[k] ?? k) : k),
+  z.enum(KINDS, { error: `${KINDS.join('・')} のどれか` }),
+);
+export type Kind = (typeof KINDS)[number];
 
 /** 魔力は、使う場面ができたときに足す（決定 0061） */
 export const ABILITIES = ['筋力', '敏捷', '知力', '魅力', '知覚'] as const;

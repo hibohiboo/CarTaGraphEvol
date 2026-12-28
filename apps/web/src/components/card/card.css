@@ -87,10 +87,10 @@ button.card:disabled {
   font-size: 0.72rem;
   color: var(--kc);
 }
-.k-力 {
+.k-力わざ {
   --kc: #b5543c;
 }
-.k-身軽 {
+.k-身のこなし {
   --kc: #3f8a5b;
 }
 .k-知恵 {

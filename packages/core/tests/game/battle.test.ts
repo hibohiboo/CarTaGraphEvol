@@ -35,7 +35,7 @@ const goblin = (over: Partial<Foe> = {}): Foe => ({
 });
 
 function arena(foes: Foe[] = [goblin()], flee = true): Scenario {
-  const go = { id: 'go', name: '進む', kind: '身軽' as const, text: '' };
+  const go = { id: 'go', name: '進む', kind: '身のこなし' as const, text: '' };
   return {
     id: 'arena',
     title: '戦い',
@@ -180,7 +180,11 @@ describe('戦闘（#102）', () => {
     };
     if (s.beats.a) {
       s.beats.a.deal = [
-        { group: '仲間', companion: 'gil', card: { id: 'g', name: 'ギル', kind: '力', text: '' } },
+        {
+          group: '仲間',
+          companion: 'gil',
+          card: { id: 'g', name: 'ギル', kind: '力わざ', text: '' },
+        },
       ];
     }
     const hit = playAct(toFight(s), act('hit'), undefined, fixed([1, 1]));
@@ -210,7 +214,7 @@ describe('戦闘（#102）', () => {
     const fight = s.beats.fight;
     if (!fight?.battle) throw new Error('fight');
     fight.battle.win = 'nowhere';
-    fight.byKind.力 = { text: [''], from: 'seed' };
+    fight.byKind.力わざ = { text: [''], from: 'seed' };
     expect(checkScenario(s, book).map((p) => p.rule)).toEqual(
       expect.arrayContaining(['target-exists', 'battle-has-no-cards']),
     );

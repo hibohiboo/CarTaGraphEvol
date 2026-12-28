@@ -8,7 +8,7 @@ import { beginParty, playAct, playCard, playMove } from '../../src/game/play.ts'
 import { trailOf } from '../../src/game/trail.ts';
 import { checkScenario } from '../../src/scenario/check.ts';
 
-const big = { id: 'big', name: '大柄', kind: '力', text: '' } as const;
+const big = { id: 'big', name: '大柄', kind: '力わざ', text: '' } as const;
 const own = { id: 'trap-sense', name: '罠の勘', kind: '観察', text: '' } as const;
 const book: CharacterBook = { ...base, features: { big } };
 
@@ -30,7 +30,7 @@ function finding(
 }
 const rules = (s: Scenario) =>
   checkScenario(s, book).filter((p) => p.rule === 'features-exist' || p.rule === 'known-cards');
-const goCard = { id: 'go', name: '進む', kind: '身軽', text: '' } as const;
+const goCard = { id: 'go', name: '進む', kind: '身のこなし', text: '' } as const;
 
 describe('特徴のカード（#161）', () => {
   it('付けた特徴は手札に入る', () => {
