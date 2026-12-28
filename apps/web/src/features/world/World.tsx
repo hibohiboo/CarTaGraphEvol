@@ -4,6 +4,7 @@ import { newWorldCard, withCard } from '@cartagraph/core/world/edit.ts';
 import {
   aroundOf,
   linksOf,
+  startOf,
   type PoolFilter,
   type World as WorldData,
 } from '@cartagraph/core/world/world.ts';
@@ -13,9 +14,11 @@ import { WorldChanges } from './edit/WorldChanges.tsx';
 import { WorldAbout, type Focus } from './WorldAbout.tsx';
 import { WorldGraph } from './WorldGraph.tsx';
 import { WorldPool } from './WorldPool.tsx';
+import { WorldWalk } from './WorldWalk.tsx';
 import './world.css';
 
 const VIEWS = [
+  { id: 'walk', name: '場所' },
   { id: 'pool', name: 'カード' },
   { id: 'graph', name: 'つながり' },
 ] as const;
@@ -25,12 +28,14 @@ export function World({ world: released, scenarios }: { world: WorldData; scenar
   const [world, setWorld] = useState(() => loadWorldDraft(released));
   // at は、カードの並びを離れたときの位置。戻ったら、そこから見られるようにする
   const [{ view, at }, setView] = useState<{ view: (typeof VIEWS)[number]['id']; at: number }>({
-    view: 'pool',
+    view: 'walk',
     at: 0,
   });
   const show = (next: typeof view) => {
     setView({ view: next, at: view === 'pool' ? window.scrollY : at });
   };
+  const [place, setPlace] = useState(() => startOf(world)?.id);
+  const here = world.cards.find((c) => c.id === place);
   const [filter, setFilter] = useState<PoolFilter>({});
   const [focus, setFocus] = useState<Focus>({});
   const [lastSeen, setLastSeen] = useState<string>();
@@ -47,6 +52,8 @@ export function World({ world: released, scenarios }: { world: WorldData; scenar
     look(id === picked ? {} : { card: id });
   };
   const change = (next: WorldData) => {
+    // いまいる所を消したら、中にあったカードと同じく、1つ外へ出る
+    if (here && !next.cards.some((c) => c.id === here.id)) setPlace(here.in);
     setWorld(next);
     saveWorldDraft(released, next);
   };
@@ -70,7 +77,19 @@ export function World({ world: released, scenarios }: { world: WorldData; scenar
           </button>
         ))}
       </div>
-      {view === 'pool' ? (
+      {view === 'walk' ? (
+        <WorldWalk
+          world={world}
+          here={here}
+          picked={picked}
+          onGo={(id) => {
+            setPlace(id);
+            // 下のカードを押して入ったときに、中の途中から始まらないように
+            window.scrollTo(0, 0);
+          }}
+          onPick={pick}
+        />
+      ) : view === 'pool' ? (
         <WorldPool
           world={world}
           scenarios={scenarios}
@@ -108,7 +127,7 @@ export function World({ world: released, scenarios }: { world: WorldData; scenar
           card={card}
           world={world}
           scenarios={scenarios}
-          inPool={view === 'pool'}
+          inPool={view !== 'graph'}
           focus={focus}
           onFocus={look}
           onChange={change}
@@ -122,7 +141,7 @@ export function World({ world: released, scenarios }: { world: WorldData; scenar
         type="button"
         className="secondary world-add"
         onClick={() => {
-          const made = newWorldCard(newId());
+          const made = newWorldCard(newId(), view === 'walk' ? here?.id : undefined);
           change(withCard(world, made));
           // 絞り込んだままだと、足したカードが隠れる
           setFilter({});

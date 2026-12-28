@@ -14,7 +14,7 @@ export const WORLD_ARTS: Record<WorldCard['kind'], Art> = {
   place: { label: WORLD_KINDS.place, icon: place, credit: own('道しるべ') },
   person: { label: WORLD_KINDS.person, icon: person, credit: own('人の影絵') },
   object: { label: WORLD_KINDS.object, icon: object, credit: own('宝箱') },
-  monster: { label: WORLD_KINDS.monster, icon: monster, credit: own('足あと') },
+  monster: { label: WORLD_KINDS.monster, icon: monster, credit: own('暗やみの目') },
   info: { label: WORLD_KINDS.info, icon: info, credit: own('ふきだし') },
 };
 

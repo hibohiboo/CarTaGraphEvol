@@ -43,7 +43,16 @@ export function pathTo(w: World, id: string): WorldCard[] {
   return path;
 }
 
-export const insideOf = (w: World, id: string): WorldCard[] => w.cards.filter((c) => c.in === id);
+/** id が無ければ、どこにも入っていないカード */
+export const insideOf = (w: World, id: string | undefined): WorldCard[] =>
+  w.cards.filter((c) => c.in === id);
+
+/** 村の外側（国など）を足しても、村から始める */
+const START = 'village';
+
+export const startOf = (w: World): WorldCard | undefined =>
+  w.cards.find((c) => c.id === START) ??
+  insideOf(w, undefined).find((c) => insideOf(w, c.id).length > 0);
 
 const HOLDERS = new Set<WorldCard['kind']>(['place', 'object']);
 

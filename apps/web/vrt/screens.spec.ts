@@ -1097,6 +1097,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await gmOn(page);
   await page.goto('./#/world');
   const cards = page.locator('.world-pool .card');
+  await page.getByRole('button', { name: 'カード', exact: true }).click();
   await expect(cards).toHaveCount(24);
   await shotFromTop(page, 'world-4-pool.png');
   await page.getByRole('button', { name: 'NPC', exact: true }).click();
@@ -1160,4 +1161,39 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await page.getByRole('button', { name: 'カード', exact: true }).click();
   await expect(modal).toHaveCount(0);
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+});
+
+test('世界観カードを、村から中へ辿る（#284）', async ({ page }) => {
+  await gmOn(page);
+  await page.goto('./#/world');
+  const cards = page.locator('.world-pool .card');
+  const place = page.locator('.world').getByRole('heading', { level: 2 });
+  const path = page.getByRole('navigation', { name: 'いまいる所' });
+  await expect(place).toHaveText('村');
+  await expect(cards).toHaveCount(11);
+  await shotFromTop(page, 'world-8-village.png');
+  await cards.filter({ hasText: '中に3枚' }).click();
+  await expect(place).toHaveText('トトの家');
+  // 足したカードは、いまいる所に入る
+  await page.getByRole('button', { name: 'カードを足す' }).click();
+  await page.getByLabel('名前').fill('台所');
+  await page.getByRole('button', { name: CLOSE }).click();
+  await expect(cards.filter({ hasText: '台所' })).toBeVisible();
+  await shotFromTop(page, 'world-8-house.png');
+  // 中が無いカードは、窓で読む
+  await cards.filter({ hasText: '先輩の冒険者' }).click();
+  await expect(page.getByRole('dialog')).toContainText('先輩として、たよりにされること');
+  await page.getByRole('button', { name: CLOSE }).click();
+  // いまいる所を消すと、中にあったカードといっしょに、1つ外へ出る
+  await path.getByRole('button', { name: '村' }).click();
+  await cards.filter({ hasText: '宿屋' }).click();
+  await page.getByRole('button', { name: MORE }).click();
+  await page.getByRole('button', { name: 'このカードを直す' }).click();
+  page.once('dialog', (d) => void d.accept());
+  await page.getByRole('button', { name: 'このカードを消す' }).click();
+  await expect(place.first()).toHaveText('村');
+  await expect(cards.filter({ hasText: 'ネル' })).toBeVisible();
+  await path.getByRole('button', { name: '世界全体' }).click();
+  await expect(cards.filter({ hasText: 'ポヨ' })).toBeVisible();
+  await shotFromTop(page, 'world-8-outside.png');
 });

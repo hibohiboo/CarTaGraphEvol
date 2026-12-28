@@ -13,6 +13,7 @@ import {
   linksOf,
   pathTo,
   poolOf,
+  startOf,
   storiesOf,
   tagsOf,
   UNUSED,
@@ -49,6 +50,14 @@ describe('世界観カード（#221）', () => {
     expect(pathTo(world, 'goose').map((c) => c.id)).toEqual(['village', 'farm', 'yard']);
     expect(pathTo(world, 'poyo')).toEqual([]);
     expect(insideOf(world, 'farm').map((c) => c.id)).toEqual(['toto', 'barn-back', 'yard']);
+    expect(insideOf(world, undefined).map((c) => c.id)).toEqual(
+      expect.arrayContaining(['village', 'forest', 'town', 'poyo']),
+    );
+  });
+  it('村の外側を足しても、村から始める（#284）', () => {
+    expect(startOf(world)?.id).toBe('village');
+    expect(startOf(put('village', 'town'))?.id).toBe('village');
+    expect(startOf({ cards: [], links: [] })).toBeUndefined();
   });
   it('入れられる先に、自分と、自分の中にあるものは並べない', () => {
     const farm = world.cards.find((c) => c.id === 'farm');
