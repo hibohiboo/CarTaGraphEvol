@@ -1,4 +1,5 @@
 import type { Outcome } from '@cartagraph/core/scenario/types.ts';
+import { TOPICS } from '@cartagraph/schema/game/card.ts';
 import { setOptional } from '@cartagraph/core/scenario/write.ts';
 import { NumberField } from '../../../components/form/NumberField.tsx';
 import type { FormContext } from './context.ts';
@@ -44,6 +45,21 @@ export function OutcomeForm({
                 onChange({ ...outcome, roll: { ...roll, target } });
               }}
             />
+            <label>
+              分野（合う生まれなら＋1）
+              <select
+                value={roll.topic ?? ''}
+                onChange={(e) => {
+                  const topic = TOPICS.find((t) => t === e.target.value);
+                  onChange({ ...outcome, roll: setOptional(roll, 'topic', topic) });
+                }}
+              >
+                <option value="">なし</option>
+                {TOPICS.map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </select>
+            </label>
           </div>
           <p className="field-label">失敗したとき</p>
           <PlainFields

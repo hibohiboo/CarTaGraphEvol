@@ -8,6 +8,7 @@ import {
   NAME_MAX,
   vitalsLabel,
 } from '@cartagraph/core/card/character.ts';
+import { BIRTH_BONUS } from '@cartagraph/core/game/play.ts';
 import type { CharacterBook, Job, Trait } from '@cartagraph/core/card/types.ts';
 import { ABILITIES, KINDS } from '@cartagraph/schema/game/card.ts';
 import { BattleRules } from './BattleRules.tsx';
@@ -45,12 +46,16 @@ export function Rulebook({ book, gm }: { book: CharacterBook; gm: boolean }) {
           文字）。「おまかせ」を押すと、候補から1つ入る。
         </li>
         <li>
+          <b>おうち</b>を聞かれるので、生まれのカードを1枚選ぶ：
+          {book.births.map((b) => `${b.name}（${b.topics.join('・')}）`).join('、')}。
+        </li>
+        <li>
           <b>顔</b>
           を選ぶと、そのまま最初の依頼が始まる。顔はあとから、納屋裏で冒険者証を開いて変えられる。
         </li>
       </ol>
       <p>
-        初めは{book.child.origin.name}の子供で、生まれのカードも職業のカードも持たない。手札は、
+        初めは{book.child.origin.name}の子供で、職業は持たない。手札は、
         {names(book.child.job.cards)}と、だれでも持つカード（{names(book.common)}
         ）。遊んで見つけたカードは、<b>冒険者デッキ</b>
         に加えられる。冒険者デッキは、その冒険者が持っているカードのすべてで、いまはどれも手札に持って冒険に出る。名前とデッキは冒険者証に書かれ、このブラウザの名簿に残る。冒険者は何人でも登録できる。
@@ -156,6 +161,11 @@ export function Rulebook({ book, gm }: { book: CharacterBook; gm: boolean }) {
       <p>
         だれでも出せる行動カードには、うまくいくかを2d6（さいころ2つの和）で決めるものがある。2d6
         に、出したカードの種類に対応する能力値のボーナスを足し、目標値以上なら成功、届かなければ失敗の結果になる。出目は結果の上に出る。状況に合う自分のカード・仲間や持ち物のカードを出せば、判定なしで成功する。
+      </p>
+      <p>
+        カードを出した人の生まれが、判定の分野に合うと、さらに{BIRTH_BONUS}
+        を足す。農家の生まれなら、家畜を相手にする判定で＋{BIRTH_BONUS}
+        になる。生まれは手札に入らず、合えば自動で足される。その生まれのときだけ、行動カードが増えるシーンもある。
       </p>
       <p>
         行動カードの判定をするのは、成功と失敗で話が変わるところだけ。失敗しても、話は別の形で続く。

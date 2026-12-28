@@ -1,6 +1,6 @@
 import type { Abilities, Ability } from '@cartagraph/schema/game/card.ts';
 import { signed } from '../signed.ts';
-import type { Card, Character, CharacterBook, Job, Joined, Kind, Trait } from './types.ts';
+import type { Birth, Card, Character, CharacterBook, Job, Joined, Kind, Trait } from './types.ts';
 
 export const NAME_MAX = 10;
 
@@ -23,6 +23,9 @@ export const isJoined = (ch: Character): ch is Joined => 'adventurer' in ch;
 
 export const isChild = (ch: Character): boolean =>
   !isJoined(ch) && ch.origin === undefined && ch.job === undefined;
+
+export const birthOf = (book: CharacterBook, ch: Character): Birth | undefined =>
+  isJoined(ch) ? undefined : book.births.find((b) => b.id === ch.birth);
 
 export function originOf(book: CharacterBook, ch: Character): Trait {
   const id = isJoined(ch) ? ch.adventurer.origin : ch.origin;
@@ -137,9 +140,11 @@ export interface Stats {
   hp: number;
   mp: number;
   speed: number;
+  birth?: Birth;
 }
 
 export function statsOf(book: CharacterBook, ch: Character): Stats {
   const { hp, mp, speed } = jobOf(book, ch);
-  return { abilities: abilitiesOf(book, ch), hp, mp, speed };
+  const birth = birthOf(book, ch);
+  return { abilities: abilitiesOf(book, ch), hp, mp, speed, ...(birth ? { birth } : {}) };
 }

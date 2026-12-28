@@ -1,6 +1,6 @@
 import { abilityOf } from '@cartagraph/core/card/character.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
-import { signed } from '@cartagraph/core/signed.ts';
+import { bonusText } from '@cartagraph/core/game/messages.ts';
 import type { TrailCard, TrailScene } from '@cartagraph/core/game/trail.ts';
 import { PlayedCard } from './PlayedCard.tsx';
 import { FieldLine } from '../field/FieldLine.tsx';
@@ -11,7 +11,7 @@ function rollText({ roll, card }: TrailCard): string {
   if (!roll) return '';
   const [a, b] = roll.dice;
   const sum = a + b + roll.bonus;
-  return `2d6＋${abilityOf(card.kind)}：${String(a)}＋${String(b)}${signed(roll.bonus)}＝${String(sum)}（目標値 ${String(roll.target)}）……${roll.ok ? '成功' : '失敗'}`;
+  return `2d6＋${abilityOf(card.kind)}：${String(a)}＋${String(b)}${bonusText(roll)}＝${String(sum)}（目標値 ${String(roll.target)}）……${roll.ok ? '成功' : '失敗'}`;
 }
 
 const names = (cards: Card[] = []): string =>

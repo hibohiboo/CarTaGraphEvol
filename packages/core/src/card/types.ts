@@ -1,6 +1,7 @@
 export type {
   Act,
   Adventurer,
+  Birth,
   Card,
   Character,
   CharacterBook,

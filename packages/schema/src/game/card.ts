@@ -40,6 +40,36 @@ export const traitSchema = z.strictObject({
 });
 export type Trait = z.output<typeof traitSchema>;
 
+/** 言葉がばらばらに増えると、＋1 がめったに付かなくなるので、ここから選ぶ（#270） */
+export const TOPICS = [
+  '畑',
+  '家畜',
+  '天気',
+  '森',
+  '足跡',
+  '罠',
+  '品物',
+  '商い',
+  '草',
+  'けが',
+  '病気',
+  '獣',
+  '丘',
+  '見張り',
+] as const;
+
+export const topicSchema = z.enum(TOPICS, { error: `${TOPICS.join('・')} のどれか` });
+export type Topic = z.output<typeof topicSchema>;
+
+/** 子供の生まれ。手札には入らず、分野が合う判定に＋1する */
+export const birthSchema = z.strictObject({
+  id: z.string(),
+  name: z.string(),
+  text: z.string(),
+  topics: z.array(topicSchema).min(1),
+});
+export type Birth = z.output<typeof birthSchema>;
+
 /** 当てるのは 2d6＋種類（kind）に対応する能力値のボーナス ≥ 敵の回避。sure なら振らずに当たる。mp・hp は、出すときに払う */
 export const actSchema = z.strictObject({
   id: z.string(),
@@ -80,6 +110,7 @@ export const characterBookSchema = z.strictObject({
   jobs: z.array(jobSchema),
   /** job は、職業の代わりの値 */
   child: z.strictObject({ origin: traitSchema, job: jobSchema }),
+  births: z.array(birthSchema),
   /** だれでも持つカード */
   common: z.array(z.string()),
   /** 「おまかせ」で選ぶ名前の候補 */
@@ -128,6 +159,8 @@ export const madeSchema = z.strictObject({
   name: z.string(),
   origin: z.string().optional(),
   job: z.string().optional(),
+  /** 子供だけが持つ。元データに無ければ、また選んでもらう */
+  birth: z.string().optional(),
   ...faceField,
   ...featuresField,
   ...findsField,

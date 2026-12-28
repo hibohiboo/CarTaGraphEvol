@@ -118,6 +118,12 @@ button.card:disabled {
   aspect-ratio: 1 / 1.414;
 }
 /* 手札のカードと違い、種類の色を持たない */
+.card.birth {
+  --kc: #5f7a3a;
+}
+.license-birth {
+  margin: 0.6rem 0;
+}
 .card.keepsake {
   --kc: #7a6a86;
   min-height: 0;

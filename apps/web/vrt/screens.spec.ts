@@ -91,10 +91,18 @@ async function start(page: Page, title: string) {
 
 const GO_DESK = '受付へ行く';
 
+const BORN = 'よろず屋の生まれ';
+
+async function answerHome(page: Page, birth = BORN) {
+  await page.locator('.card.birth', { hasText: birth }).click();
+  await page.getByRole('button', { name: '答える' }).click();
+}
+
 async function greet(page: Page, name: string) {
   await page.getByRole('button', { name: GO_DESK }).click();
   await page.getByRole('textbox').fill(name);
   await page.getByRole('button', { name: '名乗る' }).click();
+  await answerHome(page);
   await page.getByRole('button', { name: 'かいてもらう' }).click();
 }
 
@@ -168,6 +176,9 @@ test('キャラクター作り', async ({ page }) => {
   await expect(page.locator('.status')).toHaveCount(0);
   await shot(page, 'create-1-name.png');
   await page.getByRole('button', { name: '名乗る' }).click();
+  await expect(page.getByRole('button', { name: '答える' })).toBeDisabled();
+  await shotFromTop(page, 'create-3-birth.png');
+  await answerHome(page, '羊飼いの生まれ');
   await page.getByRole('radio', { name: '女' }).check({ force: true });
   await shot(page, 'create-2-face.png');
   await page.getByRole('button', { name: 'かいてもらう' }).click();
@@ -177,7 +188,15 @@ test('キャラクター作り', async ({ page }) => {
   await openLicense(page, 'リオ');
   await expect(licenseHead(page)).toContainText('農村の子供');
   await expect(deckOf(page).locator('.card')).toHaveCount(3);
+  await expect(page.locator('.license .birth')).toContainText('獣・丘・見張り');
   await shot(page, 'barn-1-license.png');
+  // 羊飼いの生まれのときだけの行動カード（#270）
+  await putPlace(page, '手札に戻る');
+  await readThrough(page);
+  await put(page, '依頼を受ける');
+  await readThrough(page);
+  await expect(card(page, '羊のようになだめる')).toContainText('羊飼いの生まれ');
+  await shot(page, 'barn-1-born.png');
 });
 
 test('GM モードの登録', async ({ page }) => {

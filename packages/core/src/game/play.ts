@@ -1,7 +1,7 @@
 import { bonusFor, handOf, jobOf, originOf, statsOf, type Stats } from '../card/character.ts';
 import { findKeepsakes, type FoundKeepsake } from '../card/keepsakes.ts';
 import { findFeatures, type Found } from '../card/features.ts';
-import type { Act, Card, Character, CharacterBook } from '../card/types.ts';
+import type { Act, Birth, Card, Character, CharacterBook, Kind } from '../card/types.ts';
 import type { Beat, Dealt, Outcome, Scenario, SceneCard } from '../scenario/types.ts';
 import {
   advanceToPlayerTurn,
@@ -87,7 +87,7 @@ export interface Last {
   outcome: Outcome;
   /** 文を直すときに使う、シナリオの中の場所（#29） */
   at?: (string | number)[];
-  roll?: { dice: Dice; bonus: number; target: number; ok: boolean };
+  roll?: { dice: Dice; bonus: number; target: number; ok: boolean; birth?: string };
   /** パーティーなら、全員が倒れたとき */
   fell?: boolean;
   /** パーティーで遊ぶときだけ付ける */
@@ -327,7 +327,14 @@ export function isOpen(scene: SceneCard, tried: string[], having: string[] = [])
   return has.every((id) => having.includes(id)) && !lacks.some((id) => having.includes(id));
 }
 
-export const heldIds = (held: Dealt[]): string[] => held.map((h) => h.card.id);
+export const birthsOf = (play: Play): Birth[] =>
+  membersOf(play).flatMap((m) => m.stats.birth ?? []);
+
+/** カードが出てくる条件（when）で見るもの */
+export const havingIds = (held: Dealt[], births: Birth[]): string[] => [
+  ...held.map((h) => h.card.id),
+  ...births.map((b) => b.id),
+];
 
 /** 応じる順は、ここだけに書く */
 export function responder(
@@ -359,21 +366,32 @@ interface Judged {
   roll?: Last['roll'];
 }
 
-function judge(outcome: Outcome, at: Last['at'], bonus: number, dice: () => Dice): Judged {
+export const BIRTH_BONUS = 1;
+
+function judge(
+  outcome: Outcome,
+  at: Last['at'],
+  { stats }: Member,
+  kind: Kind,
+  dice: () => Dice,
+): Judged {
   if (!outcome.roll) return { outcome, at };
   const d = dice();
-  const { target, failure } = outcome.roll;
+  const { target, failure, topic } = outcome.roll;
+  const birth = topic && stats.birth?.topics.includes(topic) ? stats.birth.name : undefined;
+  const bonus = bonusFor(stats, kind) + (birth ? BIRTH_BONUS : 0);
   const ok = d[0] + d[1] + bonus >= target;
-  const roll = { dice: d, bonus, target, ok };
+  const roll = { dice: d, bonus, target, ok, ...(birth ? { birth } : {}) };
   return ok
     ? { outcome, at, roll }
     : { outcome: failure, at: at && [...at, 'roll', 'failure'], roll };
 }
 
 function respondTo(play: Play, card: Card, actor: Member, dice: () => Dice): Judged {
-  const r = responder(currentBeat(play), card, isHeld(play, card), play.tried, heldIds(play.held));
+  const having = havingIds(play.held, birthsOf(play));
+  const r = responder(currentBeat(play), card, isHeld(play, card), play.tried, having);
   const at = r && ['beats', play.beatId, ...r.at];
-  return judge(r?.outcome ?? STAY, at, bonusFor(actor.stats, card.kind), dice);
+  return judge(r?.outcome ?? STAY, at, actor, card.kind, dice);
 }
 
 interface Wounded {

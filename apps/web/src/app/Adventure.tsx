@@ -21,6 +21,7 @@ import {
   removeAt,
   startWith,
   toggleMember,
+  withBirth,
   withFace,
   withIds,
   type Roster,
@@ -146,6 +147,9 @@ export function Adventure() {
           const made = { ...child, id: newId() };
           keep(startWith(roster, made));
           setPlaying({ scenario: opening, party: [made], from: 'guild' });
+        }}
+        onBirth={(i, birth) => {
+          keep(withBirth(roster, i, birth));
         }}
         onWho={(i) => {
           keep(playAs(roster, i));

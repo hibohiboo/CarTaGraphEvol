@@ -1,7 +1,8 @@
 import type { TextPath } from '../scenario/edit.ts';
 import { dealtIn } from '../scenario/dealt.ts';
 import type { BattleState } from './battle.ts';
-import type { Last, Play } from './play.ts';
+import { BIRTH_BONUS, type Last, type Play } from './play.ts';
+import { signed } from '../signed.ts';
 
 /** path は、直した文を当てる場所（#29） */
 export interface Message {
@@ -57,3 +58,6 @@ export function boardAtMessage(play: Play, at: number): BattleState | undefined 
   const read = at + 1 - (messagesOf(play).length - play.notices.length);
   return play.frames.filter((f) => f.upto <= read).at(-1)?.b;
 }
+
+export const bonusText = ({ bonus, birth }: NonNullable<Last['roll']>): string =>
+  birth ? `${signed(bonus - BIRTH_BONUS)}${signed(BIRTH_BONUS)}（${birth}）` : signed(bonus);

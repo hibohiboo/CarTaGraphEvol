@@ -3,6 +3,7 @@ import { normalizeName } from '@cartagraph/core/card/character.ts';
 import type { Character, CharacterBook, Face } from '@cartagraph/core/card/types.ts';
 import { FacePicker } from '../../components/face/FacePicker.tsx';
 import { NO_FACE } from '../../components/face/faces.ts';
+import { BirthStep } from './BirthStep.tsx';
 import { NAME_ERROR, NameField } from './NameField.tsx';
 
 export function Greeting({
@@ -18,6 +19,7 @@ export function Greeting({
   const [raw, setRaw] = useState('');
   const [error, setError] = useState('');
   const [name, setName] = useState<string>();
+  const [birth, setBirth] = useState<string>();
   const [face, setFace] = useState<Face>(NO_FACE);
   const cancel = (
     <button type="button" className="secondary create-cancel" onClick={onCancel}>
@@ -53,19 +55,28 @@ export function Greeting({
     <div className="full-page">
       <section>
         <h1>納屋裏の冒険者ギルド</h1>
-        {name ? (
+        {name && birth ? (
           <>
-            <p className="lead">ネル：「{name}さん、ですね。似顔絵をかきます」</p>
+            <p className="lead">ネル：「では、似顔絵をかきます」</p>
             <FacePicker face={face} onPick={setFace} />
             <button
               type="button"
               onClick={() => {
-                onDone({ name, face });
+                onDone({ name, birth, face });
               }}
             >
               かいてもらう
             </button>
           </>
+        ) : name ? (
+          <BirthStep
+            book={book}
+            ask={`ネル：「${name}さん、ですね。おうちは、どこですか？」`}
+            onDone={(b) => {
+              setBirth(b);
+              window.scrollTo(0, 0);
+            }}
+          />
         ) : (
           <>
             <p className="lead">樽の向こうで、ネルがすましている。きょうのネルは、受付嬢だ。</p>
