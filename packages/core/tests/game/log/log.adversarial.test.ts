@@ -15,6 +15,25 @@ function rewired() {
   return { ...play, scenario };
 }
 
+/** GM が、いまいるシーンで出したカードに、戦闘への行き先を足してから、次のカードを出す */
+function wiredToFight() {
+  const play = put(beginPlay(cave, book, character), 'look-mina');
+  const scenario = structuredClone(cave);
+  const card = scenario.beats[scenario.start]?.sceneCards.find((c) => c.card.id === 'look-mina');
+  if (!card) throw new Error('look-mina');
+  card.outcome.to = 'fight';
+  return put({ ...play, scenario }, 'team-up');
+}
+
+describe('出したカードに、戦闘への行き先を足す（#330）', () => {
+  it('過去ログは、例外にならない', () => {
+    expect(() => logOf(wiredToFight(), book)).not.toThrow();
+  });
+  it('旅路ボードは、例外にならない', () => {
+    expect(() => trailOf(wiredToFight(), book)).not.toThrow();
+  });
+});
+
 describe('遊んでいる途中で、通ったカードの行き先を消す（#330）', () => {
   it('過去ログの終わりは、いまいるシーンのまま', () => {
     const play = rewired();
