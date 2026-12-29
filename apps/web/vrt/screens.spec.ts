@@ -173,7 +173,24 @@ test('キャラクター作り', async ({ page }) => {
   await expect(page.locator('.status')).toHaveCount(0);
   await shot(page, 'create-1-name.png');
   await page.getByRole('button', { name: '名乗る' }).click();
+  // 初めから、説明の文まで読める。「やめる」は手札の端のカードで、押しただけでは戻らない（#319）
+  await expect(page.getByText('空を見れば、あしたの天気が分かる。')).toBeInViewport({ ratio: 1 });
+  const cut = await page
+    .locator('.birth-hand .card')
+    .evaluateAll(
+      (cards) =>
+        cards.flatMap((c) =>
+          [c, ...c.querySelectorAll('.card-text')].filter(
+            (e) => e.scrollHeight > e.clientHeight + 1,
+          ),
+        ).length,
+    );
+  expect(cut).toBe(0);
   await shot(page, 'create-3-birth.png');
+  await card(page, 'やめる').click();
+  await expect(page.getByRole('button', { name: '「やめる」を出す' })).toBeVisible();
+  await shot(page, 'create-3-birth-leave.png');
+  await page.getByRole('button', { name: PUT_BACK }).click();
   await card(page, '羊飼いの生まれ').click();
   await expect(page.getByRole('button', { name: /を出す$/ })).toBeInViewport({ ratio: 1 });
   await expect(page.getByText('の判定に')).toHaveCount(0);
@@ -531,6 +548,20 @@ test('GM モードなら、遊びながらシーンを直す', async ({ page }) 
   await page.getByRole('button', { name: 'メニュー' }).click();
   await page.getByRole('button', { name: 'シーンを直すのをやめる' }).click();
   await expect(page.locator('.play')).toContainText(RETITLED);
+});
+
+test('おうちを聞く画面で「やめる」を出すと、受付から戻る（#319）', async ({ page }) => {
+  await goBarn(page);
+  await page.getByRole('button', { name: GO_DESK }).click();
+  await page.getByRole('textbox').fill('リオ');
+  await page.getByRole('button', { name: '名乗る' }).click();
+  // 幅も高さも小さいスマホでも、聞かれていることとカードがいっしょに見える
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(page.getByText('おうちは、どこですか？')).toBeInViewport({ ratio: 1 });
+  await shot(page, 'create-3-birth-320.png');
+  await put(page, 'やめる');
+  await expect(card(page, HOME)).toBeVisible();
+  await expect(page.locator('.tabbar')).toBeVisible();
 });
 
 test('見本帳', async ({ page }) => {

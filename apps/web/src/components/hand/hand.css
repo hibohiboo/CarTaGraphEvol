@@ -118,7 +118,7 @@
   padding-top: var(--lift);
 }
 
-/* カードを選んでいる間（is-choosing）だけ、上の大きさに広げる */
+/* カードを選んでいる間（is-choosing。HandScroll の wide なら、いつも）だけ、上の大きさに広げる */
 .hand-scroll:not(.is-choosing) .rail {
   padding: 0.6rem calc(50% - 3rem) 0.3rem;
 }

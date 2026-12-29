@@ -34,6 +34,8 @@ export interface HandProps {
   onPlay: (item: HandItem) => void;
   /** 手札の左端に、いつも見せておくカード */
   lead?: ReactNode;
+  /** カードを選んでいなくても、説明の文まで読める大きさで開いておく。lead は隠れる */
+  wide?: boolean;
 }
 
 const noteOf = (c: SceneCard, born: string | undefined) => {
