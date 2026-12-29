@@ -150,9 +150,12 @@ jobs:
           }
           JS
           echo "== main と PR"; node /tmp/where.cjs
-          cd apps/web; rm -rf vrt/__screenshots__; npx playwright test --update-snapshots=all --reporter=line | tail -1; cd ../..
+          export CI=
+          (cd apps/web; exec node ../../node_modules/vite/bin/vite.js preview --port 4173 --strictPort --bypass-lock) > /tmp/preview.log 2>&1 &
+          sleep 3; cat /tmp/preview.log
+          cd apps/web; rm -rf vrt/__screenshots__; npx playwright test --workers=2 --update-snapshots=all --reporter=line | tail -1; cd ../..
           for i in 1 2 3 4; do
-            sleep 2; (cd apps/web; npx playwright test --update-snapshots=none --reporter=line | grep -E "[0-9]+ (passed|failed)" || true)
+            sleep 2; (cd apps/web; npx playwright test --workers=2 --update-snapshots=none --reporter=line | grep -E "[0-9]+ (passed|failed)" || true)
             echo "== PR と PR $i"; node /tmp/where.cjs
           done
       - name: 差分のレポートを残す
