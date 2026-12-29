@@ -1,4 +1,4 @@
-import type { TrailScene } from '@cartagraph/core/game/trail.ts';
+import type { TrailScene } from '@cartagraph/core/game/footprint/trail.ts';
 import { Trail } from '../../../components/trail/Trail.tsx';
 import { useOpenAtBottom } from './useOpenAtBottom.ts';
 

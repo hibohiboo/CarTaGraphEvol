@@ -12,7 +12,8 @@ import {
   type Dice,
   type Play,
 } from '@cartagraph/core/game/play.ts';
-import { trailOf, type TrailScene } from '@cartagraph/core/game/trail.ts';
+import { lastOf } from '@cartagraph/core/game/footprint/footprint.ts';
+import { trailOf, type TrailScene } from '@cartagraph/core/game/footprint/trail.ts';
 import { metOf, type Met } from '@cartagraph/core/game/companions.ts';
 import { dealtIn } from '@cartagraph/core/scenario/dealt.ts';
 import { book, scenarios } from '../data.ts';
@@ -72,6 +73,7 @@ export const firstStep: Play = playCard(
   startedPlay,
   first(currentBeat(startedPlay).sceneCards, '行動カード').card,
 );
+export const firstLast = lastOf(firstStep);
 
 export const sampleItems: HandItem[] = handItems(
   currentBeat(startedPlay),

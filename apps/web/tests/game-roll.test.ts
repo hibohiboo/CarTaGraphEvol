@@ -1,3 +1,4 @@
+import { lastOf } from '@cartagraph/core/game/footprint/footprint.ts';
 import { describe, expect, it } from 'vitest';
 import { leaderOf } from '@cartagraph/core/game/members.ts';
 import { startAs } from '@cartagraph/core/tests/start.ts';
@@ -61,20 +62,20 @@ describe('判定・ダメージ・配られたカード（#42）', () => {
   it('2d6 が目標以上なら成功の結果', () => {
     const next = playCard(startAs(battle(), character), sword, fixed([4, 4]));
     expect(next.beatId).toBe('b');
-    expect(next.last?.roll).toEqual({ dice: [4, 4], bonus: 1, target: 8, ok: true });
-    expect(next.last?.at).toEqual(['beats', 'a', 'sceneCards', 0, 'outcome']);
+    expect(lastOf(next)?.roll).toEqual({ dice: [4, 4], bonus: 1, target: 8, ok: true });
+    expect(lastOf(next)?.at).toEqual(['beats', 'a', 'sceneCards', 0, 'outcome']);
   });
   it('目標に届かなければ失敗の結果になり、ダメージを受ける', () => {
     const next = playCard(startAs(battle(), character, hp2), sword, fixed([3, 3]));
     expect(next.beatId).toBe('a');
-    expect(next.last?.outcome.text).toEqual(['打たれた']);
-    expect(next.last?.at).toEqual(['beats', 'a', 'sceneCards', 0, 'outcome', 'roll', 'failure']);
+    expect(lastOf(next)?.outcome.text).toEqual(['打たれた']);
+    expect(lastOf(next)?.at).toEqual(['beats', 'a', 'sceneCards', 0, 'outcome', 'roll', 'failure']);
     expect(leaderOf(next.party).hp).toBe(1);
   });
   it('HP が0になったら倒れ、倒れたときの行き先へ行く（#100）', () => {
     const next = playCard(startAs(battle(), character, hp2), push);
     expect(leaderOf(next.party).hp).toBe(0);
-    expect(next.last?.fell).toBe(true);
+    expect(lastOf(next)?.fell).toBe(true);
     expect(next.beatId).toBe('c');
   });
   it('配られたカードには、種類では応じない。応じないカードは並ばない（#74）', () => {

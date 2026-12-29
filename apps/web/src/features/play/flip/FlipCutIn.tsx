@@ -1,4 +1,4 @@
-import type { TrailField } from '@cartagraph/core/game/trail.ts';
+import type { TrailField } from '@cartagraph/core/game/footprint/trail.ts';
 import { FieldCard } from '../../../components/field/FieldCard.tsx';
 import './flip.css';
 

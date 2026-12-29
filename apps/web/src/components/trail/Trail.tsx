@@ -1,5 +1,5 @@
 import { Fragment, useState } from 'react';
-import type { TrailScene } from '@cartagraph/core/game/trail.ts';
+import type { TrailScene } from '@cartagraph/core/game/footprint/trail.ts';
 import { TrailDetail } from './TrailDetail.tsx';
 import { TrailStop } from './TrailStop.tsx';
 import './trail.css';

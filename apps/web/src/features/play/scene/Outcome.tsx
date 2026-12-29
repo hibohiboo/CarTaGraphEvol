@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { abilityOf } from '@cartagraph/core/card/character.ts';
 import { bonusText, damageNote, FELL_NOTE } from '@cartagraph/core/game/messages.ts';
-import type { Last } from '@cartagraph/core/game/play.ts';
+import type { Last } from '@cartagraph/core/game/footprint/footprint.ts';
 import { debugMode } from '../../../lib/mode-store.ts';
 import { issueUrl } from '../../../lib/github.ts';
 import '../play.css';

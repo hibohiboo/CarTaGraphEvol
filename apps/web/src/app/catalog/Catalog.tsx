@@ -58,6 +58,7 @@ import {
   cardsByKind,
   fieldSample,
   finishedTrail,
+  firstLast,
   firstStep,
   duringSample,
   sampleCharacter,
@@ -246,9 +247,9 @@ export function Catalog() {
       {duringSample.met[0] ? <CompanionLicense met={duringSample.met[0]} /> : null}
 
       <h2>シーンの描写と、カードを出した結果</h2>
-      {firstStep.last ? (
-        <Outcome last={firstStep.last}>
-          <Prose lines={firstStep.last.outcome.text} fill={fill} />
+      {firstLast ? (
+        <Outcome last={firstLast}>
+          <Prose lines={firstLast.outcome.text} fill={fill} />
         </Outcome>
       ) : null}
       <div className="text">

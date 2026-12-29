@@ -4,7 +4,7 @@ import { read } from '../read.ts';
 
 const die = z.int().min(1).max(6);
 
-/** card は、戦闘では技の id、仲間の手（by）では行動の名前 */
+/** card は、戦闘では技の id、仲間への指示（by）では行動の名前 */
 export const stepSchema = z.strictObject({
   card: z.string(),
   by: z.string().optional(),

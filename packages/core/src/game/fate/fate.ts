@@ -39,7 +39,6 @@ export function routeTo(members: Member[], { to, dead, wiped }: Route): string |
   return members.some(isDead) ? (dead ?? to) : to;
 }
 
-/** 足跡にも、このカードで残す */
 export const FATE: Card = {
   id: 'fate',
   name: '生死の境',

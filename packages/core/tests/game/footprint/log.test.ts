@@ -1,13 +1,14 @@
+import { lastOf, noticesOf } from '../../../src/game/footprint/footprint.ts';
 import { describe, expect, it } from 'vitest';
 import wolvesJson from '../../../../../scenarios/wolves.json';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
-import { logOf } from '../../../src/game/log/log.ts';
+import { logOf } from '../../../src/game/footprint/log.ts';
 import { messagesOf } from '../../../src/game/messages.ts';
 import { trialOf, beginPlay, currentBeat, playAct, type Play } from '../../../src/game/play.ts';
 import { book, cave, character, put } from '../../cave.ts';
 
 const WAY = ['look-mina', 'team-up', 'answer', 'go-cave', 'sneak', 'climb', 'charge'];
-const textsOf = (play: Play) => logOf(play, book).flatMap((s) => s.lines.map((l) => l.text));
+const textsOf = (play: Play) => logOf(play).flatMap((s) => s.lines.map((l) => l.text));
 
 describe('過去ログ（#330）', () => {
   it('通ったシーンの描写・出したカード・結果の文が、抜けずに順に並ぶ', () => {
@@ -16,7 +17,7 @@ describe('過去ログ（#330）', () => {
     for (const id of WAY) {
       const before = play.beatId;
       play = put(play, id, [6, 6]);
-      shown.push(...(play.last?.outcome.text ?? []));
+      shown.push(...(lastOf(play)?.outcome.text ?? []));
       if (play.beatId !== before) shown.push(...currentBeat(play).text);
     }
     const texts = textsOf(play);
@@ -25,7 +26,7 @@ describe('過去ログ（#330）', () => {
       at = texts.indexOf(line, at + 1);
       expect(at, line).toBeGreaterThanOrEqual(0);
     }
-    const puts = logOf(play, book).flatMap((s) => s.lines.filter((l) => l.kind === 'put'));
+    const puts = logOf(play).flatMap((s) => s.lines.filter((l) => l.kind === 'put'));
     expect(puts).toHaveLength(WAY.length);
   });
   it('戦闘のシーンは、描写のあとに、始まりからの知らせが並ぶ', () => {
@@ -33,9 +34,9 @@ describe('過去ログ（#330）', () => {
     for (const id of WAY) play = put(play, id, [6, 6]);
     const bash = book.acts.bash;
     if (!bash) throw new Error('bash');
-    const opening = play.notices;
+    const opening = noticesOf(play);
     play = playAct(play, bash, undefined, () => [6, 6]);
-    const battle = logOf(play, book).find((s) => s.title === '広間の戦い');
+    const battle = logOf(play).find((s) => s.title === '広間の戦い');
     const story = cave.beats.fight?.text ?? [];
     expect(battle?.lines.map((l) => l.text)).toEqual([
       ...story,
