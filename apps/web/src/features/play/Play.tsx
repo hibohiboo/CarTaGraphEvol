@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Card, Character, CharacterBook, Joined } from '@cartagraph/core/card/types.ts';
 import { pcsOf } from '@cartagraph/core/game/battle.ts';
 import { fillText } from '@cartagraph/core/game/play.ts';
+import { NATURE_WORD, natureWord } from '@cartagraph/core/scenario/natures.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import './play.css';
 import { PlayBody, type SceneEditor } from './PlayBody.tsx';
@@ -25,6 +26,8 @@ interface Props {
   /** 先頭がリーダー */
   party: Character[];
   scenario: Scenario;
+  /** 前の話で付いた性格のタグも数える（#267） */
+  scenarios: Scenario[];
   onBack: () => void;
   onJoin: (joined: Joined[], run: string) => void;
   newcomers?: Newcomers | undefined;
@@ -43,6 +46,7 @@ export function Play({
   book,
   party,
   scenario,
+  scenarios,
   onBack,
   onJoin,
   newcomers,
@@ -73,7 +77,8 @@ export function Play({
   const [editingScene, setEditingScene] = useState(false);
   const [draft, setDraft] = useState(scenario);
 
-  const fill = (t: string) => fillText(t, book, character);
+  const word = natureWord(play, scenarios);
+  const fill = (t: string) => fillText(t, book, character).replaceAll(NATURE_WORD, word);
   const listening = p.reading && !ed.editing && p.messages.length > 0;
   const rereadable =
     !listening && (Boolean(play.battle) || Boolean(play.last) || play.notices.length > 0);

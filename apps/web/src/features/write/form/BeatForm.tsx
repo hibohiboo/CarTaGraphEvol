@@ -61,6 +61,11 @@ export function BeatForm({
         />
         結末のシーン（ここでシナリオが終わる）
       </label>
+      {beat.byNature ? (
+        <p className="part-note">
+          {'{ひとこと}'}に入ることばは、このフォームでは直せない（そのまま残す）
+        </p>
+      ) : null}
       {beat.join ? (
         <p className="part-note">酒場に登録する仲間は、このフォームでは直せない（そのまま残す）</p>
       ) : null}

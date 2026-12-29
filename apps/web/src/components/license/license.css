@@ -62,14 +62,16 @@
   flex-wrap: wrap;
   column-gap: 1em;
 }
-.license-abilities {
+.license-abilities,
+.license-natures {
   font-size: 0.85rem;
   margin: 0.2rem 0 0.6rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0 0.8rem;
 }
-.license-abilities span {
+.license-abilities span,
+.license-natures span {
   white-space: nowrap;
 }
 .license .card {

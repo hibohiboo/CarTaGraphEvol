@@ -78,6 +78,10 @@ export const whenSchema = z.strictObject({
 });
 export type When = z.output<typeof whenSchema>;
 
+/** 遊ぶ人には知らせず、最後の二つ名を決めるのに数える（#267） */
+export const natureSchema = z.enum(['bold', 'careful', 'heart', 'head', 'dreamer', 'realist']);
+export type Nature = z.output<typeof natureSchema>;
+
 export const sceneCardSchema = z.strictObject({
   card: cardSchema,
   outcome: outcomeSchema,
@@ -85,6 +89,8 @@ export const sceneCardSchema = z.strictObject({
   after: z.string().optional(),
   /** has をすべて持ち、lacks をどれも持たないときだけ出てくる */
   when: whenSchema.optional(),
+  /** 話が分かれるところの行動にだけ付ける。遊ぶ画面には出さない */
+  nature: natureSchema.optional(),
 });
 export type SceneCard = z.output<typeof sceneCardSchema>;
 
@@ -157,6 +163,8 @@ export const beatSchema = z.strictObject({
   until: z.string().optional(),
   /** シーンに入ったときに、一度だけ出す */
   text: z.array(z.string()),
+  /** 冒険者の性格で変わることば。text の {ひとこと} に入る。none は、まだ1つもタグが無いとき */
+  byNature: z.record(z.enum([...natureSchema.options, 'none']), z.string()).optional(),
   /** カードを選ぶ間、ずっと見せる */
   situation: z.array(z.string()).optional(),
   sceneCards: z.array(sceneCardSchema),

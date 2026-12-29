@@ -171,7 +171,8 @@
             "has": [
               "born-hunter"
             ]
-          }
+          },
+          "nature": "realist"
         },
         {
           "card": {
@@ -228,7 +229,8 @@
                 ]
               }
             }
-          }
+          },
+          "nature": "bold"
         },
         {
           "card": {
@@ -284,7 +286,8 @@
                 ]
               }
             }
-          }
+          },
+          "nature": "head"
         },
         {
           "card": {
@@ -330,7 +333,8 @@
               }
             ]
           },
-          "after": "watch-slime"
+          "after": "watch-slime",
+          "nature": "careful"
         }
       ],
       "byCard": {
@@ -522,9 +526,6 @@
             ],
             "to": "report",
             "from": "seed",
-            "feature": [
-              "curious"
-            ],
             "keepsake": [
               {
                 "id": "rain-blue",
@@ -544,7 +545,8 @@
             "has": [
               "born-shop"
             ]
-          }
+          },
+          "nature": "realist"
         },
         {
           "card": {
@@ -561,9 +563,6 @@
             ],
             "to": "report",
             "from": "seed",
-            "feature": [
-              "caring"
-            ],
             "keepsake": [
               {
                 "id": "rain-bean",
@@ -583,7 +582,8 @@
             "has": [
               "born-herbalist"
             ]
-          }
+          },
+          "nature": "head"
         },
         {
           "card": {
@@ -599,9 +599,6 @@
             ],
             "to": "report",
             "from": "seed",
-            "feature": [
-              "feint"
-            ],
             "keepsake": [
               {
                 "id": "rain-climb",
@@ -626,9 +623,6 @@
                 ],
                 "to": "report",
                 "from": "seed",
-                "feature": [
-                  "caring"
-                ],
                 "keepsake": [
                   {
                     "id": "rain-foot",
@@ -645,7 +639,8 @@
                 ]
               }
             }
-          }
+          },
+          "nature": "bold"
         },
         {
           "card": {
@@ -661,9 +656,6 @@
             ],
             "to": "report",
             "from": "seed",
-            "feature": [
-              "stand"
-            ],
             "keepsake": [
               {
                 "id": "rain-hug",
@@ -688,9 +680,6 @@
                 ],
                 "to": "report",
                 "from": "seed",
-                "feature": [
-                  "caring"
-                ],
                 "keepsake": [
                   {
                     "id": "rain-statue",
@@ -707,7 +696,8 @@
                 ]
               }
             }
-          }
+          },
+          "nature": "careful"
         },
         {
           "card": {
@@ -739,9 +729,6 @@
             ],
             "to": "report",
             "from": "seed",
-            "feature": [
-              "dragon-bait"
-            ],
             "keepsake": [
               {
                 "id": "rain-cookie",
@@ -757,7 +744,8 @@
               }
             ]
           },
-          "after": "watch-king"
+          "after": "watch-king",
+          "nature": "head"
         }
       ],
       "byCard": {
@@ -771,9 +759,6 @@
           "from": "seed",
           "lose": [
             "bread-crust"
-          ],
-          "feature": [
-            "dragon-bait"
           ],
           "keepsake": [
             {
@@ -800,9 +785,6 @@
           ],
           "to": "report",
           "from": "seed",
-          "feature": [
-            "stand"
-          ],
           "keepsake": [
             {
               "id": "rain-shoulder",
@@ -825,9 +807,6 @@
           ],
           "to": "report",
           "from": "seed",
-          "feature": [
-            "feint"
-          ],
           "keepsake": [
             {
               "id": "rain-leap",
@@ -850,9 +829,6 @@
           ],
           "to": "report",
           "from": "seed",
-          "feature": [
-            "soothe"
-          ],
           "keepsake": [
             {
               "id": "rain-hush",
@@ -875,9 +851,6 @@
           ],
           "to": "report",
           "from": "seed",
-          "feature": [
-            "dragon-bait"
-          ],
           "keepsake": [
             {
               "id": "rain-slide",
@@ -947,7 +920,8 @@
                 "text": "ネルの母さんに、ポヨとお皿のことを全部話した。"
               }
             ]
-          }
+          },
+          "nature": "realist"
         },
         {
           "card": {
@@ -972,7 +946,8 @@
                 "text": "ネルの母さんに、まおうの台所を守ったと報告した。"
               }
             ]
-          }
+          },
+          "nature": "dreamer"
         }
       ],
       "byCard": {},
@@ -990,11 +965,22 @@
       "until": "依頼に丸がつき、猟師のひとことが耳に残っている",
       "text": [
         "ネルは帳面に「スライムたいじ」と書いて、横に大きな丸をつけた。",
+        "それから、{名前}の冒険者証を裏返して、小さな声で読みながら、何か書いた。",
+        "ネル：「……{ひとこと}。と」",
         "報酬は、まおうの焼き菓子。きょうは、ひとり1枚ずつだ。",
         "庭では、ポヨが日に当たって、少しずつ小さくなっていた。通りかかった猟師のひとりが、足を止めて、その数をかぞえた。",
         "猟師：「……こんなに出たか。狼が近いな」",
         "トトは、食べかけの焼き菓子を、そっとポケットにしまった。"
       ],
+      "byNature": {
+        "bold": "すぐ、とびだす",
+        "careful": "そーっと、やる",
+        "heart": "すぐ、はなしかける",
+        "head": "なんでも、どうぐにする",
+        "dreamer": "だれよりも、ぼうけんしゃ",
+        "realist": "ちゃんと、みている",
+        "none": "まだ、ひみつ"
+      },
       "sceneCards": [],
       "byCard": {},
       "byKind": {},

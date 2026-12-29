@@ -6,7 +6,6 @@ import { characterLines } from '../src/game/members.ts';
 import { bonusText } from '../src/game/messages.ts';
 import { beginPlay, birthsOf, currentBeat, havingIds, isOpen } from '../src/game/play.ts';
 import { trailOf } from '../src/game/trail.ts';
-import { featureOf } from '../src/card/features.ts';
 import { checkScenario } from '../src/scenario/check.ts';
 import { outcomesOf } from '../src/scenario/dealt.ts';
 import { book, put } from './cave.ts';
@@ -22,25 +21,21 @@ const withBroom = (birth: string) =>
 const lines = (birth?: string) =>
   characterLines(beginPlay(barn, book, { ...child, ...(birth ? { birth } : {}) }));
 const broomed = (dice: Dice) => {
-  const { found = [], keepsakes = [] } = plays(dice, 'hold-broom');
-  return [
-    ...found.map((f) => featureOf(book, f.feature).name),
-    ...keepsakes.map((k) => k.card.name),
-  ];
+  const { keepsakes = [] } = plays(dice, 'hold-broom');
+  return keepsakes.map((k) => k.card.name);
 };
 
 describe('1話目「納屋裏の冒険者ギルド」（#218）', () => {
   it('検査に通る', () => {
     expect(checkScenario(barn, book)).toEqual([]);
   });
-  it('ドラゴンをどう切り抜けても、本当の面に裏返り、できるようになったことのカードが1枚見つかる', () => {
+  it('ドラゴンをどう切り抜けても、本当の面に裏返る', () => {
     const ways = waysOut('yard');
     expect(ways.length).toBeGreaterThan(5);
     for (const o of ways) {
       expect(o.flip?.[0]?.name).toMatch(
         /^(怒った|すました|食いしんぼうの)ガチョウ$|^ガチョウの母さん$/,
       );
-      expect(o.feature).toHaveLength(1);
     }
   });
   it('宝の山は、どう探しても藁の山になる', () => {
@@ -55,9 +50,8 @@ describe('1話目「納屋裏の冒険者ギルド」（#218）', () => {
       '藁の山',
     ]);
   });
-  it('デッキのカードはドラゴンの庭でだけ見つかるので、1回の冒険で1枚になる（#222）', () => {
-    const spots = outcomesOf(barn).filter((o) => o.outcome.feature);
-    expect(spots.every((o) => o.beat === 'yard' && o.outcome.to)).toBe(true);
+  it('特徴のカードは見つからない（決定 0066）', () => {
+    expect(outcomesOf(barn).filter((o) => o.outcome.feature)).toEqual([]);
   });
   it('先へ進む手には、どれも思い出のカードが付く（#222）', () => {
     for (const beat of ['yard', 'yard-hay', 'desk-again']) {
@@ -65,8 +59,8 @@ describe('1話目「納屋裏の冒険者ギルド」（#218）', () => {
     }
   });
   it('ほうきの判定に失敗すると、追い払ったカードでなく、逃げたカードが見つかる', () => {
-    expect(broomed([6, 6])).toEqual(['一歩も引かない', '竜払い']);
-    expect(broomed([1, 1])).toEqual(['逃げまわる', '逃げ足']);
+    expect(broomed([6, 6])).toEqual(['竜払い']);
+    expect(broomed([1, 1])).toEqual(['逃げ足']);
   });
   it('農家の生まれは、ガチョウの判定に＋1する（#270）', () => {
     const farmer = withBroom('born-farmer')?.roll;

@@ -79,6 +79,33 @@
               "type": "string"
             }
           },
+          "byNature": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "enum": [
+                "bold",
+                "careful",
+                "heart",
+                "head",
+                "dreamer",
+                "realist",
+                "none"
+              ]
+            },
+            "additionalProperties": {
+              "type": "string"
+            },
+            "required": [
+              "bold",
+              "careful",
+              "heart",
+              "head",
+              "dreamer",
+              "realist",
+              "none"
+            ]
+          },
           "situation": {
             "type": "array",
             "items": {
@@ -755,6 +782,17 @@
                     }
                   },
                   "additionalProperties": false
+                },
+                "nature": {
+                  "type": "string",
+                  "enum": [
+                    "bold",
+                    "careful",
+                    "heart",
+                    "head",
+                    "dreamer",
+                    "realist"
+                  ]
                 }
               },
               "required": [
