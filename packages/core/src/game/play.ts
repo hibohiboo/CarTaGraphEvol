@@ -29,9 +29,9 @@ import { rollDice, type Dice } from './dice.ts';
 import {
   actorOf,
   hurtTargets,
-  membersOf,
   pickAtRandom,
-  withMembers,
+  leaderOf,
+  withLeader,
   type Member,
   type PickOne,
 } from './members.ts';
@@ -59,26 +59,18 @@ export interface Play {
   scenario: Scenario;
   /** 遊び始めたときのシナリオ。なぞり直すときの始まりに使う（#340） */
   opened: Scenario;
-  character: Character;
+  /** 先頭がリーダー */
+  party: Member[];
   beatId: string;
   footprints: Footprint[];
   last?: Last;
   /** 先へ進めなかったカード。同じシーンでは、もう出せない */
   tried: string[];
   held: Dealt[];
-  stats: Stats;
-  /** 倒れてもマイナスのまま持つ（#209） */
-  hp: number;
-  mp: number;
-  gear: Equip[];
   /** 新しい行動カードを出したカードの id。そこから出てきたカードと白紙のカードだけを選ばせる（#54） */
   focus?: string;
   battle?: BattleState;
   trial?: { route: Route; failed?: Dice };
-  fate?: NonNullable<Member['fate']>;
-  /** リーダーの手札のカードの id。だれのカードかを見分けるのに使う */
-  cards?: string[];
-  followers?: Member[];
   /** 遊んでいるあいだは知らせず、結末で採るかを選ぶ（#161） */
   found?: Found[];
   keepsakes?: FoundKeepsake[];
@@ -141,7 +133,7 @@ function startBattleIfAny(play: Play): Play {
         ]
       : [],
   );
-  const heroes = membersOf(play).map((m) => ({
+  const heroes = play.party.map((m) => ({
     name: m.character.name,
     hp: m.hp,
     ...battleStatsOf(m),
@@ -180,9 +172,10 @@ function battleStatsOf(m: { stats: Stats; gear: Equip[] }): {
 /** frames の行の数は、lines の中で数えたもの。これまでの知らせの後ろに付ける（#115） */
 function settle(play: Play, b: BattleState, lines: string[], frames: Frame[]): Play {
   const pcs = pcsOf(b);
-  const members = membersOf(play).map((m, i) => ({ ...m, hp: pcs[i]?.hp ?? m.hp }));
+  const members = play.party.map((m, i) => ({ ...m, hp: pcs[i]?.hp ?? m.hp }));
   const next: Play = {
-    ...withMembers(play, members),
+    ...play,
+    party: members,
     notices: [...play.notices, ...lines],
     frames: [...play.frames, ...shiftFrames(frames, play.notices.length)],
   };
@@ -194,7 +187,7 @@ function finish(play: Play, end: BattleEnd): Play {
   const spec = currentBeat(play).battle;
   const { battle: _, ...rest } = play;
   // 終わり方で見つかる特徴は、パーティーの全員が見つける（#201）
-  const found = membersOf(play).reduce(
+  const found = play.party.reduce(
     (seen, _member, by) => findFeatures(seen, spec?.feature?.[end], by).found,
     play.found,
   );
@@ -206,7 +199,7 @@ function finish(play: Play, end: BattleEnd): Play {
 }
 
 function arrive(play: Play, route: Route): Play {
-  const members = membersOf(play);
+  const members = play.party;
   if (play.scenario.deadly && nextPendingFate(members) !== undefined) {
     return { ...play, trial: { route } };
   }
@@ -217,17 +210,15 @@ function arrive(play: Play, route: Route): Play {
 /** 運命のカードを待っているところで振ると、そのカードを使う */
 export function playFate(play: Play, dice: () => Dice = rollDice): Play {
   const { trial, last: _, ...base } = play;
-  const members = membersOf(play);
+  const members = play.party;
   const at = nextPendingFate(members);
   const who = at === undefined ? undefined : members[at];
   if (!trial || !who) return play;
   const d = dice();
   const rolled = rollFate(who, d, trial.failed !== undefined);
   const next: Play = {
-    ...withMembers(
-      base,
-      members.map((m, i) => (i === at ? rolled.member : m)),
-    ),
+    ...base,
+    party: members.map((m, i) => (i === at ? rolled.member : m)),
     footprints: [...play.footprints, footprintOf(play, FATE, d)],
     notices: rolled.lines,
     frames: [],
@@ -256,38 +247,20 @@ function focusAfter(play: Play, card: Card): string | undefined {
   return focus !== undefined && inFocus && isLeft(focus) ? focus : undefined;
 }
 
-const DEFAULT_STATS: Stats = { abilities: {}, hp: 3, mp: 0, speed: 6 };
-
-export function startPlay(
-  scenario: Scenario,
-  character: Character,
-  stats: Stats = DEFAULT_STATS,
-  gear: Equip[] = [],
-  party: Pick<Play, 'cards' | 'followers'> = {},
-): Play {
+export function startPlay(scenario: Scenario, party: Member[]): Play {
   const play: Play = {
     scenario,
     opened: scenario,
-    character,
+    party,
     beatId: scenario.start,
     footprints: [],
     tried: [],
     held: [],
-    stats,
-    hp: 0,
-    mp: 0,
-    gear,
     notices: [],
     frames: [],
-    ...party,
   };
-  const max = maxVitalsOf(play);
-  return enter({ ...play, hp: max.hp, mp: max.mp }, scenario.start);
+  return enter(play, scenario.start);
 }
-
-/** アプリ・気づきの作り直し・足跡で、同じ始め方にする */
-export const beginPlay = (scenario: Scenario, book: CharacterBook, ch: Character): Play =>
-  startPlay(scenario, ch, statsOf(book, ch), startingGear(book, ch));
 
 export function newMember(book: CharacterBook, ch: Character): Member {
   const stats = statsOf(book, ch);
@@ -296,22 +269,23 @@ export function newMember(book: CharacterBook, ch: Character): Member {
   return { character: ch, stats, gear, ...max, cards: handOf(book, ch).map((c) => c.id) };
 }
 
-/** 2人以上なら、だれのカードかを見分けられるように、全員の手札を覚える */
+/** アプリ・気づきの作り直し・足跡で、同じ始め方にする */
 export function beginParty(scenario: Scenario, book: CharacterBook, party: Character[]): Play {
-  const [lead, ...rest] = party;
-  if (!lead) throw new Error('パーティーに冒険者がいません');
-  if (rest.length === 0) return beginPlay(scenario, book, lead);
-  return startPlay(scenario, lead, statsOf(book, lead), startingGear(book, lead), {
-    cards: newMember(book, lead).cards ?? [],
-    followers: rest.map((ch) => newMember(book, ch)),
-  });
+  if (party.length === 0) throw new Error('パーティーに冒険者がいません');
+  return startPlay(
+    scenario,
+    party.map((ch) => newMember(book, ch)),
+  );
 }
+
+export const beginPlay = (scenario: Scenario, book: CharacterBook, ch: Character): Play =>
+  beginParty(scenario, book, [ch]);
 
 export const restart = (play: Play, book: CharacterBook): Play =>
   beginParty(
     play.opened,
     book,
-    membersOf(play).map((m) => m.character),
+    play.party.map((m) => m.character),
   );
 
 export const isHeld = (play: Play, card: Card): boolean =>
@@ -339,8 +313,7 @@ export function isOpen(scene: SceneCard, tried: string[], having: string[] = [])
   return has.every((id) => having.includes(id)) && !lacks.some((id) => having.includes(id));
 }
 
-export const birthsOf = (play: Play): Birth[] =>
-  membersOf(play).flatMap((m) => m.stats.birth ?? []);
+export const birthsOf = (play: Play): Birth[] => play.party.flatMap((m) => m.stats.birth ?? []);
 
 /** カードが出てくる条件（when）で見るもの */
 export const havingIds = (held: Dealt[], births: Birth[]): string[] => [
@@ -415,7 +388,7 @@ interface Wounded {
 
 function wound(play: Play, outcome: Outcome, actor: number, pick: PickOne): Wounded {
   const taken = outcome.hurt ?? 0;
-  const before = membersOf(play);
+  const before = play.party;
   const hit = hurtTargets(before, outcome, actor, pick);
   const members = before.map((m, i) => (hit.includes(i) ? { ...m, hp: m.hp - taken } : m));
   const limit = play.scenario.limit;
@@ -460,20 +433,22 @@ export function playCard(
   pick: PickOne = pickAtRandom,
 ): Play {
   if (play.battle || play.trial) return play;
-  const members = membersOf(play);
+  const members = play.party;
   const actor = actorOf(members, card);
   const who = actor === undefined ? undefined : members[actor];
   if (actor === undefined || !who) return play;
   const judged = respondTo(play, card, who, dice);
   const w = wound(play, judged.outcome, actor, pick);
   const next: Play = {
-    ...withMembers(play, w.members),
+    ...play,
+    party: withLeader(w.members, ({ gear }) => ({
+      gear: obtain(gear, judged.outcome.equip ?? []),
+    })),
     footprints: [...play.footprints, judgedFootprintOf(play, card, judged, w)],
     last: lastOf(card, judged, w, actor),
     notices: [],
     frames: [],
     held: exchange(play.held, judged.outcome),
-    gear: obtain(play.gear, judged.outcome.equip ?? []),
     ...findFeatures(play.found, judged.outcome.feature, actor),
     ...findKeepsakes(play.keepsakes, judged.outcome.keepsake, actor),
   };
@@ -495,7 +470,7 @@ function pcTurnOf(play: Play) {
   const b = play.battle;
   const pc = b && turnOf(b);
   const at = pc && memberIndexOf(pc.key);
-  const member = at === undefined ? undefined : membersOf(play)[at];
+  const member = at === undefined ? undefined : play.party[at];
   return b && pc && at !== undefined && member ? { b, pc, at, member } : undefined;
 }
 
@@ -539,7 +514,7 @@ export function playAct(
   const t = pcTurnOf(play);
   if (!t) return play;
   const { b, pc, at, member } = t;
-  const members = membersOf(play);
+  const members = play.party;
   const { last: _, ...base } = play;
   if (act === 'flee') return flee(play, b, pc.key);
   if (!canUse(act, member.mp, pc.hp)) return play;
@@ -547,7 +522,8 @@ export function playAct(
   const after = advanceToPlayerTurn(turn.b);
   const paid = members.map((m, i) => (i === at ? { ...m, mp: m.mp - (act.mp ?? 0) } : m));
   const next: Play = {
-    ...withMembers(base, paid),
+    ...base,
+    party: paid,
     footprints: [...play.footprints, footprintOf(play, act, turn.dice, target)],
     notices: [],
     frames: [],
@@ -583,25 +559,30 @@ const equipLine = (g: Equip, on: boolean): string =>
 
 /** 戦闘の外なら、手番は使わない */
 export function playEquip(play: Play, id: string, on: boolean): Play {
-  const gear = toggle(play.gear, id, on);
-  const g = play.gear.find((x) => x.id === id);
+  const lead = leaderOf(play.party);
+  const gear = toggle(lead.gear, id, on);
+  const g = lead.gear.find((x) => x.id === id);
   const b = play.battle;
   // 装備は、いまはリーダーの分だけ付け外しする（#147）。戦闘ではリーダーの手番に
   if (!gear || !g || play.trial || (b && turnOf(b)?.key !== pcKey(0))) return play;
   const { last: _, ...base } = play;
   const card: Card = { id: g.id, name: g.name, kind: '力わざ', text: g.text };
   const step: Footprint = { ...footprintOf(play, card), equip: on ? 'on' : 'off' };
-  const worn: Play = {
+  const max = maxVitalsOf({ ...lead, gear });
+  const worn = { gear, hp: Math.min(lead.hp, max.hp), mp: Math.min(lead.mp, max.mp) };
+  const next: Play = {
     ...base,
-    gear,
+    party: withLeader(play.party, () => worn),
     footprints: [...play.footprints, step],
     notices: [],
     frames: [],
   };
-  const max = maxVitalsOf(worn);
-  const next = { ...worn, hp: Math.min(play.hp, max.hp), mp: Math.min(play.mp, max.mp) };
   if (!b) return { ...next, notices: [equipLine(g, on)] };
-  const fitted = refit(spendCount(b, pcKey(0), EQUIP_COUNT), pcKey(0), battleStatsOf(next));
+  const fitted = refit(
+    spendCount(b, pcKey(0), EQUIP_COUNT),
+    pcKey(0),
+    battleStatsOf(leaderOf(next.party)),
+  );
   const after = advanceToPlayerTurn(fitted);
   const frames = framesOf(b, { b: fitted, lines: [equipLine(g, on)] }, after.frames);
   return settle(next, after.b, [equipLine(g, on), ...after.lines], frames);

@@ -3,7 +3,6 @@ import type { Card, CharacterBook } from '@cartagraph/core/card/types.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { PlaceCard } from '../../components/party/PlaceCard.tsx';
 import { TO_HAND } from '../../components/party/places.ts';
-import { membersOf } from '@cartagraph/core/game/members.ts';
 import { EditBar } from './edit/EditBar.tsx';
 import type { TextEdits } from './edit/useTextEdits.ts';
 import { PlayDock } from './PlayDock.tsx';
@@ -74,7 +73,6 @@ export function PlayBody({
       <>
         <PlayLicense
           book={book}
-          character={play.character}
           play={play}
           at={sheet.at}
           onWho={sheet.look}
@@ -110,7 +108,7 @@ export function PlayBody({
           p={p}
           writing={writing}
           hideEnd={view.view === 'log'}
-          who={{ book, party: membersOf(play).map((m) => m.character), sheet }}
+          who={{ book, party: play.party.map((m) => m.character), sheet }}
           onWriting={onWriting}
           onBack={onBack}
           onAdopt={onAdopt}

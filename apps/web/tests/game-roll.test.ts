@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { leaderOf } from '@cartagraph/core/game/members.ts';
+import { startAs } from '@cartagraph/core/tests/start.ts';
 import { handItems } from '../src/components/hand/hand.tsx';
-import { currentBeat, playCard, startPlay, type Dice } from '@cartagraph/core/game/play.ts';
+import { currentBeat, playCard, type Dice } from '@cartagraph/core/game/play.ts';
 import { checkScenario } from '@cartagraph/core/scenario/check.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
@@ -54,31 +56,31 @@ describe('判定・ダメージ・配られたカード（#42）', () => {
     expect(checkScenario(battle(), book)).toEqual([]);
   });
   it('シーンに入ると、配られたカードを持つ', () => {
-    expect(startPlay(battle(), character).held.map((h) => h.card.id)).toEqual(['friend']);
+    expect(startAs(battle(), character).held.map((h) => h.card.id)).toEqual(['friend']);
   });
   it('2d6 が目標以上なら成功の結果', () => {
-    const next = playCard(startPlay(battle(), character), sword, fixed([4, 4]));
+    const next = playCard(startAs(battle(), character), sword, fixed([4, 4]));
     expect(next.beatId).toBe('b');
     expect(next.last?.roll).toEqual({ dice: [4, 4], bonus: 1, target: 8, ok: true });
     expect(next.last?.at).toEqual(['beats', 'a', 'sceneCards', 0, 'outcome']);
   });
   it('目標に届かなければ失敗の結果になり、ダメージを受ける', () => {
-    const next = playCard(startPlay(battle(), character, hp2), sword, fixed([3, 3]));
+    const next = playCard(startAs(battle(), character, hp2), sword, fixed([3, 3]));
     expect(next.beatId).toBe('a');
     expect(next.last?.outcome.text).toEqual(['打たれた']);
     expect(next.last?.at).toEqual(['beats', 'a', 'sceneCards', 0, 'outcome', 'roll', 'failure']);
-    expect(next.hp).toBe(1);
+    expect(leaderOf(next.party).hp).toBe(1);
   });
   it('HP が0になったら倒れ、倒れたときの行き先へ行く（#100）', () => {
-    const next = playCard(startPlay(battle(), character, hp2), push);
-    expect(next.hp).toBe(0);
+    const next = playCard(startAs(battle(), character, hp2), push);
+    expect(leaderOf(next.party).hp).toBe(0);
     expect(next.last?.fell).toBe(true);
     expect(next.beatId).toBe('c');
   });
   it('配られたカードには、種類では応じない。応じないカードは並ばない（#74）', () => {
     const s = battle();
     if (s.beats.a) s.beats.a.byCard = {};
-    const play = startPlay(s, character);
+    const play = startAs(s, character);
     const items = handItems(currentBeat(play), [push], [], play.held);
     expect(items.map((x) => (x.type === 'card' ? [x.card.id, x.group] : 'blank'))).toEqual([
       ['sword', 'このシーンの行動'],

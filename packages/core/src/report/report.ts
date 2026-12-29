@@ -12,7 +12,7 @@ import {
   unfocus,
   type Play,
 } from '../game/play.ts';
-import { characterLines, membersOf } from '../game/members.ts';
+import { characterLines, leaderOf } from '../game/members.ts';
 import { trailText, type TrailScene } from '../game/trail.ts';
 import type { Step } from '@cartagraph/schema/game/report.ts';
 import { headline, type IssueDraft } from '../proposal/draft.ts';
@@ -32,8 +32,10 @@ const unnumbered = (ch: Character): Character => ({ ...ch, id: undefined });
 
 export const reportState = (play: Play): ReportState => ({
   scenario: play.scenario.id,
-  character: unnumbered(play.character),
-  ...(play.followers ? { followers: play.followers.map((m) => unnumbered(m.character)) } : {}),
+  character: unnumbered(leaderOf(play.party).character),
+  ...(play.party.length > 1
+    ? { followers: play.party.slice(1).map((m) => unnumbered(m.character)) }
+    : {}),
   steps: play.footprints.map((f) => ({
     card: f.card.id,
     ...(f.dice ? { dice: f.dice } : {}),
@@ -72,7 +74,7 @@ export function replay(scenario: Scenario, book: CharacterBook, state: ReportSta
 }
 
 function hpLines(play: Play): string[] {
-  const members = membersOf(play);
+  const members = play.party;
   return members.map((m) => {
     const max = maxVitalsOf(m);
     const who = members.length > 1 ? `${m.character.name}の` : '';
@@ -102,7 +104,7 @@ export function draftReport(
       `- シナリオ：${play.scenario.title}（${play.scenario.id}）`,
       `- シーン：${beat.title}（${play.beatId}）・${shown}`,
       ...(play.last ? [`- 直前に出したカード：${play.last.card.name}`] : []),
-      ...characterLines(play),
+      ...characterLines(play.party),
       `- 手札：${hand.map((c) => `${c.name}（${c.kind}）`).join('、')}`,
       ...(play.held.length > 0
         ? [`- 仲間・持ち物：${play.held.map((h) => h.card.name).join('、')}`]

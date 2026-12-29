@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { leaderOf } from '../../src/game/members.ts';
+import { startAs } from '../start.ts';
 import type { Foe, Scenario } from '@cartagraph/schema/game/scenario.ts';
 import { beat, book, character, ending } from '@cartagraph/schema/tests/fixtures.ts';
 import type { Act } from '@cartagraph/schema/game/card.ts';
@@ -9,7 +11,6 @@ import {
   playCard,
   playMove,
   beginParty,
-  startPlay,
   type Dice,
   type Play,
 } from '../../src/game/play.ts';
@@ -68,7 +69,7 @@ function arena(foes: Foe[] = [goblin()], flee = true): Scenario {
 }
 const stats = { abilities: { 筋力: 3 }, hp: 3, mp: 2, speed: 6 };
 const toFight = (s = arena(), st = stats) => {
-  const start = startPlay(s, character, st);
+  const start = startAs(s, character, st);
   const go = currentBeat(start).sceneCards[0]?.card;
   if (!go) throw new Error('go');
   return playCard(start, go);
@@ -86,7 +87,7 @@ describe('戦闘（#102）', () => {
     const b = play.battle;
     if (!b) throw new Error('battle');
     expect(foesOf(b)[0]?.hp).toBe(2);
-    expect(play.hp).toBe(2);
+    expect(leaderOf(play.party).hp).toBe(2);
     expect(pcOf(b).count).toBe(3);
     expect(play.footprints.at(-1)).toMatchObject({ card: { id: 'hit' }, dice: [3, 3] });
   });
@@ -108,15 +109,15 @@ describe('戦闘（#102）', () => {
       fixed([1, 1]),
     );
     expect(play.beatId).toBe('l');
-    expect(play.hp).toBe(0);
+    expect(leaderOf(play.party).hp).toBe(0);
   });
   it('速い敵は、冒険者より先に手番を取る', () => {
     const play = toFight(arena([goblin({ speed: 9 })]));
-    expect(play.hp).toBe(2);
+    expect(leaderOf(play.party).hp).toBe(2);
   });
   it('魔法は MP を払う。足りなければ出せない', () => {
     const fired = playAct(toFight(), act('fire'), undefined, fixed([6, 6]));
-    expect(fired.mp).toBe(1);
+    expect(leaderOf(fired.party).mp).toBe(1);
     const none = toFight(arena(), { ...stats, mp: 0 });
     expect(playAct(none, act('fire'), undefined, fixed([6, 6]))).toBe(none);
   });
@@ -124,12 +125,12 @@ describe('戦闘（#102）', () => {
     const two = [goblin({ hp: 5 }), goblin({ id: 'gob2', hp: 5 })];
     const play = playAct(toFight(arena(two), { ...stats, hp: 9 }), act('storm'));
     expect(play.battle && foesOf(play.battle).map((f) => f.hp)).toEqual([2, 2]);
-    expect(play.mp).toBe(0);
+    expect(leaderOf(play.party).mp).toBe(0);
   });
   it('技は HP を払う。払うと倒れるなら出せない', () => {
     const play = playAct(toFight(), act('smash'), undefined, fixed([6, 6]));
     expect(play.beatId).toBe('w');
-    expect(play.hp).toBe(2);
+    expect(leaderOf(play.party).hp).toBe(2);
     const weak = toFight(arena(), { ...stats, hp: 1 });
     expect(playAct(weak, act('smash'), undefined, fixed([6, 6]))).toBe(weak);
   });
@@ -197,7 +198,7 @@ describe('戦闘（#102）', () => {
     expect(guarded.footprints.at(-1)).toMatchObject({ by: 'gil', card: { id: 'かばう' } });
     const next = playAct(guarded, act('hit'), undefined, fixed([1, 1]));
     expect(next.notices).toContain('ギルに1のダメージ');
-    expect(next.hp).toBe(3);
+    expect(leaderOf(next.party).hp).toBe(3);
     const again = replay(s, book, reportState(next));
     expect(again.battle).toEqual(next.battle);
     const fight = trailOf(next, book).find((x) => x.battle);
@@ -276,7 +277,7 @@ describe('パーティーで戦う（#147）', () => {
   it('倒れた人に手番は来ず、全員が倒れたら負け', () => {
     const axe = goblin({ speed: 9, moves: [{ name: '斧', count: 3, damage: 5 }] });
     const play = together(arena([axe]));
-    expect([play.hp, play.followers?.[0]?.hp]).toEqual([-2, 3]);
+    expect([leaderOf(play.party).hp, play.party[1]?.hp]).toEqual([-2, 3]);
     expect(turnOf(board(play))?.key).toBe('pc:1');
     expect(playAct(play, act('hit'), undefined, fixed([1, 1])).beatId).toBe('l');
   });

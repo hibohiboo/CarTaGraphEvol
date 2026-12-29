@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { leaderOf } from '../../src/game/members.ts';
 import { isEquipped, startingGear, toggle, type Equip } from '../../src/game/gear.ts';
 import { beginPlay, maxVitalsOf, playAct, playEquip } from '../../src/game/play.ts';
 import { replay, reportState } from '../../src/report/report.ts';
@@ -44,10 +45,10 @@ describe('装備（#111）', () => {
   });
   it('装備の値は HP の最大に足す。戦闘の外ではいつでも付け外しでき、外すと HP は新しい最大まで', () => {
     const play = beginPlay(cave, book, warrior);
-    expect(maxVitalsOf(play).hp).toBe(7);
-    expect(play.hp).toBe(7);
+    expect(maxVitalsOf(leaderOf(play.party)).hp).toBe(7);
+    expect(leaderOf(play.party).hp).toBe(7);
     const off = playEquip(play, 'iron-helm', false);
-    expect(off.hp).toBe(6);
+    expect(leaderOf(off.party).hp).toBe(6);
     expect(off.notices).toEqual(['「鉄の兜」を袋にしまった']);
     expect(playEquip(play, 'buckler', true)).toBe(play);
     // 出したカードと見分けられるように残す（#213）
@@ -70,7 +71,7 @@ describe('装備（#111）', () => {
     play = playAct(play, bash, undefined, () => [6, 6]);
     const again = replay(cave, book, reportState(play));
     expect(again.battle).toEqual(play.battle);
-    expect(again.gear).toEqual(play.gear);
+    expect(leaderOf(again.party).gear).toEqual(leaderOf(play.party).gear);
     const fight = trailOf(play, book).find((s) => s.battle);
     expect(fight?.battle?.rounds.flatMap((r) => r.lines)).toContain('「木の盾」を装備した');
   });

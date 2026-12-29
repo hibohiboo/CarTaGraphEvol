@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { handOf, profileOf, statsOf } from '../../src/card/character.ts';
 import type { Joined } from '../../src/card/types.ts';
 import { joinersOf } from '../../src/game/join.ts';
-import { membersOf } from '../../src/game/members.ts';
 import { beginParty, currentBeat, fillText, playCard, type Play } from '../../src/game/play.ts';
 import type { Scenario } from '../../src/scenario/types.ts';
 import { beat, book, character, ending } from '@cartagraph/schema/tests/fixtures.ts';
@@ -80,7 +79,7 @@ describe('シナリオの仲間を酒場に登録する（#147）', () => {
       speed: 6,
     });
     const p = beginParty(cave(), book, [character, joined]);
-    expect(membersOf(p).map((m) => m.character.name)).toEqual(['リオ', 'ミナ']);
+    expect(p.party.map((m) => m.character.name)).toEqual(['リオ', 'ミナ']);
   });
   it('{生まれ} はシナリオに書いた生まれで、加入したシナリオの題にならない（#159）', () => {
     const joined: Joined = { name: 'ミナ', text: '', from: '洞窟', adventurer };

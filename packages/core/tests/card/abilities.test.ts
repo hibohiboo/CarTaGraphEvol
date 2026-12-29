@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { startAs } from '../start.ts';
 import type { Scenario } from '@cartagraph/schema/game/scenario.ts';
 import { beat, book, character, ending } from '@cartagraph/schema/tests/fixtures.ts';
 import type { Card } from '../../src/card/types.ts';
 import { abilitiesOf, upText } from '../../src/card/character.ts';
 import { adopt } from '../../src/card/features.ts';
-import { playCard, startPlay, type Dice } from '../../src/game/play.ts';
+import { playCard, type Dice } from '../../src/game/play.ts';
 
 const fixed = (d: Dice) => (): Dice => d;
 
@@ -57,13 +58,13 @@ describe('能力値（#72）', () => {
     expect(new Set(Object.values(abilitiesOf(book, { name: 'リオ' })))).toEqual(new Set([3]));
   });
   it('判定では、出した行動カードの種類に対応する能力値÷3（切り上げ）を 2d6 に足す', () => {
-    const play = startPlay(search(), character, { abilities: { 知覚: 4 }, hp: 3, mp: 0, speed: 6 });
+    const play = startAs(search(), character, { abilities: { 知覚: 4 }, hp: 3, mp: 0, speed: 6 });
     const done = playCard(play, searchCard, fixed([3, 3]));
     expect(done.last?.roll).toEqual({ dice: [3, 3], bonus: 2, target: 8, ok: true });
     expect(done.beatId).toBe('b');
   });
   it('対応しない能力値は足さない。能力値がいちばん低くても、1は足す', () => {
-    const play = startPlay(search(), character, {
+    const play = startAs(search(), character, {
       abilities: { 筋力: 9, 知覚: 1 },
       hp: 3,
       mp: 0,

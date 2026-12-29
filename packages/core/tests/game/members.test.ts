@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actorOf, membersOf } from '../../src/game/members.ts';
+import { actorOf } from '../../src/game/members.ts';
 import { messagesOf } from '../../src/game/messages.ts';
 import { beginParty, playCard } from '../../src/game/play.ts';
 import { replay, reportState } from '../../src/report/report.ts';
@@ -49,21 +49,21 @@ const hpOf = (s: Scenario, ...cards: string[]) => {
 
 describe('パーティーでカードを出す（#147）', () => {
   it('同じカードを何人も持つときは、その種類のボーナスがいちばん高い人が出す', () => {
-    const members = membersOf(beginParty(trap(), party, [rio, mio]));
+    const members = beginParty(trap(), party, [rio, mio]).party;
     expect(actorOf(members, card('push'))).toBe(1);
     // 話すカードは、リオもミオも持つ（どちらも魅力3なので、先に並ぶリオ）
     expect(actorOf(members, card('talk'))).toBe(0);
   });
   it('ダメージは、書かなければカードを出した人が受ける', () => {
     const p = hpOf(trap(), 'push');
-    expect(membersOf(p).map((m) => m.hp)).toEqual([3, 1]);
+    expect(p.party.map((m) => m.hp)).toEqual([3, 1]);
     expect(p.last?.by).toBe('ミオ');
     expect(messagesOf(p).map((m) => m.text)).toContain('ミオは2のダメージを受けた');
   });
   it('all ならパーティーの全員、random ならランダムにひとりが受ける', () => {
-    expect(membersOf(hpOf(trap({ hurtWho: 'all' }), 'push')).map((m) => m.hp)).toEqual([1, 1]);
+    expect(hpOf(trap({ hurtWho: 'all' }), 'push').party.map((m) => m.hp)).toEqual([1, 1]);
     const r = hpOf(trap({ hurtWho: 'random' }), 'push');
-    expect(membersOf(r).map((m) => m.hp)).toEqual([3, 1]);
+    expect(r.party.map((m) => m.hp)).toEqual([3, 1]);
     expect(r.footprints.at(-1)?.who).toBe(1);
   });
   it('倒れた人はカードを出せず、全員が倒れたら、シナリオの決めたシーンへ行く', () => {
@@ -72,14 +72,14 @@ describe('パーティーでカードを出す（#147）', () => {
     expect(p.last?.fell).toBe(true);
     const one = hpOf(trap(), 'push', 'push', 'push');
     // 2枚目でミオが倒れたので、3枚目の押すカードはリオが出す
-    expect(membersOf(one).map((m) => m.hp)).toEqual([1, -1]);
+    expect(one.party.map((m) => m.hp)).toEqual([1, -1]);
     expect(one.last?.by).toBe('リオ');
     expect(one.beatId).toBe('a');
   });
   it('気づきの状態から、パーティーのシーンを作り直せる', () => {
     const p = hpOf(trap({ hurtWho: 'random' }), 'push');
     const again = replay(p.scenario, party, reportState(p));
-    expect(membersOf(again).map((m) => m.hp)).toEqual(membersOf(p).map((m) => m.hp));
+    expect(again.party.map((m) => m.hp)).toEqual(p.party.map((m) => m.hp));
     expect(reportState(p).followers).toEqual([mio]);
   });
 });

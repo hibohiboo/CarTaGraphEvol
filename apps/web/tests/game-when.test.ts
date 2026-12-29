@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { leaderOf } from '@cartagraph/core/game/members.ts';
+import { startAs } from '@cartagraph/core/tests/start.ts';
 import bookJson from '../../../data/character.json';
 import villageJson from '../../../scenarios/village.json';
 import { handItems } from '../src/components/hand/hand.tsx';
 import { parseCharacterBook } from '@cartagraph/schema/game/card.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import { messagesOf } from '@cartagraph/core/game/messages.ts';
-import { currentBeat, playCard, startPlay, type Play } from '@cartagraph/core/game/play.ts';
+import { currentBeat, playCard, type Play } from '@cartagraph/core/game/play.ts';
 import { checkScenario } from '@cartagraph/core/scenario/check.ts';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
@@ -23,7 +25,7 @@ const put = (play: Play, id: string, dice: [number, number] = [6, 6]) => {
   if (!card) throw new Error(`行動カード ${id} がありません`);
   return playCard(play, card, () => dice);
 };
-const atSquare = () => put(startPlay(village(), character), 'to-square');
+const atSquare = () => put(startAs(village(), character), 'to-square');
 const held = (play: Play) => play.held.map((h) => h.card.id);
 
 describe('持っているカードで、出てくる行動カードが変わる（#63）', () => {
@@ -56,7 +58,7 @@ describe('持っているカードで、出てくる行動カードが変わる�
   it('判定に失敗したときは、手に入らない', () => {
     const failed = put(put(atSquare(), 'to-mill'), 'push-axle', [1, 1]);
     expect(held(failed)).toEqual([]);
-    expect(failed.hp).toBe(2);
+    expect(leaderOf(failed.party).hp).toBe(2);
   });
 });
 
