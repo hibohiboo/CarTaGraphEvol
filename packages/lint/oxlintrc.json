@@ -35,6 +35,7 @@
       }
     ],
     "cartagraph/package-boundary": "error",
+    "cartagraph/battle-without-play": "error",
     "cartagraph/no-load-in-effect": "error",
     "cartagraph/no-identical-functions": "error",
     "cartagraph/no-duplicate-string": "error",
