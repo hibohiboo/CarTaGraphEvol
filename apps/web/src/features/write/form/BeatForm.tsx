@@ -1,4 +1,5 @@
 import type { Beat } from '@cartagraph/core/scenario/types.ts';
+import { canPace } from '@cartagraph/core/scenario/pace.ts';
 import { setOptional } from '@cartagraph/core/scenario/write.ts';
 import { KINDS } from '@cartagraph/schema/game/card.ts';
 import { LinesField } from '../../../components/form/LinesField.tsx';
@@ -11,6 +12,10 @@ import { SceneFields } from '../board/SceneFields.tsx';
 import { SceneCardsForm } from './SceneCardsForm.tsx';
 
 const KIND_OPTIONS: AnswerOption[] = KINDS.map((k) => ({ key: k, label: k }));
+
+/** 欄が消えたあとに残ると、検査に落ちても直せない */
+const withoutUnusablePace = (b: Beat): Beat =>
+  canPace(b) ? b : setOptional(b, 'paced', undefined);
 
 /** 酒場に登録する仲間（join）は、このフォームでは直さず、そのまま残す */
 export function BeatForm({
@@ -44,6 +49,18 @@ export function BeatForm({
           onChange({ ...beat, text });
         }}
       />
+      {canPace(beat) ? (
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={Boolean(beat.paced)}
+            onChange={(e) => {
+              onChange(setOptional(beat, 'paced', e.target.checked || undefined));
+            }}
+          />
+          描写を1文ずつ送る（読み終えると、状況が出る）
+        </label>
+      ) : null}
       <LinesField
         label="状況（カードを選ぶ間、表示）"
         lines={beat.situation ?? []}
@@ -56,7 +73,7 @@ export function BeatForm({
           type="checkbox"
           checked={Boolean(beat.end)}
           onChange={(e) => {
-            onChange(setOptional(beat, 'end', e.target.checked || undefined));
+            onChange(withoutUnusablePace(setOptional(beat, 'end', e.target.checked || undefined)));
           }}
         />
         結末のシーン（ここでシナリオが終わる）
@@ -81,7 +98,7 @@ export function BeatForm({
         battle={beat.battle}
         beats={ctx.beats}
         onChange={(battle) => {
-          onChange(setOptional(beat, 'battle', battle));
+          onChange(withoutUnusablePace(setOptional(beat, 'battle', battle)));
         }}
       />
       <SceneCardsForm

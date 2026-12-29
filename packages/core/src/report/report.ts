@@ -89,9 +89,7 @@ export function draftReport(
 ): IssueDraft {
   const trimmed = note.trim();
   const beat = currentBeat(play);
-  const shown = where.reading
-    ? 'カードを出した結果を、窓で読んでいるところ'
-    : 'カードを選んでいるところ';
+  const shown = where.reading ? '出た文を、窓で読んでいるところ' : 'カードを選んでいるところ';
   return {
     title: `気づき：${play.scenario.title}／${beat.title}：${headline(trimmed)}`,
     body: [

@@ -1,7 +1,8 @@
 import type { TextPath } from '../scenario/edit.ts';
 import { dealtIn } from '../scenario/dealt.ts';
+import { canPace } from '../scenario/pace.ts';
 import type { BattleState } from './battle.ts';
-import { BIRTH_BONUS, type Last, type Play } from './play.ts';
+import { BIRTH_BONUS, currentBeat, type Last, type Play } from './play.ts';
 import { signed } from '../signed.ts';
 
 /** path は、直した文を当てる場所（#29） */
@@ -38,7 +39,43 @@ export function outcomeNotes(play: Play, last: Last): string[] {
 export const hasEnteredScene = (play: Play): boolean =>
   play.footprints.length === 0 || play.footprints.at(-1)?.beatId !== play.beatId;
 
-/** シーンの描写は、テンポを落とさないように窓に出さず、画面へまとめて出す（#50） */
+const isPaced = (play: Play): boolean => {
+  const beat = currentBeat(play);
+  return Boolean(beat.paced) && canPace(beat);
+};
+
+export const showsSituation = (play: Play): boolean =>
+  Boolean(currentBeat(play).situation) && (isPaced(play) || !hasEnteredScene(play));
+
+/** テンポを落とさないように、送ると決めたシーンのほかは、描写を画面へまとめて出す（#50・#316） */
+function entranceOf(play: Play): Message[] {
+  if (!isPaced(play) || !hasEnteredScene(play)) return [];
+  return currentBeat(play).text.map((text, i) => ({
+    kind: 'line',
+    text,
+    path: ['beats', play.beatId, 'text', i],
+  }));
+}
+
+export interface Reading {
+  messages: Message[];
+  /** 通しの番号で、messages の1通目 */
+  from: number;
+  /** 結果を読み終えて、次のシーンの描写を読んでいる */
+  entering: boolean;
+  /** 結果を飛ばしても、描写までは飛ばさないための、描写の1通目 */
+  next?: number;
+}
+
+/** 結果と、送ると決めたシーンの描写を、別のまとまりとして読む（#316） */
+export function readingAt(play: Play, at: number): Reading {
+  const results = messagesOf(play);
+  const entrance = entranceOf(play);
+  if (entrance.length === 0) return { messages: results, from: 0, entering: false };
+  if (at >= results.length) return { messages: entrance, from: results.length, entering: true };
+  return { messages: results, from: 0, entering: false, next: results.length };
+}
+
 export function messagesOf(play: Play): Message[] {
   const out: Message[] = [];
   const { last } = play;

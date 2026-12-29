@@ -200,6 +200,52 @@ test('キャラクター作り', async ({ page }) => {
   await shot(page, 'barn-1-born.png');
 });
 
+test('2話目の山場は、描写を1文ずつ送り、読み終えると状況と手札が出る（#316）', async ({ page }) => {
+  await goBarn(page);
+  await greet(page, 'リオ');
+  await setGm(page, true);
+  await page.reload();
+  await card(page, '雨あがりのポヨ').click();
+  await page.getByRole('button', { name: ACCEPT }).click();
+  // 送ると選んでいないシーンは、入るとすぐ手札が出る
+  await expect(page.locator(MESSAGE)).toHaveCount(0);
+  await expect(dockOf(page)).toBeVisible();
+  await put(page, '依頼を受ける');
+  await card(page, 'パンの耳').click();
+  await page.getByRole('button', { name: /を出す$/ }).click();
+  await expect(page.getByRole('heading', { name: 'まおうの台所' })).toBeVisible();
+  // 「とばす」は、カードの結果だけを飛ばす
+  await skip(page);
+  await expect(page.getByRole('heading', { name: 'スライムの王さま' })).toBeVisible();
+  await expect(page.locator(MESSAGE)).toContainText('これで終わり');
+  await expect(page.locator('.message-count')).toHaveText('1／6');
+  await expect(dockOf(page)).toHaveCount(0);
+  await page.locator(MESSAGE).click();
+  await page.locator(MESSAGE).click();
+  await shot(page, 'rain-1-paced.png');
+  await readThrough(page);
+  await expect(page.locator('.play .situation')).toContainText('王さまがふるえるたびに');
+  await expect(dockOf(page)).toBeVisible();
+  await shot(page, 'rain-2-situation.png');
+  await page.getByRole('button', { name: 'メニュー' }).click();
+  await page.getByRole('button', { name: '読み返す' }).click();
+  await expect(page.locator(MESSAGE)).toContainText('パンの耳を、戸口の外へ');
+  // 描写を読んでいる途中で、送るのをやめても、手札まで進める
+  await skip(page);
+  await page.locator(MESSAGE).click();
+  await page.getByRole('button', { name: 'メニュー' }).click();
+  await page.getByRole('button', { name: 'シーンを直す' }).click();
+  const paced = page.getByRole('checkbox', { name: /描写を1文ずつ送る/ });
+  await paced.scrollIntoViewIfNeeded();
+  await expect(page).toHaveScreenshot('rain-3-paced-edit.png');
+  await paced.uncheck();
+  await page.getByRole('button', { name: 'メニュー' }).click();
+  await page.getByRole('button', { name: 'シーンを直すのをやめる' }).click();
+  await readThrough(page);
+  await expect(page.locator('.play .text')).toContainText('これで終わり');
+  await expect(dockOf(page)).toBeVisible();
+});
+
 test('GM モードの登録', async ({ page }) => {
   await gmOn(page);
   await goInn(page, 'inn');
@@ -939,6 +985,15 @@ test('書くで、冒険者試験のシーンを部品のフォームで直す',
   const before = await names.count();
   await page.getByRole('button', { name: '行動カードを足す' }).click();
   await expect(names).toHaveCount(before + 1);
+  // 描写を1文ずつ送るかを、シーンごとに選べる。結末では選べない（#316）
+  const paced = page.getByRole('checkbox', { name: /描写を1文ずつ送る/ });
+  await expect(paced).not.toBeChecked();
+  await paced.check();
+  await expect(paced).toBeChecked();
+  await page.getByRole('checkbox', { name: /結末のシーン/ }).check();
+  await expect(paced).toHaveCount(0);
+  await page.getByRole('checkbox', { name: /結末のシーン/ }).uncheck();
+  await expect(paced).not.toBeChecked();
 });
 
 test('シナリオ編集の直しは、ほかの画面へ移っても、読み込み直しても残り、破棄できる', async ({

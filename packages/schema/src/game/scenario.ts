@@ -163,6 +163,8 @@ export const beatSchema = z.strictObject({
   until: z.string().optional(),
   /** シーンに入ったときに、一度だけ出す */
   text: z.array(z.string()),
+  /** text を窓で1文ずつ送り、読み終えたら situation を出す。結末と戦闘では使えない（#316） */
+  paced: z.boolean().optional(),
   /** 冒険者の性格で変わることば。text の {ひとこと} に入る。none は、まだ1つもタグが無いとき */
   byNature: z.record(z.enum([...natureSchema.options, 'none']), z.string()).optional(),
   /** カードを選ぶ間、ずっと見せる */

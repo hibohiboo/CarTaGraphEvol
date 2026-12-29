@@ -79,6 +79,9 @@
               "type": "string"
             }
           },
+          "paced": {
+            "type": "boolean"
+          },
           "byNature": {
             "type": "object",
             "propertyNames": {

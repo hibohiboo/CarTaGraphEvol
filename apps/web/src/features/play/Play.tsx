@@ -80,8 +80,7 @@ export function Play({
   const word = natureWord(play, scenarios);
   const fill = (t: string) => fillText(t, book, character).replaceAll(NATURE_WORD, word);
   const listening = p.reading && !ed.editing && p.messages.length > 0;
-  const rereadable =
-    !listening && (Boolean(play.battle) || Boolean(play.last) || play.notices.length > 0);
+  const rereadable = !listening && (Boolean(play.battle) || p.messages.length > 0);
   const back = () => {
     const lost =
       ed.list.length > 0 || draft !== scenario ? '直したものは PR にしていないので消えます。' : '';

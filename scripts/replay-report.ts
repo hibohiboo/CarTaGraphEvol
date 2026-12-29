@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { handOf } from '@cartagraph/core/card/character.ts';
 import { parseCharacterBook } from '@cartagraph/schema/game/card.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
-import { hasEnteredScene } from '@cartagraph/core/game/messages.ts';
+import { hasEnteredScene, showsSituation } from '@cartagraph/core/game/messages.ts';
 import { canAnswer, currentBeat, birthsOf, isOpen, havingIds } from '@cartagraph/core/game/play.ts';
 import { replay, reportJson } from '@cartagraph/core/report/report.ts';
 import { parseReportState } from '@cartagraph/schema/game/report.ts';
@@ -35,7 +35,10 @@ const out = [
     ? [`直前のカード：${play.last.card.name}`, ...play.last.outcome.text.map((t) => `  ${t}`)]
     : []),
   '画面の文：',
-  ...(hasEnteredScene(play) || !beat.situation ? beat.text : beat.situation).map((t) => `  ${t}`),
+  ...[
+    ...(hasEnteredScene(play) || !beat.situation ? beat.text : []),
+    ...(showsSituation(play) ? (beat.situation ?? []) : []),
+  ].map((t) => `  ${t}`),
   '手札（画面と同じ並び。しぼっているときは、出てきたカードと白紙のカードだけ）：',
   ...beat.sceneCards
     .filter((c) => isOpen(c, play.tried, havingIds(play.held, birthsOf(play))))
