@@ -48,7 +48,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
   // 倒れた敵を選んでいたら、core が残りの前の敵を狙う
   const [target, setTarget] = useState<string>();
 
-  // 知らせを読み返して結末が作り直されても、選び直せないように、ここに持つ
+  // ほかの画面を見て結末が作り直されても、選び直せないように、ここに持つ
   const [kept, setKept] = useState<Partial<Record<number, Card[]>>>({});
 
   const trail = useMemo(() => trailOf(play, book), [play, book]);
@@ -107,7 +107,6 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     },
     reading,
     at: at - from,
-    read,
     doneReading: () => {
       if (next === undefined) setReading(false);
       else setAt(next);

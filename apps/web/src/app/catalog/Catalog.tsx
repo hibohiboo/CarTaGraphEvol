@@ -195,7 +195,7 @@ export function Catalog() {
           { id: 'off', label: '押せないタブ' },
         ]}
         at="about"
-        off="off"
+        off={['off']}
         onPick={noop}
       />
 

@@ -132,6 +132,13 @@ const ADD = 'デッキに加える';
 const SCENT = '獣の気配';
 const TAKEN = '.found-taken';
 const ROAD = '旅路ボード';
+const LOG = '過去ログ';
+const EDIT_SCENE = 'シーンを直す';
+async function openMenu(page: Page, item: string) {
+  await page.getByRole('button', { name: 'メニュー' }).click();
+  await page.getByRole('button', { name: item }).click();
+}
+const openStory = (page: Page) => page.getByRole('button', { name: '物語' }).click();
 const DETAIL = '.trail-detail';
 
 const BARN = '納屋裏の冒険者ギルド';
@@ -240,27 +247,29 @@ test('2話目の山場は、描写を1文ずつ送り、読み終えると状況
   await page.locator(MESSAGE).click();
   await page.locator(MESSAGE).click();
   await shot(page, 'rain-1-paced.png');
-  await readThrough(page);
-  await expect(page.locator('.play .situation')).toContainText('王さまがふるえるたびに');
-  await expect(dockOf(page)).toBeVisible();
-  await shot(page, 'rain-2-situation.png');
-  await page.getByRole('button', { name: 'メニュー' }).click();
-  await page.getByRole('button', { name: '読み返す' }).click();
-  await expect(page.locator(MESSAGE)).toContainText('パンの耳を、戸口の外へ');
   // 描写を読んでいる途中で、送るのをやめても、手札まで進める
-  await skip(page);
-  await page.locator(MESSAGE).click();
-  await page.getByRole('button', { name: 'メニュー' }).click();
-  await page.getByRole('button', { name: 'シーンを直す' }).click();
+  await openMenu(page, EDIT_SCENE);
   const paced = page.getByRole('checkbox', { name: /描写を1文ずつ送る/ });
   await paced.scrollIntoViewIfNeeded();
   await expect(page).toHaveScreenshot('rain-3-paced-edit.png');
   await paced.uncheck();
-  await page.getByRole('button', { name: 'メニュー' }).click();
-  await page.getByRole('button', { name: 'シーンを直すのをやめる' }).click();
+  await openMenu(page, 'シーンを直すのをやめる');
   await readThrough(page);
   await expect(page.locator('.play .text')).toContainText('これで終わり');
   await expect(dockOf(page)).toBeVisible();
+  await openMenu(page, EDIT_SCENE);
+  await paced.check();
+  await openMenu(page, 'シーンを直すのをやめる');
+  await expect(page.locator('.play .situation')).toContainText('王さまがふるえるたびに');
+  await expect(dockOf(page)).toBeVisible();
+  await shot(page, 'rain-2-situation.png');
+  await openMenu(page, '読み返す');
+  // 最初のシーンからの文が全部あり、いちばん新しい所が見えている（#330）
+  await expect(page.locator('.log')).toContainText('ネルは、もう受付に立っている');
+  await expect(page.locator('.log')).toContainText('パンの耳を、戸口の外へ');
+  await expect(page.locator('.log p').last()).toBeInViewport();
+  await expect(page).toHaveScreenshot('rain-2-log.png');
+  await openStory(page);
 });
 
 test('GM モードの登録', async ({ page }) => {
@@ -548,6 +557,7 @@ test('冒険者試験を通しで遊ぶ', async ({ page }) => {
   await page.getByRole('button', { name: /を出す$/ }).click();
   await expect(page.locator(MESSAGE)).toBeVisible();
   await expect(page.getByRole('button', { name: ROAD })).toBeDisabled();
+  await expect(page.getByRole('button', { name: LOG })).toBeDisabled();
   await readThrough(page);
   await shot(page, 'exam-5-duel.png');
   await put(page, '薪割り');
@@ -587,12 +597,10 @@ test('GM モードなら、遊びながらシーンを直す', async ({ page }) 
   await expect(facts(page)).toContainText('長さ：短め（5シーン）');
   await page.getByRole('button', { name: PUT_BACK }).click();
   await startAsGm(page, '冒険者試験');
-  await page.getByRole('button', { name: 'メニュー' }).click();
-  await page.getByRole('button', { name: 'シーンを直す' }).click();
+  await openMenu(page, EDIT_SCENE);
   await page.getByLabel('シーン名').fill(RETITLED);
   await shot(page, 'play-scene-edit.png');
-  await page.getByRole('button', { name: 'メニュー' }).click();
-  await page.getByRole('button', { name: 'シーンを直すのをやめる' }).click();
+  await openMenu(page, 'シーンを直すのをやめる');
   await expect(page.locator('.play')).toContainText(RETITLED);
 });
 
@@ -647,12 +655,19 @@ test('森の狼退治で、仲間に指示する', async ({ page }) => {
   await expect(page.locator('.picks')).not.toContainText('踏ん張り');
   await card(page, SCENT).click();
   await shot(page, 'wolves-3-growth.png');
+  // 過去ログを見て戻っても、外しかけたカードは外れたまま（#330）
+  await page.getByRole('button', { name: LOG }).click();
+  await expect(page.locator('.end')).toBeHidden();
+  await expect(page.getByRole('button', { name: LOG })).toBeInViewport();
+  await openStory(page);
   await page.getByRole('button', { name: ADD }).click();
   await expect(page.locator(TAKEN)).toContainText('デッキに入った');
   // 知らせを読み返しても、選び直せない
   await page.getByText('メニュー').click();
   await page.getByRole('button', { name: '読み返す' }).click();
-  await readThrough(page);
+  await expect(page.locator('.log')).toContainText('戦闘が始まった');
+  await expect(page).toHaveScreenshot('wolves-3-log.png');
+  await openStory(page);
   await expect(page.locator(TAKEN)).toContainText('デッキに入った');
   await expect(page.getByRole('button', { name: ADD })).toHaveCount(0);
   // 「もう一度」遊ぶと、加えたカードを持っている
@@ -882,7 +897,7 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
     /外した仕掛け/,
   ]);
   await shot(page, 'escort-2-road.png');
-  await page.getByRole('button', { name: '物語' }).click();
+  await openStory(page);
   await shot(page, 'escort-2-battle.png');
   await putPlace(page, PARTY);
   await shot(page, 'escort-2-party.png');

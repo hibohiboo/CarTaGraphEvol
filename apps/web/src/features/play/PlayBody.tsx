@@ -10,7 +10,8 @@ import { PlayDock } from './PlayDock.tsx';
 import { PlayLicense } from './head/PlayLicense.tsx';
 import type { PartySheet } from './head/usePartySheet.ts';
 import { RoadScene } from './view/RoadScene.tsx';
-import { usePlayView } from './view/usePlayView.ts';
+import { LogScene } from './view/LogScene.tsx';
+import type { usePlayView } from './view/usePlayView.ts';
 import { ViewTabs } from './view/ViewTabs.tsx';
 import { PlayStage } from './scene/PlayStage.tsx';
 import type { usePlay } from './usePlay.ts';
@@ -25,6 +26,7 @@ export type SceneEditor = ComponentType<{
 
 export function PlayBody({
   p,
+  view,
   ed,
   book,
   scenario,
@@ -44,6 +46,7 @@ export function PlayBody({
   Editor,
 }: {
   p: ReturnType<typeof usePlay>;
+  view: ReturnType<typeof usePlayView>;
   ed: TextEdits;
   book: CharacterBook;
   scenario: Scenario;
@@ -63,10 +66,6 @@ export function PlayBody({
   Editor: SceneEditor | undefined;
 }) {
   const { play } = p;
-  const view = usePlayView({
-    busy: listening || writing,
-    storyOnly: ed.editing || Boolean(p.beat.end),
-  });
   if (editingScene && Editor) {
     return <Editor original={scenario} draft={draft} beatId={play.beatId} onChange={onDraft} />;
   }
@@ -103,15 +102,14 @@ export function PlayBody({
         onSent={ed.sent}
       />
       <ViewTabs {...view} />
-      {view.view === 'road' ? (
-        <RoadScene trail={p.trail} debug={debug} />
-      ) : (
-        <PlayStage p={p} ed={ed} listening={listening} fill={fill} />
-      )}
+      {view.view === 'road' ? <RoadScene trail={p.trail} debug={debug} /> : null}
+      {view.view === 'log' ? <LogScene play={play} book={book} fill={fill} ed={ed} /> : null}
+      {view.view === 'story' ? <PlayStage p={p} ed={ed} listening={listening} fill={fill} /> : null}
       {listening ? null : (
         <PlayDock
           p={p}
           writing={writing}
+          hideEnd={view.view === 'log'}
           who={{ book, party: membersOf(play).map((m) => m.character), sheet }}
           onWriting={onWriting}
           onBack={onBack}

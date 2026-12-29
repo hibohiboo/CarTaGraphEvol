@@ -27,7 +27,7 @@ export function PlayHead({
   /** 省くと、いまの HP */
   hps?: number[] | undefined;
   editing: boolean;
-  /** 読み返せるものが無いときは省く */
+  /** 過去ログを開けないあいだは省く */
   onReread?: (() => void) | undefined;
   onEdit: () => void;
   editingScene?: boolean;

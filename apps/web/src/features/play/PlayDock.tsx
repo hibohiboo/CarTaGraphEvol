@@ -23,6 +23,7 @@ function leftBy({ play, beat, lost, again }: ReturnType<typeof usePlay>, gm: boo
 export function PlayDock({
   p,
   writing,
+  hideEnd,
   who,
   onWriting,
   onBack,
@@ -33,6 +34,7 @@ export function PlayDock({
 }: {
   p: ReturnType<typeof usePlay>;
   writing: boolean;
+  hideEnd: boolean;
   who: PartyHand;
   onWriting: (writing: boolean) => void;
   onBack: () => void;
@@ -46,6 +48,7 @@ export function PlayDock({
     return (
       <End
         {...leftBy(p, gmMode.load())}
+        hidden={hideEnd}
         trail={p.trail}
         joined={newcomers ?? []}
         offers={p.offers}
