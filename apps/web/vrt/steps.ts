@@ -27,6 +27,11 @@ const scrollTo = (page: Page, top: number) =>
 export async function shot(page: Page, name: string) {
   const top = await page.evaluate(() => window.scrollY);
   await scrollTo(page, 0);
+  // 依頼書の中身も、押したときに少し送られることがある（#255）
+  for (const body of await page.locator('.poster-body').all())
+    await body.evaluate((e) => {
+      e.scrollTop = 0;
+    });
   await capture(page, name, true);
   await scrollTo(page, top);
 }
