@@ -80,7 +80,7 @@ test('キャラクター作り', async ({ page }) => {
   await readThrough(page);
   await put(page, '依頼を受ける');
   await readThrough(page);
-  await expect(card(page, '羊のようになだめる')).toContainText('羊飼いの生まれ');
+  await expect(card(page, '羊にするようになだめる')).toContainText('羊飼いの生まれ');
   await shot(page, 'barn-1-born.png');
 });
 
