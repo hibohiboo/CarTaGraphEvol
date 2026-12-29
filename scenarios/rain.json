@@ -3,10 +3,6 @@
   "title": "雨あがりのポヨ",
   "summary": "雨があがった朝。ネルの依頼は「スライムたいじ」。場所は、まおうの台所。",
   "kind": "hunt",
-  "moods": [
-    "ごっこ",
-    "雨あがり"
-  ],
   "start": "desk",
   "each": true,
   "follows": "barn",
