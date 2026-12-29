@@ -50,6 +50,7 @@ export function WorldDetail({
       <LongText label="くわしく" text={card.more} />
       <LongText label="秘密" text={card.secret} />
       {card.look ? <p>見た目：{card.look}</p> : null}
+      {card.habit ? <p>癖：{card.habit}</p> : null}
       {card.want ? <p>欲しいもの：{card.want}</p> : null}
       {card.tags.length > 0 ? <p className="world-key">タグ：{card.tags.join('・')}</p> : null}
       <WorldInside card={card} world={world} onPick={onPick} />

@@ -38,6 +38,9 @@
           "look": {
             "type": "string"
           },
+          "habit": {
+            "type": "string"
+          },
           "want": {
             "type": "string"
           },

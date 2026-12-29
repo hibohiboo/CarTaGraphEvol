@@ -17,6 +17,7 @@ import { LinkFields } from './LinkFields.tsx';
 
 const PERSON_TEXTS = [
   { key: 'look', label: '見た目' },
+  { key: 'habit', label: '癖' },
   { key: 'want', label: '欲しいもの' },
 ] as const;
 const LONG_TEXTS = [
