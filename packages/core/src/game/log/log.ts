@@ -1,7 +1,7 @@
-import type { Card, CharacterBook } from '../card/types.ts';
-import { messagesOf, showsSituation, type Message } from './messages.ts';
-import { BATTLE_START, currentBeat, type Footprint, type Play } from './play.ts';
-import { stepsOf } from './trail.ts';
+import type { Card, CharacterBook } from '../../card/types.ts';
+import { messagesOf, showsSituation, type Message } from '../messages.ts';
+import { BATTLE_START, currentBeat, type Footprint, type Play } from '../play.ts';
+import { stepsOf } from '../trail.ts';
 
 export interface LogLine extends Omit<Message, 'kind'> {
   /** put は、出したカード */
@@ -20,12 +20,12 @@ const proseOf = (p: Play, key: 'text' | 'situation'): LogLine[] =>
     path: ['beats', p.beatId, key, i],
   }));
 
-/** 戦闘の技・生死判定・装備の付け外しは、だれが何をしたかが、知らせの文に出る */
 const cardLine = ({ name }: Card, by: string | undefined): LogLine => ({
   kind: 'put',
   text: by ? `${name}（${by}）` : name,
 });
 
+/** 戦闘の技・生死判定・装備の付け外しは、だれが何をしたかが、知らせの文に出る */
 function putOf(p: Play, { last }: Play, { card, equip }: Footprint): LogLine[] {
   if (p.battle || p.trial || equip) return [];
   const roll = last?.roll;

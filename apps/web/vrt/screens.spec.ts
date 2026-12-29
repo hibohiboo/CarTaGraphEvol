@@ -134,6 +134,7 @@ const TAKEN = '.found-taken';
 const ROAD = '旅路ボード';
 const LOG = '過去ログ';
 const EDIT_SCENE = 'シーンを直す';
+const STOP_EDIT = 'シーンを直すのをやめる';
 async function openMenu(page: Page, item: string) {
   await page.getByRole('button', { name: 'メニュー' }).click();
   await page.getByRole('button', { name: item }).click();
@@ -253,13 +254,13 @@ test('2話目の山場は、描写を1文ずつ送り、読み終えると状況
   await paced.scrollIntoViewIfNeeded();
   await expect(page).toHaveScreenshot('rain-3-paced-edit.png');
   await paced.uncheck();
-  await openMenu(page, 'シーンを直すのをやめる');
+  await openMenu(page, STOP_EDIT);
   await readThrough(page);
   await expect(page.locator('.play .text')).toContainText('これで終わり');
   await expect(dockOf(page)).toBeVisible();
   await openMenu(page, EDIT_SCENE);
   await paced.check();
-  await openMenu(page, 'シーンを直すのをやめる');
+  await openMenu(page, STOP_EDIT);
   await expect(page.locator('.play .situation')).toContainText('王さまがふるえるたびに');
   await expect(dockOf(page)).toBeVisible();
   await shot(page, 'rain-2-situation.png');
@@ -600,7 +601,7 @@ test('GM モードなら、遊びながらシーンを直す', async ({ page }) 
   await openMenu(page, EDIT_SCENE);
   await page.getByLabel('シーン名').fill(RETITLED);
   await shot(page, 'play-scene-edit.png');
-  await openMenu(page, 'シーンを直すのをやめる');
+  await openMenu(page, STOP_EDIT);
   await expect(page.locator('.play')).toContainText(RETITLED);
 });
 

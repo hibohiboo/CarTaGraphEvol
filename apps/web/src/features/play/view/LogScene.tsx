@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { CharacterBook } from '@cartagraph/core/card/types.ts';
-import { logOf } from '@cartagraph/core/game/log.ts';
+import { logOf } from '@cartagraph/core/game/log/log.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
 import type { TextEdits } from '../edit/useTextEdits.ts';
 import { useOpenAtBottom } from './useOpenAtBottom.ts';

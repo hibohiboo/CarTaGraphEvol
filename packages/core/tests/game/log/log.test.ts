@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import wolvesJson from '../../../../scenarios/wolves.json';
+import wolvesJson from '../../../../../scenarios/wolves.json';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
-import { logOf } from '../../src/game/log.ts';
-import { messagesOf } from '../../src/game/messages.ts';
-import { beginPlay, currentBeat, playAct, type Play } from '../../src/game/play.ts';
-import { book, cave, character, put } from '../cave.ts';
+import { logOf } from '../../../src/game/log/log.ts';
+import { messagesOf } from '../../../src/game/messages.ts';
+import { beginPlay, currentBeat, playAct, type Play } from '../../../src/game/play.ts';
+import { book, cave, character, put } from '../../cave.ts';
 
 const WAY = ['look-mina', 'team-up', 'answer', 'go-cave', 'sneak', 'climb', 'charge'];
 const textsOf = (play: Play) => logOf(play, book).flatMap((s) => s.lines.map((l) => l.text));
