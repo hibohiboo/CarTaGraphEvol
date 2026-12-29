@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import escortJson from '../../../../scenarios/escort.json';
+import escortJson from '../../../../../scenarios/escort.json';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
-import type { Dice, Play } from '../../src/game/play.ts';
-import { beginPlay } from '../../src/game/play.ts';
-import { flipsOf, trailOf } from '../../src/game/trail.ts';
-import { checkScenario } from '../../src/scenario/check.ts';
-import { book, character, put } from '../cave.ts';
+import type { Dice, Play } from '../../../src/game/play.ts';
+import { beginPlay } from '../../../src/game/play.ts';
+import { flipsOf, trailOf } from '../../../src/game/footprint/trail.ts';
+import { checkScenario } from '../../../src/scenario/check.ts';
+import { book, character, put } from '../../cave.ts';
 
 const escort = parseScenario(escortJson);
 const idOf = (beat: string, name: string): string => {

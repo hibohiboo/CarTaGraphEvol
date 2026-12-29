@@ -3,7 +3,7 @@ import { startAs } from '../start.ts';
 import { handOf } from '../../src/card/character.ts';
 import { unfocus } from '../../src/game/play.ts';
 import { book, cave, character, put } from '../cave.ts';
-import { trailOf } from '../../src/game/trail.ts';
+import { trailOf } from '../../src/game/footprint/trail.ts';
 import { parseReportState } from '@cartagraph/schema/game/report.ts';
 import { draftReport, replay, reportJson, reportState } from '../../src/report/report.ts';
 

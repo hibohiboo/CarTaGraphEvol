@@ -1,10 +1,11 @@
+import { lastOf } from '../src/game/footprint/footprint.ts';
 import { describe, expect, it } from 'vitest';
 import barnJson from '../../../scenarios/barn.json';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 import { characterLines } from '../src/game/members.ts';
 import { bonusText } from '../src/game/messages.ts';
 import { beginPlay, birthsOf, currentBeat, havingIds, isOpen } from '../src/game/play.ts';
-import { trailOf } from '../src/game/trail.ts';
+import { trailOf } from '../src/game/footprint/trail.ts';
 import { checkScenario } from '../src/scenario/check.ts';
 import { outcomesOf } from '../src/scenario/dealt.ts';
 import { book, put } from './cave.ts';
@@ -34,7 +35,9 @@ const rolling = parseScenario({
   },
 });
 const withBroom = (birth: string) =>
-  put(put(beginPlay(rolling, book, { ...child, birth }), 'take-quest'), 'hold-broom', [2, 3]).last;
+  lastOf(
+    put(put(beginPlay(rolling, book, { ...child, birth }), 'take-quest'), 'hold-broom', [2, 3]),
+  );
 const lines = (birth?: string) =>
   characterLines(beginPlay(barn, book, { ...child, ...(birth ? { birth } : {}) }).party);
 describe('1話目「納屋裏の冒険者ギルド」（#218）', () => {

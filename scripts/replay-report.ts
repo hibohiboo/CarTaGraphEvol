@@ -1,4 +1,5 @@
 /** 使い方：gh api repos/<owner>/<repo>/issues/<番号> --jq .body | npx tsx scripts/replay-report.ts */
+import { lastOf } from '@cartagraph/core/game/footprint/footprint.ts';
 import { readFileSync } from 'node:fs';
 import { handOf } from '@cartagraph/core/card/character.ts';
 import { parseCharacterBook } from '@cartagraph/schema/game/card.ts';
@@ -29,12 +30,11 @@ const mark = (card: Card, group: string, held: boolean): string => {
   return `  ${card.name}（${group}）${why}`;
 };
 const beat = currentBeat(play);
+const last = lastOf(play);
 const out = [
   `シナリオ：${scenario.title}（${scenario.id}）`,
   `シーン：${beat.title}（${play.beatId}）${hasEnteredScene(play) ? '・入ったところ' : '・とどまっている'}`,
-  ...(play.last
-    ? [`直前のカード：${play.last.card.name}`, ...play.last.outcome.text.map((t) => `  ${t}`)]
-    : []),
+  ...(last ? [`直前のカード：${last.card.name}`, ...last.outcome.text.map((t) => `  ${t}`)] : []),
   '画面の文：',
   ...[
     ...(hasEnteredScene(play) || !beat.situation ? beat.text : []),

@@ -1,4 +1,4 @@
-import type { TrailRound } from '@cartagraph/core/game/trail.ts';
+import type { TrailRound } from '@cartagraph/core/game/footprint/trail.ts';
 
 /** features は、デバッグモードで見せる */
 export function BattleRounds({ rounds, features }: { rounds: TrailRound[]; features: string }) {

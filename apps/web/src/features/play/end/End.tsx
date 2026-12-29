@@ -1,7 +1,7 @@
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Offer } from '@cartagraph/core/card/features.ts';
 import type { Keeping } from '@cartagraph/core/card/keepsakes.ts';
-import type { TrailScene } from '@cartagraph/core/game/trail.ts';
+import type { TrailScene } from '@cartagraph/core/game/footprint/trail.ts';
 import { EndCardView } from '../../../components/card/EndCardView.tsx';
 import { KeepsakeView } from '../../../components/card/KeepsakeView.tsx';
 import { Pick } from '../../../components/pick/Pick.tsx';

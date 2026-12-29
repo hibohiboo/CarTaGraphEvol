@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { startAs } from '../start.ts';
 import { handOf } from '../../src/card/character.ts';
 import { playCard } from '../../src/game/play.ts';
-import { trailOf } from '../../src/game/trail.ts';
+import { trailOf } from '../../src/game/footprint/trail.ts';
 import { draftProposal, headline } from '../../src/proposal/draft.ts';
 import { proposalStatus } from '../../src/proposal/summary.ts';
 import { book, card, character, scenario } from '@cartagraph/schema/tests/fixtures.ts';

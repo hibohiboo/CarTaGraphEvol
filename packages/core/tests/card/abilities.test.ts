@@ -1,3 +1,4 @@
+import { lastOf } from '../../src/game/footprint/footprint.ts';
 import { describe, expect, it } from 'vitest';
 import { startAs } from '../start.ts';
 import type { Scenario } from '@cartagraph/schema/game/scenario.ts';
@@ -60,7 +61,7 @@ describe('能力値（#72）', () => {
   it('判定では、出した行動カードの種類に対応する能力値÷3（切り上げ）を 2d6 に足す', () => {
     const play = startAs(search(), character, { abilities: { 知覚: 4 }, hp: 3, mp: 0, speed: 6 });
     const done = playCard(play, searchCard, fixed([3, 3]));
-    expect(done.last?.roll).toEqual({ dice: [3, 3], bonus: 2, target: 8, ok: true });
+    expect(lastOf(done)?.roll).toEqual({ dice: [3, 3], bonus: 2, target: 8, ok: true });
     expect(done.beatId).toBe('b');
   });
   it('対応しない能力値は足さない。能力値がいちばん低くても、1は足す', () => {
@@ -71,7 +72,7 @@ describe('能力値（#72）', () => {
       speed: 6,
     });
     const done = playCard(play, searchCard, fixed([3, 3]));
-    expect(done.last?.roll).toEqual({ dice: [3, 3], bonus: 1, target: 8, ok: false });
+    expect(lastOf(done)?.roll).toEqual({ dice: [3, 3], bonus: 1, target: 8, ok: false });
     expect(done.beatId).toBe('a');
   });
 });

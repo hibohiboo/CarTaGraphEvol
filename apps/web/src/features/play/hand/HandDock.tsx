@@ -2,7 +2,7 @@ import { HandWithParty, type PartyHand } from './HandWithParty.tsx';
 import type { HandItem } from '../../../components/hand/hand.tsx';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
-import type { TrailScene } from '@cartagraph/core/game/trail.ts';
+import type { TrailScene } from '@cartagraph/core/game/footprint/trail.ts';
 import { BlankCard } from './BlankCard.tsx';
 
 export function HandDock({

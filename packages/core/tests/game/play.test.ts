@@ -1,3 +1,4 @@
+import { lastOf } from '../../src/game/footprint/footprint.ts';
 import { describe, expect, it } from 'vitest';
 import { startAs } from '../start.ts';
 import { canAnswer, currentBeat, playCard } from '../../src/game/play.ts';
@@ -7,19 +8,19 @@ describe('カードを出す', () => {
   it('種類に応じる結果があれば、その行き先へ進み、足跡に残る', () => {
     const next = playCard(startAs(scenario(), character), card('push'));
     expect(next.beatId).toBe('b');
-    expect(next.last?.outcome.text).toEqual(['押し通った']);
-    expect(next.footprints.map((f) => f.card.id)).toEqual(['push']);
+    expect(lastOf(next)?.outcome.text).toEqual(['押し通った']);
+    expect(next.footprints.flatMap((f) => f.declared ?? [])).toEqual([{ do: 'card', id: 'push' }]);
   });
   it('カードそのものに応じた結果は、種類より先に効く。行き先が無ければとどまり、そのカードはもう出せない', () => {
     const next = playCard(startAs(scenario(), character), card('talk'));
     expect(next.beatId).toBe('a');
-    expect(next.last?.outcome.text).toEqual(['話した']);
+    expect(lastOf(next)?.outcome.text).toEqual(['話した']);
     expect(next.tried).toEqual(['talk']);
   });
   it('どれにも当たらないカードは、何も変わらない（画面では出せない）', () => {
     const next = playCard(startAs(scenario(), character), card('peek'));
     expect(next.beatId).toBe('a');
-    expect(next.last?.outcome.text).toEqual(['それでは、何も変わらなかった。']);
+    expect(lastOf(next)?.outcome.text).toEqual(['それでは、何も変わらなかった。']);
   });
   it('行動カードで進むと、出せなかったカードの記録は消える', () => {
     const s = scenario();

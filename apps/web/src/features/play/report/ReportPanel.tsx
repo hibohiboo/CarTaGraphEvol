@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
-import type { TrailScene } from '@cartagraph/core/game/trail.ts';
+import type { TrailScene } from '@cartagraph/core/game/footprint/trail.ts';
 import { ReportForm } from './ReportForm.tsx';
 
 /** 書きかけの文は、閉じても残す。送った結果は、開き直すと消える（ReportForm ごと作り直す） */

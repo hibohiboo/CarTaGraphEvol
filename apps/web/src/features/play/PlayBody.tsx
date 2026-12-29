@@ -101,7 +101,7 @@ export function PlayBody({
       />
       <ViewTabs {...view} />
       {view.view === 'road' ? <RoadScene trail={p.trail} debug={debug} /> : null}
-      {view.view === 'log' ? <LogScene play={play} book={book} fill={fill} ed={ed} /> : null}
+      {view.view === 'log' ? <LogScene play={play} fill={fill} ed={ed} /> : null}
       {view.view === 'story' ? <PlayStage p={p} ed={ed} listening={listening} fill={fill} /> : null}
       {listening ? null : (
         <PlayDock

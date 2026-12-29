@@ -1,3 +1,4 @@
+import { lastOf } from '../../src/game/footprint/footprint.ts';
 import { describe, expect, it } from 'vitest';
 import { actorOf } from '../../src/game/members.ts';
 import { messagesOf } from '../../src/game/messages.ts';
@@ -57,23 +58,23 @@ describe('パーティーでカードを出す（#147）', () => {
   it('ダメージは、書かなければカードを出した人が受ける', () => {
     const p = hpOf(trap(), 'push');
     expect(p.party.map((m) => m.hp)).toEqual([3, 1]);
-    expect(p.last?.by).toBe('ミオ');
+    expect(lastOf(p)?.by).toBe('ミオ');
     expect(messagesOf(p).map((m) => m.text)).toContain('ミオは2のダメージを受けた');
   });
   it('all ならパーティーの全員、random ならランダムにひとりが受ける', () => {
     expect(hpOf(trap({ hurtWho: 'all' }), 'push').party.map((m) => m.hp)).toEqual([1, 1]);
     const r = hpOf(trap({ hurtWho: 'random' }), 'push');
     expect(r.party.map((m) => m.hp)).toEqual([3, 1]);
-    expect(r.footprints.at(-1)?.who).toBe(1);
+    expect(r.footprints.at(-1)?.declared).toMatchObject({ who: 1 });
   });
   it('倒れた人はカードを出せず、全員が倒れたら、シナリオの決めたシーンへ行く', () => {
     const p = hpOf(trap({ hurtWho: 'all' }), 'push', 'push');
     expect(p.beatId).toBe('fell');
-    expect(p.last?.fell).toBe(true);
+    expect(lastOf(p)?.fell).toBe(true);
     const one = hpOf(trap(), 'push', 'push', 'push');
     // 2枚目でミオが倒れたので、3枚目の押すカードはリオが出す
     expect(one.party.map((m) => m.hp)).toEqual([1, -1]);
-    expect(one.last?.by).toBe('リオ');
+    expect(lastOf(one)?.by).toBe('リオ');
     expect(one.beatId).toBe('a');
   });
   it('気づきの状態から、パーティーのシーンを作り直せる', () => {

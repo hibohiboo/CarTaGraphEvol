@@ -21,7 +21,7 @@ import {
 } from '@cartagraph/core/game/play.ts';
 import { boardAtMessage, readingAt } from '@cartagraph/core/game/messages.ts';
 import { isDead } from '@cartagraph/core/game/fate/fate.ts';
-import { trailOf } from '@cartagraph/core/game/trail.ts';
+import { trailOf } from '@cartagraph/core/game/footprint/trail.ts';
 import { joinersOf } from '@cartagraph/core/game/join.ts';
 import { newId } from '../../lib/id.ts';
 import type { Ending } from '../../lib/memories.ts';

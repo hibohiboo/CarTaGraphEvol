@@ -16,7 +16,7 @@ import {
   type Play,
 } from '../../src/game/play.ts';
 import { messagesOf } from '../../src/game/messages.ts';
-import { trailOf } from '../../src/game/trail.ts';
+import { trailOf } from '../../src/game/footprint/trail.ts';
 import { replay, reportState } from '../../src/report/report.ts';
 import { factsOf } from '../../src/scenario/facts.ts';
 import { checkScenario } from '../../src/scenario/check.ts';

@@ -1,5 +1,5 @@
 import type { Message } from '@cartagraph/core/game/messages.ts';
-import type { Last } from '@cartagraph/core/game/play.ts';
+import type { Last } from '@cartagraph/core/game/footprint/footprint.ts';
 import { MessageWindow } from './MessageWindow.tsx';
 import { Outcome } from './Outcome.tsx';
 

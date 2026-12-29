@@ -1,9 +1,10 @@
+import { noticesOf } from '../../src/game/footprint/footprint.ts';
 import { describe, expect, it } from 'vitest';
 import { leaderOf } from '../../src/game/members.ts';
 import { isEquipped, startingGear, toggle, type Equip } from '../../src/game/gear.ts';
 import { battleOf, beginPlay, maxVitalsOf, playAct, playEquip } from '../../src/game/play.ts';
 import { replay, reportState } from '../../src/report/report.ts';
-import { trailOf } from '../../src/game/trail.ts';
+import { trailOf } from '../../src/game/footprint/trail.ts';
 import { book, cave, put } from '../cave.ts';
 
 const g = (id: string, tag: string, more: Partial<Equip> = {}): Equip => ({
@@ -49,7 +50,7 @@ describe('装備（#111）', () => {
     expect(leaderOf(play.party).hp).toBe(7);
     const off = playEquip(play, 'iron-helm', false);
     expect(leaderOf(off.party).hp).toBe(6);
-    expect(off.notices).toEqual(['「鉄の兜」を袋にしまった']);
+    expect(noticesOf(off)).toEqual(['「鉄の兜」を袋にしまった']);
     expect(playEquip(play, 'buckler', true)).toBe(play);
     // 出したカードと見分けられるように残す（#213）
     expect(trailOf(off, book)[0]?.cards).toMatchObject([

@@ -1,3 +1,4 @@
+import { lastOf } from '@cartagraph/core/game/footprint/footprint.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
 import { currentBeat } from '@cartagraph/core/game/play.ts';
 import { Outcome } from './Outcome.tsx';
@@ -14,14 +15,15 @@ export function EditScene({
   ed: TextEdits;
 }) {
   const beat = currentBeat(play);
+  const last = lastOf(play);
   const base = ['beats', play.beatId];
   return (
     <>
-      {play.last ? (
-        <Outcome last={play.last}>
+      {last ? (
+        <Outcome last={last}>
           <SceneText
-            base={play.last.at && [...play.last.at, 'text']}
-            lines={play.last.outcome.text}
+            base={last.at && [...last.at, 'text']}
+            lines={last.outcome.text}
             fill={fill}
             ed={ed}
           />

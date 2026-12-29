@@ -1,7 +1,7 @@
 import type { Card } from '../card/types.ts';
 import { characterLines } from '../game/members.ts';
 import { currentBeat, type Play } from '../game/play.ts';
-import { trailText, type TrailScene } from '../game/trail.ts';
+import { trailText, type TrailScene } from '../game/footprint/trail.ts';
 
 export interface IssueDraft {
   title: string;

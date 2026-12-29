@@ -1,7 +1,10 @@
+import { FATE } from '../game/fate/fate.ts';
+import { lastOf, type Declaration } from '../game/footprint/footprint.ts';
 import { cardOf } from '../card/character.ts';
 import type { Card, Character, CharacterBook } from '../card/types.ts';
 import {
   currentBeat,
+  FLEE,
   maxVitalsOf,
   playAct,
   playCard,
@@ -13,11 +16,10 @@ import {
   type Play,
 } from '../game/play.ts';
 import { characterLines, leaderOf } from '../game/members.ts';
-import { trailText, type TrailScene } from '../game/trail.ts';
-import type { Step } from '@cartagraph/schema/game/report.ts';
+import { trailText, type TrailScene } from '../game/footprint/trail.ts';
 import { headline, type IssueDraft } from '../proposal/draft.ts';
 import type { Scenario } from '../scenario/types.ts';
-import type { ReportState } from '@cartagraph/schema/game/report.ts';
+import type { ReportState, Step } from '@cartagraph/schema/game/report.ts';
 
 /** 状態の並び（steps）から、AI が replay で同じシーンを作り直して直す（#58） */
 
@@ -30,20 +32,25 @@ export interface ReportWhere {
 /** だれでも読める Issue に、冒険者の番号は書かない */
 const unnumbered = (ch: Character): Character => ({ ...ch, id: undefined });
 
+function stepOf(d: Declaration): Step {
+  if (d.do === 'flee') return { card: FLEE.id };
+  if (d.do === 'fate') return { card: FATE.id, dice: d.dice };
+  if (d.do === 'equip') return { card: d.id, equip: d.on ? 'on' : 'off' };
+  if (d.do === 'move') {
+    const { do: _, name: card, ...rest } = d;
+    return { card, ...rest };
+  }
+  const { do: _, id: card, ...rest } = d;
+  return { card, ...rest };
+}
+
 export const reportState = (play: Play): ReportState => ({
   scenario: play.scenario.id,
   character: unnumbered(leaderOf(play.party).character),
   ...(play.party.length > 1
     ? { followers: play.party.slice(1).map((m) => unnumbered(m.character)) }
     : {}),
-  steps: play.footprints.map((f) => ({
-    card: f.card.id,
-    ...(f.dice ? { dice: f.dice } : {}),
-    ...(f.target === undefined ? {} : { target: f.target }),
-    ...(f.by === undefined ? {} : { by: f.by }),
-    ...(f.equip ? { equip: f.equip } : {}),
-    ...(f.who === undefined ? {} : { who: f.who }),
-  })),
+  steps: play.footprints.flatMap((f) => (f.declared ? [stepOf(f.declared)] : [])),
   focused: play.focus !== undefined,
 });
 
@@ -62,7 +69,7 @@ function replayStep(p: Play, book: CharacterBook, step: Step): Play {
   if (equip) return playEquip(p, card, equip === 'on');
   if (p.now.in === 'scene') return playCard(p, cardIn(p, book, card), fixed, () => step.who ?? 0);
   if (by !== undefined) return playMove(p, by, card, target);
-  const act = card === 'flee' ? 'flee' : book.acts[card];
+  const act = card === FLEE.id ? 'flee' : book.acts[card];
   if (!act) throw new Error(`技 "${card}" がありません`);
   return playAct(p, act, target, fixed);
 }
@@ -91,6 +98,7 @@ export function draftReport(
 ): IssueDraft {
   const trimmed = note.trim();
   const beat = currentBeat(play);
+  const last = lastOf(play);
   const shown = where.reading ? '出た文を、窓で読んでいるところ' : 'カードを選んでいるところ';
   return {
     title: `気づき：${play.scenario.title}／${beat.title}：${headline(trimmed)}`,
@@ -103,7 +111,7 @@ export function draftReport(
       '',
       `- シナリオ：${play.scenario.title}（${play.scenario.id}）`,
       `- シーン：${beat.title}（${play.beatId}）・${shown}`,
-      ...(play.last ? [`- 直前に出したカード：${play.last.card.name}`] : []),
+      ...(last ? [`- 直前に出したカード：${last.card.name}`] : []),
       ...characterLines(play.party),
       `- 手札：${hand.map((c) => `${c.name}（${c.kind}）`).join('、')}`,
       ...(play.held.length > 0

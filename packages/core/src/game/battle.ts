@@ -232,29 +232,31 @@ export function allyTurn(
 export const refit = (b: BattleState, key: string, hero: Omit<Hero, 'name' | 'hp'>): BattleState =>
   update(b, key, (p) => ({ ...p, ...hero, hp: Math.min(p.hp, hero.maxHp) }));
 
-/** 足跡をラウンドに分けるしるしにも使う（#106） */
-export const roundLine = (n: number): string => `ラウンド${String(n)}`;
+export type BattleLine = { type: 'notice'; text: string } | { type: 'round'; round: number };
+
+export const noticed = (lines: string[]): BattleLine[] =>
+  lines.map((text) => ({ type: 'notice', text }));
 
 export function advanceToPlayerTurn(start: BattleState): {
   b: BattleState;
-  lines: string[];
+  lines: BattleLine[];
   frames: Frame[];
 } {
   let b = start;
-  const lines: string[] = [];
+  const lines: BattleLine[] = [];
   const frames: Frame[] = [];
   for (let guard = 0; guard < 1000 && battleEndOf(b) === undefined; guard++) {
     const t = turnOf(b);
     if (t && isPlayerControlled(t)) break;
     if (t === undefined) {
       b = newRound(b);
-      lines.push(roundLine(b.round));
+      lines.push({ type: 'round', round: b.round });
       frames.push({ upto: lines.length, b });
       continue;
     }
     const turn = npcTurn(b, t);
     b = turn.b;
-    lines.push(...turn.lines);
+    lines.push(...noticed(turn.lines));
     frames.push({ upto: lines.length, b });
   }
   return { b, lines, frames };

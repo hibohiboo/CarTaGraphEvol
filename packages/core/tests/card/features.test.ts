@@ -1,3 +1,4 @@
+import { lastOf } from '../../src/game/footprint/footprint.ts';
 import { describe, expect, it } from 'vitest';
 import type { CharacterBook } from '@cartagraph/schema/game/card.ts';
 import type { Scenario } from '@cartagraph/schema/game/scenario.ts';
@@ -5,7 +6,7 @@ import { book as base, character, scenario } from '@cartagraph/schema/tests/fixt
 import { handOf } from '../../src/card/character.ts';
 import { adopt, featureOf, findFeatures, offersOf } from '../../src/card/features.ts';
 import { beginParty, playAct, playCard, playMove } from '../../src/game/play.ts';
-import { trailOf } from '../../src/game/trail.ts';
+import { trailOf } from '../../src/game/footprint/trail.ts';
 import { checkScenario } from '../../src/scenario/check.ts';
 
 const big = { id: 'big', name: '大柄', kind: '力わざ', text: '' } as const;
@@ -58,7 +59,7 @@ describe('特徴のカード（#161）', () => {
       { feature: 'big', by: 0 },
       { feature: own, by: 0 },
     ]);
-    expect(play.last?.outcome.text).toEqual(['進んだ']);
+    expect(lastOf(play)?.outcome.text).toEqual(['進んだ']);
   });
   it('足跡には、どのカードの結果に特徴が書かれていたかと、カードを出した人を残す（#165）', () => {
     const play = playCard(beginParty(finding(['big', own]), book, [character]), goCard);

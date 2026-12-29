@@ -1,6 +1,7 @@
+import { lastOf } from '@cartagraph/core/game/footprint/footprint.ts';
 import { battleOf } from '@cartagraph/core/game/play.ts';
 import type { Message } from '@cartagraph/core/game/messages.ts';
-import { flipsOf } from '@cartagraph/core/game/trail.ts';
+import { flipsOf } from '@cartagraph/core/game/footprint/trail.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
 import { BattleScene } from '../battle/BattleScene.tsx';
 import type { TextEdits } from '../edit/useTextEdits.ts';
@@ -30,7 +31,7 @@ export function PlayStage({
   if (ed.editing) return <EditScene play={play} fill={fill} ed={ed} />;
   const listen = listening ? (
     <ListenScene
-      last={p.entering ? undefined : play.last}
+      last={p.entering ? undefined : lastOf(play)}
       messages={p.messages}
       at={p.at}
       show={(m: Message) => fill(ed.edited(m.path) ?? m.text)}

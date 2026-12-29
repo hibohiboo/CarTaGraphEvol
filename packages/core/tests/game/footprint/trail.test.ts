@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { battleOf, beginPlay, playAct, type Play } from '../../src/game/play.ts';
-import { trailOf, trailText } from '../../src/game/trail.ts';
-import { book, cave, character, put } from '../cave.ts';
+import { battleOf, beginPlay, playAct, type Play } from '../../../src/game/play.ts';
+import { logOf } from '../../../src/game/footprint/log.ts';
+import { trailOf, trailText } from '../../../src/game/footprint/trail.ts';
+import { book, cave, character, put } from '../../cave.ts';
 
 function fought(): Play {
   let play = beginPlay(cave, book, character);
@@ -40,6 +41,32 @@ describe('足跡をシーンごとにまとめる（#106）', () => {
     expect(lines.flat()).not.toContain('戦闘が始まった');
     expect(lines.flat().at(-1)).toBe('戦いに勝った');
     expect(trail.at(-1)?.end).toBe(true);
+  });
+  it('冒険者の手番が来る前に負けても、戦闘のシーンが抜けない（#348）', () => {
+    const quick = structuredClone(cave);
+    const battle = quick.beats.fight?.battle;
+    if (!battle) throw new Error('battle');
+    battle.foes = [
+      {
+        id: 'x',
+        name: '敵',
+        hp: 9,
+        evade: 2,
+        speed: 99,
+        moves: [{ name: '爪', count: 1, damage: 99 }],
+      },
+    ];
+    let play = beginPlay(quick, book, character);
+    for (const id of ['look-mina', 'team-up', 'answer', 'go-cave', 'sneak', 'climb', 'charge'])
+      play = put(play, id, [6, 6]);
+    const [fight, after] = trailOf(play, book).slice(-2);
+    expect([fight?.title, fight?.battle?.end, after?.beatId]).toEqual([
+      '広間の戦い',
+      'lose',
+      battle.lose,
+    ]);
+    const log = logOf(play).find((s) => s.title === '広間の戦い');
+    expect(log?.lines.at(-1)?.text).toBe('戦いに敗れた……');
   });
   it('Issue の本文では、戦闘を「題（Nラウンド・勝ち）」にまとめる', () => {
     const trail = trailOf(fought(), book);

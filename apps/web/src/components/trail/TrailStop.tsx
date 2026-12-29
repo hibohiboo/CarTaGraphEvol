@@ -1,4 +1,4 @@
-import { endWord, type TrailScene } from '@cartagraph/core/game/trail.ts';
+import { endWord, type TrailScene } from '@cartagraph/core/game/footprint/trail.ts';
 import { EndCardView } from '../card/EndCardView.tsx';
 import { FieldCard } from '../field/FieldCard.tsx';
 import { PlayedCard } from './PlayedCard.tsx';
