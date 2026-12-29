@@ -104,6 +104,57 @@ jobs:
         if: github.event_name != 'pull_request'
         working-directory: apps/web
         run: npx playwright test --ignore-snapshots
+      # 一時的な確かめ用（#255）。マージの前に消す
+      - name: 直したあとのコードどうしで比べる
+        if: always() && github.event_name == 'pull_request'
+        run: |
+          cat > /tmp/where.cjs <<'JS'
+          // 一時的な確かめ用（#255）。違った画像の、違う場所と色の差を書き出す
+          const { PNG } = require(process.cwd() + '/node_modules/playwright-core/lib/utilsBundle');
+          const fs = require('fs'),
+            path = require('path');
+          const dir = 'apps/web/test-results';
+          for (const f of fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true }) : []) {
+            if (!f.endsWith('-expected.png')) continue;
+            const read = (k) => PNG.sync.read(fs.readFileSync(path.join(dir, f.replace('-expected', k))));
+            const a = read('-expected'),
+              b = read('-actual');
+            const pts = [];
+            let max = 0;
+            if (a.width === b.width && a.height === b.height)
+              for (let i = 0; i < a.data.length; i += 4) {
+                const d = Math.max(...[0, 1, 2].map((k) => Math.abs(a.data[i + k] - b.data[i + k])));
+                if (d) {
+                  pts.push([(i / 4) % a.width, Math.floor(i / 4 / a.width)]);
+                  max = Math.max(max, d);
+                }
+              }
+            const xs = pts.map((p) => p[0]),
+              ys = pts.map((p) => p[1]);
+            console.log(
+              'WHERE',
+              path.basename(f),
+              `${a.width}x${a.height}`,
+              `${b.width}x${b.height}`,
+              'n',
+              pts.length,
+              'max',
+              max,
+              'x',
+              Math.min(...xs),
+              Math.max(...xs),
+              'y',
+              Math.min(...ys),
+              Math.max(...ys),
+            );
+          }
+          JS
+          echo "== main と PR"; node /tmp/where.cjs
+          cd apps/web; rm -rf vrt/__screenshots__; npx playwright test --update-snapshots=all --reporter=line | tail -1; cd ../..
+          for i in 1 2 3 4; do
+            sleep 2; (cd apps/web; npx playwright test --update-snapshots=none --reporter=line | grep -E "[0-9]+ (passed|failed)" || true)
+            echo "== PR と PR $i"; node /tmp/where.cjs
+          done
       - name: 差分のレポートを残す
         if: always() && github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7
