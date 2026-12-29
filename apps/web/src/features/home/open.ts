@@ -1,4 +1,4 @@
-import { fitsParty } from '@cartagraph/core/game/party.ts';
+import { fitsParty } from '@cartagraph/core/game/party/party.ts';
 import { isDone } from '@cartagraph/core/scenario/ending.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import type { EndCard } from '@cartagraph/schema/game/memory.ts';

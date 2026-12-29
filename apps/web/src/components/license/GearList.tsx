@@ -1,5 +1,5 @@
 import { EquipCard } from '../card/EquipCard.tsx';
-import { canEquip, isEquipped, type Equip } from '@cartagraph/core/game/gear.ts';
+import { canEquip, isEquipped, type Equip } from '@cartagraph/core/game/party/gear.ts';
 
 /** 渡さなければ、見せるだけ */
 export interface GearControl {

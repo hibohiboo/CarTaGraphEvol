@@ -1,4 +1,4 @@
-import type { Met } from '@cartagraph/core/game/companions.ts';
+import type { Met } from '@cartagraph/core/game/party/companions.ts';
 import { CardView } from '../card/CardView.tsx';
 import { LicenseHead } from './LicenseHead.tsx';
 import './license.css';

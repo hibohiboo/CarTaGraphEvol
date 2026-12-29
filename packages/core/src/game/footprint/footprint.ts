@@ -1,8 +1,9 @@
 import type { Card } from '../../card/types.ts';
 import type { Beat, Outcome } from '../../scenario/types.ts';
-import type { BattleEnd, BattleLine } from '../battle.ts';
+import type { BattleEnd } from '../battle/battle.ts';
+import type { BattleLine } from '../battle/turn.ts';
 import type { Dice } from '../dice.ts';
-import type { Equip } from '../gear.ts';
+import type { Equip } from '../party/gear.ts';
 import type { Now, Play } from '../play.ts';
 
 /** 冒険者がすることを決めて、伝えること。気づきから同じシーンを作り直すのにも使う（#58） */

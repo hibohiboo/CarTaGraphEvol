@@ -8,7 +8,7 @@ import {
   randomName,
   statsOf,
 } from '../../src/card/character.ts';
-import { fillText } from '../../src/game/play.ts';
+import { fillText } from '../../src/card/character.ts';
 import { book, character } from '@cartagraph/schema/tests/fixtures.ts';
 
 const first = () => 0;

@@ -7,9 +7,9 @@ import type {
 import { featureOf } from '../../card/features.ts';
 import type { Card, CharacterBook } from '../../card/types.ts';
 import type { Beat } from '../../scenario/types.ts';
-import type { BattleEnd } from '../battle.ts';
-import { leaderOf } from '../members.ts';
-import { outcomeNotes } from '../messages.ts';
+import type { BattleEnd } from '../battle/battle.ts';
+import { leaderOf } from '../party/members.ts';
+import { outcomeNotes } from './messages.ts';
 import { currentBeat, type Play } from '../play.ts';
 import { lastOf, noticeOf, type Last, type Result } from './footprint.ts';
 

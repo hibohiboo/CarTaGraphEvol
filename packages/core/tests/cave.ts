@@ -3,7 +3,8 @@ import caveJson from '../../../scenarios/cave.json';
 import { parseCharacterBook } from '@cartagraph/schema/game/card.ts';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 import { cardOf } from '../src/card/character.ts';
-import { currentBeat, playCard, type Play } from '../src/game/play.ts';
+import { currentBeat, type Play } from '../src/game/play.ts';
+import { playCard } from '../src/game/progress/card.ts';
 
 export const book = parseCharacterBook(bookJson);
 export const cave = parseScenario(caveJson);

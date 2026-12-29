@@ -1,10 +1,11 @@
-import type { TextPath } from '../scenario/edit.ts';
-import type { Beat } from '../scenario/types.ts';
-import { canPace } from '../scenario/pace.ts';
-import type { BattleState } from './battle.ts';
-import { noticeOf, noticesOf, type Last, type Result } from './footprint/footprint.ts';
-import { BIRTH_BONUS, currentBeat, type Play } from './play.ts';
-import { signed } from '../signed.ts';
+import type { TextPath } from '../../scenario/edit.ts';
+import type { Beat } from '../../scenario/types.ts';
+import { canPace } from '../../scenario/pace.ts';
+import type { BattleState } from '../battle/battle.ts';
+import { noticeOf, noticesOf, type Last, type Result } from './footprint.ts';
+import { BIRTH_BONUS } from '../progress/card.ts';
+import { currentBeat, type Play } from '../play.ts';
+import { signed } from '../../signed.ts';
 
 /** path は、直した文を当てる場所（#29） */
 export interface Message {

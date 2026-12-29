@@ -1,11 +1,14 @@
-import { noticesOf } from '../../src/game/footprint/footprint.ts';
+import { noticesOf } from '../../../src/game/footprint/footprint.ts';
 import { describe, expect, it } from 'vitest';
-import { leaderOf } from '../../src/game/members.ts';
-import { isEquipped, startingGear, toggle, type Equip } from '../../src/game/gear.ts';
-import { battleOf, beginPlay, maxVitalsOf, playAct, playEquip } from '../../src/game/play.ts';
-import { replay, reportState } from '../../src/report/report.ts';
-import { trailOf } from '../../src/game/footprint/trail.ts';
-import { book, cave, put } from '../cave.ts';
+import { leaderOf, maxVitalsOf } from '../../../src/game/party/members.ts';
+import { isEquipped, startingGear, toggle, type Equip } from '../../../src/game/party/gear.ts';
+import { battleOf } from '../../../src/game/play.ts';
+import { beginPlay } from '../../../src/game/progress/start.ts';
+import { playAct } from '../../../src/game/progress/act.ts';
+import { playEquip } from '../../../src/game/progress/equip.ts';
+import { replay, reportState } from '../../../src/report/report.ts';
+import { trailOf } from '../../../src/game/footprint/trail.ts';
+import { book, cave, put } from '../../cave.ts';
 
 const g = (id: string, tag: string, more: Partial<Equip> = {}): Equip => ({
   id,

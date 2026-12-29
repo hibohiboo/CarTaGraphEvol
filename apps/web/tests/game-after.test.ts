@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { startAs } from '@cartagraph/core/tests/start.ts';
 import { handItems } from '../src/components/hand/hand.tsx';
-import { currentBeat, playCard, unfocus, type Play } from '@cartagraph/core/game/play.ts';
+import { currentBeat, type Play } from '@cartagraph/core/game/play.ts';
+import { unfocus } from '@cartagraph/core/game/progress/declare.ts';
+import { playCard } from '@cartagraph/core/game/progress/card.ts';
 import { checkScenario } from '@cartagraph/core/scenario/check.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';

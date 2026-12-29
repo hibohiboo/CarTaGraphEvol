@@ -1,11 +1,12 @@
-import { lastOf } from '../../src/game/footprint/footprint.ts';
+import { lastOf } from '../../../src/game/footprint/footprint.ts';
 import { describe, expect, it } from 'vitest';
-import { actorOf } from '../../src/game/members.ts';
-import { messagesOf } from '../../src/game/messages.ts';
-import { beginParty, playCard } from '../../src/game/play.ts';
-import { replay, reportState } from '../../src/report/report.ts';
-import type { CharacterBook } from '../../src/card/types.ts';
-import type { Outcome, Scenario } from '../../src/scenario/types.ts';
+import { actorOf } from '../../../src/game/party/members.ts';
+import { messagesOf } from '../../../src/game/footprint/messages.ts';
+import { beginParty } from '../../../src/game/progress/start.ts';
+import { playCard } from '../../../src/game/progress/card.ts';
+import { replay, reportState } from '../../../src/report/report.ts';
+import type { CharacterBook } from '../../../src/card/types.ts';
+import type { Outcome, Scenario } from '../../../src/scenario/types.ts';
 import { beat, book, card, character, ending } from '@cartagraph/schema/tests/fixtures.ts';
 
 // ミオのほうが、力わざのカードで使う筋力が高い

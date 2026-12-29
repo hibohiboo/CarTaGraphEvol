@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import escortJson from '../../../../../scenarios/escort.json';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
-import type { Dice, Play } from '../../../src/game/play.ts';
-import { beginPlay } from '../../../src/game/play.ts';
+import type { Dice } from '../../../src/game/dice.ts';
+import type { Play } from '../../../src/game/play.ts';
+import { beginPlay } from '../../../src/game/progress/start.ts';
 import { flipsOf, trailOf } from '../../../src/game/footprint/trail.ts';
 import { checkScenario } from '../../../src/scenario/check.ts';
 import { book, character, put } from '../../cave.ts';

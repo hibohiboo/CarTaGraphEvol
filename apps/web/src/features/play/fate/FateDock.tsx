@@ -1,4 +1,4 @@
-import { FATE, RETRY } from '@cartagraph/core/game/fate/fate.ts';
+import { FATE, RETRY } from '@cartagraph/core/game/party/fate.ts';
 import { HandWithParty, type PartyHand } from '../hand/HandWithParty.tsx';
 
 export function FateDock({

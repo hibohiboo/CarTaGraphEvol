@@ -3,18 +3,14 @@ import { handOf, jobOf } from '@cartagraph/core/card/character.ts';
 import type { Beat } from '@cartagraph/core/scenario/types.ts';
 import type { Card, Character } from '@cartagraph/core/card/types.ts';
 import { KINDS } from '@cartagraph/schema/game/card.ts';
-import {
-  battleOf,
-  currentBeat,
-  playAct,
-  playCard,
-  beginPlay,
-  type Dice,
-  type Play,
-} from '@cartagraph/core/game/play.ts';
+import { battleOf, currentBeat, type Play } from '@cartagraph/core/game/play.ts';
+import { playAct } from '@cartagraph/core/game/progress/act.ts';
+import { playCard } from '@cartagraph/core/game/progress/card.ts';
+import { beginPlay } from '@cartagraph/core/game/progress/start.ts';
+import type { Dice } from '@cartagraph/core/game/dice.ts';
 import { lastOf } from '@cartagraph/core/game/footprint/footprint.ts';
 import { trailOf, type TrailScene } from '@cartagraph/core/game/footprint/trail.ts';
-import { metOf, type Met } from '@cartagraph/core/game/companions.ts';
+import { metOf, type Met } from '@cartagraph/core/game/party/companions.ts';
 import { dealtIn } from '@cartagraph/core/scenario/dealt.ts';
 import { book, scenarios } from '../data.ts';
 

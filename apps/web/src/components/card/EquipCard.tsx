@@ -1,4 +1,4 @@
-import { bonusText, type Equip } from '@cartagraph/core/game/gear.ts';
+import { bonusText, type Equip } from '@cartagraph/core/game/party/gear.ts';
 import './card.css';
 
 export function EquipCard({ equip: g }: { equip: Equip }) {

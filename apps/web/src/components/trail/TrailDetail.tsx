@@ -1,6 +1,6 @@
 import { abilityOf } from '@cartagraph/core/card/character.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
-import { bonusText } from '@cartagraph/core/game/messages.ts';
+import { bonusText } from '@cartagraph/core/game/footprint/messages.ts';
 import type { TrailCard, TrailScene } from '@cartagraph/core/game/footprint/trail.ts';
 import { PlayedCard } from './PlayedCard.tsx';
 import { FieldLine } from '../field/FieldLine.tsx';

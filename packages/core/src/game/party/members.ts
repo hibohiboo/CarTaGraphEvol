@@ -1,7 +1,7 @@
-import { bonusFor, handOf, isChild, isJoined, type Stats } from '../card/character.ts';
-import type { Card, Character, CharacterBook } from '../card/types.ts';
-import type { Outcome } from '../scenario/types.ts';
-import type { Equip } from './gear.ts';
+import { bonusFor, handOf, isChild, isJoined, statsOf, type Stats } from '../../card/character.ts';
+import type { Card, Character, CharacterBook } from '../../card/types.ts';
+import type { Outcome } from '../../scenario/types.ts';
+import { bonusOf, startingGear, type Equip } from './gear.ts';
 
 export interface Member {
   character: Character;
@@ -97,4 +97,31 @@ export function partyHand(book: CharacterBook, members: Member[]): PartyCard[] {
     }
   }
   return out;
+}
+
+export function maxVitalsOf(m: { stats: Stats; gear: Equip[] }): { hp: number; mp: number } {
+  const bonus = bonusOf(m.gear);
+  return { hp: m.stats.hp + bonus.hp, mp: m.stats.mp + bonus.mp };
+}
+
+export function battleStatsOf(m: { stats: Stats; gear: Equip[] }): {
+  maxHp: number;
+  speed: number;
+  armor: number;
+  power: number;
+} {
+  const bonus = bonusOf(m.gear);
+  return {
+    maxHp: maxVitalsOf(m).hp,
+    speed: Math.max(m.stats.speed + bonus.speed, 1),
+    armor: bonus.guard,
+    power: bonus.power,
+  };
+}
+
+export function newMember(book: CharacterBook, ch: Character): Member {
+  const stats = statsOf(book, ch);
+  const gear = startingGear(book, ch);
+  const max = maxVitalsOf({ stats, gear });
+  return { character: ch, stats, gear, ...max, cards: handOf(book, ch).map((c) => c.id) };
 }

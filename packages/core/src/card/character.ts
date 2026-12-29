@@ -138,3 +138,10 @@ export function statsOf(book: CharacterBook, ch: Character): Stats {
   const birth = birthOf(book, ch);
   return { abilities: abilitiesOf(book, ch), hp, mp, speed, ...(birth ? { birth } : {}) };
 }
+
+export function fillText(text: string, book: CharacterBook, ch: Character): string {
+  return text
+    .replaceAll('{名前}', ch.name)
+    .replaceAll('{生まれ}', originOf(book, ch).name)
+    .replaceAll('{職業}', jobOf(book, ch).name);
+}

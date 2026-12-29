@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { turnOf, type BattleState, type Fighter } from '@cartagraph/core/game/battle.ts';
+import { turnOf, type BattleState, type Fighter } from '@cartagraph/core/game/battle/battle.ts';
 import { CountCell } from './CountCell.tsx';
 
 /** これより小さい者も、このマスに置く */

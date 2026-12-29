@@ -3,7 +3,7 @@ import { characterSchema } from '@cartagraph/schema/game/card.ts';
 import { endCardSchema, goneSchema, type Gone } from '@cartagraph/schema/game/memory.ts';
 import { readEach } from '@cartagraph/schema/read.ts';
 import { isJoined } from '@cartagraph/core/card/character.ts';
-import { PARTY_MAX } from '@cartagraph/core/game/party.ts';
+import { PARTY_MAX } from '@cartagraph/core/game/party/party.ts';
 import { EMPTY_ROSTER, type Roster } from './roster.ts';
 
 const KEY = 'cartagraph.roster';

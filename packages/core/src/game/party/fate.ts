@@ -1,6 +1,6 @@
 import type { Card } from '../../card/types.ts';
 import type { Dice } from '../dice.ts';
-import type { Member } from '../members.ts';
+import type { Member } from './members.ts';
 
 /** 数字はどれも仮（#209） */
 

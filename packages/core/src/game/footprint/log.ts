@@ -1,6 +1,6 @@
 import type { Card } from '../../card/types.ts';
 import type { Beat } from '../../scenario/types.ts';
-import { isSituationShown, messagesIn, type Message } from '../messages.ts';
+import { isSituationShown, messagesIn, type Message } from './messages.ts';
 import { currentBeat, type Play } from '../play.ts';
 import type { Footprint, Last, Result } from './footprint.ts';
 

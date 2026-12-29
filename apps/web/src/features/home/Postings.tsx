@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { QuestCard } from '../../components/quest/QuestCard.tsx';
 import type { ComingScenario, Scenario } from '@cartagraph/core/scenario/types.ts';
-import { fitsParty, partyNoteOf } from '@cartagraph/core/game/party.ts';
+import { fitsParty, partyNoteOf } from '@cartagraph/core/game/party/party.ts';
 import { endingsOf, isDone } from '@cartagraph/core/scenario/ending.ts';
 import type { EndCard } from '@cartagraph/schema/game/memory.ts';
 import { factsOf } from '@cartagraph/core/scenario/facts.ts';

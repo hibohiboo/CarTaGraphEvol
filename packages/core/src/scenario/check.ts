@@ -1,7 +1,7 @@
 import { canPace } from './pace.ts';
 import { normalizeName } from '../card/character.ts';
-import { partTagProblems } from '../game/gear.ts';
-import { partyProblems } from '../game/party.ts';
+import { partTagProblems } from '../game/party/gear.ts';
+import { partyProblems } from '../game/party/party.ts';
 import type { CharacterBook } from '../card/types.ts';
 import { battleRules, battleTargets } from './rules/battle-check.ts';
 import { deadlyRules, limitTargets } from './rules/deadly-check.ts';

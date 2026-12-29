@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { fitsParty, partyLabel, partyProblems, partyRangeOf } from '../../src/game/party.ts';
-import type { Scenario } from '../../src/scenario/types.ts';
+import {
+  fitsParty,
+  partyLabel,
+  partyProblems,
+  partyRangeOf,
+} from '../../../src/game/party/party.ts';
+import type { Scenario } from '../../../src/scenario/types.ts';
 
 const scenario = (party?: Scenario['party']): Scenario => ({
   id: 's',

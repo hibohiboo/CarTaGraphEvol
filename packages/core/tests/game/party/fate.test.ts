@@ -1,26 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import escortJson from '../../../../scenarios/escort.json';
-import wolvesJson from '../../../../scenarios/wolves.json';
+import escortJson from '../../../../../scenarios/escort.json';
+import wolvesJson from '../../../../../scenarios/wolves.json';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
-import type { Scenario } from '../../src/scenario/types.ts';
-import { fateOf, isDead } from '../../src/game/fate/fate.ts';
-import { leaderOf, partyHand } from '../../src/game/members.ts';
-import {
-  trialOf,
-  beginParty,
-  currentBeat,
-  newMember,
-  playAct,
-  playEquip,
-  playFate,
-  type Play,
-} from '../../src/game/play.ts';
-import { messagesOf } from '../../src/game/messages.ts';
-import { trailOf } from '../../src/game/footprint/trail.ts';
-import { replay, reportState } from '../../src/report/report.ts';
-import { factsOf } from '../../src/scenario/facts.ts';
-import { checkScenario } from '../../src/scenario/check.ts';
-import { book, character as rio, put } from '../cave.ts';
+import type { Scenario } from '../../../src/scenario/types.ts';
+import { fateOf, isDead } from '../../../src/game/party/fate.ts';
+import { leaderOf, partyHand, newMember } from '../../../src/game/party/members.ts';
+import { beginParty } from '../../../src/game/progress/start.ts';
+import { playFate } from '../../../src/game/progress/fate.ts';
+import { trialOf, currentBeat, type Play } from '../../../src/game/play.ts';
+import { playAct } from '../../../src/game/progress/act.ts';
+import { playEquip } from '../../../src/game/progress/equip.ts';
+import { messagesOf } from '../../../src/game/footprint/messages.ts';
+import { trailOf } from '../../../src/game/footprint/trail.ts';
+import { replay, reportState } from '../../../src/report/report.ts';
+import { factsOf } from '../../../src/scenario/facts.ts';
+import { checkScenario } from '../../../src/scenario/check.ts';
+import { book, character as rio, put } from '../../cave.ts';
 
 const mio = { name: 'ミオ', origin: 'mountain', job: 'warrior' };
 const wolves = parseScenario(wolvesJson);

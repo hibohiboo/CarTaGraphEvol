@@ -8,7 +8,10 @@ new RuleTester().run('layer-direction', rule, {
     at('features/play/Play.tsx', "import { CardView } from '../../components/CardView.tsx';"),
     at('features/play/Play.tsx', "import { End } from './End.tsx';"),
     at('features/play/Play.tsx', "import { useState } from 'react';"),
-    at('features/play/Play.tsx', "import { playCard } from '@cartagraph/core/game/play.ts';"),
+    at(
+      'features/play/Play.tsx',
+      "import { playCard } from '@cartagraph/core/game/progress/card.ts';",
+    ),
     at('lib/github.ts', "import { PROPOSAL_LABEL } from '../config.ts';"),
     at('app/data.ts', "import book from '../../../../data/character.json';"),
     at('app/Adventure.tsx', "import { Play } from '../features/play/Play.tsx';"),

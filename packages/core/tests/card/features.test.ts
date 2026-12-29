@@ -5,7 +5,9 @@ import type { Scenario } from '@cartagraph/schema/game/scenario.ts';
 import { book as base, character, scenario } from '@cartagraph/schema/tests/fixtures.ts';
 import { handOf } from '../../src/card/character.ts';
 import { adopt, featureOf, findFeatures, offersOf } from '../../src/card/features.ts';
-import { beginParty, playAct, playCard, playMove } from '../../src/game/play.ts';
+import { beginParty } from '../../src/game/progress/start.ts';
+import { playAct, playMove } from '../../src/game/progress/act.ts';
+import { playCard } from '../../src/game/progress/card.ts';
 import { trailOf } from '../../src/game/footprint/trail.ts';
 import { checkScenario } from '../../src/scenario/check.ts';
 

@@ -1,4 +1,5 @@
-import { maxVitalsOf, type Play } from '@cartagraph/core/game/play.ts';
+import { maxVitalsOf } from '@cartagraph/core/game/party/members.ts';
+import type { Play } from '@cartagraph/core/game/play.ts';
 
 /** マイナスは0と出す。深さは、生死判定で見せる（#209） */
 export function Vitals({ play, hps }: { play: Play; hps?: number[] | undefined }) {

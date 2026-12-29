@@ -1,5 +1,5 @@
 import { trialOf } from '@cartagraph/core/game/play.ts';
-import { fateOf, nextPendingFate } from '@cartagraph/core/game/fate/fate.ts';
+import { fateOf, nextPendingFate } from '@cartagraph/core/game/party/fate.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
 import { Portrait } from '../../../components/face/Portrait.tsx';
 import './fate.css';

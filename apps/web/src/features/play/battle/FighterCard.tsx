@@ -1,4 +1,4 @@
-import type { Fighter } from '@cartagraph/core/game/battle.ts';
+import type { Fighter } from '@cartagraph/core/game/battle/battle.ts';
 import { iconOf } from './CountIcon.tsx';
 
 /** 数字は見せず、色と言葉で伝える（#115） */

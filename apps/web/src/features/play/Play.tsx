@@ -1,8 +1,8 @@
-import { leaderOf } from '@cartagraph/core/game/members.ts';
+import { leaderOf } from '@cartagraph/core/game/party/members.ts';
 import { useEffect, useState } from 'react';
 import type { Card, Character, CharacterBook, Joined } from '@cartagraph/core/card/types.ts';
-import { pcsOf } from '@cartagraph/core/game/battle.ts';
-import { fillText } from '@cartagraph/core/game/play.ts';
+import { pcsOf } from '@cartagraph/core/game/battle/battle.ts';
+import { fillText } from '@cartagraph/core/card/character.ts';
 import { NATURE_WORD, natureWord } from '@cartagraph/core/scenario/natures.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import './play.css';

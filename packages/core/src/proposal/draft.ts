@@ -1,5 +1,5 @@
 import type { Card } from '../card/types.ts';
-import { characterLines } from '../game/members.ts';
+import { characterLines } from '../game/party/members.ts';
 import { currentBeat, type Play } from '../game/play.ts';
 import { trailText, type TrailScene } from '../game/footprint/trail.ts';
 
