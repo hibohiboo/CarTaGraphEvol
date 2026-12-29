@@ -1,3 +1,4 @@
+import { leaderOf } from '@cartagraph/core/game/members.ts';
 import { useEffect, useState } from 'react';
 import type { Card, Character, CharacterBook, Joined } from '@cartagraph/core/card/types.ts';
 import { pcsOf } from '@cartagraph/core/game/battle.ts';
@@ -59,7 +60,7 @@ export function Play({
   SceneEditor,
 }: Props) {
   const p = usePlay(book, party, scenario);
-  const character = p.play.character;
+  const character = leaderOf(p.play.party).character;
   const ed = useTextEdits();
   const { play, joined, ending } = p;
   // 同じ仲間は、名簿の側で重ねない

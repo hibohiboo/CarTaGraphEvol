@@ -1,11 +1,10 @@
 import { fateOf, nextPendingFate } from '@cartagraph/core/game/fate/fate.ts';
-import { membersOf } from '@cartagraph/core/game/members.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
 import { Portrait } from '../../../components/face/Portrait.tsx';
 import './fate.css';
 
 export function FateScene({ play }: { play: Play }) {
-  const members = membersOf(play);
+  const members = play.party;
   const who = members[nextPendingFate(members) ?? -1];
   if (!who) return null;
   const { minus, bonus, needs } = fateOf(who);

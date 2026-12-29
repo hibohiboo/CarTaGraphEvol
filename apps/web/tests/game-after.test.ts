@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { startAs } from '@cartagraph/core/tests/start.ts';
 import { handItems } from '../src/components/hand/hand.tsx';
-import { currentBeat, playCard, startPlay, unfocus } from '@cartagraph/core/game/play.ts';
+import { currentBeat, playCard, unfocus, type Play } from '@cartagraph/core/game/play.ts';
 import { checkScenario } from '@cartagraph/core/scenario/check.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
@@ -20,7 +21,7 @@ function withPlan(): Scenario {
   return s;
 }
 const sceneIds = (s: Scenario, tried: string[]) =>
-  handItems(currentBeat(startPlay(s, character)), [], tried).flatMap((x) =>
+  handItems(currentBeat(startAs(s, character)), [], tried).flatMap((x) =>
     x.type === 'card' ? [x.card.id] : [],
   );
 
@@ -30,10 +31,10 @@ describe('あとから出てくる行動カード（#44）', () => {
   });
   it('after のカードを出すまでは出てこず、出しても応じない', () => {
     expect(sceneIds(withPlan(), [])).toEqual(['go']);
-    expect(playCard(startPlay(withPlan(), character), plan).beatId).toBe('a');
+    expect(playCard(startAs(withPlan(), character), plan).beatId).toBe('a');
   });
   it('after のカードを出してとどまると出てきて、出せる', () => {
-    const play = playCard(startPlay(withPlan(), character), talk);
+    const play = playCard(startAs(withPlan(), character), talk);
     expect(play.beatId).toBe('a');
     expect(sceneIds(withPlan(), play.tried)).toEqual(['go', 'plan']);
     expect(playCard(play, plan).beatId).toBe('b');
@@ -79,7 +80,7 @@ const looking = (): Scenario => {
   );
   return s;
 };
-const ids = (play: ReturnType<typeof startPlay>) =>
+const ids = (play: Play) =>
   handItems(currentBeat(play), [talk], play.tried, play.held, play.focus).map((x) =>
     x.type === 'card' ? x.card.id : '白紙',
   );
@@ -89,12 +90,12 @@ describe('見るカードを出したら、出てきたカードにしぼる（#
     expect(checkScenario(looking(), book)).toEqual([]);
   });
   it('見るカードを出すと、出てきたカードと白紙のカードだけになる', () => {
-    const play = playCard(startPlay(looking(), character), look);
+    const play = playCard(startAs(looking(), character), look);
     expect(play.focus).toBe('look-here');
     expect(ids(play)).toEqual(['thing-a', 'thing-b', '白紙']);
   });
   it('しぼった中のカードでとどまると、しぼったまま。出したカードは並ばない（#74）', () => {
-    const play = playCard(playCard(startPlay(looking(), character), look), a);
+    const play = playCard(playCard(startAs(looking(), character), look), a);
     expect(play.focus).toBe('look-here');
     expect(ids(play)).toEqual(['thing-b', '白紙']);
   });
@@ -102,17 +103,17 @@ describe('見るカードを出したら、出てきたカードにしぼる（#
     const s = looking();
     const last = s.beats.a?.sceneCards.find((c) => c.card.id === 'thing-b');
     if (last) last.outcome = { text: ['bだった'], from: 'seed' };
-    const play = playCard(playCard(playCard(startPlay(s, character), look), a), b);
+    const play = playCard(playCard(playCard(startAs(s, character), look), a), b);
     expect(play.beatId).toBe('a');
     expect(play.focus).toBeUndefined();
     expect(ids(play)).toEqual(['go', 'talk', '白紙']);
   });
   it('ほかのカードに戻ると、いつもの手札。出した見るカードは並ばない', () => {
-    const play = unfocus(playCard(startPlay(looking(), character), look));
+    const play = unfocus(playCard(startAs(looking(), character), look));
     expect(ids(play)).toEqual(['go', 'thing-a', 'thing-b', 'talk', '白紙']);
   });
   it('シーンを移ると、しぼりは外れる', () => {
-    const play = playCard(playCard(startPlay(looking(), character), look), b);
+    const play = playCard(playCard(startAs(looking(), character), look), b);
     expect(play.beatId).toBe('b');
     expect(play.focus).toBeUndefined();
   });

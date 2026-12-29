@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { handOf } from '@cartagraph/core/card/character.ts';
 import { parseCharacterBook } from '@cartagraph/schema/game/card.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
+import { leaderOf } from '@cartagraph/core/game/members.ts';
 import { hasEnteredScene, showsSituation } from '@cartagraph/core/game/messages.ts';
 import { canAnswer, currentBeat, birthsOf, isOpen, havingIds } from '@cartagraph/core/game/play.ts';
 import { replay, reportJson } from '@cartagraph/core/report/report.ts';
@@ -50,7 +51,7 @@ const out = [
   ...(play.focus === undefined
     ? [
         ...play.held.map((h) => mark(h.card, h.group, true)),
-        ...handOf(book, play.character).map((c) => mark(c, '手札', false)),
+        ...handOf(book, leaderOf(play.party).character).map((c) => mark(c, '手札', false)),
       ]
     : []),
   '  白紙のカード',

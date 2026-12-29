@@ -7,6 +7,7 @@ import type {
 import { featureOf } from '../card/features.ts';
 import type { Card, CharacterBook } from '../card/types.ts';
 import { roundLine, type BattleEnd } from './battle.ts';
+import { leaderOf } from './members.ts';
 import { outcomeNotes } from './messages.ts';
 import type { Beat } from '../scenario/types.ts';
 import {
@@ -116,7 +117,9 @@ function cardOf(p: Play, last: Last, book: CharacterBook): TrailCard {
     card,
     ...(roll ? { roll } : {}),
     notes: outcomeNotes(p, last),
-    ...(cards.length > 0 ? { features: { cards, by: last.by ?? p.character.name } } : {}),
+    ...(cards.length > 0
+      ? { features: { cards, by: last.by ?? leaderOf(p.party).character.name } }
+      : {}),
   };
 }
 

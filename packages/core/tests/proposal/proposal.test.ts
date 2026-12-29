@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { startAs } from '../start.ts';
 import { handOf } from '../../src/card/character.ts';
-import { playCard, startPlay } from '../../src/game/play.ts';
+import { playCard } from '../../src/game/play.ts';
 import { trailOf } from '../../src/game/trail.ts';
 import { draftProposal, headline } from '../../src/proposal/draft.ts';
 import { proposalStatus } from '../../src/proposal/summary.ts';
@@ -8,7 +9,7 @@ import { book, card, character, scenario } from '@cartagraph/schema/tests/fixtur
 
 describe('提案', () => {
   it('シーン・キャラクター・手札・足跡を本文に入れる', () => {
-    const play = playCard(startPlay(scenario(), character), card('peek'));
+    const play = playCard(startAs(scenario(), character), card('peek'));
     const draft = draftProposal(
       play,
       handOf(book, character),

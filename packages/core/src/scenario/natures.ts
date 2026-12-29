@@ -1,5 +1,6 @@
 import { addKeepsakes } from '../card/keepsakes.ts';
 import type { Keepsake } from '../card/types.ts';
+import { leaderOf } from '../game/members.ts';
 import type { Play } from '../game/play.ts';
 import type { Nature, Outcome, Scenario } from './types.ts';
 
@@ -62,6 +63,6 @@ export function natureWord(play: Play, scenarios: Scenario[]): string {
   const words = play.scenario.beats[play.beatId]?.byNature;
   if (!words) return '';
   const now = (play.keepsakes ?? []).filter((f) => f.by === 0).map((f) => f.card);
-  const all = addKeepsakes(play.character.keepsakes ?? [], now);
+  const all = addKeepsakes(leaderOf(play.party).character.keepsakes ?? [], now);
   return words[leadOf(naturesOf(scenarios, all)) ?? 'none'];
 }

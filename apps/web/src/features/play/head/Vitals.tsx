@@ -1,9 +1,8 @@
-import { membersOf } from '@cartagraph/core/game/members.ts';
 import { maxVitalsOf, type Play } from '@cartagraph/core/game/play.ts';
 
 /** マイナスは0と出す。深さは、生死判定で見せる（#209） */
 export function Vitals({ play, hps }: { play: Play; hps?: number[] | undefined }) {
-  const members = membersOf(play);
+  const members = play.party;
   const party = members.length > 1;
   return (
     <span className="vitals">

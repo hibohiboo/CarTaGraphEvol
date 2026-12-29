@@ -4,7 +4,7 @@ import wolvesJson from '../../../../scenarios/wolves.json';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 import type { Scenario } from '../../src/scenario/types.ts';
 import { fateOf, isDead } from '../../src/game/fate/fate.ts';
-import { membersOf, partyHand } from '../../src/game/members.ts';
+import { leaderOf, partyHand } from '../../src/game/members.ts';
 import {
   beginParty,
   currentBeat,
@@ -65,13 +65,13 @@ describe('生死判定（#209）', () => {
     expect(roll(wait, 6, 6).beatId).toBe('saved');
     const dead = roll(wait, 1, 1);
     expect(dead.beatId).toBe('mourned');
-    expect(membersOf(dead).map(isDead)).toEqual([true]);
+    expect(dead.party.map(isDead)).toEqual([true]);
     expect(messagesOf(dead).at(-1)?.text).toContain('息を引き取った');
   });
   it('判定を待つあいだは、カードを出すことも装備を替えることもできない', () => {
     const p = fallen();
     expect(put(p, 'strike')).toBe(p);
-    expect(playEquip(p, p.gear[0]?.id ?? '', false)).toBe(p);
+    expect(playEquip(p, leaderOf(p.party).gear[0]?.id ?? '', false)).toBe(p);
   });
   it('命の危険が無ければ、判定をしない', () => {
     const { deadly: _, ...safe } = deadlyWolves;
@@ -84,7 +84,7 @@ describe('生死判定（#209）', () => {
     expect(den?.fates).toHaveLength(4);
     expect(trailOf(p, book).at(-1)?.beatId).toBe('mourned');
     const again = replay(p.scenario, book, reportState(p));
-    expect([again.beatId, membersOf(again).map(isDead)]).toEqual(['mourned', [true]]);
+    expect([again.beatId, again.party.map(isDead)]).toEqual(['mourned', [true]]);
   });
 });
 
@@ -104,7 +104,7 @@ describe('パーティーの生死判定（#209）', () => {
     expect([p.beatId, p.trial !== undefined]).toEqual(['bridge', true]);
     const dead = roll(roll(p, 1, 1), 1, 1);
     expect(dead.beatId).toBe('cut');
-    expect(partyHand(book, membersOf(dead)).flatMap((c) => c.owners)).not.toContain('リオ');
+    expect(partyHand(book, dead.party).flatMap((c) => c.owners)).not.toContain('リオ');
     // 亡くなった人がいるので、勝っても「だれか死亡」のシーンへ
     const fight = put(dead, 'dash', [6, 6]);
     const act = book.acts[book.jobs.find((j) => j.id === mio.job)?.acts[0] ?? ''];
@@ -113,7 +113,7 @@ describe('パーティーの生死判定（#209）', () => {
   });
   it('助かった人は倒れたままで、もう振らない', () => {
     const saved = roll(fallenAtBridge(), 6, 6);
-    expect([saved.beatId, saved.hp <= 0]).toEqual(['cut', true]);
+    expect([saved.beatId, leaderOf(saved.party).hp <= 0]).toEqual(['cut', true]);
     const fight = put(saved, 'dash', [6, 6]);
     expect(fight.trial).toBeUndefined();
   });

@@ -33,7 +33,7 @@ export function draftProposal(
       '',
       `- シナリオ：${play.scenario.title}（${play.scenario.id}）`,
       `- シーン：${beat.title}（${play.beatId}）`,
-      ...characterLines(play),
+      ...characterLines(play.party),
       `- 手札：${hand.map((c) => `${c.name}（${c.kind}）`).join('、')}`,
       `- 足跡：${trailText(trail)}`,
       '',

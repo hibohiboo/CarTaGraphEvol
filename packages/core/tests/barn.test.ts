@@ -36,7 +36,7 @@ const rolling = parseScenario({
 const withBroom = (birth: string) =>
   put(put(beginPlay(rolling, book, { ...child, birth }), 'take-quest'), 'hold-broom', [2, 3]).last;
 const lines = (birth?: string) =>
-  characterLines(beginPlay(barn, book, { ...child, ...(birth ? { birth } : {}) }));
+  characterLines(beginPlay(barn, book, { ...child, ...(birth ? { birth } : {}) }).party);
 describe('1話目「納屋裏の冒険者ギルド」（#218）', () => {
   it('検査に通る', () => {
     expect(checkScenario(barn, book)).toEqual([]);

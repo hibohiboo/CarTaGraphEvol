@@ -2,55 +2,33 @@ import { bonusFor, handOf, isChild, isJoined, type Stats } from '../card/charact
 import type { Card, Character, CharacterBook } from '../card/types.ts';
 import type { Outcome } from '../scenario/types.ts';
 import type { Equip } from './gear.ts';
-import type { Play } from './play.ts';
 
-/** リーダーの分は、1人で遊ぶときの形を変えないように、Play のいちばん上に持つ（#147） */
 export interface Member {
   character: Character;
   stats: Stats;
   hp: number;
   mp: number;
   gear: Equip[];
-  /** 無ければ、どのカードも持っているとみる */
-  cards?: string[];
+  /** 手札のカードの id。だれのカードかを見分けるのに使う */
+  cards: string[];
   fate?: { saved?: boolean; dead?: boolean; retried?: boolean };
 }
 
-export const membersOf = (play: Play): Member[] => [
-  {
-    character: play.character,
-    stats: play.stats,
-    hp: play.hp,
-    mp: play.mp,
-    gear: play.gear,
-    ...(play.cards ? { cards: play.cards } : {}),
-    ...(play.fate ? { fate: play.fate } : {}),
-  },
-  ...(play.followers ?? []),
-];
-
-export function withMembers(play: Play, members: Member[]): Play {
-  const [lead, ...rest] = members;
-  if (!lead) return play;
-  const { character, stats, hp, mp, gear, fate } = lead;
-  return {
-    ...play,
-    character,
-    stats,
-    hp,
-    mp,
-    gear,
-    ...(fate ? { fate } : {}),
-    ...(rest.length > 0 ? { followers: rest } : {}),
-  };
+export function leaderOf(party: Member[]): Member {
+  const [lead] = party;
+  if (!lead) throw new Error('パーティーに冒険者がいません');
+  return lead;
 }
+
+export const withLeader = (party: Member[], change: (m: Member) => Partial<Member>): Member[] =>
+  party.map((m, i) => (i === 0 ? { ...m, ...change(m) } : m));
 
 export const standingIndexes = (members: Member[]): number[] =>
   members.flatMap((m, i) => (m.hp > 0 ? [i] : []));
 
 /** 行動カードや配られたカードなど、だれの手札でもないカードは、全員で持っているとみる */
 export function holdersOf(members: Member[], card: Card): number[] {
-  const own = members.flatMap((m, i) => (!m.cards || m.cards.includes(card.id) ? [i] : []));
+  const own = members.flatMap((m, i) => (m.cards.includes(card.id) ? [i] : []));
   return own.length > 0 ? own : members.map((_, i) => i);
 }
 
@@ -89,8 +67,8 @@ export function hurtTargets(
   return [actor];
 }
 
-export const characterLines = (play: Play): string[] =>
-  membersOf(play).map(({ character: c, stats }) => {
+export const characterLines = (party: Member[]): string[] =>
+  party.map(({ character: c, stats }) => {
     if (isJoined(c)) {
       return `- キャラクター：${c.name}（生まれ ${c.adventurer.origin}・${c.from}で加わった仲間）`;
     }

@@ -3,7 +3,7 @@ import { handItems } from '../../components/hand/hand.tsx';
 import { jobOf } from '@cartagraph/core/card/character.ts';
 import { offersOf } from '@cartagraph/core/card/features.ts';
 import { keepingsOf } from '@cartagraph/core/card/keepsakes.ts';
-import { membersOf, partyHand } from '@cartagraph/core/game/members.ts';
+import { partyHand } from '@cartagraph/core/game/members.ts';
 import { canUse, memberIndexOf, turnOf } from '@cartagraph/core/game/battle.ts';
 import type { Act, Card, Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import {
@@ -41,7 +41,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     window.scrollTo(0, 0);
   };
   const beat = currentBeat(play);
-  const cards = partyHand(book, membersOf(play));
+  const cards = partyHand(book, play.party);
   const hand = cards.map((c) => c.card);
   const owners =
     party.length > 1 ? Object.fromEntries(cards.map((c) => [c.card.id, c.owners])) : {};
@@ -52,14 +52,14 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
   const [kept, setKept] = useState<Partial<Record<number, Card[]>>>({});
 
   const trail = useMemo(() => trailOf(play, book), [play, book]);
-  const fallen = useMemo(() => membersOf(play).map(isDead), [play]);
+  const fallen = useMemo(() => play.party.map(isDead), [play]);
   // 遊び始めたときのパーティーで決めるので、加えたあとも変わらない
   const offers = useMemo(
     () =>
       offersOf(
         book,
         play.found,
-        membersOf(play).map((m) => m.character),
+        play.party.map((m) => m.character),
       ).filter(({ by }) => !fallen[by]),
     [play, book, fallen],
   );
@@ -68,7 +68,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     () =>
       keepingsOf(
         play.keepsakes,
-        membersOf(play).map((m) => m.character),
+        play.party.map((m) => m.character),
       ),
     [play],
   );
@@ -95,7 +95,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     ending: useMemo((): Ending | undefined => {
       const { title, end } = currentBeat(play);
       if (!end) return undefined;
-      const members = membersOf(play).map((m) => m.character);
+      const members = play.party.map((m) => m.character);
       const deadIds = members.flatMap((m, i) => (fallen[i] && m.id ? [m.id] : []));
       const { id, title: of } = play.scenario;
       const where = { scenario: id, beat: play.beatId, title: of, end: title };
@@ -120,9 +120,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
       setPlay((p) => playCard(p, card));
       read();
     },
-    lost: membersOf(play)
-      .filter(isDead)
-      .map((m) => m.character.name),
+    lost: play.party.filter(isDead).map((m) => m.character.name),
     fate: () => {
       setPlay((p) => playFate(p));
       read();
@@ -158,7 +156,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
 function usableActs(book: CharacterBook, play: Play): Act[] {
   const turn = play.battle && turnOf(play.battle);
   const at = turn && memberIndexOf(turn.key);
-  const m = at === undefined ? undefined : membersOf(play)[at];
+  const m = at === undefined ? undefined : play.party[at];
   if (!turn || !m) return [];
   return jobOf(book, m.character)
     .acts.flatMap((id) => book.acts[id] ?? [])
