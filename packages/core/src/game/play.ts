@@ -40,6 +40,8 @@ export type { Dice } from './dice.ts';
 export type { Found };
 
 export interface Footprint {
+  /** 出したときのシナリオ。GM があとで直しても、なぞった結果が変わらないように持つ（#340） */
+  scenario: Scenario;
   beatId: string;
   card: Card;
   /** 気づきから同じシーンを作り直すのに使う（#58） */
@@ -55,6 +57,8 @@ export interface Footprint {
 
 export interface Play {
   scenario: Scenario;
+  /** 遊び始めたときのシナリオ。なぞり直すときの始まりに使う（#340） */
+  opened: Scenario;
   character: Character;
   beatId: string;
   footprints: Footprint[];
@@ -263,6 +267,7 @@ export function startPlay(
 ): Play {
   const play: Play = {
     scenario,
+    opened: scenario,
     character,
     beatId: scenario.start,
     footprints: [],
@@ -304,7 +309,7 @@ export function beginParty(scenario: Scenario, book: CharacterBook, party: Chara
 
 export const restart = (play: Play, book: CharacterBook): Play =>
   beginParty(
-    play.scenario,
+    play.opened,
     book,
     membersOf(play).map((m) => m.character),
   );
@@ -441,6 +446,7 @@ function land(play: Play, next: Play, card: Card, route: Route): Play {
 
 /** 気づきから作り直せるように、判定の出目と、ランダムにダメージを受けた人を残す */
 const judgedFootprintOf = (play: Play, card: Card, judged: Judged, w: Wounded): Footprint => ({
+  scenario: play.scenario,
   beatId: play.beatId,
   card,
   ...(judged.roll ? { dice: judged.roll.dice } : {}),
@@ -517,6 +523,7 @@ export const canFlee = (play: Play): boolean =>
   play.battle !== undefined && currentBeat(play).battle?.flee !== undefined;
 
 const footprintOf = (play: Play, card: Card, dice?: Dice, target?: string): Footprint => ({
+  scenario: play.scenario,
   beatId: play.beatId,
   card: { id: card.id, name: card.name, kind: card.kind, text: card.text },
   ...(dice ? { dice } : {}),
