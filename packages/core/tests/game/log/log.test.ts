@@ -3,7 +3,7 @@ import wolvesJson from '../../../../../scenarios/wolves.json';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 import { logOf } from '../../../src/game/log/log.ts';
 import { messagesOf } from '../../../src/game/messages.ts';
-import { beginPlay, currentBeat, playAct, type Play } from '../../../src/game/play.ts';
+import { trialOf, beginPlay, currentBeat, playAct, type Play } from '../../../src/game/play.ts';
 import { book, cave, character, put } from '../../cave.ts';
 
 const WAY = ['look-mina', 'team-up', 'answer', 'go-cave', 'sneak', 'climb', 'charge'];
@@ -67,7 +67,7 @@ describe('過去ログ（#330）', () => {
       if (!card) throw new Error('card');
       play = put(play, card.id, [6, 6]);
     }
-    expect(play.trial).toBeDefined();
+    expect(trialOf(play)).toBeDefined();
     expect(textsOf(play)).not.toContain(den.situation[0]);
   });
 });

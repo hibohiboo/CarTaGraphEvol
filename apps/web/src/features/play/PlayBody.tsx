@@ -79,7 +79,7 @@ export function PlayBody({
           onEquip={(id, on) => {
             p.equip(id, on);
             // 戦闘の中で付け替えたら、手番が進むので、冒険者証を閉じて知らせを読む
-            if (play.battle) sheet.close();
+            if (play.now.in === 'battle') sheet.close();
           }}
         />
         <div className="hand-dock">

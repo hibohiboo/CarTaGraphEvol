@@ -33,9 +33,9 @@ function stepOn(before: Play, f: Footprint, book: CharacterBook): Play {
   const p = { ...before, scenario: f.scenario };
   const { dice } = f;
   const fixed = dice && (() => dice);
-  if (p.trial) return playFate(p, fixed);
+  if (p.now.in === 'trial') return playFate(p, fixed);
   if (f.equip) return playEquip(p, f.card.id, f.equip === 'on');
-  if (!p.battle) return playCard(p, f.card, fixed, () => f.who ?? 0);
+  if (p.now.in === 'scene') return playCard(p, f.card, fixed, () => f.who ?? 0);
   if (f.by !== undefined) return playMove(p, f.by, f.card.id, f.target);
   const act = f.card.id === 'flee' ? 'flee' : book.acts[f.card.id];
   if (!act) throw new Error(`技 "${f.card.id}" がありません`);
@@ -138,8 +138,8 @@ function record(
   const moved = next.beatId !== p.beatId;
   const at = moved ? next.notices.indexOf(BATTLE_START) : -1;
   const lines = at < 0 ? next.notices : next.notices.slice(0, at);
-  if (p.trial) scene.fates = [...(scene.fates ?? []), ...lines];
-  else if (p.battle) {
+  if (p.now.in === 'trial') scene.fates = [...(scene.fates ?? []), ...lines];
+  else if (p.now.in === 'battle') {
     addLines(scene, lines);
     addFeatures(scene, p, next, book);
   } else if (f.equip) scene.cards.push({ card: f.card, equip: f.equip, notes: next.notices });

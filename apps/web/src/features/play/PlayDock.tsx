@@ -64,8 +64,8 @@ export function PlayDock({
       />
     );
   }
-  if (play.trial) {
-    return <FateDock failed={play.trial.failed !== undefined} who={who} onRoll={p.fate} />;
+  if (play.now.in === 'trial') {
+    return <FateDock failed={play.now.failed !== undefined} who={who} onRoll={p.fate} />;
   }
   const { turn } = p;
   if (turn?.command) {
@@ -80,7 +80,7 @@ export function PlayDock({
       />
     );
   }
-  if (play.battle)
+  if (play.now.in === 'battle')
     return <BattleDock who={who} acts={p.acts} canFlee={canFlee(play)} onAct={p.act} />;
   return (
     <HandDock

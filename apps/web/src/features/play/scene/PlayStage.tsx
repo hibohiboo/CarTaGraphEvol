@@ -1,3 +1,4 @@
+import { battleOf } from '@cartagraph/core/game/play.ts';
 import type { Message } from '@cartagraph/core/game/messages.ts';
 import { flipsOf } from '@cartagraph/core/game/trail.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
@@ -37,7 +38,7 @@ export function PlayStage({
       onAt={p.onAt}
     />
   ) : null;
-  const board = listening ? p.board : play.battle;
+  const board = listening ? p.board : battleOf(play);
   if (board) {
     return (
       <BattleScene play={play} battle={board} target={p.target} onTarget={p.setTarget}>
@@ -45,7 +46,7 @@ export function PlayStage({
       </BattleScene>
     );
   }
-  if (play.trial && !listen) return <FateScene play={play} />;
+  if (play.now.in === 'trial' && !listen) return <FateScene play={play} />;
   if (!listen) return <StoryScene play={play} fill={fill} ed={ed} />;
   if (p.entering) {
     return (

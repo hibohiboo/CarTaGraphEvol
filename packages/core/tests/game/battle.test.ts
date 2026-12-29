@@ -6,6 +6,7 @@ import { beat, book, character, ending } from '@cartagraph/schema/tests/fixtures
 import type { Act } from '@cartagraph/schema/game/card.ts';
 import { foesOf, pcOf, pcsOf, turnOf } from '../../src/game/battle.ts';
 import {
+  battleOf,
   currentBeat,
   playAct,
   playCard,
@@ -79,12 +80,12 @@ describe('戦闘（#102）', () => {
   it('戦闘のシーンに入ると戦闘が始まり、速い冒険者の手番から', () => {
     const play = toFight();
     expect(play.beatId).toBe('fight');
-    expect(play.battle?.round).toBe(1);
+    expect(battleOf(play)?.round).toBe(1);
     expect(play.notices[0]).toBe('戦闘が始まった');
   });
   it('2d6＋能力値が回避以上なら当たる。カウントの大きい敵が、次に打ち返す', () => {
     const play = playAct(toFight(), act('hit'), undefined, fixed([3, 3]));
-    const b = play.battle;
+    const b = battleOf(play);
     if (!b) throw new Error('battle');
     expect(foesOf(b)[0]?.hp).toBe(2);
     expect(leaderOf(play.party).hp).toBe(2);
@@ -93,12 +94,12 @@ describe('戦闘（#102）', () => {
   });
   it('回避に届かなければ外れる', () => {
     const play = playAct(toFight(), act('hit'), undefined, fixed([1, 1]));
-    expect(play.battle && foesOf(play.battle)[0]?.hp).toBe(4);
+    expect(foesOf(board(play))[0]?.hp).toBe(4);
   });
   it('敵がみな倒れたら勝ちの行き先へ', () => {
     const play = playAct(toFight(arena([goblin({ hp: 2 })])), act('hit'), undefined, fixed([6, 6]));
     expect(play.beatId).toBe('w');
-    expect(play.battle).toBeUndefined();
+    expect(battleOf(play)).toBeUndefined();
     expect(play.notices.at(-1)).toBe('戦いに勝った');
   });
   it('冒険者が倒れたら負けの行き先へ', () => {
@@ -124,7 +125,7 @@ describe('戦闘（#102）', () => {
   it('全体の魔法は、振らずに敵の全員に当たる', () => {
     const two = [goblin({ hp: 5 }), goblin({ id: 'gob2', hp: 5 })];
     const play = playAct(toFight(arena(two), { ...stats, hp: 9 }), act('storm'));
-    expect(play.battle && foesOf(play.battle).map((f) => f.hp)).toEqual([2, 2]);
+    expect(foesOf(board(play)).map((f) => f.hp)).toEqual([2, 2]);
     expect(leaderOf(play.party).mp).toBe(0);
   });
   it('技は HP を払う。払うと倒れるなら出せない', () => {
@@ -153,7 +154,7 @@ describe('戦闘（#102）', () => {
       ];
     }
     const play = playAct(toFight(s), act('hit'), 'foe:0', fixed([1, 1]));
-    const b = play.battle;
+    const b = battleOf(play);
     if (!b) throw new Error('battle');
     expect(b.fighters.map((f) => [f.key, f.hp])).toEqual([
       ['pc', 3],
@@ -189,7 +190,7 @@ describe('戦闘（#102）', () => {
       ];
     }
     const hit = playAct(toFight(s), act('hit'), undefined, fixed([1, 1]));
-    const b = hit.battle;
+    const b = battleOf(hit);
     if (!b) throw new Error('battle');
     expect(turnOf(b)?.key).toBe('ally:gil');
     expect(playAct(hit, act('hit'), undefined, fixed([6, 6]))).toBe(hit);
@@ -200,14 +201,16 @@ describe('戦闘（#102）', () => {
     expect(next.notices).toContain('ギルに1のダメージ');
     expect(leaderOf(next.party).hp).toBe(3);
     const again = replay(s, book, reportState(next));
-    expect(again.battle).toEqual(next.battle);
+    expect(battleOf(again)).toEqual(battleOf(next));
     const fight = trailOf(next, book).find((x) => x.battle);
     expect(fight?.battle?.rounds.flatMap((r) => r.lines)).toContain('ギルのかばう！');
   });
   it('気づきの状態から、戦闘の手も作り直せる', () => {
     const play = playAct(toFight(), act('hit'), undefined, fixed([3, 3]));
     const again = replay(arena(), book, reportState(play));
-    expect(again.battle?.fighters.map((f) => f.hp)).toEqual(play.battle?.fighters.map((f) => f.hp));
+    expect(battleOf(again)?.fighters.map((f) => f.hp)).toEqual(
+      battleOf(play)?.fighters.map((f) => f.hp),
+    );
   });
   it('整ったシナリオは問題なし。勝敗の行き先が無い、戦闘のシーンにカードがある、は止まる', () => {
     expect(checkScenario(arena(), book)).toEqual([]);
@@ -239,19 +242,20 @@ describe('知らせを読んだところまでのボード（#115）', () => {
     expect(hpAt(0)).toBe(4);
     expect(hpAt(hit - 1)).toBe(4);
     expect(hpAt(hit)).toBe(2);
-    expect(boardAtMessage(play, play.notices.length - 1)).toEqual(play.battle);
+    expect(boardAtMessage(play, play.notices.length - 1)).toEqual(battleOf(play));
   });
   it('勝ってシーンを移っても、知らせを読み終えるまでボードを出す', () => {
     const play = playAct(toFight(arena([goblin({ hp: 2 })])), act('hit'), undefined, fixed([6, 6]));
     const b = boardAtMessage(play, play.notices.length - 1);
-    expect(play.battle).toBeUndefined();
+    expect(battleOf(play)).toBeUndefined();
     expect(b?.fighters.find((f) => f.side === 'foe')?.hp).toBe(0);
   });
 });
 
 const board = (p: Play) => {
-  if (!p.battle) throw new Error('戦闘ではない');
-  return p.battle;
+  const b = battleOf(p);
+  if (!b) throw new Error('戦闘ではない');
+  return b;
 };
 
 describe('パーティーで戦う（#147）', () => {

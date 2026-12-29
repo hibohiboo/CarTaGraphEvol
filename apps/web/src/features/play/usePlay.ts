@@ -7,6 +7,7 @@ import { partyHand } from '@cartagraph/core/game/members.ts';
 import { canUse, memberIndexOf, turnOf } from '@cartagraph/core/game/battle.ts';
 import type { Act, Card, Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import {
+  battleOf,
   birthsOf,
   currentBeat,
   playAct,
@@ -41,6 +42,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     window.scrollTo(0, 0);
   };
   const beat = currentBeat(play);
+  const battle = battleOf(play);
   const cards = partyHand(book, play.party);
   const hand = cards.map((c) => c.card);
   const owners =
@@ -82,7 +84,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     hand,
     items: handItems(beat, hand, play.tried, play.held, play.focus, owners, birthsOf(play)),
     messages,
-    board: listening && !entering ? boardAtMessage(play, at) : play.battle,
+    board: listening && !entering ? boardAtMessage(play, at) : battle,
     entering,
     onAt: (i: number) => {
       setAt(from + i);
@@ -132,7 +134,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
       setPlay((p) => playAct(p, a, target));
       read();
     },
-    turn: play.battle && turnOf(play.battle),
+    turn: battle && turnOf(battle),
     equip: (id: string, on: boolean) => {
       setPlay((p) => playEquip(p, id, on));
       read();
@@ -154,7 +156,8 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
 }
 
 function usableActs(book: CharacterBook, play: Play): Act[] {
-  const turn = play.battle && turnOf(play.battle);
+  const b = battleOf(play);
+  const turn = b && turnOf(b);
   const at = turn && memberIndexOf(turn.key);
   const m = at === undefined ? undefined : play.party[at];
   if (!turn || !m) return [];

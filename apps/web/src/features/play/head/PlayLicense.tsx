@@ -1,3 +1,4 @@
+import { battleOf } from '@cartagraph/core/game/play.ts';
 import { leaderOf } from '@cartagraph/core/game/members.ts';
 import { License } from '../../../components/license/License.tsx';
 import { LicenseSwitch } from '../../../components/license/LicenseSwitch.tsx';
@@ -22,9 +23,9 @@ export function PlayLicense({
   onEquip: (id: string, on: boolean) => void;
 }) {
   // 戦闘の中では、リーダーの手番にだけ付け替えられる（#111・#147）
-  const b = play.battle;
+  const b = battleOf(play);
   const note = b ? `戦闘中は、付け外しに${String(EQUIP_COUNT)}カウント払う` : undefined;
-  const locked = play.trial !== undefined || (b !== undefined && turnOf(b)?.key !== pcKey(0));
+  const locked = play.now.in === 'trial' || (b !== undefined && turnOf(b)?.key !== pcKey(0));
   const members = play.party;
   const lead = leaderOf(members);
   const other = at > 0 ? members[at] : undefined;
