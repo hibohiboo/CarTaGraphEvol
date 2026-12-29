@@ -1,4 +1,5 @@
 import type { Plugin } from '@oxlint/plugins';
+import battleWithoutPlay from './rules/battle-without-play.ts';
 import layerDirection from './rules/layer-direction.ts';
 import noDuplicateString from './rules/no-duplicate-string.ts';
 import noIdenticalFunctions from './rules/no-identical-functions.ts';
@@ -12,6 +13,7 @@ export const rules = {
   'no-repo-literal': noRepoLiteral,
   'layer-direction': layerDirection,
   'package-boundary': packageBoundary,
+  'battle-without-play': battleWithoutPlay,
   'no-load-in-effect': noLoadInEffect,
   'no-identical-functions': noIdenticalFunctions,
   'no-duplicate-string': noDuplicateString,

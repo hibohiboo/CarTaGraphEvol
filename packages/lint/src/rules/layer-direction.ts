@@ -1,4 +1,5 @@
 import type { Ranged, Rule } from '@oxlint/plugins';
+import { onImports } from '../imports.ts';
 import { issueUrl } from '../issue.ts';
 import { dirOf, fromRoot, normalize } from '../path.ts';
 
@@ -90,20 +91,7 @@ const rule = {
       Program(node) {
         if (!here) context.report({ node, messageId: 'placement' });
       },
-      ImportDeclaration(node) {
-        check(node, node.source.value);
-      },
-      ExportNamedDeclaration(node) {
-        if (node.source) check(node, node.source.value);
-      },
-      ExportAllDeclaration(node) {
-        check(node, node.source.value);
-      },
-      ImportExpression(node) {
-        if (node.source.type === 'Literal' && typeof node.source.value === 'string') {
-          check(node, node.source.value);
-        }
-      },
+      ...onImports(check),
     };
   },
 } satisfies Rule;
