@@ -867,6 +867,8 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
 
 const CLOSE = '閉じる';
 const scenes = (page: Page) => page.locator('.scene-card');
+const ABOUT = '依頼の説明';
+const flow = (page: Page) => page.getByRole('button', { name: 'シーンの流れ' }).click();
 
 test('書くで、冒険者試験のシーンを部品のフォームで直す', async ({ page }) => {
   await page.goto('./#/settings');
@@ -880,11 +882,21 @@ test('書くで、冒険者試験のシーンを部品のフォームで直す',
   await gmOn(page);
   await page.getByRole('link', { name: 'シナリオ編集' }).click();
   await card(page, '冒険者試験').click();
-  await shot(page, 'write-1-board.png');
-  await page.getByLabel('雰囲気3').fill('緊迫');
-  await expect(page.getByRole('button', { name: '見出しの直しを PR にする' })).toBeEnabled();
-  await page.getByLabel('雰囲気3').fill('');
+  // 初めは依頼の説明が出て、スクロールせずに直せる。見本のカードもすぐ変わる（#309）
+  await expect(page.getByLabel('シナリオ名', { exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByLabel(/^ひとこと/)).toBeInViewport({ ratio: 1 });
+  await shot(page, 'write-1-about.png');
+  await page.getByLabel('雰囲気1').fill('緊迫');
+  await expect(page.locator('.quest-sample')).toContainText('試験×緊迫');
+  await expect(page.getByRole('button', { name: '依頼の説明の直しを PR にする' })).toBeEnabled();
+  await flow(page);
+  await expect(page.getByRole('button', { name: '依頼の説明の直しを PR にする' })).toBeEnabled();
+  await page.getByRole('button', { name: ABOUT, exact: true }).click();
+  await expect(page.getByLabel('雰囲気1')).toHaveValue('緊迫');
+  await page.getByLabel('雰囲気1').fill('はじまり');
   await expect(page.getByRole('button', { name: /の直しを PR にする/ })).toBeDisabled();
+  await flow(page);
+  await shot(page, 'write-1-board.png');
   const scene = scenes(page).nth(1);
   await scene.scrollIntoViewIfNeeded();
   const spot = await scene.boundingBox();
@@ -938,6 +950,7 @@ test('シナリオ編集の直しは、ほかの画面へ移っても、読み�
     await card(page, '洞窟の実地試験').click();
   };
   await open();
+  await flow(page);
   await scenes(page).filter({ hasText: '広間の戦い' }).click();
   const hp = page.getByLabel('HP').first();
   // 消している途中の空の欄で離れても、直しが読めなくならない
@@ -950,6 +963,7 @@ test('シナリオ編集の直しは、ほかの画面へ移っても、読み�
   await expect(card(page, '冒険者試験')).not.toContainText('編集中');
   await shot(page, 'write-0-pick.png');
   await page.reload();
+  // 最後に開いていたタブが出る（#309）
   await open();
   await scenes(page).filter({ hasText: '広間の戦い' }).click();
   await expect(hp).toHaveValue('7');
@@ -960,6 +974,20 @@ test('シナリオ編集の直しは、ほかの画面へ移っても、読み�
   await expect(page.getByRole('button', { name: /の直しを PR にする/ })).toBeDisabled();
   await page.getByRole('button', { name: 'シナリオ選びへ' }).click();
   await expect(page.getByText('編集中')).toHaveCount(0);
+});
+
+test('低い画面で、一覧の下のシナリオを選んでも、依頼の説明の上から始まる（#309）', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await gmOn(page);
+  await page.getByRole('link', { name: 'シナリオ編集' }).click();
+  await page.locator('.write-scenarios button').last().click();
+  const title = page.getByLabel('シナリオ名', { exact: true });
+  await expect(title).toBeInViewport({ ratio: 1 });
+  const y = (await title.boundingBox())?.y;
+  await title.fill('');
+  expect((await title.boundingBox())?.y).toBe(y);
 });
 
 test('書くで、冒険者試験をコピーして、シーンを消す', async ({ page }) => {
@@ -980,6 +1008,7 @@ test('書くで、冒険者試験をコピーして、シーンを消す', async
   await expect(pr).toBeEnabled();
   await page.getByLabel('雰囲気1').fill('腕試し');
   await page.getByLabel('雰囲気3').fill('緊迫');
+  await flow(page);
   // 始まりのシーンは消せない。ほかのシーンを消すと、そこへ行く結果が検査の問題になる
   await scenes(page).first().click();
   await expect(page.getByRole('button', { name: 'このシーンを消す' })).toHaveCount(0);
@@ -996,6 +1025,7 @@ test('書くで、洞窟の実地試験の配るカードと戦闘を直す', as
   await gmOn(page);
   await page.getByRole('link', { name: 'シナリオ編集' }).click();
   await card(page, '洞窟の実地試験').click();
+  await flow(page);
   await scenes(page).filter({ hasText: '面接' }).first().click();
   await expect(page.getByLabel('カードの持ち主').first()).toHaveValue('mina');
   await page.getByRole('button', { name: CLOSE }).click();

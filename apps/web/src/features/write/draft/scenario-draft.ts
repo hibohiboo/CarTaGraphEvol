@@ -106,7 +106,7 @@ const sceneNames = (s: Scenario, ids: string[]): string[] =>
 export function conflictNotesOf({ before, after, conflicts }: ScenarioDraft): string[] {
   const { beats, head } = changesOf(before, after);
   const mine = [
-    ...(conflicts.head && head ? ['見出し'] : []),
+    ...(conflicts.head && head ? ['依頼の説明'] : []),
     ...sceneNames(
       after,
       conflicts.beats.filter((id) => beats.includes(id)),

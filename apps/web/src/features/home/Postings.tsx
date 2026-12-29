@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { ChoiceCard } from '../../components/card/ChoiceCard.tsx';
+import { QuestCard } from '../../components/quest/QuestCard.tsx';
 import type { ComingScenario, Scenario } from '@cartagraph/core/scenario/types.ts';
-import { fitsParty, partyLabel, partyRangeOf } from '@cartagraph/core/game/party.ts';
+import { fitsParty, partyNoteOf } from '@cartagraph/core/game/party.ts';
 import { endingsOf, isDone } from '@cartagraph/core/scenario/ending.ts';
 import type { EndCard } from '@cartagraph/schema/game/memory.ts';
 import { factsOf } from '@cartagraph/core/scenario/facts.ts';
-import { KINDS, kindWithMood } from '../../components/kind/kinds.ts';
 import { debugMode, gmMode } from '../../lib/mode-store.ts';
 import { isClosed, openTo } from './open.ts';
 import { Poster } from './Poster.tsx';
@@ -72,30 +71,21 @@ export function Postings({
   return (
     <>
       <div className="hand tall inn-cards">
-        {scenarios.map((s) => {
-          const label = `${partyLabel(partyRangeOf(s))}用`;
-          return (
-            <ChoiceCard
-              key={s.id}
-              top={kindWithMood(s)}
-              icon={KINDS[s.kind].icon}
-              name={s.title}
-              text={s.summary}
-              note={isDone(s, endings, who) ? <b className="done-mark">済</b> : label}
-              tone={open.includes(s) ? undefined : 'off'}
-              onChoose={() => {
-                setPicked({ scenario: s });
-              }}
-            />
-          );
-        })}
+        {scenarios.map((s) => (
+          <QuestCard
+            key={s.id}
+            quest={s}
+            note={isDone(s, endings, who) ? <b className="done-mark">済</b> : partyNoteOf(s)}
+            tone={open.includes(s) ? undefined : 'off'}
+            onChoose={() => {
+              setPicked({ scenario: s });
+            }}
+          />
+        ))}
         {coming.map((s) => (
-          <ChoiceCard
+          <QuestCard
             key={s.title}
-            top={kindWithMood(s)}
-            icon={KINDS[s.kind].icon}
-            name={s.title}
-            text={s.summary}
+            quest={s}
             note="準備中"
             tone="soon"
             onChoose={() => {

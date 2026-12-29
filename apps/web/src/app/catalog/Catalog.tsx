@@ -19,7 +19,7 @@ import { FacePicker } from '../../components/face/FacePicker.tsx';
 import { FACE_IDS, FACES } from '../../components/face/faces.ts';
 import { Portrait } from '../../components/face/Portrait.tsx';
 import { KindMark } from '../../components/kind/KindMark.tsx';
-import { KIND_IDS, KINDS, kindWithMood } from '../../components/kind/kinds.ts';
+import { KIND_IDS, KINDS } from '../../components/kind/kinds.ts';
 import { CompanionLicense } from '../../components/license/CompanionLicense.tsx';
 import { EquipCard } from '../../components/card/EquipCard.tsx';
 import { GearList } from '../../components/license/GearList.tsx';
@@ -46,6 +46,8 @@ import { NumberField } from '../../components/form/NumberField.tsx';
 import { currentBeat, fillText } from '@cartagraph/core/game/play.ts';
 import { BlankCard } from '../../features/play/hand/BlankCard.tsx';
 import { PrBar } from '../../components/form/PrBar.tsx';
+import { QuestCard } from '../../components/quest/QuestCard.tsx';
+import { Tabs } from '../../components/tabs/Tabs.tsx';
 import { Pick } from '../../components/pick/Pick.tsx';
 import { End } from '../../features/play/end/End.tsx';
 import { Outcome } from '../../features/play/scene/Outcome.tsx';
@@ -104,13 +106,7 @@ export function Catalog() {
 
       <h2>選ぶカード（シナリオ・冒険者）</h2>
       <div className="hand">
-        <ChoiceCard
-          top={kindWithMood(sampleScenario)}
-          icon={KINDS[sampleScenario.kind].icon}
-          name={sampleScenario.title}
-          text={sampleScenario.summary}
-          onChoose={noop}
-        />
+        <QuestCard quest={sampleScenario} onChoose={noop} />
         <ChoiceCard
           top="冒険者"
           picture={<Portrait face="woman" />}
@@ -190,6 +186,18 @@ export function Catalog() {
       <Help about="目的と終了条件">
         <AimGuide />
       </Help>
+
+      <h2>タブ</h2>
+      <Tabs
+        tabs={[
+          { id: 'about', label: '依頼の説明' },
+          { id: 'flow', label: 'シーンの流れ' },
+          { id: 'off', label: '押せないタブ' },
+        ]}
+        at="about"
+        off="off"
+        onPick={noop}
+      />
 
       <h2>窓</h2>
       {/* components/modal/Modal.tsx の見本 */}

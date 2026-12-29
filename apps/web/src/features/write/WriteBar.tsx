@@ -6,7 +6,7 @@ import { openScenarioPr } from '../../lib/github.ts';
 function labelOf(c: Changes): string {
   if (c.copyOf !== undefined) return '新しいシナリオとして PR にする';
   const n = c.beats.length + c.removed.length;
-  const what = [...(n > 0 ? [`${String(n)}シーン`] : []), ...(c.head ? ['見出し'] : [])];
+  const what = [...(n > 0 ? [`${String(n)}シーン`] : []), ...(c.head ? ['依頼の説明'] : [])];
   return `${what.join('と') || '0シーン'}の直しを PR にする`;
 }
 

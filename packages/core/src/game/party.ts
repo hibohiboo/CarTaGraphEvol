@@ -19,6 +19,9 @@ export const fitsParty = (s: Scenario, n: number): boolean => {
 export const partyLabel = ({ min, max }: PartyRange): string =>
   min === max ? `${String(min)}人` : `${String(min)}〜${String(max)}人`;
 
+/** 依頼のカードの下に出す */
+export const partyNoteOf = (s: Scenario): string => `${partyLabel(partyRangeOf(s))}用`;
+
 export function partyProblems(s: Scenario): string[] {
   if (!s.party) return [];
   const { min, max } = s.party;
