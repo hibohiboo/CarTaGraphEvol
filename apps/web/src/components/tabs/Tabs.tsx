@@ -14,7 +14,7 @@ export function Tabs<T extends string>({
   tabs: readonly Tab<T>[];
   at: T;
   /** いまは押せないタブ */
-  off?: T | undefined;
+  off?: readonly T[] | undefined;
   onPick: (id: T) => void;
 }) {
   return (
@@ -24,7 +24,7 @@ export function Tabs<T extends string>({
           key={id}
           type="button"
           aria-pressed={at === id}
-          disabled={off === id}
+          disabled={off?.includes(id)}
           onClick={() => {
             onPick(id);
           }}

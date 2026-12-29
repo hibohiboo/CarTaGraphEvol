@@ -143,13 +143,21 @@ function record(
   return moved ? sceneOf(next, p, at < 0 ? [] : next.notices.slice(at)) : undefined;
 }
 
-export function trailOf(play: Play, book: CharacterBook): TrailScene[] {
+/** 始まりと、足跡を1つなぞるごとの状態 */
+export function stepsOf(play: Play, book: CharacterBook): Play[] {
   let p = restart(play, book);
+  return [p, ...play.footprints.map((f) => (p = stepOn(p, f, book)))];
+}
+
+export function trailOf(play: Play, book: CharacterBook): TrailScene[] {
+  const [start, ...steps] = stepsOf(play, book);
+  if (!start) return [];
+  let p = start;
   const scenes = [sceneOf(p, undefined, p.notices)];
-  for (const f of play.footprints) {
-    const next = stepOn(p, f, book);
+  for (const [i, next] of steps.entries()) {
+    const f = play.footprints[i];
     const scene = scenes.at(-1);
-    const fresh = scene && record(scene, [p, next], f, book);
+    const fresh = scene && f && record(scene, [p, next], f, book);
     if (fresh) {
       // 同じシーンに戻ってきたら、場のカードは、前に裏返したままにする（#216）
       const been = scenes.filter((s) => s.beatId === fresh.beatId).at(-1);

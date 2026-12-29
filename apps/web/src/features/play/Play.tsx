@@ -10,6 +10,7 @@ import { PlayHead } from './head/PlayHead.tsx';
 import { usePartySheet } from './head/usePartySheet.ts';
 import type { Ending } from '../../lib/memories.ts';
 import { usePlay } from './usePlay.ts';
+import { usePlayView } from './view/usePlayView.ts';
 import { useTextEdits } from './edit/useTextEdits.ts';
 
 export interface Newcomers {
@@ -80,7 +81,11 @@ export function Play({
   const word = natureWord(play, scenarios);
   const fill = (t: string) => fillText(t, book, character).replaceAll(NATURE_WORD, word);
   const listening = p.reading && !ed.editing && p.messages.length > 0;
-  const rereadable = !listening && (Boolean(play.battle) || p.messages.length > 0);
+  const view = usePlayView({
+    busy: listening || writing,
+    editing: ed.editing,
+    ended: Boolean(p.beat.end),
+  });
   const back = () => {
     const lost =
       ed.list.length > 0 || draft !== scenario ? '直したものは PR にしていないので消えます。' : '';
@@ -96,7 +101,15 @@ export function Play({
         reading={listening}
         hps={p.board && pcsOf(p.board).map((f) => f.hp)}
         editing={ed.editing}
-        onReread={rereadable ? p.read : undefined}
+        onReread={
+          view.busy || ed.editing
+            ? undefined
+            : () => {
+                sheet.close();
+                setEditingScene(false);
+                view.setView('log');
+              }
+        }
         onEdit={() => {
           sheet.close();
           setEditingScene(false);
@@ -114,6 +127,7 @@ export function Play({
       />
       <PlayBody
         p={p}
+        view={view}
         ed={ed}
         book={book}
         scenario={scenario}

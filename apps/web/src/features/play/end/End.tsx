@@ -9,6 +9,7 @@ import { Trail } from '../../../components/trail/Trail.tsx';
 
 export function End({
   card,
+  hidden,
   trail,
   joined,
   lost,
@@ -28,6 +29,8 @@ export function End({
   joined: string[];
   /** 亡くなった人の名前。いれば「もう一度」は出さない */
   lost: string[];
+  /** 外しかけたカードを忘れないように、過去ログのあいだも外さずに隠す（#330） */
+  hidden?: boolean;
   offers: Offer[];
   keepings: Keeping[];
   /** 人の位置で引く */
@@ -40,7 +43,7 @@ export function End({
   onBack: () => void;
 }) {
   return (
-    <div className="end">
+    <div className="end" hidden={hidden}>
       {card ? (
         <div className="end-gain">
           <EndCardView {...card} />
