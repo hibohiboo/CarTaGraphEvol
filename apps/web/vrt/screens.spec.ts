@@ -1119,6 +1119,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await expect(cards).toHaveCount(3);
   await cards.filter({ hasText: 'ポヨ' }).click();
   await expect(page.getByRole('dialog')).toContainText('洞窟のスライムと、同じ生き物');
+  await expect(page.getByRole('dialog')).toContainText('見た目：まりのように丸く');
   await expect(page).toHaveScreenshot('world-7-monster.png');
   await page.getByRole('dialog').getByRole('button', { name: '庭' }).click();
   // どこの中にあるかをたどって、外へ出たり、中へ入ったりできる
