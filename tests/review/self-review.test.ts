@@ -3,7 +3,14 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { done, SMALL_FIX_LINES, snapshot, whyReview } from '../../scripts/review/self-review.ts';
+import {
+  done,
+  doneReading,
+  SMALL_FIX_LINES,
+  snapshot,
+  whyRead,
+  whyReview,
+} from '../../scripts/review/self-review.ts';
 
 const APP = 'apps/web/src/a.ts';
 const before = process.cwd();
@@ -83,5 +90,41 @@ describe('push の前のレビュー（#190）', () => {
     expect(() => {
       done('0'.repeat(40));
     }).toThrow();
+  });
+
+  describe('話の文（#325）', () => {
+    const STORY = 'scenarios/a.json';
+    it('少しの直しや、遊ぶ人に見えない行だけの変更では、読ませることを求めない', () => {
+      const unseen = lines(100, '"to": "b"') + lines(100, '  "aim": "目的"');
+      commit(STORY, lines(SMALL_FIX_LINES, '"文"') + unseen);
+      expect(whyRead()).toBeUndefined();
+    });
+    it('main が同じ話を変えて、それを取り込んでも、その分は数えない', () => {
+      git('checkout', '-q', 'main');
+      commit(STORY, lines(50, '"文"'));
+      git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+      git('checkout', '-q', '-B', 'id/1');
+      commit(STORY, `"はじめ"\n${lines(50, '"文"')}`);
+      doneReading(snapshot());
+      git('checkout', '-q', 'main');
+      commit(STORY, lines(50, '"文"') + lines(100, '"続き"'));
+      git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+      git('checkout', '-q', 'id/1');
+      git('merge', '-q', '--no-edit', 'main');
+      expect(whyRead()).toBeUndefined();
+    });
+    it('たくさん変えたら求め、読ませたら求めない。コードのレビューでは代わりにならない', () => {
+      commit(STORY, lines(SMALL_FIX_LINES + 1, '"文"'));
+      done(snapshot());
+      expect(whyRead()).toContain(`${String(SMALL_FIX_LINES + 1)}行`);
+      doneReading(snapshot());
+      expect(whyRead()).toBeUndefined();
+    });
+    it('読ませたあとに、またたくさん変えたら、もう一度求める', () => {
+      commit(STORY, lines(100, '"文"'));
+      doneReading(snapshot());
+      commit(STORY, lines(100, '"文"') + lines(SMALL_FIX_LINES + 1, '"続き"'));
+      expect(whyRead()).toContain(`${String(SMALL_FIX_LINES + 1)}行`);
+    });
   });
 });

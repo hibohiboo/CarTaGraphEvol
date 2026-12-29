@@ -1,4 +1,4 @@
-/** 手順は .claude/skills/self-review/SKILL.md、理由は docs/decisions/0045 */
+/** コードは .claude/skills/self-review（決定 0045）、話の文は .claude/skills/read-story（決定 0069） */
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -8,6 +8,8 @@ export const SMALL_FIX_LINES = 30;
 
 const TARGETS = ['apps/web/src', ':(glob)packages/*/src/**'];
 const BASE = 'origin/main';
+const CODE_RECORD = 'self-review';
+const STORY_RECORD = 'read-story';
 
 const git = (args: string[], env: NodeJS.ProcessEnv = {}): string =>
   execFileSync('git', args, {
@@ -32,16 +34,22 @@ export function snapshot(): string {
   }
 }
 
-export function done(tree: string): void {
+function record(name: string, tree: string): void {
   git(['cat-file', '-e', `${tree}^{tree}`]);
-  writeFileSync(gitPath('self-review'), `${branch()} ${tree}\n`);
+  writeFileSync(gitPath(name), `${branch()} ${tree}\n`);
 }
+export const done = (tree: string): void => {
+  record(CODE_RECORD, tree);
+};
+export const doneReading = (tree: string): void => {
+  record(STORY_RECORD, tree);
+};
 
-function reviewedTree(): string | undefined {
-  const file = gitPath('self-review');
+function recordedTree(name: string): string | undefined {
+  const file = gitPath(name);
   if (!existsSync(file)) return undefined;
-  const [name, tree] = readFileSync(file, 'utf8').trim().split(' ');
-  return name === branch() ? tree : undefined;
+  const [on, tree] = readFileSync(file, 'utf8').trim().split(' ');
+  return on === branch() ? tree : undefined;
 }
 
 /** 画像などは1行と数える */
@@ -53,10 +61,35 @@ function changedLines(from: string): Map<string, number> {
   );
 }
 
+/** 遊ぶ人に見える文の行だけを数える。目的や種類、字下げの直しで、読み直しを求めないため */
+function changedStoryLines(from: string): Map<string, number> {
+  const shape = ['-U0', '-w', '--no-color', '--default-prefix', '--no-renames', '--diff-filter=d'];
+  const files = git(['diff', ...shape, from, 'HEAD', '--', 'scenarios'])
+    .split(/^diff --git .*$/m)
+    .slice(1);
+  return new Map(
+    files.map((file) => [
+      /^\+\+\+ b\/(.*)$/m.exec(file)?.[1] ?? '',
+      file.match(/^[+-](?!\s*"(?:aim|until|kind|group)":).*[ぁ-んァ-ヶ一-龠]/gm)?.length ?? 0,
+    ]),
+  );
+}
+
+export function whyRead(): string | undefined {
+  const mine = changedStoryLines(git(['merge-base', BASE, 'HEAD']));
+  const tree = recordedTree(STORY_RECORD);
+  const unread = tree === undefined ? mine : changedStoryLines(tree);
+  // 小さいほうを数えるのは、main が同じ話を変えて取り込んだときに、その分を数えないため
+  const lines = [...mine].reduce((sum, [path, n]) => sum + Math.min(n, unread.get(path) ?? 0), 0);
+  return lines > SMALL_FIX_LINES
+    ? `話の文が${String(lines)}行変わっていて、はじめて読む人の目で、まだ読ませていません`
+    : undefined;
+}
+
 export function whyReview(): string | undefined {
   const mine = changedLines(git(['merge-base', BASE, 'HEAD']));
   if (mine.size === 0) return undefined;
-  const tree = reviewedTree();
+  const tree = recordedTree(CODE_RECORD);
   if (tree === undefined) return `${String(mine.size)}ファイルの変更を、まだレビューしていません`;
   // main を取り込んだだけのファイルは数えない
   const lines = [...changedLines(tree)]
