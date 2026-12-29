@@ -47,6 +47,8 @@ export function WorldDetail({
       </h2>
       <WorldArt card={card} />
       <p>{card.text}</p>
+      {card.look ? <p>見た目：{card.look}</p> : null}
+      {card.habit ? <p>癖：{card.habit}</p> : null}
       <LongText label="くわしく" text={card.more} />
       <LongText label="秘密" text={card.secret} />
       {card.want ? <p>欲しいもの：{card.want}</p> : null}

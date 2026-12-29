@@ -1119,6 +1119,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await expect(cards).toHaveCount(3);
   await cards.filter({ hasText: 'ポヨ' }).click();
   await expect(page.getByRole('dialog')).toContainText('洞窟のスライムと、同じ生き物');
+  await expect(page.getByRole('dialog')).toContainText('見た目：まりのように丸く');
   await expect(page).toHaveScreenshot('world-7-monster.png');
   await page.getByRole('dialog').getByRole('button', { name: '庭' }).click();
   // どこの中にあるかをたどって、外へ出たり、中へ入ったりできる
@@ -1147,11 +1148,17 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await expect(want).toHaveCount(0);
   await modal.getByLabel('種類').selectOption('NPC');
   await want.fill('静かな寝床');
+  await modal.getByLabel('見た目').fill('白いひげ');
+  await modal.getByLabel('癖').fill('ひげをなでる');
   await modal.getByRole('button', { name: '直し終える' }).click();
   await expect(modal).toContainText('欲しいもの：静かな寝床');
+  await expect(modal).toContainText('見た目：白いひげ');
+  await expect(modal).toContainText('癖：ひげをなでる');
   await expect(page).toHaveScreenshot('world-6-want.png');
   await modal.getByRole('button', { name: 'このカードを直す' }).click();
   await want.fill('');
+  await modal.getByLabel('見た目').fill('');
+  await modal.getByLabel('癖').fill('');
   await modal.getByLabel('種類').selectOption('情報');
   await expect(page.locator('.world-pool .card.info')).toHaveCount(1);
   // 窓の高さは画面に合わせて変わるので、見えているところだけを撮る

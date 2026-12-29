@@ -13,6 +13,10 @@ export const worldCardSchema = z.strictObject({
   more: z.string().optional(),
   /** 世界観カードを遊ぶ人に見せるようにしても、これは隠す */
   secret: z.string().optional(),
+  /** NPC とモンスターの、見て分かる姿だけ。NPC のふるまいは habit に、モンスターの習性は more に書く。シナリオの描写をそろえるため */
+  look: z.string().optional(),
+  /** NPC の癖。いつものふるまいや話し方 */
+  habit: z.string().optional(),
   /** NPC の欲しいもの。遊ぶ画面には出さない */
   want: z.string().optional(),
   /** 相手のカードが決まっていない関わりは、つながりでなくタグで書く */

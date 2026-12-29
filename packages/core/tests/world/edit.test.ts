@@ -98,6 +98,12 @@ describe('世界観カードを直す（#225）', () => {
       want: '認められたい',
     });
   });
+  it('見た目と癖は、当て直しても残る（#301）', () => {
+    const [a] = base.cards;
+    if (!a) throw new Error('カードがありません');
+    const mine = withCard(base, { ...a, look: '背が高い', habit: '早口' });
+    expect(rebase(base, mine, base).cards[0]).toMatchObject({ look: '背が高い', habit: '早口' });
+  });
   it('PR の本文に、直したカードとつながりが並ぶ', () => {
     const after = withoutCard(withCard(base, card('c')), 'b');
     expect(draftWorldPr(worldChangesOf(base, after)).body.split('\n')).toEqual([
