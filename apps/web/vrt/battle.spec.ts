@@ -1,0 +1,73 @@
+import { expect, test } from '@playwright/test';
+import {
+  shot,
+  card,
+  put,
+  readThrough,
+  openLicense,
+  start,
+  makeCharacter,
+  ADD,
+  SCENT,
+  TAKEN,
+  LOG,
+  openStory,
+  WOLVES,
+  AGAIN,
+} from './steps.ts';
+
+test('洞窟の実地試験の戦闘', async ({ page }) => {
+  await makeCharacter(page);
+  await start(page, '洞窟の実地試験');
+  await put(page, 'ミナと組む');
+  await put(page, '繕う');
+  await put(page, '洞窟へ向かう');
+  await put(page, '正面の通路を行く');
+  await put(page, '繕う');
+  await put(page, '頭目に斬りかかる');
+  // 戦闘ボードと技のカード（#104）。くじのあとは出目が 1 なので、殴っても外れる
+  await shot(page, 'cave-1-battle.png');
+  await page.locator('.foes button', { hasText: '頭目' }).click();
+  await card(page, '殴る').click();
+  await page.getByRole('button', { name: /を出す$/ }).click();
+  await shot(page, 'cave-2-battle-message.png');
+});
+
+test('森の狼退治で、仲間に指示する', async ({ page }) => {
+  await makeCharacter(page);
+  await start(page, WOLVES);
+  await put(page, '引き受ける');
+  // 戦闘に入るところも、1通ずつ送る（#125）
+  await put(page, '足跡を追う');
+  await put(page, '殴る');
+  await shot(page, 'wolves-1-ally.png');
+  await put(page, '狙い撃ち');
+  await put(page, 'かばう');
+  await shot(page, 'wolves-2-guard.png');
+  await put(page, '逃げる');
+  await expect(page.locator('.picks')).not.toContainText('踏ん張り');
+  await card(page, SCENT).click();
+  await shot(page, 'wolves-3-growth.png');
+  // 過去ログを見て戻っても、外しかけたカードは外れたまま（#330）
+  await page.getByRole('button', { name: LOG }).click();
+  await expect(page.locator('.end')).toBeHidden();
+  await expect(page.getByRole('button', { name: LOG })).toBeInViewport();
+  await openStory(page);
+  await page.getByRole('button', { name: ADD }).click();
+  await expect(page.locator(TAKEN)).toContainText('デッキに入った');
+  // 知らせを読み返しても、選び直せない
+  await page.getByText('メニュー').click();
+  await page.getByRole('button', { name: '読み返す' }).click();
+  await expect(page.locator('.log')).toContainText('戦闘が始まった');
+  await expect(page).toHaveScreenshot('wolves-3-log.png');
+  await openStory(page);
+  await expect(page.locator(TAKEN)).toContainText('デッキに入った');
+  await expect(page.getByRole('button', { name: ADD })).toHaveCount(0);
+  // 「もう一度」遊ぶと、加えたカードを持っている
+  await page.getByRole('button', { name: AGAIN }).click();
+  await readThrough(page);
+  await openLicense(page, 'リオ');
+  await expect(page.locator('.license').first()).toContainText('号令');
+  await expect(page.locator('.license').first()).toContainText('引き際');
+  await expect(page.locator('.license').first()).not.toContainText(SCENT);
+});

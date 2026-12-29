@@ -1,0 +1,192 @@
+import { expect, type Page } from '@playwright/test';
+
+export const TOTO = 'トト';
+export const PRESSED = 'aria-pressed';
+
+/** 撮る範囲は docs/process.md「見た目の比べ合わせ」 */
+export const shot = (page: Page, name: string) =>
+  expect(page).toHaveScreenshot(name, { fullPage: true });
+
+export const card = (page: Page, name: string) =>
+  page.getByRole('button', { name: new RegExp(name) });
+
+/** ふつうは readThrough で、人と同じく1通ずつ読む（#127） */
+export const skip = (page: Page) => page.getByRole('button', { name: 'とばす' }).click();
+
+export async function put(page: Page, name: string) {
+  await card(page, name).click();
+  await page.getByRole('button', { name: /を出す$/ }).click();
+  await readThrough(page);
+}
+
+export const MESSAGE = 'button.message';
+
+/**
+ * とばすだけだと、戦闘に入るときに窓が1通目へ戻り続ける不具合を見逃す（#125）。
+ * 読み終えずに上限まで押したら落とす
+ */
+export async function readThrough(page: Page) {
+  const window = page.locator(MESSAGE);
+  for (let i = 0; i < 50; i++) {
+    if ((await window.count()) === 0) return;
+    await window.click();
+  }
+  throw new Error('メッセージの窓を読み終えられない');
+}
+
+/** 納屋裏の画面。URL の # だけを替える */
+export const goBarn = (page: Page, to: '' | '/license' | '/join' = '') =>
+  page.goto(`./#/barn${to}`);
+
+export const setGm = (page: Page, on: boolean) =>
+  page.evaluate((x) => {
+    if (x) localStorage.setItem('cartagraph.gm', 'on');
+    else localStorage.removeItem('cartagraph.gm');
+  }, on);
+
+/** 酒場には GM モードでだけ入れるので、入れてから移る。画面は、移ったときに描き直される */
+export async function goInn(page: Page, to: 'inn' | 'ledger' | 'board' | 'license') {
+  if (!page.url().startsWith('http') || page.url().endsWith(`#/${to}`)) await page.goto('./');
+  await setGm(page, true);
+  await page.goto(`./#/${to}`);
+}
+
+export const DOCK = '.hand-dock';
+
+export const dockOf = (page: Page) => page.locator(DOCK);
+
+export const licenseHead = (page: Page) => page.locator('.license-head');
+
+export const stripOf = (page: Page) => page.locator('.party-strip');
+
+export const PARTY = 'パーティー';
+
+export async function openLicense(page: Page, name: string) {
+  await putPlace(page, PARTY);
+  await page
+    .locator('.party-strip')
+    .getByRole('button', { name: new RegExp(name) })
+    .click();
+}
+
+export const SWITCH = '.license-switch';
+
+export const mioIn = (page: Page, row: string) =>
+  page.locator(row).getByRole('button', { name: /ミオ/ });
+
+export const BACK = '酒場に戻る';
+
+export const putPlace = (page: Page, name: string) =>
+  dockOf(page).getByRole('button', { name }).click();
+
+export async function startAsGm(page: Page, title: string) {
+  await goInn(page, 'board');
+  await card(page, title).click();
+  await page.getByRole('button', { name: ACCEPT }).click();
+}
+
+/** 依頼を済ませたり、亡くなったりするのは GM モードでないときだけなので、始めたら切る */
+export async function start(page: Page, title: string) {
+  await startAsGm(page, title);
+  await setGm(page, false);
+}
+
+export const GO_DESK = '受付へ行く';
+const BORN = 'よろず屋の生まれ';
+
+export async function answerHome(page: Page, birth = BORN) {
+  await put(page, birth);
+}
+
+export async function greet(page: Page, name: string) {
+  await page.getByRole('button', { name: GO_DESK }).click();
+  await page.getByRole('textbox').fill(name);
+  await page.getByRole('button', { name: '名乗る' }).click();
+  await answerHome(page);
+  await page.getByRole('button', { name: 'かいてもらう' }).click();
+}
+
+/**
+ * カード名で遊ぶ手順を、いつも同じ手札で撮るため。読み込み中にも Math.random は呼ばれるので、
+ * ページを開いてから差しかえる（#60）
+ */
+const fixLots = (page: Page) =>
+  page.evaluate(() => {
+    const lots = [0.3, 0.8];
+    Math.random = () => lots.shift() ?? 0;
+  });
+
+export const facts = (page: Page) => page.locator('.poster-facts');
+
+export const inParty = (page: Page) => page.locator('.roster [aria-pressed="true"]');
+
+export async function makeCharacter(page: Page) {
+  await goInn(page, 'inn');
+  await page.getByRole('textbox').fill('リオ');
+  await fixLots(page);
+  await page.getByRole('button', { name: '登録用紙を出す' }).click();
+}
+
+export const PICKS = '.picks button.card';
+export const ADD = 'デッキに加える';
+export const SCENT = '獣の気配';
+export const TAKEN = '.found-taken';
+export const LOG = '過去ログ';
+export const EDIT_SCENE = 'シーンを直す';
+export const STOP_EDIT = 'シーンを直すのをやめる';
+
+export async function openMenu(page: Page, item: string) {
+  await page.getByRole('button', { name: 'メニュー' }).click();
+  await page.getByRole('button', { name: item }).click();
+}
+
+export const openStory = (page: Page) => page.getByRole('button', { name: '物語' }).click();
+
+export const BARN = '納屋裏の冒険者ギルド';
+export const WOLVES = '森の狼退治';
+export const PUT_BACK = '戻す';
+export const HOME = '納屋裏';
+export const ACCEPT = 'この依頼を受ける';
+export const AGAIN = 'もう一度';
+export const TODAY = '2026-12-24T12:00:00+09:00';
+
+export async function registerMio(page: Page) {
+  await goInn(page, 'ledger');
+  await putPlace(page, '新しく登録');
+  await expect(page.getByRole('button', { name: 'やめる' })).toBeVisible();
+  await page.getByRole('textbox').fill('ミオ');
+  await fixLots(page);
+  await page.getByRole('button', { name: '登録用紙を出す' }).click();
+}
+
+export const RETITLED = 'ギルドの受付（直した）';
+
+export async function gmOn(page: Page) {
+  await page.goto('./#/settings');
+  await page.getByRole('checkbox', { name: 'GM モード' }).check();
+}
+
+export const memories = (page: Page) => page.locator('.memory');
+
+/** 下に固定した手札が揺れないように、いちばん上に戻してから撮る */
+export async function shotFromTop(page: Page, name: string) {
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+  });
+  await shot(page, name);
+}
+
+export const firstCard = (page: Page) => dockOf(page).locator('.slot button').first();
+
+export async function fightOn(page: Page, luck: number, until: string) {
+  await page.evaluate((n) => {
+    Math.random = () => n;
+  }, luck);
+  for (let i = 0; i < 40 && (await page.locator(until).count()) === 0; i++) {
+    await firstCard(page).click();
+    await page.getByRole('button', { name: /を出す$/ }).click();
+    await readThrough(page);
+  }
+}
+
+export const CLOSE = '閉じる';

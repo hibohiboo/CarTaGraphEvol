@@ -1,0 +1,109 @@
+import { expect, test, type Page } from '@playwright/test';
+import {
+  shot,
+  card,
+  put,
+  readThrough,
+  goInn,
+  licenseHead,
+  openLicense,
+  putPlace,
+  GO_DESK,
+  answerHome,
+  BARN,
+  WOLVES,
+  PUT_BACK,
+  HOME,
+  gmOn,
+} from './steps.ts';
+
+const deckOf = (page: Page) => page.locator('.license .hand').first();
+
+test('キャラクター作り', async ({ page }) => {
+  await page.goto('./');
+  await shot(page, 'door.png');
+  await page.getByText('利用素材').click();
+  await expect(page.locator('.credit-list')).toContainText('ジョッキ');
+  await expect(page.locator('.tabbar')).toBeVisible();
+  await expect(page.getByText('酒場')).toHaveCount(0);
+  await card(page, HOME).click();
+  await expect(page.locator('.tabbar')).toBeHidden();
+  await shot(page, 'create-0-play.png');
+  await page.getByRole('button', { name: GO_DESK }).click();
+  await expect(page.getByRole('heading', { name: BARN })).toBeVisible();
+  await page.getByRole('button', { name: '名乗る' }).click();
+  await expect(page.locator('.status')).toContainText('1〜10文字');
+  await page.evaluate(() => {
+    Math.random = () => 0;
+  });
+  await page.getByRole('button', { name: 'おまかせ' }).click();
+  await expect(page.locator('.status')).toHaveCount(0);
+  await shot(page, 'create-1-name.png');
+  await page.getByRole('button', { name: '名乗る' }).click();
+  // 初めから、説明の文まで読める。「やめる」は手札の端のカードで、押しただけでは戻らない（#319）
+  await expect(page.getByText('空を見れば、あしたの天気が分かる。')).toBeInViewport({ ratio: 1 });
+  const cut = await page
+    .locator('.birth-hand .card')
+    .evaluateAll(
+      (cards) =>
+        cards.flatMap((c) =>
+          [c, ...c.querySelectorAll('.card-text')].filter(
+            (e) => e.scrollHeight > e.clientHeight + 1,
+          ),
+        ).length,
+    );
+  expect(cut).toBe(0);
+  await shot(page, 'create-3-birth.png');
+  await card(page, 'やめる').click();
+  await expect(page.getByRole('button', { name: '「やめる」を出す' })).toBeVisible();
+  await shot(page, 'create-3-birth-leave.png');
+  await page.getByRole('button', { name: PUT_BACK }).click();
+  await card(page, '羊飼いの生まれ').click();
+  await expect(page.getByRole('button', { name: /を出す$/ })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByText('の判定に')).toHaveCount(0);
+  await shot(page, 'create-3-birth-picked.png');
+  await page.getByRole('button', { name: PUT_BACK }).click();
+  await answerHome(page, '羊飼いの生まれ');
+  await page.getByRole('radio', { name: '女' }).check({ force: true });
+  await shot(page, 'create-2-face.png');
+  await page.getByRole('button', { name: 'かいてもらう' }).click();
+  // そのまま1話目が始まり、選んだ顔と、子供の手札を持っている
+  await expect(page.locator('.play')).toContainText('樽の受付');
+  await shot(page, 'barn-1-desk.png');
+  await openLicense(page, 'リオ');
+  await expect(licenseHead(page)).toContainText('農村の子供');
+  await expect(deckOf(page).locator('.card')).toHaveCount(3);
+  await expect(page.locator('.license .birth')).toContainText('獣・丘・見張り');
+  await shot(page, 'barn-1-license.png');
+  // 羊飼いの生まれのときだけの行動カード（#270）
+  await putPlace(page, '手札に戻る');
+  await readThrough(page);
+  await put(page, '依頼を受ける');
+  await readThrough(page);
+  await expect(card(page, '羊のようになだめる')).toContainText('羊飼いの生まれ');
+  await shot(page, 'barn-1-born.png');
+});
+
+test('GM モードの登録', async ({ page }) => {
+  await gmOn(page);
+  await goInn(page, 'inn');
+  // 「おまかせ」では顔もランダムに決まるが、自分で選んだ顔は変えない。選んだ顔で登録される（#193）
+  const face = (name: string) => page.getByRole('radio', { name });
+  await expect(face('フード')).toBeChecked();
+  await page.evaluate(() => {
+    Math.random = () => 0;
+  });
+  await page.getByRole('button', { name: 'おまかせ' }).click();
+  await expect(face('男')).toBeChecked();
+  await face('女').check({ force: true });
+  await page.getByRole('button', { name: 'おまかせ' }).click();
+  await expect(face('女')).toBeChecked();
+  await page.getByRole('button', { name: '登録用紙を出す' }).click();
+  await openLicense(page, 'リオ');
+  await page.getByText('顔を変える').click();
+  await expect(face('女')).toBeChecked();
+  await goInn(page, 'board');
+  for (const title of [BARN, '冒険者試験', '洞窟の実地試験', '村の頼まれごと', WOLVES]) {
+    await expect(card(page, title)).toBeVisible();
+  }
+});
