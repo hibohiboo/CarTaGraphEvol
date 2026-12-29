@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import type { Character, Joined } from '@cartagraph/core/card/types.ts';
-import type { Ending } from '../../src/lib/memories.ts';
+import type { Character, Joined } from '../../src/card/types.ts';
+import type { Ending } from '../../src/roster/memories.ts';
 import {
   addTo,
   canJoin,
@@ -20,7 +20,9 @@ import {
   bury,
   fileEnding,
   holdFinds,
-} from '../../src/lib/roster.ts';
+  finishAdventure,
+  withIds,
+} from '../../src/roster/roster.ts';
 
 const ch = (name: string): Character => ({ name, origin: 'port', job: 'sword' });
 const a = ch('アル');
@@ -170,6 +172,41 @@ describe('旅の終わり（#209）', () => {
   });
 });
 
+describe('冒険を終える（#358）', () => {
+  const start = { list: [who('a'), who('b')], party: [0, 1] };
+  const keepsake = { id: 'k', name: '竜払い', text: '' };
+  const find = { id: 'big', name: '大柄', kind: '力わざ', text: '' } as const;
+  const ending: Ending = {
+    run: 'r1',
+    scenario: 's',
+    beat: 'end',
+    title: '狼退治',
+    end: '帰らぬ人',
+    trail: [],
+    members: start.list,
+    deadIds: ['a'],
+    offers: [{ by: 1, name: 'b', cards: [find] }],
+    keepings: [{ by: 0, name: 'a', cards: [keepsake] }],
+    kept: {},
+  };
+  test('依頼を済ませ、亡くなった人は思い出のカードを持って旅の終わりへ移り、残った人はカードを預かる', () => {
+    const next = finishAdventure(start, ending, '2026-12-24', false);
+    expect(next.endings?.map((e) => [e.beat, e.who])).toEqual([['end', ['a', 'b']]]);
+    expect(next.gone?.[0]).toMatchObject({
+      character: { id: 'a', keepsakes: [keepsake] },
+      end: '帰らぬ人',
+    });
+    expect(next.list.map((x) => [x.id, x.finds?.[0]?.cards])).toEqual([['b', [find]]]);
+  });
+  test('試したときは、依頼を済ませず、亡くなっても名簿に残る（#211・#259）', () => {
+    const next = finishAdventure(start, ending, '2026-12-24', true);
+    expect(next.endings).toBeUndefined();
+    expect(next.gone).toBeUndefined();
+    expect(next.list.map((x) => x.id)).toEqual(['a', 'b']);
+    expect(next.list[0]?.keepsakes).toHaveLength(1);
+  });
+});
+
 test('結末カード（#211）は1枚ずつ残り、名簿が空になっても消えない', () => {
   const card = {
     scenario: 's',
@@ -215,5 +252,14 @@ describe('納屋裏で遊ぶ子供（#265）', () => {
   test('遊ぶのはリーダーの子供。リーダーが子供でなければ、最後に始めた子供', () => {
     expect(playerIn(mixed)).toBe(2);
     expect(playerIn(playAs(mixed, 1))).toBe(1);
+  });
+});
+
+describe('冒険者の番号（#205）', () => {
+  test('番号の無い人にだけ付ける。みな付いていれば、同じ名簿を返す', () => {
+    const r = [ch('リオ'), { ...ch('ミオ'), id: 'y' }].reduce(addTo, EMPTY_ROSTER);
+    const named = withIds(r, () => 'new');
+    expect(named.list.map((x) => x.id)).toEqual(['new', 'y']);
+    expect(withIds(named, () => 'other')).toBe(named);
   });
 });

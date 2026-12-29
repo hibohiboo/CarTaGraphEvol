@@ -1,7 +1,8 @@
 import { memorySchema, type Memory } from '@cartagraph/schema/game/memory.ts';
 import { readEach } from '@cartagraph/schema/read.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
-import { leftOf, type StorageUse } from './memories.ts';
+import { leftOf } from '@cartagraph/core/roster/memories.ts';
+import type { StorageUse } from './storage-use.ts';
 
 /** 記憶が増えても名簿を保存できなくならないように、名簿（localStorage）とは分ける（決定 0048） */
 

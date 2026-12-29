@@ -1,5 +1,6 @@
 import { startTransition, Suspense, useState } from 'react';
-import { isNearFull, newestFirst } from '../../../lib/memories.ts';
+import { newestFirst } from '@cartagraph/core/roster/memories.ts';
+import { isNearFull } from '../../../lib/storage-use.ts';
 import { ErrorBoundary } from '../../../lib/ErrorBoundary.tsx';
 import { loadMemories, removeMemories, storageUse } from '../../../lib/memory-store.ts';
 import { MemoryList, type Loaded } from './MemoryList.tsx';

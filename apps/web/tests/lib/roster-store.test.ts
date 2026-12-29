@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { book } from '../../src/app/data.ts';
 import { loadRoster, saveRoster } from '../../src/lib/roster-store.ts';
-import { addTo } from '../../src/lib/roster.ts';
+import { addTo } from '@cartagraph/core/roster/roster.ts';
 import { fakeStorage } from './fake-storage.ts';
 
 const origin = book.origins[0]?.id ?? '';

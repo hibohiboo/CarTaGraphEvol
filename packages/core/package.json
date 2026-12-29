@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "ゲームの中核：シナリオのつじつまの検査と、遊びの進み方。lint の検査を受け、型だけを schema から読む（#66・#70）",
+  "description": "ゲームの中核。中身は AGENTS.md の「ディレクトリ」",
   "exports": {
     "./tests/*": "./tests/*",
     "./*": "./src/*"

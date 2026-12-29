@@ -9,13 +9,10 @@ import { Home } from '../features/home/Home.tsx';
 import { Play, type Newcomers } from '../features/play/Play.tsx';
 import {
   addTo,
-  bury,
   leaderOf,
   decideFinds,
-  fileEnding,
-  holdFinds,
+  finishAdventure,
   joinRoster,
-  keepKeepsakes,
   partyOf,
   playAs,
   removeAt,
@@ -25,7 +22,7 @@ import {
   withFace,
   withIds,
   type Roster,
-} from '../lib/roster.ts';
+} from '@cartagraph/core/roster/roster.ts';
 import { newId } from '../lib/id.ts';
 import { forget, noteKept } from '../lib/memory-store.ts';
 import { debugMode, gmMode, subscribeModes } from '../lib/mode-store.ts';
@@ -72,17 +69,8 @@ export function Adventure() {
         scenarios={scenarios}
         onEnd={remember}
         onFinish={(ending) => {
-          const { deadIds, members, scenario, beat, title, end } = ending;
-          const who = members.flatMap((m) => m.id ?? []);
-          const last = { title, end, at: new Date().toISOString() };
-          const trial = gmMode.load();
-          // GM モードで試したときや、シーンを直して着いたときは、依頼を済ませず（#211）、亡くなっても名簿に残す（#259）
-          const filed = trial ? roster : fileEnding(roster, { scenario, beat, who, ...last });
-          // 亡くなった人にも思い出のカードが残るように、「旅の終わり」に移す前に渡す（#222）
-          const next = holdFinds(
-            bury(keepKeepsakes(filed, ending), trial ? [] : deadIds, last),
-            ending,
-          );
+          const at = new Date().toISOString();
+          const next = finishAdventure(roster, ending, at, gmMode.load());
           if (next !== roster) keep(next);
         }}
         note={note}

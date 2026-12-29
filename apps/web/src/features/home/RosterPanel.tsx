@@ -2,7 +2,7 @@ import { profileOf } from '@cartagraph/core/card/character.ts';
 import type { CharacterBook } from '@cartagraph/core/card/types.ts';
 import { Portrait } from '../../components/face/Portrait.tsx';
 import { ChoiceCard } from '../../components/card/ChoiceCard.tsx';
-import { canJoin, roleOf, type Roster } from '../../lib/roster.ts';
+import { canJoin, roleOf, type Roster } from '@cartagraph/core/roster/roster.ts';
 
 export function RosterPanel({
   book,

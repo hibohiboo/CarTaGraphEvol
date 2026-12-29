@@ -2,7 +2,7 @@ import type { CharacterBook, Face } from '@cartagraph/core/card/types.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { clearsIn } from '@cartagraph/core/scenario/ending.ts';
 import { LicenseSwitch } from '../../../components/license/LicenseSwitch.tsx';
-import { childrenIn, type Roster } from '../../../lib/roster.ts';
+import { childrenIn, type Roster } from '@cartagraph/core/roster/roster.ts';
 import { GUILD, type GuildPlace } from '../inn/art.ts';
 import { InnHand } from '../inn/InnHand.tsx';
 import { LicensePage, type Decide } from '../LicensePage.tsx';

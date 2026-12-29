@@ -3,7 +3,7 @@ import type { CharacterBook, Face } from '@cartagraph/core/card/types.ts';
 import type { ComingScenario, Scenario } from '@cartagraph/core/scenario/types.ts';
 import { clearsIn } from '@cartagraph/core/scenario/ending.ts';
 import { PARTY_MAX } from '@cartagraph/core/game/party/party.ts';
-import { partyOf, roleOf, type Roster } from '../../lib/roster.ts';
+import { partyOf, roleOf, type Roster } from '@cartagraph/core/roster/roster.ts';
 import { openTo } from './open.ts';
 import { Board } from './Board.tsx';
 import { INN, type Place } from './inn/art.ts';

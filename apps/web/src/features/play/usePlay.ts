@@ -1,8 +1,6 @@
 import { useMemo, useState } from 'react';
 import { handItems } from '../../components/hand/hand.tsx';
 import { jobOf } from '@cartagraph/core/card/character.ts';
-import { offersOf } from '@cartagraph/core/card/features.ts';
-import { keepingsOf } from '@cartagraph/core/card/keepsakes.ts';
 import { partyHand } from '@cartagraph/core/game/party/members.ts';
 import { canUse } from '@cartagraph/core/game/battle/turn.ts';
 import { memberIndexOf, turnOf } from '@cartagraph/core/game/battle/battle.ts';
@@ -19,7 +17,7 @@ import { isDead } from '@cartagraph/core/game/party/fate.ts';
 import { trailOf } from '@cartagraph/core/game/footprint/trail.ts';
 import { joinersOf } from '@cartagraph/core/game/party/join.ts';
 import { newId } from '../../lib/id.ts';
-import type { Ending } from '../../lib/memories.ts';
+import { endingOf, keepingsIn, offersIn } from '@cartagraph/core/roster/ending.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 
 /** 規則は @cartagraph/core にあり、ここは画面が持つ状態とつなぐだけ */
@@ -49,26 +47,10 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
   const [kept, setKept] = useState<Partial<Record<number, Card[]>>>({});
 
   const trail = useMemo(() => trailOf(play, book), [play, book]);
-  const fallen = useMemo(() => play.party.map(isDead), [play]);
   // 遊び始めたときのパーティーで決めるので、加えたあとも変わらない
-  const offers = useMemo(
-    () =>
-      offersOf(
-        book,
-        play.found,
-        play.party.map((m) => m.character),
-      ).filter(({ by }) => !fallen[by]),
-    [play, book, fallen],
-  );
+  const offers = useMemo(() => offersIn(play, book), [play, book]);
 
-  const keepings = useMemo(
-    () =>
-      keepingsOf(
-        play.keepsakes,
-        play.party.map((m) => m.character),
-      ),
-    [play],
-  );
+  const keepings = useMemo(() => keepingsIn(play), [play]);
 
   const { messages, from, entering, next } = readingAt(play, at);
   const listening = reading && messages.length > 0;
@@ -89,15 +71,10 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     joined: useMemo(() => joinersOf(play), [play]),
     offers,
     keepings,
-    ending: useMemo((): Ending | undefined => {
-      const { title, end } = currentBeat(play);
-      if (!end) return undefined;
-      const members = play.party.map((m) => m.character);
-      const deadIds = members.flatMap((m, i) => (fallen[i] && m.id ? [m.id] : []));
-      const { id, title: of } = play.scenario;
-      const where = { scenario: id, beat: play.beatId, title: of, end: title };
-      return { run, ...where, trail, members, deadIds, offers, keepings, kept };
-    }, [play, run, trail, offers, keepings, kept, fallen]),
+    ending: useMemo(
+      () => endingOf(play, { run, trail, offers, keepings, kept }),
+      [play, run, trail, offers, keepings, kept],
+    ),
     kept,
     keep: (by: number, picked: Card[]) => {
       setKept((k) => ({ ...k, [by]: picked }));
