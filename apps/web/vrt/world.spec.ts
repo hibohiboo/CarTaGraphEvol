@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { TOTO, PRESSED, gmOn, CLOSE, shotView, shot } from './steps.ts';
+import { TOTO, PRESSED, gmOn, CLOSE, scrollTo, shotView, shot } from './steps.ts';
 
 const PEEK = '.world-peek';
 const MORE = 'くわしく';
@@ -76,6 +76,8 @@ test('世界観カードを、図の画面から直す（#225）', async ({ page
   await page.getByLabel('つながりのことば').fill('水路でつながる');
   await expect(page.locator(WORLD_LINK, { hasText: '水路でつながる' })).toBeVisible();
   await expect(pr).toBeEnabled();
+  // 浮かべる窓が上に出るか下に出るかは、閉じたときのスクロールの位置で決まる（#255）
+  await scrollTo(page, 0);
   await page.getByRole('button', { name: CLOSE }).click();
   await shot(page, 'world-3-changed.png');
   // 読み込み直しても、直しは残る。話に出てくるカードは消せず、足したカードは消せる

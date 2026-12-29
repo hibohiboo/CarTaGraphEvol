@@ -18,7 +18,7 @@ async function capture(page: Page, name: string, fullPage: boolean) {
   await page.emulateMedia({ reducedMotion: null });
 }
 
-const scrollTo = (page: Page, top: number) =>
+export const scrollTo = (page: Page, top: number) =>
   page.evaluate((y) => {
     window.scrollTo(0, y);
   }, top);
