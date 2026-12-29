@@ -37,7 +37,7 @@ jobs:
         with:
           path: apps/web/dist
 
-  # 見た目の比べ合わせ（VRT、#13）。main の基準と比べ、差分のレポートを残す。
+  # 見た目の比べ合わせ（VRT、#13）。main の見た目と比べ、差分のレポートを残す。
   # 違っても落とさず、警告だけを出す。PR に「見た目を変えない」ラベルがあれば、違うと落ちる（#27）。
   # 撮るのはいつも Playwright の公式コンテナの中。バージョンはここに書かず、package-lock.json の
   # @playwright/test のバージョンを読む（#136）。Dependabot が上げても、コンテナがいっしょに上がる。
@@ -57,28 +57,28 @@ jobs:
     needs: playwright-version
     runs-on: ubuntu-latest
     container: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
-    permissions:
-      contents: read
-      actions: read
     env:
       HOME: /root
     steps:
       - uses: actions/checkout@v7
-      - run: npm ci
-      - name: main の基準を探す
-        if: github.event_name == 'pull_request'
-        id: baseline
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: npx tsx scripts/vrt-baseline-run.ts
-      - name: main の基準を取ってくる
-        if: steps.baseline.outputs.run-id != ''
-        uses: actions/download-artifact@v8
         with:
-          name: vrt-baseline
-          path: apps/web/vrt/__screenshots__
-          run-id: ${{ steps.baseline.outputs.run-id }}
-          github-token: ${{ github.token }}
+          # PR では、main と合わせたコミットが出る。1つめの親が、比べる相手の main
+          fetch-depth: 2
+      - run: npm ci
+      # main と PR を、同じ機械で続けて撮る。別の機械で撮ると、変えていなくても縁や影がわずかに違う（#255）
+      - name: main の見た目を撮る
+        if: github.event_name == 'pull_request'
+        env:
+          VERSION: ${{ needs.playwright-version.outputs.version }}
+        run: |
+          git -c safe.directory='*' worktree add --detach ../main HEAD^1
+          cd ../main
+          npm ci
+          # コンテナに入っているブラウザは PR のバージョンのもの。PR がバージョンを上げても撮れるようにする
+          npm install --no-save "@playwright/test@$VERSION"
+          cd apps/web
+          npx playwright test --update-snapshots=all
+          cp -r vrt/__screenshots__ "$GITHUB_WORKSPACE/apps/web/vrt/"
       - name: 比べる
         if: github.event_name == 'pull_request'
         id: compare
@@ -90,18 +90,10 @@ jobs:
         run: |
           echo "::warning title=VRT::見た目が main と違います。差分は成果物 vrt-report で見られます"
           echo "見た目が main と違います。差分は成果物 \`vrt-report\` で見られます。" >> "$GITHUB_STEP_SUMMARY"
-      - name: main の基準を撮る
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      - name: 画面の操作だけを確かめる
+        if: github.event_name != 'pull_request'
         working-directory: apps/web
-        run: npx playwright test --update-snapshots=all
-      - name: main の基準を残す
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v7
-        with:
-          name: vrt-baseline
-          path: apps/web/vrt/__screenshots__
-          # 使うのはいちばん新しい1つだけなので、長く残さない（#181。90日だと、画面が増えるにつれて溜まり続ける）
-          retention-days: 14
+        run: npx playwright test --ignore-snapshots
       - name: 差分のレポートを残す
         if: always() && github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7

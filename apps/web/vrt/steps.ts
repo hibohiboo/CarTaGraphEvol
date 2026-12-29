@@ -88,6 +88,8 @@ export async function openLicense(page: Page, name: string) {
     .locator('.party-strip')
     .getByRole('button', { name: new RegExp(name) })
     .click();
+  // 移る前に撮り始めると、読み込みを待てず、途中の画面が写る（#255）
+  await expect(licenseHead(page).first()).toBeVisible();
 }
 
 export const SWITCH = '.license-switch';
