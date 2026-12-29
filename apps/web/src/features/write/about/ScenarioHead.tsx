@@ -1,13 +1,17 @@
+import type { ReactNode } from 'react';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
-import { KIND_IDS, KINDS } from '../../components/kind/kinds.ts';
+import { KIND_IDS, KINDS } from '../../../components/kind/kinds.ts';
 import { MoodFields } from './MoodFields.tsx';
 
 export function ScenarioHead({
   scenario,
   onChange,
+  sample,
 }: {
   scenario: Scenario;
   onChange: (s: Scenario) => void;
+  /** 低い画面でも、先頭の欄と見本が離れないように、欄のあいだに置く */
+  sample: ReactNode;
 }) {
   return (
     <>
@@ -20,6 +24,16 @@ export function ScenarioHead({
           }}
         />
       </label>
+      <label className="field-block">
+        <span className="field-label">ひとこと（依頼のカードに出る）</span>
+        <textarea
+          value={scenario.summary}
+          onChange={(e) => {
+            onChange({ ...scenario, summary: e.target.value });
+          }}
+        />
+      </label>
+      {sample}
       <label className="field-block">
         <span className="field-label">依頼の種別</span>
         <select
@@ -45,15 +59,6 @@ export function ScenarioHead({
           onChange({ id, title, summary, kind, ...(moods.length > 0 ? { moods } : {}), ...rest });
         }}
       />
-      <label className="field-block">
-        <span className="field-label">ひとこと（掲示板の貼り紙に出る）</span>
-        <textarea
-          value={scenario.summary}
-          onChange={(e) => {
-            onChange({ ...scenario, summary: e.target.value });
-          }}
-        />
-      </label>
     </>
   );
 }

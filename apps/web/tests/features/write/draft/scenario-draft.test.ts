@@ -84,7 +84,7 @@ describe('PR を送ったあとの書き足し（#263）', () => {
     settleDrafts([changed]);
     const draft = loadScenarioDraft('s');
     expect(draft).toMatchObject({ before: changed, after });
-    expect(draft && conflictNotesOf(draft)[0]).toMatch(/^見出しは、/);
+    expect(draft && conflictNotesOf(draft)[0]).toMatch(/^依頼の説明は、/);
     expect(draft && conflictNotesOf({ ...draft, after: changed })).toEqual([]);
   });
   test('重なった所を PR にしてマージされたら、もう知らせない', () => {

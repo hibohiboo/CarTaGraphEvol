@@ -49,7 +49,7 @@ export function Write({
     <section className="write">
       <h1>シナリオ編集</h1>
       <p>
-        シナリオを選ぶと、シーンがカードで並ぶ。カードを押すと、そのシーンを直せる。直したら PR
+        シナリオを選ぶと、依頼の説明とシーンを直せる。直したら PR
         にして、作者がマージすると遊ぶ画面に出る。
       </p>
       <div className="write-scenarios">
@@ -62,6 +62,8 @@ export function Write({
             note={draftNoteOf(loadScenarioDraft(s.id))}
             onChoose={() => {
               setPicked({ picked: s, turn });
+              // 下のシナリオを選んだときに、編集の途中から始まらないように
+              window.scrollTo(0, 0);
             }}
           />
         ))}

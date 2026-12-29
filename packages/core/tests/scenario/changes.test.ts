@@ -30,7 +30,7 @@ describe('「シナリオ編集」でしたこと（#168）', () => {
     expect(hasChanges(changesOf(s, { ...s, kind: 'hunt' }))).toBe(true);
     expect(hasChanges(changesOf(s, { ...s, moods: ['共闘'] }))).toBe(true);
   });
-  it('見出しだけの直しも、PR の本文に書く（#187）', () => {
+  it('依頼の説明だけの直しも、PR の本文に書く（#187）', () => {
     const pr = draftScenarioPr('テスト', { beats: [], removed: [], head: true });
     expect(pr.body).toContain('シナリオ名・ひとこと・依頼の種別・雰囲気のどれかを直した。');
   });

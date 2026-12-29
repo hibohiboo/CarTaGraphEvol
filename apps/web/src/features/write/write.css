@@ -89,3 +89,7 @@
   padding: 0;
   border: none;
 }
+/* 遊ぶ人に見える色で見せる。押せないカードの薄い色にしない */
+.quest-sample .card:disabled {
+  opacity: 1;
+}

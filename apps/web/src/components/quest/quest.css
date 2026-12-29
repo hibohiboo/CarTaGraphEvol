@@ -1,0 +1,30 @@
+/* 手札のカードの指定（hand.css の .tall .card）より強くするため、.tall を重ねて書く */
+.tall.inn-cards {
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+}
+.tall.inn-cards .card {
+  font-size: 1rem;
+  padding: 0.6rem 0.7rem;
+  gap: 0.3rem;
+}
+.tall.inn-cards .card-text {
+  font-size: 0.8rem;
+  -webkit-line-clamp: 5;
+}
+.tall.inn-cards .card-note {
+  font-size: 0.75rem;
+}
+@media (max-width: 359px) {
+  .tall.inn-cards .card-text {
+    -webkit-line-clamp: 4;
+  }
+  /* 種別と6文字の雰囲気が1行に収まる大きさ（#187） */
+  .tall.inn-cards .card-top {
+    gap: 0.2rem;
+    font-size: 0.62rem;
+  }
+  .tall.inn-cards .card-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+}
