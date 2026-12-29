@@ -1,17 +1,17 @@
 import type { Message } from '@cartagraph/core/game/messages.ts';
-import type { Play } from '@cartagraph/core/game/play.ts';
+import type { Last } from '@cartagraph/core/game/play.ts';
 import { MessageWindow } from './MessageWindow.tsx';
 import { Outcome } from './Outcome.tsx';
 
 export function ListenScene({
-  play,
+  last,
   messages,
   at,
   show,
   onDone,
   onAt,
 }: {
-  play: Play;
+  last: Last | undefined;
   messages: Message[];
   at: number;
   show: (m: Message) => string;
@@ -20,7 +20,7 @@ export function ListenScene({
 }) {
   return (
     <>
-      {play.last ? <Outcome last={play.last} /> : null}
+      {last ? <Outcome last={last} /> : null}
       <MessageWindow messages={messages} show={show} onDone={onDone} at={at} onAt={onAt} />
     </>
   );

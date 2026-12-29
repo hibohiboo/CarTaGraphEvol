@@ -18,7 +18,7 @@ import {
   unfocus,
   type Play,
 } from '@cartagraph/core/game/play.ts';
-import { boardAtMessage, messagesOf } from '@cartagraph/core/game/messages.ts';
+import { boardAtMessage, readingAt } from '@cartagraph/core/game/messages.ts';
 import { isDead } from '@cartagraph/core/game/fate/fate.ts';
 import { trailOf } from '@cartagraph/core/game/trail.ts';
 import { joinersOf } from '@cartagraph/core/game/join.ts';
@@ -73,7 +73,7 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     [play],
   );
 
-  const messages = messagesOf(play);
+  const { messages, from, entering, next } = readingAt(play, at);
   const listening = reading && messages.length > 0;
 
   return {
@@ -82,8 +82,11 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     hand,
     items: handItems(beat, hand, play.tried, play.held, play.focus, owners, birthsOf(play)),
     messages,
-    board: listening ? boardAtMessage(play, at) : play.battle,
-    onAt: setAt,
+    board: listening && !entering ? boardAtMessage(play, at) : play.battle,
+    entering,
+    onAt: (i: number) => {
+      setAt(from + i);
+    },
     trail,
     // 登録の知らせを何度も出さないように、play が変わったときだけ作り直す
     joined: useMemo(() => joinersOf(play), [play]),
@@ -103,13 +106,16 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
       setKept((k) => ({ ...k, [by]: picked }));
     },
     reading,
-    at,
+    at: at - from,
     read,
     doneReading: () => {
-      setReading(false);
+      if (next === undefined) setReading(false);
+      else setAt(next);
     },
     applyScenario: (s: Scenario) => {
       setPlay((p) => ({ ...p, scenario: s }));
+      // 読んでいる途中で送る文が減ると、窓も手札も出なくなる（#316）
+      setAt(0);
     },
     put: (card: Card) => {
       setPlay((p) => playCard(p, card));

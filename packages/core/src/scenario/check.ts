@@ -1,3 +1,4 @@
+import { canPace } from './pace.ts';
 import { normalizeName } from '../card/character.ts';
 import { partTagProblems } from '../game/gear.ts';
 import { partyProblems } from '../game/party.ts';
@@ -176,6 +177,15 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
       Object.entries(s.beats)
         .filter(([, b]) => !b.end && !(b.situation ?? []).some((t) => t.trim()))
         .map(([id]) => `シーン "${id}" に、状況（situation）がありません`),
+  },
+  {
+    id: 'paced-scene',
+    description: '描写を1文ずつ送る（paced）のは、結末でも戦闘でもないシーンだけ',
+    origin: 316,
+    check: ({ scenario: s }) =>
+      Object.entries(s.beats)
+        .filter(([, b]) => b.paced && !canPace(b))
+        .map(([id]) => `シーン "${id}" は、結末か戦闘なので、描写を1文ずつ送れません`),
   },
   {
     id: 'end-has-no-cards',

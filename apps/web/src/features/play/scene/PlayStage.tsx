@@ -29,7 +29,7 @@ export function PlayStage({
   if (ed.editing) return <EditScene play={play} fill={fill} ed={ed} />;
   const listen = listening ? (
     <ListenScene
-      play={play}
+      last={p.entering ? undefined : play.last}
       messages={p.messages}
       at={p.at}
       show={(m: Message) => fill(ed.edited(m.path) ?? m.text)}
@@ -47,6 +47,14 @@ export function PlayStage({
   }
   if (play.trial && !listen) return <FateScene play={play} />;
   if (!listen) return <StoryScene play={play} fill={fill} ed={ed} />;
+  if (p.entering) {
+    return (
+      <>
+        <h1>{p.beat.title}</h1>
+        {listen}
+      </>
+    );
+  }
   return (
     <>
       <h1>{playedAt(play)}</h1>
