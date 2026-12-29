@@ -1,4 +1,4 @@
-import { turnOf, type BattleState, type Fighter } from '@cartagraph/core/game/battle.ts';
+import { turnOf, type BattleState, type Fighter } from '@cartagraph/core/game/battle/battle.ts';
 import { CountTrack } from './CountTrack.tsx';
 import { FighterCard } from './FighterCard.tsx';
 import './battle.css';

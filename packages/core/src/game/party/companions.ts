@@ -1,5 +1,5 @@
-import type { Card } from '../card/types.ts';
-import type { Companion, Dealt, Scenario } from '../scenario/types.ts';
+import type { Card } from '../../card/types.ts';
+import type { Companion, Dealt, Scenario } from '../../scenario/types.ts';
 
 export interface Met {
   id: string;

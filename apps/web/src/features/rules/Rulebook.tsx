@@ -8,7 +8,7 @@ import {
   NAME_MAX,
   vitalsLabel,
 } from '@cartagraph/core/card/character.ts';
-import { BIRTH_BONUS } from '@cartagraph/core/game/play.ts';
+import { BIRTH_BONUS } from '@cartagraph/core/game/progress/card.ts';
 import type { CharacterBook, Job, Trait } from '@cartagraph/core/card/types.ts';
 import { ABILITIES, KINDS } from '@cartagraph/schema/game/card.ts';
 import { BattleRules } from './BattleRules.tsx';

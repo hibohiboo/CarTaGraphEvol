@@ -6,7 +6,8 @@ import { beat, book, character, ending } from '@cartagraph/schema/tests/fixtures
 import type { Card } from '../../src/card/types.ts';
 import { abilitiesOf, upText } from '../../src/card/character.ts';
 import { adopt } from '../../src/card/features.ts';
-import { playCard, type Dice } from '../../src/game/play.ts';
+import { playCard } from '../../src/game/progress/card.ts';
+import type { Dice } from '../../src/game/dice.ts';
 
 const fixed = (d: Dice) => (): Dice => d;
 

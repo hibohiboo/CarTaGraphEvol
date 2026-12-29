@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { handOf, profileOf, statsOf } from '../../src/card/character.ts';
-import type { Joined } from '../../src/card/types.ts';
-import { joinersOf } from '../../src/game/join.ts';
-import { beginParty, currentBeat, fillText, playCard, type Play } from '../../src/game/play.ts';
-import type { Scenario } from '../../src/scenario/types.ts';
+import { handOf, profileOf, statsOf, fillText } from '../../../src/card/character.ts';
+import type { Joined } from '../../../src/card/types.ts';
+import { joinersOf } from '../../../src/game/party/join.ts';
+import { beginParty } from '../../../src/game/progress/start.ts';
+import { currentBeat, type Play } from '../../../src/game/play.ts';
+import { playCard } from '../../../src/game/progress/card.ts';
+import type { Scenario } from '../../../src/scenario/types.ts';
 import { beat, book, character, ending } from '@cartagraph/schema/tests/fixtures.ts';
 
 const adventurer = {

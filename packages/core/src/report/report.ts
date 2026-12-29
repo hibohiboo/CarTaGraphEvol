@@ -1,21 +1,15 @@
-import { FATE } from '../game/fate/fate.ts';
+import { FATE } from '../game/party/fate.ts';
 import { lastOf, type Declaration } from '../game/footprint/footprint.ts';
 import { cardOf } from '../card/character.ts';
 import type { Card, Character, CharacterBook } from '../card/types.ts';
-import {
-  currentBeat,
-  FLEE,
-  maxVitalsOf,
-  playAct,
-  playCard,
-  playEquip,
-  playFate,
-  playMove,
-  beginParty,
-  unfocus,
-  type Play,
-} from '../game/play.ts';
-import { characterLines, leaderOf } from '../game/members.ts';
+import { currentBeat, type Play } from '../game/play.ts';
+import { unfocus } from '../game/progress/declare.ts';
+import { maxVitalsOf, characterLines, leaderOf } from '../game/party/members.ts';
+import { playFate } from '../game/progress/fate.ts';
+import { FLEE, playAct, playMove } from '../game/progress/act.ts';
+import { playCard } from '../game/progress/card.ts';
+import { playEquip } from '../game/progress/equip.ts';
+import { beginParty } from '../game/progress/start.ts';
 import { trailText, type TrailScene } from '../game/footprint/trail.ts';
 import { headline, type IssueDraft } from '../proposal/draft.ts';
 import type { Scenario } from '../scenario/types.ts';

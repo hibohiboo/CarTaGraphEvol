@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { startAs } from '../start.ts';
-import { hasEnteredScene, messagesOf, readingAt, showsSituation } from '../../src/game/messages.ts';
-import { playCard } from '../../src/game/play.ts';
-import { checkScenario } from '../../src/scenario/check.ts';
+import { startAs } from '../../start.ts';
+import {
+  hasEnteredScene,
+  messagesOf,
+  readingAt,
+  showsSituation,
+} from '../../../src/game/footprint/messages.ts';
+import { playCard } from '../../../src/game/progress/card.ts';
+import { checkScenario } from '../../../src/scenario/check.ts';
 import { book, card, character, scenario } from '@cartagraph/schema/tests/fixtures.ts';
-import { book as realBook, cave } from '../cave.ts';
+import { book as realBook, cave } from '../../cave.ts';
 
 describe('メッセージの窓で読むもの（#50）', () => {
   it('始めたときは、窓で読むものは無い（シーンの描写は画面に出す）', () => {

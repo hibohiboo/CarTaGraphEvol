@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { BattleState } from '@cartagraph/core/game/battle.ts';
+import type { BattleState } from '@cartagraph/core/game/battle/battle.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
 import { currentBeat } from '@cartagraph/core/game/play.ts';
 import { BattleBoard } from './BattleBoard.tsx';

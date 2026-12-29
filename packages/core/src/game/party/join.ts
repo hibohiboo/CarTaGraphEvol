@@ -1,6 +1,6 @@
-import type { Joined } from '../card/types.ts';
+import type { Joined } from '../../card/types.ts';
 import { metOf } from './companions.ts';
-import { currentBeat, type Play } from './play.ts';
+import { currentBeat, type Play } from '../play.ts';
 
 export function joinersOf(play: Play): Joined[] {
   const { end, join = [] } = currentBeat(play);

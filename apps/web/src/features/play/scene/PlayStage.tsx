@@ -1,6 +1,6 @@
 import { lastOf } from '@cartagraph/core/game/footprint/footprint.ts';
 import { battleOf } from '@cartagraph/core/game/play.ts';
-import type { Message } from '@cartagraph/core/game/messages.ts';
+import type { Message } from '@cartagraph/core/game/footprint/messages.ts';
 import { flipsOf } from '@cartagraph/core/game/footprint/trail.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
 import { BattleScene } from '../battle/BattleScene.tsx';

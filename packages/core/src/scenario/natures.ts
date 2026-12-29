@@ -1,6 +1,6 @@
 import { addKeepsakes } from '../card/keepsakes.ts';
 import type { Keepsake } from '../card/types.ts';
-import { leaderOf } from '../game/members.ts';
+import { leaderOf } from '../game/party/members.ts';
 import type { Play } from '../game/play.ts';
 import type { Nature, Outcome, Scenario } from './types.ts';
 

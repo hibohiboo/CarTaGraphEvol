@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { leaderOf } from '@cartagraph/core/game/members.ts';
+import { leaderOf } from '@cartagraph/core/game/party/members.ts';
 import { startAs } from '@cartagraph/core/tests/start.ts';
 import bookJson from '../../../data/character.json';
 import villageJson from '../../../scenarios/village.json';
 import { handItems } from '../src/components/hand/hand.tsx';
 import { parseCharacterBook } from '@cartagraph/schema/game/card.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
-import { messagesOf } from '@cartagraph/core/game/messages.ts';
-import { currentBeat, playCard, type Play } from '@cartagraph/core/game/play.ts';
+import { messagesOf } from '@cartagraph/core/game/footprint/messages.ts';
+import { currentBeat, type Play } from '@cartagraph/core/game/play.ts';
+import { playCard } from '@cartagraph/core/game/progress/card.ts';
 import { checkScenario } from '@cartagraph/core/scenario/check.ts';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';

@@ -13,7 +13,7 @@ import {
 import type { Character, CharacterBook, Face } from '@cartagraph/core/card/types.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { ReactNode } from 'react';
-import type { Met } from '@cartagraph/core/game/companions.ts';
+import type { Met } from '@cartagraph/core/game/party/companions.ts';
 import { BirthView } from '../card/BirthView.tsx';
 import { CardView } from '../card/CardView.tsx';
 import { Credits } from '../credit/Credits.tsx';
@@ -21,7 +21,7 @@ import { FACES, NO_FACE } from '../face/faces.ts';
 import { CompanionLicense } from './CompanionLicense.tsx';
 import { LicenseHead } from './LicenseHead.tsx';
 import { GearList, type GearControl } from './GearList.tsx';
-import { bonusOf, startingGear, type Equip } from '@cartagraph/core/game/gear.ts';
+import { bonusOf, startingGear, type Equip } from '@cartagraph/core/game/party/gear.ts';
 import './license.css';
 
 interface Props {

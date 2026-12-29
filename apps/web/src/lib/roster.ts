@@ -1,4 +1,4 @@
-import { PARTY_MAX } from '@cartagraph/core/game/party.ts';
+import { PARTY_MAX } from '@cartagraph/core/game/party/party.ts';
 import { isChild, isJoined } from '@cartagraph/core/card/character.ts';
 import { adopt } from '@cartagraph/core/card/features.ts';
 import { addKeepsakes } from '@cartagraph/core/card/keepsakes.ts';

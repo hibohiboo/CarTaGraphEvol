@@ -1,146 +1,26 @@
-import { signed } from '../signed.ts';
-import { abilityOf } from '../card/character.ts';
-import type { Act } from '../card/types.ts';
-import type { Battle, FighterSpec, Move } from '../scenario/types.ts';
-import type { Dice } from './dice.ts';
-
-/** カウント制の決まりと理由は docs/decisions/0032 */
-
-export type Side = 'pc' | 'ally' | 'foe';
-
-export interface Fighter {
-  /** 'pc'（リーダー）・'pc:<パーティーの中の位置>'（#147）・'ally:<仲間の id>'・'foe:<並びの番号>' */
-  key: string;
-  side: Side;
-  name: string;
-  hp: number;
-  maxHp: number;
-  speed: number;
-  count: number;
-  moves: Move[];
-  usedMoves: string[];
-  evade?: number;
-  command?: boolean;
-  /** 次の自分の手番まで、敵はこの者を狙う */
-  guarding?: boolean;
-  armor?: number;
-  power?: number;
-}
-
-export interface BattleState {
-  round: number;
-  fighters: Fighter[];
-}
-
-export type BattleEnd = 'win' | 'lose' | 'flee';
-
-export interface Hero {
-  name: string;
-  hp: number;
-  maxHp: number;
-  speed: number;
-  armor?: number;
-  power?: number;
-}
-
-export interface Ally {
-  id: string;
-  name: string;
-  battle: FighterSpec;
-  command?: boolean;
-}
+import {
+  type Fighter,
+  type BattleState,
+  update,
+  alive,
+  canMove,
+  ORDER,
+  foesOf,
+  spendCount,
+  turnOf,
+  type Frame,
+  battleEndOf,
+  isPlayerControlled,
+  pcsOf,
+} from './battle.ts';
+import type { Move } from '../../scenario/types.ts';
+import type { Act } from '../../card/types.ts';
+import type { Dice } from '../dice.ts';
+import { abilityOf } from '../../card/character.ts';
+import { signed } from '../../signed.ts';
 
 /** 仮の値 */
 export const FLEE_COUNT = 4;
-
-const ORDER: Record<Side, number> = { pc: 0, ally: 1, foe: 2 };
-
-const fighter = (
-  key: string,
-  side: Side,
-  name: string,
-  spec: FighterSpec,
-  evade?: number,
-): Fighter => ({
-  key,
-  side,
-  name,
-  hp: spec.hp,
-  maxHp: spec.hp,
-  speed: spec.speed,
-  count: spec.speed,
-  moves: spec.moves,
-  usedMoves: [],
-  ...(evade === undefined ? {} : { evade }),
-});
-
-/** リーダーは、1人で遊ぶときと同じ key にする */
-export const pcKey = (i: number): string => (i === 0 ? 'pc' : `pc:${String(i)}`);
-
-export function memberIndexOf(key: string): number | undefined {
-  if (key === 'pc') return 0;
-  const m = /^pc:(\d+)$/.exec(key);
-  return m ? Number(m[1]) : undefined;
-}
-
-/** 倒れている人も並べる（手番は来ない） */
-export function openBattle(spec: Battle, heroes: Hero[], allies: Ally[]): BattleState {
-  const pcs = heroes.map((h, i): Fighter => ({
-    ...h,
-    key: pcKey(i),
-    side: 'pc',
-    count: h.speed,
-    moves: [],
-    usedMoves: [],
-  }));
-  return {
-    round: 1,
-    fighters: [
-      ...pcs,
-      ...allies.map((a) => ({
-        ...fighter(`ally:${a.id}`, 'ally', a.name, a.battle),
-        ...(a.command ? { command: true } : {}),
-      })),
-      ...spec.foes.map((f, i) => fighter(`foe:${String(i)}`, 'foe', f.name, f, f.evade)),
-    ],
-  };
-}
-
-const alive = (f: Fighter): boolean => f.hp > 0;
-
-export const pcOf = (b: BattleState): Fighter => {
-  const pc = b.fighters.find((f) => f.side === 'pc');
-  if (!pc) throw new Error('戦闘に冒険者がいません');
-  return pc;
-};
-
-export const pcsOf = (b: BattleState): Fighter[] => b.fighters.filter((f) => f.side === 'pc');
-
-export const foesOf = (b: BattleState): Fighter[] =>
-  b.fighters.filter((f) => f.side === 'foe' && alive(f));
-
-export function battleEndOf(b: BattleState): BattleEnd | undefined {
-  if (foesOf(b).length === 0) return 'win';
-  if (!pcsOf(b).some(alive)) return 'lose';
-  return undefined;
-}
-
-const actsBefore = (a: Fighter, b: Fighter): boolean =>
-  a.count !== b.count ? a.count > b.count : ORDER[a.side] < ORDER[b.side];
-
-export function turnOf(b: BattleState): Fighter | undefined {
-  return b.fighters
-    .filter((f) => alive(f) && f.count > 0)
-    .reduce<Fighter | undefined>((best, f) => (best && !actsBefore(f, best) ? best : f), undefined);
-}
-
-const update = (b: BattleState, key: string, change: (f: Fighter) => Fighter): BattleState => ({
-  ...b,
-  fighters: b.fighters.map((f) => (f.key === key ? change(f) : f)),
-});
-
-export const spendCount = (b: BattleState, key: string, count: number): BattleState =>
-  update(b, key, (f) => ({ ...f, count: f.count - count }));
 
 const damageAfterGuard = (f: Fighter | undefined, n: number): number =>
   f?.armor ? Math.max(n - f.armor, 1) : n;
@@ -164,13 +44,12 @@ function newRound(b: BattleState): BattleState {
   };
 }
 
-export const canMove = (f: Fighter, m: Move): boolean => !(m.once && f.usedMoves.includes(m.name));
-
 const nextMoveOf = (f: Fighter): Move | undefined => f.moves.find((m) => canMove(f, m));
 
+const pick = (list: Fighter[], better: (a: Fighter, c: Fighter) => boolean) =>
+  list.reduce<Fighter | undefined>((best, c) => (best && !better(c, best) ? best : c), undefined);
+
 function targetOf(b: BattleState, f: Fighter): Fighter | undefined {
-  const pick = (list: Fighter[], better: (a: Fighter, c: Fighter) => boolean) =>
-    list.reduce<Fighter | undefined>((best, c) => (best && !better(c, best) ? best : c), undefined);
   if (f.side === 'foe') {
     const side = b.fighters.filter((x) => x.side !== 'foe' && alive(x));
     const guard = side.find((x) => x.guarding);
@@ -181,15 +60,6 @@ function targetOf(b: BattleState, f: Fighter): Fighter | undefined {
 }
 
 type Turn = { b: BattleState; lines: string[] };
-
-/** upto は、知らせの何行目までを読んだか。ダメージが、文より先にボードへ出ないようにする（#115） */
-export interface Frame {
-  upto: number;
-  b: BattleState;
-}
-
-export const shiftFrames = (frames: Frame[], n: number): Frame[] =>
-  frames.map((f) => ({ ...f, upto: f.upto + n }));
 
 function doMove(b: BattleState, f: Fighter, move: Move, target: Fighter | undefined): Turn {
   const paid = update(spendCount(b, f.key, move.count), f.key, (x) => ({
@@ -213,8 +83,6 @@ function npcTurn(b: BattleState, f: Fighter): Turn {
   return doMove(b, f, move, target);
 }
 
-export const isPlayerControlled = (f: Fighter): boolean => f.side === 'pc' || f.command === true;
-
 export function allyTurn(
   b: BattleState,
   key: string,
@@ -227,10 +95,6 @@ export function allyTurn(
   const foes = foesOf(b);
   return doMove(b, f, move, foes.find((x) => x.key === target) ?? foes[0]);
 }
-
-/** 速さは、次のラウンドのカウントから効く */
-export const refit = (b: BattleState, key: string, hero: Omit<Hero, 'name' | 'hp'>): BattleState =>
-  update(b, key, (p) => ({ ...p, ...hero, hp: Math.min(p.hp, hero.maxHp) }));
 
 export type BattleLine = { type: 'notice'; text: string } | { type: 'round'; round: number };
 

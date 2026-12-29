@@ -1,4 +1,4 @@
-import { partyLabel, partyRangeOf } from '../game/party.ts';
+import { partyLabel, partyRangeOf } from '../game/party/party.ts';
 import { griefBeats } from './rules/deadly-check.ts';
 import type { Scenario } from './types.ts';
 

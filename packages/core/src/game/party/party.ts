@@ -1,4 +1,4 @@
-import type { Scenario } from '../scenario/types.ts';
+import type { Scenario } from '../../scenario/types.ts';
 
 /** シナリオの中で加わる仲間は、これを超えてよい */
 export const PARTY_MAX = 4;

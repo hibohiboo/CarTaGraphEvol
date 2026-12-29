@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { partyNoteOf } from '@cartagraph/core/game/party.ts';
+import { partyNoteOf } from '@cartagraph/core/game/party/party.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { QuestCard } from '../../../components/quest/QuestCard.tsx';
 import { ScenarioHead } from './ScenarioHead.tsx';

@@ -1,11 +1,11 @@
 import { battleOf } from '@cartagraph/core/game/play.ts';
-import { leaderOf } from '@cartagraph/core/game/members.ts';
+import { leaderOf } from '@cartagraph/core/game/party/members.ts';
 import { License } from '../../../components/license/License.tsx';
 import { LicenseSwitch } from '../../../components/license/LicenseSwitch.tsx';
 import type { CharacterBook } from '@cartagraph/core/card/types.ts';
-import { metOf } from '@cartagraph/core/game/companions.ts';
-import { pcKey, turnOf } from '@cartagraph/core/game/battle.ts';
-import { EQUIP_COUNT } from '@cartagraph/core/game/gear.ts';
+import { metOf } from '@cartagraph/core/game/party/companions.ts';
+import { pcKey, turnOf } from '@cartagraph/core/game/battle/battle.ts';
+import { EQUIP_COUNT } from '@cartagraph/core/game/party/gear.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
 
 export function PlayLicense({

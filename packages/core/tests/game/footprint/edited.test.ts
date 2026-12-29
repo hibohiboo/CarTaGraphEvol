@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { logOf } from '../../../src/game/footprint/log.ts';
-import { beginPlay, currentBeat } from '../../../src/game/play.ts';
+import { beginPlay } from '../../../src/game/progress/start.ts';
+import { currentBeat } from '../../../src/game/play.ts';
 import { trailOf } from '../../../src/game/footprint/trail.ts';
 import { book, cave, character, put } from '../../cave.ts';
 

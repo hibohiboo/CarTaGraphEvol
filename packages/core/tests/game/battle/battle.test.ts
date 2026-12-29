@@ -1,25 +1,20 @@
-import { noticesOf } from '../../src/game/footprint/footprint.ts';
+import { noticesOf } from '../../../src/game/footprint/footprint.ts';
 import { describe, expect, it } from 'vitest';
-import { leaderOf } from '../../src/game/members.ts';
-import { startAs } from '../start.ts';
+import { leaderOf } from '../../../src/game/party/members.ts';
+import { startAs } from '../../start.ts';
 import type { Foe, Scenario } from '@cartagraph/schema/game/scenario.ts';
 import { beat, book, character, ending } from '@cartagraph/schema/tests/fixtures.ts';
 import type { Act } from '@cartagraph/schema/game/card.ts';
-import { foesOf, pcOf, pcsOf, turnOf } from '../../src/game/battle.ts';
-import {
-  battleOf,
-  currentBeat,
-  playAct,
-  playCard,
-  playMove,
-  beginParty,
-  type Dice,
-  type Play,
-} from '../../src/game/play.ts';
-import { boardAtMessage, messagesOf } from '../../src/game/messages.ts';
-import { trailOf } from '../../src/game/footprint/trail.ts';
-import { replay, reportState } from '../../src/report/report.ts';
-import { checkScenario } from '../../src/scenario/check.ts';
+import { foesOf, pcOf, pcsOf, turnOf } from '../../../src/game/battle/battle.ts';
+import { battleOf, currentBeat, type Play } from '../../../src/game/play.ts';
+import { playAct, playMove } from '../../../src/game/progress/act.ts';
+import { playCard } from '../../../src/game/progress/card.ts';
+import { beginParty } from '../../../src/game/progress/start.ts';
+import type { Dice } from '../../../src/game/dice.ts';
+import { boardAtMessage, messagesOf } from '../../../src/game/footprint/messages.ts';
+import { trailOf } from '../../../src/game/footprint/trail.ts';
+import { replay, reportState } from '../../../src/report/report.ts';
+import { checkScenario } from '../../../src/scenario/check.ts';
 
 const fixed = (d: Dice) => (): Dice => d;
 const act = (id: string): Act => {

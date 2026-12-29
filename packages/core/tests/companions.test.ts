@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Dealt, Scenario } from '@cartagraph/schema/game/scenario.ts';
 import { beat, book, ending } from '@cartagraph/schema/tests/fixtures.ts';
-import { metOf } from '../src/game/companions.ts';
+import { metOf } from '../src/game/party/companions.ts';
 import { checkScenario } from '../src/scenario/check.ts';
 
 const arrow: Dealt = {

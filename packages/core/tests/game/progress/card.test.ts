@@ -1,7 +1,9 @@
-import { lastOf } from '../../src/game/footprint/footprint.ts';
+import { lastOf } from '../../../src/game/footprint/footprint.ts';
 import { describe, expect, it } from 'vitest';
-import { startAs } from '../start.ts';
-import { canAnswer, currentBeat, playCard } from '../../src/game/play.ts';
+import { startAs } from '../../start.ts';
+import { canAnswer } from '../../../src/game/progress/answer.ts';
+import { currentBeat } from '../../../src/game/play.ts';
+import { playCard } from '../../../src/game/progress/card.ts';
 import { card, character, scenario } from '@cartagraph/schema/tests/fixtures.ts';
 
 describe('カードを出す', () => {

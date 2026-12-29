@@ -1,5 +1,5 @@
 import type { Card } from '@cartagraph/core/card/types.ts';
-import { canFlee } from '@cartagraph/core/game/play.ts';
+import { canFlee } from '@cartagraph/core/game/progress/act.ts';
 import { canReplay } from '@cartagraph/core/scenario/ending.ts';
 import { gmMode } from '../../lib/mode-store.ts';
 import { AllyDock } from './battle/AllyDock.tsx';

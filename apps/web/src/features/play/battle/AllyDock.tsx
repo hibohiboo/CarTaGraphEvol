@@ -1,6 +1,6 @@
 import { HandWithParty, type PartyHand } from '../hand/HandWithParty.tsx';
 import type { HandItem } from '../../../components/hand/hand.tsx';
-import { canMove, type Fighter } from '@cartagraph/core/game/battle.ts';
+import { canMove, type Fighter } from '@cartagraph/core/game/battle/battle.ts';
 import type { Move } from '@cartagraph/core/scenario/types.ts';
 
 function moveItem(f: Fighter, m: Move): HandItem {

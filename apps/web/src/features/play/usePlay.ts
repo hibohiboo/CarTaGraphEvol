@@ -3,26 +3,21 @@ import { handItems } from '../../components/hand/hand.tsx';
 import { jobOf } from '@cartagraph/core/card/character.ts';
 import { offersOf } from '@cartagraph/core/card/features.ts';
 import { keepingsOf } from '@cartagraph/core/card/keepsakes.ts';
-import { partyHand } from '@cartagraph/core/game/members.ts';
-import { canUse, memberIndexOf, turnOf } from '@cartagraph/core/game/battle.ts';
+import { partyHand } from '@cartagraph/core/game/party/members.ts';
+import { canUse } from '@cartagraph/core/game/battle/turn.ts';
+import { memberIndexOf, turnOf } from '@cartagraph/core/game/battle/battle.ts';
 import type { Act, Card, Character, CharacterBook } from '@cartagraph/core/card/types.ts';
-import {
-  battleOf,
-  birthsOf,
-  currentBeat,
-  playAct,
-  playCard,
-  playEquip,
-  playFate,
-  playMove,
-  beginParty,
-  unfocus,
-  type Play,
-} from '@cartagraph/core/game/play.ts';
-import { boardAtMessage, readingAt } from '@cartagraph/core/game/messages.ts';
-import { isDead } from '@cartagraph/core/game/fate/fate.ts';
+import { battleOf, birthsOf, currentBeat, type Play } from '@cartagraph/core/game/play.ts';
+import { unfocus } from '@cartagraph/core/game/progress/declare.ts';
+import { playFate } from '@cartagraph/core/game/progress/fate.ts';
+import { playAct, playMove } from '@cartagraph/core/game/progress/act.ts';
+import { playCard } from '@cartagraph/core/game/progress/card.ts';
+import { playEquip } from '@cartagraph/core/game/progress/equip.ts';
+import { beginParty } from '@cartagraph/core/game/progress/start.ts';
+import { boardAtMessage, readingAt } from '@cartagraph/core/game/footprint/messages.ts';
+import { isDead } from '@cartagraph/core/game/party/fate.ts';
 import { trailOf } from '@cartagraph/core/game/footprint/trail.ts';
-import { joinersOf } from '@cartagraph/core/game/join.ts';
+import { joinersOf } from '@cartagraph/core/game/party/join.ts';
 import { newId } from '../../lib/id.ts';
 import type { Ending } from '../../lib/memories.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';

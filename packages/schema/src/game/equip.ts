@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** 部位とタグの決まりは packages/core/src/game/gear.ts が正。ここは形だけを見る（#111） */
+/** 部位とタグの決まりは packages/core/src/game/party/gear.ts が正。ここは形だけを見る（#111） */
 
 /** 足すのは装備しているときだけ。hp・mp は最大に足す。speed は減ることもある */
 const bonus = z.int().optional();

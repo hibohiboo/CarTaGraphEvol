@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Birth, Card } from '@cartagraph/core/card/types.ts';
-import { canAnswer, isOpen, havingIds } from '@cartagraph/core/game/play.ts';
+import { canAnswer, isOpen, havingIds } from '@cartagraph/core/game/progress/answer.ts';
 import type { Beat, Dealt, SceneCard } from '@cartagraph/core/scenario/types.ts';
 import { BlankFace } from '../card/BlankFace.tsx';
 import { CardView } from '../card/CardView.tsx';

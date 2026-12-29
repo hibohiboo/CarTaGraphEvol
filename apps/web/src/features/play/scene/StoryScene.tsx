@@ -1,4 +1,4 @@
-import { hasEnteredScene, showsSituation } from '@cartagraph/core/game/messages.ts';
+import { hasEnteredScene, showsSituation } from '@cartagraph/core/game/footprint/messages.ts';
 import type { ComponentProps } from 'react';
 import { currentBeat } from '@cartagraph/core/game/play.ts';
 import type { EditScene } from './EditScene.tsx';

@@ -1,6 +1,6 @@
-import { signed } from '../signed.ts';
-import { jobOf } from '../card/character.ts';
-import type { Character, CharacterBook } from '../card/types.ts';
+import { signed } from '../../signed.ts';
+import { jobOf } from '../../card/character.ts';
+import type { Character, CharacterBook } from '../../card/types.ts';
 import type { Equip } from '@cartagraph/schema/game/equip.ts';
 
 /** タグ「装備中」の付いたカードを装備していて、ほかは袋に入っている（#111） */

@@ -1,4 +1,4 @@
-import type { Fighter } from '@cartagraph/core/game/battle.ts';
+import type { Fighter } from '@cartagraph/core/game/battle/battle.ts';
 
 /** 「狼A」のように英字・数字で終わる名前なら、それも添えて見分ける */
 export const iconOf = (f: Fighter): string => {

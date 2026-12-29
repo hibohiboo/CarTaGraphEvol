@@ -1,8 +1,8 @@
 import { HandWithParty, type PartyHand } from '../hand/HandWithParty.tsx';
 import type { HandItem } from '../../../components/hand/hand.tsx';
 import type { Act } from '@cartagraph/core/card/types.ts';
-import { FLEE_COUNT } from '@cartagraph/core/game/battle.ts';
-import { FLEE } from '@cartagraph/core/game/play.ts';
+import { FLEE_COUNT } from '@cartagraph/core/game/battle/turn.ts';
+import { FLEE } from '@cartagraph/core/game/progress/act.ts';
 
 function actItem(a: Act): HandItem {
   const cost = [a.mp ? `MP ${String(a.mp)}` : '', a.hp ? `HP ${String(a.hp)}` : '']

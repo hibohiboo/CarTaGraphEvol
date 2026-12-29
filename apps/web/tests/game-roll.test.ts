@@ -1,9 +1,11 @@
 import { lastOf } from '@cartagraph/core/game/footprint/footprint.ts';
 import { describe, expect, it } from 'vitest';
-import { leaderOf } from '@cartagraph/core/game/members.ts';
+import { leaderOf } from '@cartagraph/core/game/party/members.ts';
 import { startAs } from '@cartagraph/core/tests/start.ts';
 import { handItems } from '../src/components/hand/hand.tsx';
-import { currentBeat, playCard, type Dice } from '@cartagraph/core/game/play.ts';
+import { currentBeat } from '@cartagraph/core/game/play.ts';
+import { playCard } from '@cartagraph/core/game/progress/card.ts';
+import type { Dice } from '@cartagraph/core/game/dice.ts';
 import { checkScenario } from '@cartagraph/core/scenario/check.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
