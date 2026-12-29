@@ -4,10 +4,10 @@
 # 手元の検査に落ちたのを見ずに push し、CI を赤にした（#153）。
 # 見るのは手元の作業ツリー。急ぐときは git push --no-verify で飛ばせる（CI では必ず流れる）。
 #
-# AI（Claude Code。CLAUDECODE=1 が付く）の push では、先に、レビューしていない変更が無いかも見る（#190）。
+# AI（Claude Code。CLAUDECODE=1 が付く）の push では、先に、レビューしていない変更（#190）と、読ませていない話の文（#325）が無いかも見る。
 
 if [ "$CLAUDECODE" = 1 ] && ! npm run --silent review -- check; then
-  echo 'サブエージェントのレビューがまだなので、push を止めました。' >&2
+  echo '上の手順がまだなので、push を止めました。' >&2
   exit 1
 fi
 
