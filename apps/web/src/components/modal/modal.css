@@ -1,4 +1,6 @@
 .modal {
+  /* 押した所の下に欄が増えても、ブラウザが勝手に送って、ボタンが動かないようにする（#303） */
+  overflow-anchor: none;
   width: min(34rem, calc(100vw - 2rem));
   max-height: 86vh;
   padding: 0;
