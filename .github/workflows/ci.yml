@@ -153,11 +153,56 @@ jobs:
           export CI=
           (cd apps/web; exec node ../../node_modules/vite/bin/vite.js preview --port 4173 --strictPort --bypass-lock) > /tmp/preview.log 2>&1 &
           sleep 3; cat /tmp/preview.log
-          cd apps/web; rm -rf vrt/__screenshots__; npx playwright test --workers=2 --update-snapshots=all --reporter=line | tail -1; cd ../..
-          for i in 1 2 3 4 5 6 7; do
-            sleep 2; (cd apps/web; npx playwright test --workers=2 --update-snapshots=none --reporter=line | grep -E "[0-9]+ (passed|failed)" || true)
-            echo "== PR と PR $i"; node /tmp/where.cjs
-          done
+          cat > apps/web/vrt/zz.spec.ts <<'TS'
+          import { expect, test, type Page } from '@playwright/test';
+          import { TOTO, PRESSED, gmOn, CLOSE, scrollTo, shotView, shot } from './steps.ts';
+
+          const PEEK = '.world-peek';
+          const MORE = 'くわしく';
+          const WORLD_LINK = '.world-link';
+
+          const worldNode = (page: Page, name: string) => page.locator('.world-node', { hasText: name });
+
+          test('世界観カードを、図の画面から直す（#225）', async ({ page }) => {
+            const c = await page.context().newCDPSession(page);
+            await c.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.RATE ?? 1) });
+            await page.addInitScript(() => {
+              const t: string[] = []; (window as never as { T: string[] }).T = t;
+              const o = DOMTokenList.prototype.toggle;
+              DOMTokenList.prototype.toggle = function (n: string, f?: boolean) { if (n === 'high') { const nd = document.querySelector(".world-node[aria-pressed='true']")!; const p = document.querySelector('.world-peek')!; t.push(`t${String(Math.round(performance.now()))} vh=${String(innerHeight)} n=${String(document.querySelectorAll('.world-node').length)} peekh=${String(p.getBoundingClientRect().height)} high=${String(f)} node=${String(nd.getBoundingClientRect().bottom)} peek=${String(p.getBoundingClientRect().top)} y=${String(scrollY)}`); } return o.call(this, n, f); };
+              addEventListener('scroll', () => t.push(`scroll ${String(scrollY)}`));
+            });
+            await gmOn(page);
+            await page.goto('./#/world');
+            await page.getByRole('button', { name: 'つながり', exact: true }).click();
+            const node = (name: string) => worldNode(page, name);
+            await page.getByRole('button', { name: 'カードを足す' }).click();
+            await page.getByLabel('名前').fill('パン焼き小屋');
+            await expect(node('パン焼き小屋')).toBeVisible();
+            // 続けて足して1本消しても、図には1本だけ残る
+            await page.getByRole('button', { name: 'つながりを足す' }).click();
+            await page.getByRole('button', { name: 'つながりを足す' }).click();
+            const lines = page.locator('.world-graph svg > g');
+            const links = await lines.count();
+            await page.locator('.world-link-form').first().getByRole('button', { name: '消す' }).click();
+            await expect(lines).toHaveCount(links - 1);
+            // ことばを書くまでは、PR にできない
+            const pr = page.getByRole('button', { name: '直しを PR にする' });
+            const edit = page.getByRole('button', { name: 'このカードを直す' });
+            await expect(pr).toBeDisabled();
+            await page.getByLabel('相手').selectOption('庭');
+            await page.getByLabel('つながりのことば').fill('水路でつながる');
+            await expect(page.locator(WORLD_LINK, { hasText: '水路でつながる' })).toBeVisible();
+            await expect(pr).toBeEnabled();
+            await page.evaluate(() => (window as never as { T: string[] }).T.push('--close'));
+            // 浮かべる窓が上に出るか下に出るかは、閉じたときのスクロールの位置で決まる（#255）
+            await scrollTo(page, 0);
+            await page.getByRole('button', { name: CLOSE }).click();
+            await shot(page, `zz-${String(Math.random())}.png`);
+            console.log('R', await page.evaluate(() => (window as never as { T: string[] }).T.join(' | ')), 'end', await page.evaluate(() => [scrollY, document.querySelector('.world-peek')?.className]));
+          });
+          TS
+          cd apps/web; npx playwright test zz --workers=2 --repeat-each=60 -g 図の画面から直す --update-snapshots=all --reporter=line 2>&1 | grep -aE '^R |passed|failed|rror' | sort | uniq -c || true
       - name: 差分のレポートを残す
         if: always() && github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7
