@@ -81,5 +81,7 @@ export function logOf(play: Play, book: CharacterBook): LogScene[] {
     } else addSituation(scene, next);
     p = next;
   });
+  // GM が、いまいるシーンの題を直したら、すぐに合わせる（#340）
+  scene.title = currentBeat(play).title;
   return scenes;
 }

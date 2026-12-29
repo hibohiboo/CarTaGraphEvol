@@ -26,9 +26,10 @@ import {
 
 export type { TrailCard, TrailField, TrailRound, TrailScene };
 
-/** 足跡に残すのは冒険者の手だけ。結果と戦闘のラウンドは、始めからなぞって作り直す（#106） */
+/** 足跡に、結果は残さない。結果と戦闘のラウンドは、始めからなぞって作り直す（#106） */
 
-function stepOn(p: Play, f: Footprint, book: CharacterBook): Play {
+function stepOn(before: Play, f: Footprint, book: CharacterBook): Play {
+  const p = { ...before, scenario: f.scenario };
   const { dice } = f;
   const fixed = dice && (() => dice);
   if (p.trial) return playFate(p, fixed);
@@ -149,6 +150,15 @@ export function stepsOf(play: Play, book: CharacterBook): Play[] {
   return [p, ...play.footprints.map((f) => (p = stepOn(p, f, book)))];
 }
 
+/** GM が、いまいるシーンの題や結末の印を直したら、すぐに合わせる（#340） */
+function refreshLast(scenes: TrailScene[], play: Play): TrailScene[] {
+  const last = scenes.at(-1);
+  if (!last) return scenes;
+  const { end: _, ...rest } = last;
+  const { title, end } = currentBeat(play);
+  return [...scenes.slice(0, -1), { ...rest, title, ...(end ? { end: true } : {}) }];
+}
+
 export function trailOf(play: Play, book: CharacterBook): TrailScene[] {
   const [start, ...steps] = stepsOf(play, book);
   if (!start) return [];
@@ -165,7 +175,7 @@ export function trailOf(play: Play, book: CharacterBook): TrailScene[] {
     }
     p = next;
   }
-  return scenes;
+  return refreshLast(scenes, play);
 }
 
 const END_WORD: Record<BattleEnd, string> = { win: '勝ち', lose: '負け', flee: '逃げた' };
