@@ -9,7 +9,7 @@ import './play.css';
 import { PlayBody, type SceneEditor } from './PlayBody.tsx';
 import { PlayHead } from './head/PlayHead.tsx';
 import { usePartySheet } from './head/usePartySheet.ts';
-import type { Ending } from '../../lib/memories.ts';
+import type { Ending } from '@cartagraph/core/roster/memories.ts';
 import { usePlay } from './usePlay.ts';
 import { usePlayView } from './view/usePlayView.ts';
 import { useTextEdits } from './edit/useTextEdits.ts';

@@ -7,7 +7,7 @@ import { LicenseSwitch } from '../../components/license/LicenseSwitch.tsx';
 import { Pick } from '../../components/pick/Pick.tsx';
 import { Natures } from './memory/Natures.tsx';
 import { Past } from './memory/Past.tsx';
-import type { Roster } from '../../lib/roster.ts';
+import type { Roster } from '@cartagraph/core/roster/roster.ts';
 
 /** 冒険の記憶に書き終えるまで待つ */
 export type Decide = (who: string, finds: Finds, picked: Card[]) => Promise<void>;

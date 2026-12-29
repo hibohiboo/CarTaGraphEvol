@@ -4,7 +4,7 @@ import { endCardSchema, goneSchema, type Gone } from '@cartagraph/schema/game/me
 import { readEach } from '@cartagraph/schema/read.ts';
 import { isJoined } from '@cartagraph/core/card/character.ts';
 import { PARTY_MAX } from '@cartagraph/core/game/party/party.ts';
-import { EMPTY_ROSTER, type Roster } from './roster.ts';
+import { EMPTY_ROSTER, type Roster } from '@cartagraph/core/roster/roster.ts';
 
 const KEY = 'cartagraph.roster';
 /** 名簿を作る前（#132 より前）の、1人だけの保存 */

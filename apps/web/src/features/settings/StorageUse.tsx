@@ -1,5 +1,5 @@
 import { use } from 'react';
-import { shareText, sizeText, type StorageUse as Use } from '../../lib/memories.ts';
+import { shareText, sizeText, type StorageUse as Use } from '../../lib/storage-use.ts';
 
 /** 読み終わるまでは、外の Suspense が待つ */
 export function StorageUse({ use: asked }: { use: Promise<Use | undefined> }) {

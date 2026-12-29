@@ -1,6 +1,6 @@
 import { use, useState } from 'react';
 import type { Memory } from '@cartagraph/schema/game/memory.ts';
-import { NEARLY_FULL_NOTE } from '../../../lib/memories.ts';
+import { NEARLY_FULL_NOTE } from '../../../lib/storage-use.ts';
 import { MemoryItem } from './MemoryItem.tsx';
 
 export interface Loaded {

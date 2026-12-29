@@ -5,7 +5,7 @@ import { BirthStep } from '../features/create/BirthStep.tsx';
 import { Greeting } from '../features/create/Greeting.tsx';
 import { Guild, type GuildPeople } from '../features/home/guild/Guild.tsx';
 import { leaveTo, type GuildPage } from '../features/home/useInnPage.ts';
-import { playerIn, type Roster } from '../lib/roster.ts';
+import { playerIn, type Roster } from '@cartagraph/core/roster/roster.ts';
 import { book, scenarios } from './data.ts';
 
 export function Barn({

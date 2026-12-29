@@ -1,9 +1,9 @@
-import { PARTY_MAX } from '@cartagraph/core/game/party/party.ts';
-import { isChild, isJoined } from '@cartagraph/core/card/character.ts';
-import { adopt } from '@cartagraph/core/card/features.ts';
-import { addKeepsakes } from '@cartagraph/core/card/keepsakes.ts';
+import { PARTY_MAX } from '../game/party/party.ts';
+import { isChild, isJoined } from '../card/character.ts';
+import { adopt } from '../card/features.ts';
+import { addKeepsakes } from '../card/keepsakes.ts';
 import type { EndCard, Gone } from '@cartagraph/schema/game/memory.ts';
-import type { Card, Character, Face, Joined } from '@cartagraph/core/card/types.ts';
+import type { Card, Character, Face, Joined } from '../card/types.ts';
 import { leftOf, memoryId, type Ending } from './memories.ts';
 
 /** party は名簿の中の位置の並びで、先頭がリーダー */
@@ -166,3 +166,12 @@ export const withBirth = (r: Roster, i: number, birth: string): Roster => ({
   ...r,
   list: r.list.map((c, j) => (j === i && !isJoined(c) ? { ...c, birth } : c)),
 });
+
+/** trial は、GM モードで試したときや、シーンを直して着いたとき。依頼を済ませず（#211）、亡くなっても名簿に残す（#259） */
+export function finishAdventure(r: Roster, e: Ending, at: string, trial: boolean): Roster {
+  const last = { title: e.title, end: e.end, at };
+  const who = e.members.flatMap((m) => m.id ?? []);
+  const filed = trial ? r : fileEnding(r, { scenario: e.scenario, beat: e.beat, who, ...last });
+  // 亡くなった人にも思い出のカードが残るように、「旅の終わり」に移す前に渡す（#222）
+  return holdFinds(bury(keepKeepsakes(filed, e), trial ? [] : e.deadIds, last), e);
+}
