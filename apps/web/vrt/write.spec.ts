@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { TOTO, PRESSED, shot, card, RETITLED, gmOn, CLOSE } from './steps.ts';
+import { TOTO, PRESSED, shot, card, RETITLED, gmOn, CLOSE, shotView } from './steps.ts';
 
 const scenes = (page: Page) => page.locator('.scene-card');
 
@@ -44,7 +44,7 @@ test('書くで、冒険者試験のシーンを部品のフォームで直す',
   const phase = page.getByLabel('フェイズ');
   await expect(phase.locator('option:checked')).toHaveText('ミドル（自動）');
   await phase.selectOption('クライマックス');
-  await expect(page).toHaveScreenshot('write-1-scene.png');
+  await shotView(page, 'write-1-scene.png');
   const cast = page.getByRole('group', { name: '登場するもの' });
   const goose = cast.getByRole('button', { name: 'ガチョウの母さん' });
   const toto = cast.getByRole('button', { name: TOTO, exact: true });
@@ -56,14 +56,14 @@ test('書くで、冒険者試験のシーンを部品のフォームで直す',
   expect((await toto.boundingBox())?.y).toBe(stood?.y);
   await goose.click();
   await expect(goose).toHaveAttribute(PRESSED, 'true');
-  await expect(page).toHaveScreenshot('write-1-cast.png');
+  await shotView(page, 'write-1-cast.png');
   await goose.click();
   // 選んだ NPC の見た目と癖が、描写を書く手がかりに出る（#303）
   const looks = page.locator('.cast-looks');
   await expect(looks).toContainText('麦わら色の短い髪');
   await expect(looks).not.toContainText('ネル');
   await looks.scrollIntoViewIfNeeded();
-  await expect(page).toHaveScreenshot('write-1-looks.png');
+  await shotView(page, 'write-1-looks.png');
   await page.getByRole('button', { name: CLOSE }).click();
   await expect(scene).toContainText(/障害.*直した.*荷を運びきる/);
   await expect(scene.getByRole('img')).toHaveCount(1);
@@ -182,5 +182,5 @@ test('書くで、洞窟の実地試験の配るカードと戦闘を直す', as
   await expect(foes).toHaveCount(4);
   await expect(foes.last()).toHaveValue('手下A');
   await expect(page.getByLabel('勝ったら')).toHaveValue('fought');
-  await expect(page).toHaveScreenshot('write-3-battle.png');
+  await shotView(page, 'write-3-battle.png');
 });

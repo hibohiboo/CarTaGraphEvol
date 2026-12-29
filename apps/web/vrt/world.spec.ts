@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { TOTO, PRESSED, gmOn, shotFromTop, CLOSE } from './steps.ts';
+import { TOTO, PRESSED, gmOn, CLOSE, shotView, shot } from './steps.ts';
 
 const PEEK = '.world-peek';
 const MORE = 'くわしく';
@@ -16,12 +16,12 @@ test('世界観カード（#221）', async ({ page }) => {
   await page.getByRole('link', { name: '世界観' }).click();
   await page.getByRole('button', { name: 'つながり', exact: true }).click();
   await expect(page.locator(WORLD_LINK, { hasText: '友だち' })).toBeVisible();
-  await shotFromTop(page, 'world-1-graph.png');
+  await shot(page, 'world-1-graph.png');
   // カードを押すと、そのカードがまん中になり、短い説明が浮かぶ。画面は動かない
   const y = await page.evaluate(() => window.scrollY);
   await worldNode(page, 'ガチョウ').dispatchEvent('click');
   await expect(page.locator(PEEK)).toContainText('庭でひなを育てている');
-  await expect(page).toHaveScreenshot('world-2-peek.png');
+  await shotView(page, 'world-2-peek.png');
   await page.getByRole('button', { name: MORE }).click();
   const detail = page.locator('.world-detail');
   await detail.getByRole('button', { name: 'ネル' }).click();
@@ -77,7 +77,7 @@ test('世界観カードを、図の画面から直す（#225）', async ({ page
   await expect(page.locator(WORLD_LINK, { hasText: '水路でつながる' })).toBeVisible();
   await expect(pr).toBeEnabled();
   await page.getByRole('button', { name: CLOSE }).click();
-  await shotFromTop(page, 'world-3-changed.png');
+  await shot(page, 'world-3-changed.png');
   // 読み込み直しても、直しは残る。話に出てくるカードは消せず、足したカードは消せる
   await page.reload();
   await page.getByRole('button', { name: 'つながり', exact: true }).click();
@@ -107,13 +107,13 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   const cards = page.locator('.world-pool .card');
   await page.getByRole('button', { name: 'カード', exact: true }).click();
   await expect(cards).toHaveCount(28);
-  await shotFromTop(page, 'world-4-pool.png');
+  await shot(page, 'world-4-pool.png');
   await page.getByRole('button', { name: 'NPC', exact: true }).click();
   await expect(cards).toHaveCount(5);
   const story = page.getByLabel('シナリオ');
   await story.selectOption('納屋裏の冒険者ギルド');
   await expect(cards.filter({ hasText: 'ネル' })).toContainText('樽の受付・報告・依頼達成');
-  await shotFromTop(page, 'world-5-story.png');
+  await shot(page, 'world-5-story.png');
   await story.selectOption('まだどのシナリオにも登場しない');
   await expect(cards.filter({ hasText: 'ネル' })).toHaveCount(0);
   await story.selectOption('すべてのシナリオ');
@@ -124,12 +124,12 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await cards.filter({ hasText: 'ポヨ' }).click();
   await expect(page.getByRole('dialog')).toContainText('洞窟のスライムと、同じ生き物');
   await expect(page.getByRole('dialog')).toContainText('見た目：まりのように丸く');
-  await expect(page).toHaveScreenshot('world-7-monster.png');
+  await shotView(page, 'world-7-monster.png');
   await page.getByRole('dialog').getByRole('button', { name: '庭' }).click();
   // どこの中にあるかをたどって、外へ出たり、中へ入ったりできる
   await page.getByRole('navigation', { name: 'どこの中にあるか' }).getByText('トトの家').click();
   await expect(page.getByRole('dialog').getByRole('heading')).toHaveText('トトの家');
-  await expect(page).toHaveScreenshot('world-7-inside.png');
+  await shotView(page, 'world-7-inside.png');
   await page.getByRole('button', { name: CLOSE }).click();
   await page.getByRole('button', { name: 'モンスター', exact: true }).click();
   // 押すと、窓が重なって詳しく見える。閉じると、見ていた位置のまま
@@ -158,7 +158,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await expect(modal).toContainText('欲しいもの：静かな寝床');
   await expect(modal).toContainText('見た目：白いひげ');
   await expect(modal).toContainText('癖：ひげをなでる');
-  await expect(page).toHaveScreenshot('world-6-want.png');
+  await shotView(page, 'world-6-want.png');
   await modal.getByRole('button', { name: 'このカードを直す' }).click();
   await want.fill('');
   await modal.getByLabel('見た目').fill('');
@@ -166,7 +166,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await modal.getByLabel('種類').selectOption('情報');
   await expect(page.locator('.world-pool .card.info')).toHaveCount(2);
   // 窓の高さは画面に合わせて変わるので、見えているところだけを撮る
-  await expect(page).toHaveScreenshot('world-6-modal.png');
+  await shotView(page, 'world-6-modal.png');
   await modal.getByRole('button', { name: '直し終える' }).click();
   // 図へ移っても、同じカードが選ばれている
   await modal.getByRole('button', { name: 'つながりを見る' }).click();
@@ -186,7 +186,7 @@ test('世界観カードを、村から中へ辿る（#284）', async ({ page })
   const path = page.getByRole('navigation', { name: 'いまいる所' });
   await expect(place).toHaveText('村');
   await expect(cards).toHaveCount(11);
-  await shotFromTop(page, 'world-8-village.png');
+  await shot(page, 'world-8-village.png');
   await cards.filter({ hasText: 'トトの家' }).click();
   await expect(place).toHaveText('トトの家');
   // 足したカードは、いまいる所に入る
@@ -194,7 +194,7 @@ test('世界観カードを、村から中へ辿る（#284）', async ({ page })
   await page.getByLabel('名前').fill('台所');
   await page.getByRole('button', { name: CLOSE }).click();
   await expect(cards.filter({ hasText: '台所' })).toBeVisible();
-  await shotFromTop(page, 'world-8-house.png');
+  await shot(page, 'world-8-house.png');
   // 中が無いカードは、窓で読む
   await cards.filter({ hasText: '先輩の冒険者' }).click();
   await expect(page.getByRole('dialog')).toContainText('先輩として、たよりにされること');
@@ -210,5 +210,5 @@ test('世界観カードを、村から中へ辿る（#284）', async ({ page })
   await expect(cards.filter({ hasText: 'ポヨの数を見て' })).toBeVisible();
   await path.getByRole('button', { name: '世界全体' }).click();
   await expect(cards.filter({ hasText: 'ポヨ' })).toBeVisible();
-  await shotFromTop(page, 'world-8-outside.png');
+  await shot(page, 'world-8-outside.png');
 });
