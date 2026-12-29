@@ -561,7 +561,7 @@
             ],
             "roll": {
               "target": 8,
-              "topic": "丘",
+              "topic": "獣",
               "failure": {
                 "text": [
                   "ポヨのうしろへ回って、ぱん、と手をたたいた。ポヨが、ぎゅっと縮む。",
@@ -635,7 +635,8 @@
               }
             ]
           },
-          "after": "watch-cub"
+          "after": "watch-cub",
+          "nature": "head"
         }
       ],
       "byCard": {},

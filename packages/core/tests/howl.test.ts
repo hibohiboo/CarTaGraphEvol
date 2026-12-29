@@ -9,7 +9,9 @@ import { book, put } from './cave.ts';
 
 const howl = parseScenario(howlJson);
 const naturesAt = (beat: string) =>
-  howl.beats[beat]?.sceneCards.flatMap((c) => (c.nature && !c.when ? [c.nature] : [])).toSorted();
+  Object.fromEntries(
+    howl.beats[beat]?.sceneCards.flatMap((c) => (c.nature ? [[c.card.id, c.nature]] : [])) ?? [],
+  );
 const atCub = (birth: string) =>
   ['take-howl', 'sit-toto'].reduce(
     (p, id) => put(p, id),
@@ -28,9 +30,24 @@ describe('3話目「狼の遠ぼえ」（#364）', () => {
     expect(Object.values(howl.beats).filter((b) => b.battle)).toEqual([]);
   });
   it('分かれ道の行動に、筋書きどおりの性格のタグが付いている', () => {
-    expect(naturesAt('wall')).toEqual(['dreamer', 'head', 'heart']);
-    expect(naturesAt('cub')).toEqual(['bold', 'careful', 'head', 'heart']);
-    expect(naturesAt('hunter')).toEqual(['dreamer', 'heart', 'realist']);
+    expect(naturesAt('wall')).toEqual({
+      'fog-way': 'realist',
+      'sit-toto': 'heart',
+      'relieve-toto': 'dreamer',
+      'step-toto': 'head',
+    });
+    expect(naturesAt('cub')).toEqual({
+      'wait-cub': 'heart',
+      'carry-cub': 'bold',
+      'back-cub': 'careful',
+      'bounce-cub': 'head',
+      'pick-crumbs': 'head',
+    });
+    expect(naturesAt('hunter')).toEqual({
+      'wait-word': 'heart',
+      'draw-place': 'realist',
+      'report-howl': 'dreamer',
+    });
   });
   it('農家の生まれにだけ、専用の行動カードが出る', () => {
     const cards = Object.values(howl.beats).flatMap((b) => b.sceneCards.filter((c) => c.when));
@@ -50,5 +67,13 @@ describe('3話目「狼の遠ぼえ」（#364）', () => {
       const play = put(put(atCub('born-shop'), 'bounce-cub', dice), 'report-howl');
       expect(currentBeat(play).title).toBe('依頼達成');
     }
+  });
+  it('木の冒険者証と手札で進んでも、思い出のカードを1枚ずつ残して結末に着く', () => {
+    const play = ['chase-toto', 'wood-license', 'run', 'wait-word'].reduce(
+      (p, id) => put(p, id),
+      put(beginPlay(howl, book, { name: 'リオ' }), 'read-howl'),
+    );
+    expect(currentBeat(play).title).toBe('依頼達成');
+    expect(play.keepsakes).toHaveLength(3);
   });
 });

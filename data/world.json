@@ -452,6 +452,11 @@
       "from": "wolf",
       "to": "hill",
       "text": "子を呼びに来た"
+    },
+    {
+      "from": "poyo",
+      "to": "hill",
+      "text": "雨あがりに出る"
     }
   ]
 }
