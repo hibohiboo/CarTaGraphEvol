@@ -1,14 +1,20 @@
+import { fileURLToPath } from 'node:url';
 import { expect, type Page } from '@playwright/test';
 
 export const TOTO = 'トト';
 export const PRESSED = 'aria-pressed';
+
+const FULL_PAGE = fileURLToPath(new URL('./full-page.css', import.meta.url));
 
 /** 撮る範囲は docs/process.md「見た目の比べ合わせ」 */
 async function capture(page: Page, name: string, fullPage: boolean) {
   await expect(page.getByText('思い出している…')).toHaveCount(0);
   // 動きのある部品は、同じ画面でも1画素に満たないずれが出る。操作は、ふつうの動きのまま確かめる（#355）
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(page).toHaveScreenshot(name, { fullPage });
+  await expect(page).toHaveScreenshot(name, {
+    fullPage,
+    ...(fullPage ? { stylePath: FULL_PAGE } : {}),
+  });
   await page.emulateMedia({ reducedMotion: null });
 }
 
@@ -21,6 +27,11 @@ const scrollTo = (page: Page, top: number) =>
 export async function shot(page: Page, name: string) {
   const top = await page.evaluate(() => window.scrollY);
   await scrollTo(page, 0);
+  // 依頼書の中身も、押したときに少し送られることがある（#255）
+  for (const body of await page.locator('.poster-body').all())
+    await body.evaluate((e) => {
+      e.scrollTop = 0;
+    });
   await capture(page, name, true);
   await scrollTo(page, top);
 }
@@ -88,6 +99,8 @@ export async function openLicense(page: Page, name: string) {
     .locator('.party-strip')
     .getByRole('button', { name: new RegExp(name) })
     .click();
+  // 移る前に撮り始めると、読み込みを待てず、途中の画面が写る（#255）
+  await expect(licenseHead(page).first()).toBeVisible();
 }
 
 export const SWITCH = '.license-switch';

@@ -1,0 +1,6 @@
+/* 下に張り付く帯は、1画素に満たない半端な位置に来て、撮るたびに字の縁が変わる（#255） */
+.hand-dock,
+.message-dock {
+  position: relative !important;
+  bottom: auto !important;
+}

@@ -23,12 +23,3 @@ export const fileSchema = z.object({ content: z.string(), sha: z.string() });
 export const errorSchema = z.object({ message: z.string() });
 
 export const anyObjectSchema = z.object({});
-
-/** 1件ずつは artifactSchema で読む */
-export const artifactListSchema = z.object({ artifacts: z.unknown() });
-
-export const artifactSchema = z.object({
-  expired: z.boolean().optional(),
-  created_at: z.string().optional(),
-  workflow_run: z.object({ id: z.number(), head_branch: z.string().nullable() }),
-});

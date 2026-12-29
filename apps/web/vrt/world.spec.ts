@@ -77,6 +77,8 @@ test('世界観カードを、図の画面から直す（#225）', async ({ page
   await expect(page.locator(WORLD_LINK, { hasText: '水路でつながる' })).toBeVisible();
   await expect(pr).toBeEnabled();
   await page.getByRole('button', { name: CLOSE }).click();
+  // 撮るあいだは画面の高さが変わる。その最中に浮かべる窓が出ると、上に出てしまう（#255）
+  await expect(page.locator(PEEK)).toBeVisible();
   await shot(page, 'world-3-changed.png');
   // 読み込み直しても、直しは残る。話に出てくるカードは消せず、足したカードは消せる
   await page.reload();
