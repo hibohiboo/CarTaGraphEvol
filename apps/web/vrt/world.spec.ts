@@ -108,7 +108,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await page.goto('./#/world');
   const cards = page.locator('.world-pool .card');
   await page.getByRole('button', { name: 'カード', exact: true }).click();
-  await expect(cards).toHaveCount(28);
+  await expect(cards).toHaveCount(29);
   await shot(page, 'world-4-pool.png');
   await page.getByRole('button', { name: 'NPC', exact: true }).click();
   await expect(cards).toHaveCount(5);
@@ -187,7 +187,7 @@ test('世界観カードを、村から中へ辿る（#284）', async ({ page })
   const place = page.locator('.world').getByRole('heading', { level: 2 });
   const path = page.getByRole('navigation', { name: 'いまいる所' });
   await expect(place).toHaveText('村');
-  await expect(cards).toHaveCount(11);
+  await expect(cards).toHaveCount(12);
   await shot(page, 'world-8-village.png');
   await cards.filter({ hasText: 'トトの家' }).click();
   await expect(place).toHaveText('トトの家');
