@@ -22,7 +22,6 @@ import {
   TODAY,
   registerMio,
   memories,
-  shotFromTop,
   fightOn,
 } from './steps.ts';
 
@@ -78,13 +77,13 @@ test('結末まで来た冒険を、冒険者証の「冒険の記憶」で振�
   await first.locator('summary').first().click();
   await expect(first).toContainText('加えなかったカード：「獣の気配」');
   await expect(first.locator('.trail')).toContainText('窪地の戦い');
-  await shotFromTop(page, 'home-license-memory.png');
+  await shot(page, 'home-license-memory.png');
   // 選んだものだけが消え、デッキに加えたカードは残る
   await page.getByRole('button', { name: '記憶を選んで消す' }).click();
   const last = memories(page).last();
   await last.click();
   await expect(last.getByRole('checkbox')).toBeChecked();
-  await shotFromTop(page, 'home-license-memory-pick.png');
+  await shot(page, 'home-license-memory-pick.png');
   await page.getByRole('button', { name: '選んだ記憶を消す' }).click();
   await expect(memories(page)).toHaveCount(1);
   await expect(first).toHaveCount(0);
@@ -148,7 +147,7 @@ test('命の危険がある依頼で倒れ、生死判定に失敗して「旅�
   await page.reload();
   await expect(licenseHead(page)).toContainText('リオ');
   await expect(memories(page)).toHaveCount(1);
-  await shotFromTop(page, 'fate-4-gone.png');
+  await shot(page, 'fate-4-gone.png');
   await goBarn(page);
   await greet(page, 'ミオ');
   await expect(page.locator('.play')).toBeVisible();

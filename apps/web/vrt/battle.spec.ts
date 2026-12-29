@@ -14,6 +14,7 @@ import {
   openStory,
   WOLVES,
   AGAIN,
+  shotView,
 } from './steps.ts';
 
 test('洞窟の実地試験の戦闘', async ({ page }) => {
@@ -59,7 +60,7 @@ test('森の狼退治で、仲間に指示する', async ({ page }) => {
   await page.getByText('メニュー').click();
   await page.getByRole('button', { name: '読み返す' }).click();
   await expect(page.locator('.log')).toContainText('戦闘が始まった');
-  await expect(page).toHaveScreenshot('wolves-3-log.png');
+  await shotView(page, 'wolves-3-log.png');
   await openStory(page);
   await expect(page.locator(TAKEN)).toContainText('デッキに入った');
   await expect(page.getByRole('button', { name: ADD })).toHaveCount(0);

@@ -29,6 +29,7 @@ import {
   TODAY,
   registerMio,
   memories,
+  shotView,
 } from './steps.ts';
 
 test('2話目の山場は、描写を1文ずつ送り、読み終えると状況と手札が出る（#316）', async ({ page }) => {
@@ -58,7 +59,7 @@ test('2話目の山場は、描写を1文ずつ送り、読み終えると状況
   await openMenu(page, EDIT_SCENE);
   const paced = page.getByRole('checkbox', { name: /描写を1文ずつ送る/ });
   await paced.scrollIntoViewIfNeeded();
-  await expect(page).toHaveScreenshot('rain-3-paced-edit.png');
+  await shotView(page, 'rain-3-paced-edit.png');
   await paced.uncheck();
   await openMenu(page, STOP_EDIT);
   await readThrough(page);
@@ -75,7 +76,7 @@ test('2話目の山場は、描写を1文ずつ送り、読み終えると状況
   await expect(page.locator('.log')).toContainText('ネルは、もう受付に立っている');
   await expect(page.locator('.log')).toContainText('パンの耳を、戸口の外へ');
   await expect(page.locator('.log p').last()).toBeInViewport();
-  await expect(page).toHaveScreenshot('rain-2-log.png');
+  await shotView(page, 'rain-2-log.png');
   await openStory(page);
 });
 

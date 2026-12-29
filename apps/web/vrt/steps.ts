@@ -4,8 +4,29 @@ export const TOTO = 'トト';
 export const PRESSED = 'aria-pressed';
 
 /** 撮る範囲は docs/process.md「見た目の比べ合わせ」 */
-export const shot = (page: Page, name: string) =>
-  expect(page).toHaveScreenshot(name, { fullPage: true });
+async function capture(page: Page, name: string, fullPage: boolean) {
+  await expect(page.getByText('思い出している…')).toHaveCount(0);
+  // 動きのある部品は、同じ画面でも1画素に満たないずれが出る。操作は、ふつうの動きのまま確かめる（#355）
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page).toHaveScreenshot(name, { fullPage });
+  await page.emulateMedia({ reducedMotion: null });
+}
+
+const scrollTo = (page: Page, top: number) =>
+  page.evaluate((y) => {
+    window.scrollTo(0, y);
+  }, top);
+
+/** 途中までスクロールしたまま撮ると、下に固定した手札がずれるので、いちばん上から撮り、元の位置へ戻す */
+export async function shot(page: Page, name: string) {
+  const top = await page.evaluate(() => window.scrollY);
+  await scrollTo(page, 0);
+  await capture(page, name, true);
+  await scrollTo(page, top);
+}
+
+/** ページの全体ではなく、いま見えている分だけを撮る */
+export const shotView = (page: Page, name: string) => capture(page, name, false);
 
 export const card = (page: Page, name: string) =>
   page.getByRole('button', { name: new RegExp(name) });
@@ -167,14 +188,6 @@ export async function gmOn(page: Page) {
 }
 
 export const memories = (page: Page) => page.locator('.memory');
-
-/** 下に固定した手札が揺れないように、いちばん上に戻してから撮る */
-export async function shotFromTop(page: Page, name: string) {
-  await page.evaluate(() => {
-    window.scrollTo(0, 0);
-  });
-  await shot(page, name);
-}
 
 export const firstCard = (page: Page) => dockOf(page).locator('.slot button').first();
 

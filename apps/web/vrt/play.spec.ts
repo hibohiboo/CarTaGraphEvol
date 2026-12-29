@@ -36,7 +36,6 @@ import {
   RETITLED,
   gmOn,
   memories,
-  shotFromTop,
   firstCard,
   fightOn,
 } from './steps.ts';
@@ -224,7 +223,7 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   const clears = page.locator('.clears');
   await expect(clears).toContainText('隣町');
   await expect(memories(page)).toHaveCount(1);
-  await shotFromTop(page, 'home-license-clears.png');
+  await shot(page, 'home-license-clears.png');
   await page.locator(SWITCH).getByRole('button', { name: /カイ/ }).click();
   await expect(licenseHead(page)).toContainText('カイ');
   await expect(clears).toHaveCount(0);
