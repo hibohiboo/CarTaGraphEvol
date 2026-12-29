@@ -145,7 +145,7 @@ export function Catalog() {
         {KIND_IDS.map((k) => (
           <KindMark key={k} kind={k} size="large" />
         ))}
-        <KindMark kind={sampleScenario.kind} moods={sampleScenario.moods} size="large" />
+        <KindMark kind={sampleScenario.kind} moods={['共闘', '夜の森']} size="large" />
       </div>
       <p className="lead">利用素材（貼り紙のいちばん下から開く）：</p>
       <CreditList credits={KIND_IDS.map((k) => KINDS[k].credit)} />

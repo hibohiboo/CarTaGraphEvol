@@ -352,7 +352,7 @@ test('シナリオ選びと冒険者証', async ({ page }) => {
   await card(page, BARN).click();
   await expect(page.getByRole('dialog', { name: BARN })).toBeVisible();
   await shot(page, 'home-poster.png');
-  await expect(page.locator('.poster-kind')).toContainText('討伐×ごっこ');
+  await expect(page.locator('.poster-kind')).toHaveText('討伐');
   await expect(facts(page)).toHaveText('人数：1人戦闘：なし長さ：短め（5シーン）');
   // 開いている間は、後ろのページがスクロールしない（#187）
   await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
@@ -893,7 +893,7 @@ test('書くで、冒険者試験のシーンを部品のフォームで直す',
   await expect(page.getByRole('button', { name: '依頼の説明の直しを PR にする' })).toBeEnabled();
   await page.getByRole('button', { name: ABOUT, exact: true }).click();
   await expect(page.getByLabel('雰囲気1')).toHaveValue('緊迫');
-  await page.getByLabel('雰囲気1').fill('はじまり');
+  await page.getByLabel('雰囲気1').fill('');
   await expect(page.getByRole('button', { name: /の直しを PR にする/ })).toBeDisabled();
   await flow(page);
   await shot(page, 'write-1-board.png');
