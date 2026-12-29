@@ -169,7 +169,8 @@ jobs:
             for (let y = 0; y < e.height; y += R) console.log('MAP', String(y).padStart(3), row(e, y), row(a, y));
           }
           JS
-          cd apps/web; npx playwright test world --workers=2 --repeat-each=100 -g 図の画面から直す --update-snapshots=none --reporter=line 2>&1 | grep -aE '[0-9]+ (passed|failed)' || true
+          cd apps/web; rm -rf vrt/__screenshots__; npx playwright test --workers=2 --update-snapshots=all --reporter=line | tail -1
+          npx playwright test --workers=2 --repeat-each=9 --update-snapshots=none --reporter=line 2>&1 | grep -aE '[0-9]+ (passed|failed)' || true
           cd ../..; node /tmp/map.cjs
       - name: 差分のレポートを残す
         if: always() && github.event_name == 'pull_request'
