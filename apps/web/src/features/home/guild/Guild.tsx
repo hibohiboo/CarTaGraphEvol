@@ -81,6 +81,7 @@ export function Guild({
           book={book}
           roster={roster}
           clears={clearsIn(scenarios, roster.endings)}
+          scenarios={scenarios}
           rosterIndex={at}
           onFace={onFace}
           onDecide={onDecide}

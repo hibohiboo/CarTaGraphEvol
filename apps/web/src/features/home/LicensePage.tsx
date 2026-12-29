@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import type { Card, CharacterBook, Face, Finds } from '@cartagraph/core/card/types.ts';
+import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import type { EndCard } from '@cartagraph/schema/game/memory.ts';
 import { License } from '../../components/license/License.tsx';
 import { LicenseSwitch } from '../../components/license/LicenseSwitch.tsx';
 import { Pick } from '../../components/pick/Pick.tsx';
+import { Natures } from './memory/Natures.tsx';
 import { Past } from './memory/Past.tsx';
 import type { Roster } from '../../lib/roster.ts';
 
@@ -14,6 +16,7 @@ export function LicensePage({
   book,
   roster,
   clears,
+  scenarios,
   rosterIndex,
   people = [],
   onWho,
@@ -25,6 +28,7 @@ export function LicensePage({
   roster: Roster;
   /** だれの分も入っている */
   clears: EndCard[];
+  scenarios: Scenario[];
   rosterIndex: number;
   /** 見る人を替えられるときだけ渡す。i は名簿の中の位置 */
   people?: { i: number; top: string }[];
@@ -74,6 +78,7 @@ export function LicensePage({
           onFace(rosterIndex, f);
         }}
       >
+        <Natures who={ch} scenarios={scenarios} />
         <Past key={noted} who={ch} clears={clears} />
       </License>
       <button

@@ -69,6 +69,7 @@ export function Adventure() {
         book={book}
         party={playing.party}
         scenario={playing.scenario}
+        scenarios={scenarios}
         onEnd={remember}
         onFinish={(ending) => {
           const { deadIds, members, scenario, beat, title, end } = ending;

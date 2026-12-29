@@ -8,6 +8,7 @@ export type {
   FighterSpec,
   Foe,
   Move,
+  Nature,
   Outcome,
   Roll,
   Scenario,

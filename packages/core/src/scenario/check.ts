@@ -9,6 +9,7 @@ import { endingRules } from './rules/ending-check.ts';
 import { fieldRules } from './rules/field-check.ts';
 import { featureRules } from './rules/feature-check.ts';
 import { joinRules } from './rules/join-check.ts';
+import { natureRules } from './rules/nature-check.ts';
 import type { Outcome, Scenario } from './types.ts';
 
 export interface Problem {
@@ -303,6 +304,7 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
   ...fieldRules,
   ...joinRules,
   ...featureRules,
+  ...natureRules,
 ];
 
 export const bookRules: Rule<CharacterBook>[] = [

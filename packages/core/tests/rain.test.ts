@@ -46,10 +46,8 @@ describe('2話目「雨あがりのポヨ」（#230）', () => {
     const topics = rain.beats['kitchen']?.sceneCards.flatMap((c) => c.outcome.roll?.topic ?? []);
     expect(topics).toEqual(['家畜', '獣']);
   });
-  it('特徴は大きいポヨの所でだけ、1枚見つかり、先へ進む手には思い出のカードが付く', () => {
-    const spots = outcomesOf(rain).filter((o) => o.outcome.feature);
-    expect(spots.every((o) => o.beat === 'shelf' && o.outcome.to)).toBe(true);
-    expect(waysOut('shelf').filter((o) => o.feature?.length !== 1)).toEqual([]);
+  it('特徴のカードは見つからず、先へ進む手には思い出のカードが付く（決定 0066）', () => {
+    expect(outcomesOf(rain).filter((o) => o.outcome.feature)).toEqual([]);
     for (const beat of ['kitchen', 'shelf', 'report']) {
       expect(waysOut(beat).filter((o) => o.keepsake?.length !== 1)).toEqual([]);
     }

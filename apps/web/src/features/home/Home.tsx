@@ -120,6 +120,7 @@ export function Home({
           book={book}
           roster={roster}
           clears={clears}
+          scenarios={scenarios}
           rosterIndex={whoOf(roster, picked)}
           people={peopleOf(roster)}
           onWho={setPicked}
