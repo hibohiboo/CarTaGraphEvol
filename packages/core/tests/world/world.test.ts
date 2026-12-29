@@ -91,7 +91,6 @@ describe('世界観カード（#221）', () => {
       'yard',
       'kitchen',
       'hunter-person',
-      'hill',
       'forest',
       'poyo',
       'wolf',
