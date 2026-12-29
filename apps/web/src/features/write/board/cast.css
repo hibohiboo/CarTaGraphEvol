@@ -36,3 +36,18 @@
   background: #f6ecd2;
   object-fit: cover;
 }
+/* 描写を書くときに見比べるためのもの。選ぶ所より目立たせない */
+.cast-looks {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+.cast-looks > div + div {
+  margin-top: 0.5rem;
+}
+.cast-looks dt {
+  font-weight: 700;
+}
+.cast-looks dd {
+  margin: 0;
+}

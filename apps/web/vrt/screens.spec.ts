@@ -899,11 +899,23 @@ test('書くで、冒険者試験のシーンを部品のフォームで直す',
   await expect(page).toHaveScreenshot('write-1-scene.png');
   const cast = page.getByRole('group', { name: '登場するもの' });
   const goose = cast.getByRole('button', { name: 'ガチョウの母さん' });
-  await cast.getByRole('button', { name: TOTO, exact: true }).click();
+  const toto = cast.getByRole('button', { name: TOTO, exact: true });
+  await toto.scrollIntoViewIfNeeded();
+  const stood = await toto.boundingBox();
+  await toto.click();
+  await expect(page.locator('.cast-looks')).toBeVisible();
+  // 下に欄が増えても、押したボタンは動かない
+  expect((await toto.boundingBox())?.y).toBe(stood?.y);
   await goose.click();
   await expect(goose).toHaveAttribute(PRESSED, 'true');
   await expect(page).toHaveScreenshot('write-1-cast.png');
   await goose.click();
+  // 選んだ NPC の見た目と癖が、描写を書く手がかりに出る（#303）
+  const looks = page.locator('.cast-looks');
+  await expect(looks).toContainText('麦わら色の短い髪');
+  await expect(looks).not.toContainText('ネル');
+  await looks.scrollIntoViewIfNeeded();
+  await expect(page).toHaveScreenshot('write-1-looks.png');
   await page.getByRole('button', { name: CLOSE }).click();
   await expect(scene).toContainText(/障害.*直した.*荷を運びきる/);
   await expect(scene.getByRole('img')).toHaveCount(1);

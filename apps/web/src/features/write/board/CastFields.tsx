@@ -12,6 +12,7 @@ export function CastFields({
   world: World;
   onChange: (b: Beat) => void;
 }) {
+  const looks = world.cards.filter((c) => beat.world?.includes(c.id) && (c.look || c.habit));
   return (
     <fieldset className="part cast">
       <legend>登場するもの</legend>
@@ -40,6 +41,17 @@ export function CastFields({
           </fieldset>
         ) : null;
       })}
+      {looks.length > 0 ? (
+        <dl className="cast-looks" aria-label="選んだ NPC の見た目と癖">
+          {looks.map((c) => (
+            <div key={c.id}>
+              <dt>{c.name}</dt>
+              {c.look ? <dd>見た目：{c.look}</dd> : null}
+              {c.habit ? <dd>癖：{c.habit}</dd> : null}
+            </div>
+          ))}
+        </dl>
+      ) : null}
     </fieldset>
   );
 }
