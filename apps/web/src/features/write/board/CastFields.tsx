@@ -42,7 +42,7 @@ export function CastFields({
         ) : null;
       })}
       {looks.length > 0 ? (
-        <dl className="cast-looks" aria-label="選んだ NPC の見た目と癖">
+        <dl className="cast-looks" aria-label="選んだものの見た目と癖">
           {looks.map((c) => (
             <div key={c.id}>
               <dt>{c.name}</dt>
