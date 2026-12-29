@@ -66,8 +66,11 @@ jobs:
           fetch-depth: 2
       - run: npm ci
       # main と PR を、同じ機械で続けて撮る。別の機械で撮ると、変えていなくても縁や影がわずかに違う（#255）
+      # main が壊れていても、それを直す PR まで止めない
       - name: main の見た目を撮る
         if: github.event_name == 'pull_request'
+        id: main
+        continue-on-error: ${{ !contains(github.event.pull_request.labels.*.name, '見た目を変えない') }}
         env:
           VERSION: ${{ needs.playwright-version.outputs.version }}
         run: |
@@ -77,8 +80,15 @@ jobs:
           # コンテナに入っているブラウザは PR のバージョンのもの。PR がバージョンを上げても撮れるようにする
           npm install --no-save "@playwright/test@$VERSION"
           cd apps/web
-          npx playwright test --update-snapshots=all
+          failed=
+          npx playwright test --update-snapshots=all || failed=1
           cp -r vrt/__screenshots__ "$GITHUB_WORKSPACE/apps/web/vrt/"
+          [ -z "$failed" ]
+      - name: main を撮れなかったことを知らせる
+        if: always() && steps.main.outcome == 'failure'
+        run: |
+          echo "::warning title=VRT::main の画面を撮りきれず、比べていない画面があります"
+          echo "main の画面を撮りきれず、比べていない画面があります。" >> "$GITHUB_STEP_SUMMARY"
       - name: 比べる
         if: github.event_name == 'pull_request'
         id: compare

@@ -35,7 +35,7 @@
   - `game/`：シナリオ・札・気づきの状態（`card.ts`・`scenario.ts`・`report.ts`）。知らない項目はエラーにする（strictObject）。JSON Schema の書き出しはこれだけを見る。
   - `github/`：GitHub の REST API の返事。使う項目だけを書き、ほかの項目は無視する（z.object）。GitHub が項目を足しても読めなくならないようにするため。
   - `read.ts`（日本語の誤りの文・読み解き・一覧から形の合うものだけを取り出す `readEach`）は共通なので、ルートに置く。
-- 手で `typeof` を重ねて確かめていた GitHub の返事（アプリの `lib/github.ts`、`scripts/vrt-baseline*.ts`）は、この形で読む。core の `toProposalSummary` は消し、core は提案の一覧の型だけを読む。
+- 手で `typeof` を重ねて確かめていた GitHub の返事（アプリの `lib/github.ts`）は、この形で読む。core の `toProposalSummary` は消し、core は提案の一覧の型だけを読む。
 
 ## 見直すとき
 
