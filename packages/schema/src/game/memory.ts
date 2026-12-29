@@ -51,10 +51,7 @@ const trailSceneSchema = z.strictObject({
 });
 export type TrailScene = z.output<typeof trailSceneSchema>;
 
-/**
- * シナリオがあとで直されても変わらないように、足跡はそのとき見えていたものを持つ（#205）。
- * 前に残した記憶も読めるように、項目を足すときは省けるようにする
- */
+/** シナリオがあとで直されても変わらないように、足跡はそのとき見えていたものを持つ（#205） */
 export const memorySchema = z.strictObject({
   id: z.string(),
   /** 冒険者の id */

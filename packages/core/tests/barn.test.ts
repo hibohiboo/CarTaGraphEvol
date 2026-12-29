@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import barnJson from '../../../scenarios/barn.json';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
-import type { Dice } from '../src/game/play.ts';
 import { characterLines } from '../src/game/members.ts';
 import { bonusText } from '../src/game/messages.ts';
 import { beginPlay, birthsOf, currentBeat, havingIds, isOpen } from '../src/game/play.ts';
@@ -14,17 +13,30 @@ const barn = parseScenario(barnJson);
 const child = { name: 'リオ' };
 const waysOut = (beat: string) =>
   outcomesOf(barn).flatMap((o) => (o.beat === beat && o.outcome.to ? [o.outcome] : []));
-const plays = (dice: Dice, ...ids: string[]) =>
-  ['take-quest', ...ids].reduce((p, id) => put(p, id, dice), beginPlay(barn, book, child));
+const plays = (...ids: string[]) =>
+  ['take-quest', ...ids].reduce((p, id) => put(p, id), beginPlay(barn, book, child));
+/** 1話目に判定は無いので、分野のある判定を足して確かめる */
+const rolling = parseScenario({
+  ...barn,
+  beats: {
+    ...barn.beats,
+    yard: {
+      ...barn.beats['yard'],
+      sceneCards: barn.beats['yard']?.sceneCards.map((c) =>
+        c.card.id === 'hold-broom'
+          ? {
+              ...c,
+              outcome: { ...c.outcome, roll: { target: 7, topic: '家畜', failure: c.outcome } },
+            }
+          : c,
+      ),
+    },
+  },
+});
 const withBroom = (birth: string) =>
-  put(put(beginPlay(barn, book, { ...child, birth }), 'take-quest'), 'hold-broom', [2, 3]).last;
+  put(put(beginPlay(rolling, book, { ...child, birth }), 'take-quest'), 'hold-broom', [2, 3]).last;
 const lines = (birth?: string) =>
   characterLines(beginPlay(barn, book, { ...child, ...(birth ? { birth } : {}) }));
-const broomed = (dice: Dice) => {
-  const { keepsakes = [] } = plays(dice, 'hold-broom');
-  return keepsakes.map((k) => k.card.name);
-};
-
 describe('1話目「納屋裏の冒険者ギルド」（#218）', () => {
   it('検査に通る', () => {
     expect(checkScenario(barn, book)).toEqual([]);
@@ -43,7 +55,7 @@ describe('1話目「納屋裏の冒険者ギルド」（#218）', () => {
     expect(new Set(ways.map((o) => o.flip?.[0]?.name))).toEqual(new Set(['藁の山']));
   });
   it('子供の手札で切り抜けられ、裏返った面は旅路ボードに残る', () => {
-    const play = plays([1, 1], 'run', 'chat');
+    const play = plays('run', 'chat');
     expect(currentBeat(play).title).toBe('報告');
     expect(trailOf(play, book).flatMap((t) => t.field?.map((f) => f.back?.name) ?? [])).toEqual([
       '怒ったガチョウ',
@@ -58,11 +70,10 @@ describe('1話目「納屋裏の冒険者ギルド」（#218）', () => {
       expect(waysOut(beat).filter((o) => o.keepsake?.length !== 1)).toEqual([]);
     }
   });
-  it('ほうきの判定に失敗すると、追い払ったカードでなく、逃げたカードが見つかる', () => {
-    expect(broomed([6, 6])).toEqual(['竜払い']);
-    expect(broomed([1, 1])).toEqual(['逃げ足']);
+  it('判定が無い（#314）', () => {
+    expect(outcomesOf(barn).filter((o) => o.outcome.roll)).toEqual([]);
   });
-  it('農家の生まれは、ガチョウの判定に＋1する（#270）', () => {
+  it('農家の生まれは、家畜の判定に＋1する（#270）', () => {
     const farmer = withBroom('born-farmer')?.roll;
     expect(farmer).toMatchObject({ bonus: 2, ok: true, birth: '農家の生まれ' });
     expect(farmer && bonusText(farmer)).toBe('＋1＋1（農家の生まれ）');

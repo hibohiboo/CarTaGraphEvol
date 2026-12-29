@@ -28,12 +28,32 @@ const problems = (change: (c: SceneCard) => SceneCard) => {
 };
 
 describe('性格のタグ（#267）', () => {
-  it('分かれ道で選んだ行動のタグが付き、判定に失敗しても付く', () => {
+  it('分かれ道で選んだ行動のタグが付く', () => {
     expect(natures('hold-broom', 'look-hay', 'pull-red', 'credit-toto')).toEqual([
       'bold',
       'careful',
       'heart',
     ]);
+  });
+  it('判定に失敗したときの思い出のカードからも、選んだ行動のタグを数える（決定 0066）', () => {
+    const yard = barn.beats['yard'];
+    if (!yard) throw new Error('yard がありません');
+    const failed = { id: 'failed', name: '失敗', text: '' };
+    const sceneCards = yard.sceneCards.map((c) =>
+      c.card.id === 'hold-broom'
+        ? {
+            ...c,
+            outcome: {
+              ...c.outcome,
+              roll: { target: 7, failure: { ...c.outcome, keepsake: [failed] } },
+            },
+          }
+        : c,
+    );
+    const rolling = { ...barn, beats: { ...barn.beats, yard: { ...yard, sceneCards } } };
+    const found = keptIn(playThrough(rolling, ['take-quest', 'hold-broom']));
+    expect(found.map((k) => k.id)).toEqual(['failed']);
+    expect(naturesOf([rolling], found)).toEqual(['bold']);
   });
   it('手札のカードで進んだときは付かない', () => {
     expect(natures('run', 'run', 'return-crown')).toEqual(['dreamer']);
