@@ -27,7 +27,7 @@ const cardLine = ({ name }: Card, by: string | undefined): LogLine => ({
 
 /** 戦闘の技・生死判定・装備の付け外しは、だれが何をしたかが、知らせの文に出る */
 function putOf(p: Play, { last }: Play, { card, equip }: Footprint): LogLine[] {
-  if (p.battle || p.trial || equip) return [];
+  if (p.now.in !== 'scene' || equip) return [];
   const roll = last?.roll;
   const dice = roll?.dice.map(String).join('＋') ?? '';
   return [
@@ -42,7 +42,7 @@ function putOf(p: Play, { last }: Play, { card, equip }: Footprint): LogLine[] {
 function addSituation(scene: LogScene, p: Play): void {
   const fresh = proseOf(p, 'situation');
   const has = scene.lines.some((l) => l.path?.includes('situation'));
-  if (!has && !p.battle && !p.trial && showsSituation(p)) scene.lines.push(...fresh);
+  if (!has && p.now.in === 'scene' && showsSituation(p)) scene.lines.push(...fresh);
 }
 
 function dealtOf(p: Play): LogLine[] {

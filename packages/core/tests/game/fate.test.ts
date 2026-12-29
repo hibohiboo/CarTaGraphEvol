@@ -6,6 +6,7 @@ import type { Scenario } from '../../src/scenario/types.ts';
 import { fateOf, isDead } from '../../src/game/fate/fate.ts';
 import { leaderOf, partyHand } from '../../src/game/members.ts';
 import {
+  trialOf,
   beginParty,
   currentBeat,
   newMember,
@@ -55,13 +56,13 @@ describe('生死判定（#209）', () => {
   it('倒れたら、次のシーンへ進む前に待つ。助かれば、いつもの負けのシーンへ進む', () => {
     const p = fallen();
     expect(p.beatId).toBe('den');
-    expect(p.trial).toBeDefined();
+    expect(trialOf(p)).toBeDefined();
     const saved = roll(p, 6, 6);
-    expect([saved.beatId, saved.trial]).toEqual(['saved', undefined]);
+    expect([saved.beatId, trialOf(saved)]).toEqual(['saved', undefined]);
   });
   it('失敗したら1回だけ振り直せる。また失敗すると亡くなり、全滅のシーンへ進む', () => {
     const wait = roll(fallen(), 1, 1);
-    expect(wait.trial?.failed).toEqual([1, 1]);
+    expect(trialOf(wait)?.failed).toEqual([1, 1]);
     expect(roll(wait, 6, 6).beatId).toBe('saved');
     const dead = roll(wait, 1, 1);
     expect(dead.beatId).toBe('mourned');
@@ -101,7 +102,7 @@ const fallenAtBridge = () => {
 describe('パーティーの生死判定（#209）', () => {
   it('戦闘の外で倒れたら、すぐ振る。だれか亡くなっても、残りの人で進む', () => {
     const p = fallenAtBridge();
-    expect([p.beatId, p.trial !== undefined]).toEqual(['bridge', true]);
+    expect([p.beatId, trialOf(p) !== undefined]).toEqual(['bridge', true]);
     const dead = roll(roll(p, 1, 1), 1, 1);
     expect(dead.beatId).toBe('cut');
     expect(partyHand(book, dead.party).flatMap((c) => c.owners)).not.toContain('リオ');
@@ -115,14 +116,14 @@ describe('パーティーの生死判定（#209）', () => {
     const saved = roll(fallenAtBridge(), 6, 6);
     expect([saved.beatId, leaderOf(saved.party).hp <= 0]).toEqual(['cut', true]);
     const fight = put(saved, 'dash', [6, 6]);
-    expect(fight.trial).toBeUndefined();
+    expect(trialOf(fight)).toBeUndefined();
   });
   it('全員が倒れたら1人ずつ振り、だれか死亡・全滅でシーンが替わる', () => {
     const s = withFoe(escort, 'ambush', { hp: 9, speed: 90, damage: 9 });
     const start = beginParty(s, book, [rio, mio]);
     const down = put(put(put(put(start, 'take-job'), 'pass-by'), 'cross', [6, 6]), 'dash', [6, 6]);
     const one = roll(roll(down, 1, 1), 1, 1);
-    expect(one.trial).toEqual({ route: down.trial?.route });
+    expect(trialOf(one)).toEqual({ in: 'trial', route: trialOf(down)?.route });
     expect(roll(one, 6, 6).beatId).toBe('carried-grief');
     const all = roll(roll(one, 1, 1), 1, 1);
     expect(all.beatId).toBe('silence');

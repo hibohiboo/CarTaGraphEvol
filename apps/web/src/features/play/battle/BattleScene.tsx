@@ -22,7 +22,7 @@ export function BattleScene({
     <>
       <div className="battle-scene" inert={Boolean(children)}>
         {/* 題は次のシーンのものなので出さない */}
-        {play.battle ? <h1>{currentBeat(play).title}</h1> : null}
+        {play.now.in === 'battle' ? <h1>{currentBeat(play).title}</h1> : null}
         <BattleBoard battle={battle} target={target} onTarget={onTarget} />
       </div>
       {children ? (

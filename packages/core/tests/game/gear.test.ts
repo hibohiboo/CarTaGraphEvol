@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { leaderOf } from '../../src/game/members.ts';
 import { isEquipped, startingGear, toggle, type Equip } from '../../src/game/gear.ts';
-import { beginPlay, maxVitalsOf, playAct, playEquip } from '../../src/game/play.ts';
+import { battleOf, beginPlay, maxVitalsOf, playAct, playEquip } from '../../src/game/play.ts';
 import { replay, reportState } from '../../src/report/report.ts';
 import { trailOf } from '../../src/game/trail.ts';
 import { book, cave, put } from '../cave.ts';
@@ -63,14 +63,14 @@ describe('装備（#111）', () => {
     }
     play = playEquip(play, 'axe', false);
     play = playEquip(play, 'buckler', true);
-    const pc = play.battle?.fighters.find((f) => f.key === 'pc');
+    const pc = battleOf(play)?.fighters.find((f) => f.key === 'pc');
     expect(pc?.armor).toBe(1);
     expect(pc?.power).toBe(0);
     const bash = book.acts.bash;
     if (!bash) throw new Error('bash');
     play = playAct(play, bash, undefined, () => [6, 6]);
     const again = replay(cave, book, reportState(play));
-    expect(again.battle).toEqual(play.battle);
+    expect(battleOf(again)).toEqual(battleOf(play));
     expect(leaderOf(again.party).gear).toEqual(leaderOf(play.party).gear);
     const fight = trailOf(play, book).find((s) => s.battle);
     expect(fight?.battle?.rounds.flatMap((r) => r.lines)).toContain('「木の盾」を装備した');

@@ -55,6 +55,21 @@ export interface Footprint {
   who?: number;
 }
 
+/** いま、シーン・戦闘・生死判定のどこにいるか（#339） */
+export type Now =
+  | { in: 'scene' }
+  | { in: 'battle'; battle: BattleState }
+  /** route は、判定が済んだあとの行き先。failed は、運命のカードを待っているときの、外した出目 */
+  | { in: 'trial'; route: Route; failed?: Dice };
+
+const SCENE: Now = { in: 'scene' };
+
+export const battleOf = ({ now }: Play): BattleState | undefined =>
+  now.in === 'battle' ? now.battle : undefined;
+
+export const trialOf = ({ now }: Play): Extract<Now, { in: 'trial' }> | undefined =>
+  now.in === 'trial' ? now : undefined;
+
 export interface Play {
   scenario: Scenario;
   /** 遊び始めたときのシナリオ。なぞり直すときの始まりに使う（#340） */
@@ -69,8 +84,7 @@ export interface Play {
   held: Dealt[];
   /** 新しい行動カードを出したカードの id。そこから出てきたカードと白紙のカードだけを選ばせる（#54） */
   focus?: string;
-  battle?: BattleState;
-  trial?: { route: Route; failed?: Dice };
+  now: Now;
   /** 遊んでいるあいだは知らせず、結末で採るかを選ぶ（#161） */
   found?: Found[];
   keepsakes?: FoundKeepsake[];
@@ -180,20 +194,19 @@ function settle(play: Play, b: BattleState, lines: string[], frames: Frame[]): P
     frames: [...play.frames, ...shiftFrames(frames, play.notices.length)],
   };
   const end = battleEndOf(b);
-  return end ? finish(next, end) : { ...next, battle: b };
+  return end ? finish(next, end) : { ...next, now: { in: 'battle', battle: b } };
 }
 
 function finish(play: Play, end: BattleEnd): Play {
   const spec = currentBeat(play).battle;
-  const { battle: _, ...rest } = play;
   // 終わり方で見つかる特徴は、パーティーの全員が見つける（#201）
   const found = play.party.reduce(
     (seen, _member, by) => findFeatures(seen, spec?.feature?.[end], by).found,
     play.found,
   );
-  const lines = [...rest.notices, END_LINE[end]];
+  const lines = [...play.notices, END_LINE[end]];
   return arrive(
-    { ...rest, notices: lines, ...(found ? { found } : {}) },
+    { ...play, now: SCENE, notices: lines, ...(found ? { found } : {}) },
     { to: spec?.[end], dead: spec?.dead?.[end], wiped: spec?.wiped },
   );
 }
@@ -201,7 +214,7 @@ function finish(play: Play, end: BattleEnd): Play {
 function arrive(play: Play, route: Route): Play {
   const members = play.party;
   if (play.scenario.deadly && nextPendingFate(members) !== undefined) {
-    return { ...play, trial: { route } };
+    return { ...play, now: { in: 'trial', route } };
   }
   const to = routeTo(members, route);
   return to === undefined || to === play.beatId ? play : enter(play, to);
@@ -209,7 +222,8 @@ function arrive(play: Play, route: Route): Play {
 
 /** 運命のカードを待っているところで振ると、そのカードを使う */
 export function playFate(play: Play, dice: () => Dice = rollDice): Play {
-  const { trial, last: _, ...base } = play;
+  const trial = trialOf(play);
+  const { last: _, ...base } = play;
   const members = play.party;
   const at = nextPendingFate(members);
   const who = at === undefined ? undefined : members[at];
@@ -224,8 +238,8 @@ export function playFate(play: Play, dice: () => Dice = rollDice): Play {
     frames: [],
   };
   return rolled.end === 'wait'
-    ? { ...next, trial: { ...trial, failed: d } }
-    : arrive(next, trial.route);
+    ? { ...next, now: { ...trial, failed: d } }
+    : arrive({ ...next, now: SCENE }, trial.route);
 }
 
 export function unfocus(play: Play): Play {
@@ -253,6 +267,7 @@ export function startPlay(scenario: Scenario, party: Member[]): Play {
     opened: scenario,
     party,
     beatId: scenario.start,
+    now: SCENE,
     footprints: [],
     tried: [],
     held: [],
@@ -432,7 +447,7 @@ export function playCard(
   dice: () => Dice = rollDice,
   pick: PickOne = pickAtRandom,
 ): Play {
-  if (play.battle || play.trial) return play;
+  if (play.now.in !== 'scene') return play;
   const members = play.party;
   const actor = actorOf(members, card);
   const who = actor === undefined ? undefined : members[actor];
@@ -467,7 +482,7 @@ const framesOf = (
 ];
 
 function pcTurnOf(play: Play) {
-  const b = play.battle;
+  const b = battleOf(play);
   const pc = b && turnOf(b);
   const at = pc && memberIndexOf(pc.key);
   const member = at === undefined ? undefined : play.party[at];
@@ -484,7 +499,7 @@ function flee(play: Play, b: BattleState, key: string): Play {
     notices: [],
     frames: [{ upto: 0, b: away }],
   };
-  return finish({ ...fled, battle: away }, 'flee');
+  return finish(fled, 'flee');
 }
 
 export const FLEE: Card = {
@@ -495,7 +510,7 @@ export const FLEE: Card = {
 };
 
 export const canFlee = (play: Play): boolean =>
-  play.battle !== undefined && currentBeat(play).battle?.flee !== undefined;
+  play.now.in === 'battle' && currentBeat(play).battle?.flee !== undefined;
 
 const footprintOf = (play: Play, card: Card, dice?: Dice, target?: string): Footprint => ({
   scenario: play.scenario,
@@ -532,7 +547,7 @@ export function playAct(
 }
 
 export function playMove(play: Play, by: string, name: string, target?: string): Play {
-  const b = play.battle;
+  const b = battleOf(play);
   const turn = b && allyTurn(b, `ally:${by}`, name, target);
   if (!turn) return play;
   const after = advanceToPlayerTurn(turn.b);
@@ -562,9 +577,9 @@ export function playEquip(play: Play, id: string, on: boolean): Play {
   const lead = leaderOf(play.party);
   const gear = toggle(lead.gear, id, on);
   const g = lead.gear.find((x) => x.id === id);
-  const b = play.battle;
+  const b = battleOf(play);
   // 装備は、いまはリーダーの分だけ付け外しする（#147）。戦闘ではリーダーの手番に
-  if (!gear || !g || play.trial || (b && turnOf(b)?.key !== pcKey(0))) return play;
+  if (!gear || !g || play.now.in === 'trial' || (b && turnOf(b)?.key !== pcKey(0))) return play;
   const { last: _, ...base } = play;
   const card: Card = { id: g.id, name: g.name, kind: '力わざ', text: g.text };
   const step: Footprint = { ...footprintOf(play, card), equip: on ? 'on' : 'off' };

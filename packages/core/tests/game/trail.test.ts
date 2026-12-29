@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { beginPlay, playAct, type Play } from '../../src/game/play.ts';
+import { battleOf, beginPlay, playAct, type Play } from '../../src/game/play.ts';
 import { trailOf, trailText } from '../../src/game/trail.ts';
 import { book, cave, character, put } from '../cave.ts';
 
@@ -10,7 +10,8 @@ function fought(): Play {
   }
   const bash = book.acts.bash;
   if (!bash) throw new Error('bash');
-  for (let i = 0; i < 20 && play.battle; i++) play = playAct(play, bash, undefined, () => [6, 6]);
+  for (let i = 0; i < 20 && battleOf(play); i++)
+    play = playAct(play, bash, undefined, () => [6, 6]);
   return play;
 }
 

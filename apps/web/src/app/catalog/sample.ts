@@ -4,6 +4,7 @@ import type { Beat } from '@cartagraph/core/scenario/types.ts';
 import type { Card, Character } from '@cartagraph/core/card/types.ts';
 import { KINDS } from '@cartagraph/schema/game/card.ts';
 import {
+  battleOf,
   currentBeat,
   playAct,
   playCard,
@@ -58,7 +59,7 @@ const finishedPlay: Play = (() => {
   let play = beginPlay(withBattle, book, sampleCharacter);
   for (let i = 0; i < 50 && !currentBeat(play).end; i++) {
     play =
-      play.battle && act
+      battleOf(play) && act
         ? playAct(play, act, undefined, six)
         : playCard(play, first(currentBeat(play).sceneCards, '行動カード').card, six);
   }

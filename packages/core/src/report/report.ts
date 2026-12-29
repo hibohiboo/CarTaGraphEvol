@@ -58,9 +58,9 @@ function cardIn(play: Play, book: CharacterBook, id: string): Card {
 function replayStep(p: Play, book: CharacterBook, step: Step): Play {
   const { card, dice, target, by, equip } = step;
   const fixed = dice && (() => dice);
-  if (p.trial) return playFate(p, fixed);
+  if (p.now.in === 'trial') return playFate(p, fixed);
   if (equip) return playEquip(p, card, equip === 'on');
-  if (!p.battle) return playCard(p, cardIn(p, book, card), fixed, () => step.who ?? 0);
+  if (p.now.in === 'scene') return playCard(p, cardIn(p, book, card), fixed, () => step.who ?? 0);
   if (by !== undefined) return playMove(p, by, card, target);
   const act = card === 'flee' ? 'flee' : book.acts[card];
   if (!act) throw new Error(`技 "${card}" がありません`);

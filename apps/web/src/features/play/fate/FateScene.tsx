@@ -1,3 +1,4 @@
+import { trialOf } from '@cartagraph/core/game/play.ts';
 import { fateOf, nextPendingFate } from '@cartagraph/core/game/fate/fate.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
 import { Portrait } from '../../../components/face/Portrait.tsx';
@@ -8,7 +9,7 @@ export function FateScene({ play }: { play: Play }) {
   const who = members[nextPendingFate(members) ?? -1];
   if (!who) return null;
   const { minus, bonus, needs } = fateOf(who);
-  const failed = play.trial?.failed;
+  const failed = trialOf(play)?.failed;
   const dice = bonus > 0 ? `2d6＋${String(bonus)}` : '2d6';
   return (
     <section className="fate">
