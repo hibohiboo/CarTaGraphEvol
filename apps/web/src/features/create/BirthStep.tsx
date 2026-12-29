@@ -7,10 +7,18 @@ import './create.css';
 const handOfBirths = (book: CharacterBook): HandItem[] =>
   book.births.map(({ id, name, text }) => ({
     type: 'card',
+    group: 'このシーンの行動',
     card: { id, name, text, kind: '話術' },
     label: '生まれ',
     mark: '家',
   }));
+
+const LEAVE: HandItem = {
+  type: 'card',
+  card: { id: 'leave', name: 'やめる', text: '受付ごっこをやめて、もどる。', kind: '話術' },
+  label: 'もどる',
+  mark: '戻',
+};
 
 export function BirthStep({
   book,
@@ -29,14 +37,13 @@ export function BirthStep({
         <h1>納屋裏の冒険者ギルド</h1>
         <p className="lead">{ask}</p>
       </section>
-      <button type="button" className="secondary create-cancel" onClick={onCancel}>
-        やめる
-      </button>
       <div className="hand-dock birth-hand">
         <HandScroll
-          items={handOfBirths(book)}
+          wide
+          items={[...handOfBirths(book), LEAVE]}
           onPlay={(it) => {
-            if (it.type === 'card') onDone(it.card.id);
+            if (it === LEAVE) onCancel();
+            else if (it.type === 'card') onDone(it.card.id);
           }}
         />
       </div>

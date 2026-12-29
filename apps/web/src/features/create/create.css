@@ -21,7 +21,18 @@
 .birth-hand .hand-scroll.tall .rail {
   padding-left: 0.6rem;
 }
-/* 生まれは手札に入らないので、「手札」とは書かない */
+/* 説明が切れず、続きのカードの端も見える大きさにする（#319） */
+.birth-hand .rail .slot {
+  flex-basis: 9.4rem;
+}
+.birth-hand .tall .card {
+  font-size: 0.95rem;
+}
+.birth-hand .tall .card-text {
+  font-size: 0.8rem;
+  -webkit-line-clamp: none;
+}
+/* 組を分けるのは、生まれと「やめる」のあいだに線を引くため。シーンの行動でも手札でもないので、見出しは出さない */
 .birth-hand .rail-label {
   display: none;
 }
