@@ -30,3 +30,13 @@ export function factsOf(s: Scenario, counted = false): Fact[] {
     { label: '長さ', value: counted ? `${length}（${String(count)}シーン）` : length },
   ];
 }
+
+/** 前の話から順に並べる */
+export function campaignIn(all: Scenario[]): Scenario[] {
+  const after = (id: string | undefined): Scenario[] =>
+    all.filter((s) => !s.hidden && s.follows === id).flatMap((s) => [s, ...after(s.id)]);
+  return after(undefined);
+}
+
+/** その話だけを遊ぶページ。アプリと、プレビューのコメントが使う（#368） */
+export const tryHash = (id: string): string => `#/try/${id}`;

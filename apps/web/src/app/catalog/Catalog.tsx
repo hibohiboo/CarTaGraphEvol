@@ -51,6 +51,7 @@ import { QuestCard } from '../../components/quest/QuestCard.tsx';
 import { Tabs } from '../../components/tabs/Tabs.tsx';
 import { Pick } from '../../components/pick/Pick.tsx';
 import { End } from '../../features/play/end/End.tsx';
+import { exitOf } from '../../features/play/end/exit.ts';
 import { Outcome } from '../../features/play/scene/Outcome.tsx';
 import { Prose } from '../../features/play/scene/Prose.tsx';
 import { book, coming, world } from '../data.ts';
@@ -280,6 +281,7 @@ export function Catalog() {
         kept={{}}
         onAdopt={noop}
         onAgain={noop}
+        exit={exitOf(false)}
         onBack={noop}
       />
 

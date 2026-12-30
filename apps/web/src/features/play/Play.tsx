@@ -10,6 +10,7 @@ import { PlayBody, type SceneEditor } from './PlayBody.tsx';
 import { PlayHead } from './head/PlayHead.tsx';
 import { usePartySheet } from './head/usePartySheet.ts';
 import type { Ending } from '@cartagraph/core/roster/memories.ts';
+import { exitOf } from './end/exit.ts';
 import { usePlay } from './usePlay.ts';
 import { usePlayView } from './view/usePlayView.ts';
 import { useTextEdits } from './edit/useTextEdits.ts';
@@ -40,6 +41,8 @@ interface Props {
   onFinish: (ending: Ending) => void;
   note?: string | undefined;
   debug?: boolean;
+  /** 名簿の外で、その話だけを試している（#368） */
+  trial?: boolean;
   /** 直したシナリオ（draft）はここが持ち、直すたびに、遊んでいるシナリオにも当てる */
   SceneEditor?: SceneEditor | undefined;
 }
@@ -57,6 +60,7 @@ export function Play({
   onFinish,
   note,
   debug,
+  trial = false,
   SceneEditor,
 }: Props) {
   const p = usePlay(book, party, scenario);
@@ -90,7 +94,7 @@ export function Play({
   const back = () => {
     const lost =
       ed.list.length > 0 || draft !== scenario ? '直したものは PR にしていないので消えます。' : '';
-    if (window.confirm(`ここでやめて、シナリオ選びに戻りますか？${lost}`)) onBack();
+    if (window.confirm(`ここでやめて、${exitOf(trial)}に戻りますか？${lost}`)) onBack();
   };
 
   return (
@@ -150,6 +154,7 @@ export function Play({
         newcomers={namesIn(newcomers, ending?.run)}
         note={note}
         debug={debug}
+        trial={trial}
         Editor={SceneEditor}
       />
     </section>
