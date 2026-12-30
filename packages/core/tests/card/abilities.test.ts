@@ -24,12 +24,12 @@ function search(): Scenario {
         situation: ['探す場'],
         sceneCards: [
           {
-            card: { id: 'search', name: '探す', kind: '観察', text: '' },
+            card: { id: 'search', name: '探す', text: '' },
             outcome: {
               text: ['見つけた'],
               to: 'b',
               from: 'seed',
-              roll: { target: 8, failure: { text: ['見つからない'], from: 'seed' } },
+              roll: { kind: '観察', target: 8, failure: { text: ['見つからない'], from: 'seed' } },
             },
           },
         ],
@@ -62,7 +62,13 @@ describe('能力値（#72）', () => {
   it('判定では、出した行動カードの種類に対応する能力値÷3（切り上げ）を 2d6 に足す', () => {
     const play = startAs(search(), character, { abilities: { 知覚: 4 }, hp: 3, mp: 0, speed: 6 });
     const done = playCard(play, searchCard, fixed([3, 3]));
-    expect(lastOf(done)?.roll).toEqual({ dice: [3, 3], bonus: 2, target: 8, ok: true });
+    expect(lastOf(done)?.roll).toEqual({
+      kind: '観察',
+      dice: [3, 3],
+      bonus: 2,
+      target: 8,
+      ok: true,
+    });
     expect(done.beatId).toBe('b');
   });
   it('対応しない能力値は足さない。能力値がいちばん低くても、1は足す', () => {
@@ -73,7 +79,13 @@ describe('能力値（#72）', () => {
       speed: 6,
     });
     const done = playCard(play, searchCard, fixed([3, 3]));
-    expect(lastOf(done)?.roll).toEqual({ dice: [3, 3], bonus: 1, target: 8, ok: false });
+    expect(lastOf(done)?.roll).toEqual({
+      kind: '観察',
+      dice: [3, 3],
+      bonus: 1,
+      target: 8,
+      ok: false,
+    });
     expect(done.beatId).toBe('a');
   });
 });

@@ -64,7 +64,11 @@ describe('観察と判定の置き場所（#48）', () => {
   });
   it('判定は、行動カードの結果にだけ置く', () => {
     const s = scenario();
-    const roll = { target: 7, failure: { text: [''], to: 'b', from: 'seed' as const } };
+    const roll = {
+      kind: '話術' as const,
+      target: 7,
+      failure: { text: [''], to: 'b', from: 'seed' as const },
+    };
     if (s.beats.a) s.beats.a.byCard.talk = { text: [''], from: 'seed', roll };
     expect(rules(s)).toEqual(['roll-only-scene']);
   });

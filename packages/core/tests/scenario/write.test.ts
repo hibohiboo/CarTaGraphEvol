@@ -45,7 +45,7 @@ describe('「シナリオ編集」で直す（#168）', () => {
       ...a,
       sceneCards: [
         {
-          card: { id: 'a-1', name: '', kind: '力わざ', text: '' },
+          card: { id: 'a-1', name: '', text: '' },
           outcome: { text: [], from: 'seed' },
         },
       ],

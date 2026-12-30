@@ -26,7 +26,6 @@
           "card": {
             "id": "take-slime",
             "name": "依頼を受ける",
-            "kind": "話術",
             "text": "「やります」と、胸を張る。"
           },
           "outcome": {
@@ -61,7 +60,6 @@
           "card": {
             "id": "read-slime",
             "name": "依頼書をよく読む",
-            "kind": "観察",
             "text": "きょうの字は、少し急いでいる。"
           },
           "outcome": {
@@ -76,7 +74,6 @@
           "card": {
             "id": "ask-plates",
             "name": "まおうはだれか聞く",
-            "kind": "話術",
             "text": "まおうは、お皿を大事にするらしい。だれなのか分かったら、引き受けよう。"
           },
           "outcome": {
@@ -109,7 +106,6 @@
           "card": {
             "id": "poke-poyo",
             "name": "ポヨをつつく",
-            "kind": "身のこなし",
             "text": "指の先で、ちょん、と。"
           },
           "outcome": {
@@ -163,7 +159,6 @@
           "card": {
             "id": "follow-wet",
             "name": "ぬれた跡をたどる",
-            "kind": "観察",
             "text": "足跡と同じだ。来た道が分かれば、帰る道も分かる。"
           },
           "outcome": {
@@ -200,7 +195,6 @@
           "card": {
             "id": "lead-slime",
             "name": "先頭に声をかける",
-            "kind": "話術",
             "text": "羊なら、先頭が歩きだせば、みんなついてくる。"
           },
           "outcome": {
@@ -237,7 +231,6 @@
           "card": {
             "id": "sweep-slime",
             "name": "ほうきで追いたてる",
-            "kind": "力わざ",
             "text": "ほうきを構えて、戸口まで、いっきに追う。"
           },
           "outcome": {
@@ -269,7 +262,6 @@
           "card": {
             "id": "lure-slime",
             "name": "食べのこしでさそう",
-            "kind": "知恵",
             "text": "戸口まで、点々と置いていく。"
           },
           "outcome": {
@@ -300,7 +292,6 @@
           "card": {
             "id": "watch-slime",
             "name": "ポヨをよく見る",
-            "kind": "観察",
             "text": "はねるときと、はねないときがある。"
           },
           "outcome": {
@@ -315,7 +306,6 @@
           "card": {
             "id": "tiptoe-slime",
             "name": "靴をぬいで歩く",
-            "kind": "身のこなし",
             "text": "おどろかさなければ、はねない。"
           },
           "outcome": {
@@ -522,7 +512,6 @@
           "card": {
             "id": "spot-plates",
             "name": "高いお皿を見分ける",
-            "kind": "観察",
             "text": "店番の目で、大事なものから下ろす。"
           },
           "outcome": {
@@ -559,7 +548,6 @@
           "card": {
             "id": "sun-shelf",
             "name": "窓を開けて日を入れる",
-            "kind": "知恵",
             "text": "薬草を干す家だから、知っている。ポヨは、日に当たると縮む。"
           },
           "outcome": {
@@ -596,7 +584,6 @@
           "card": {
             "id": "egg-king",
             "name": "卵のように取る",
-            "kind": "身のこなし",
             "text": "毎朝、鶏に気づかれずに、おなかの下から卵を取っている。"
           },
           "outcome": {
@@ -632,7 +619,6 @@
           "card": {
             "id": "climb-shelf",
             "name": "棚によじのぼる",
-            "kind": "身のこなし",
             "text": "そっと、いちばん上まで。"
           },
           "outcome": {
@@ -664,7 +650,6 @@
           "card": {
             "id": "hug-shelf",
             "name": "棚をおさえる",
-            "kind": "力わざ",
             "text": "ゆれなければ、落ちない。"
           },
           "outcome": {
@@ -695,7 +680,6 @@
           "card": {
             "id": "watch-king",
             "name": "王さまをよく見る",
-            "kind": "観察",
             "text": "どうして、あんな所にいるのだろう。"
           },
           "outcome": {
@@ -710,7 +694,6 @@
           "card": {
             "id": "lure-king",
             "name": "焼き菓子を引っぱる",
-            "kind": "知恵",
             "text": "長いさじなら、届く。"
           },
           "outcome": {
@@ -894,7 +877,6 @@
           "card": {
             "id": "tell-truth",
             "name": "全部話す",
-            "kind": "話術",
             "text": "ポヨのことも、お皿のことも。"
           },
           "outcome": {
@@ -920,7 +902,6 @@
           "card": {
             "id": "report-maou",
             "name": "まおうに報告する",
-            "kind": "話術",
             "text": "冒険者は、胸を張って報告する。"
           },
           "outcome": {

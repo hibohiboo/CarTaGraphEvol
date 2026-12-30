@@ -1,6 +1,6 @@
 import { HandScroll } from '../../../components/hand/HandScroll.tsx';
 import type { HandItem } from '../../../components/hand/hand.tsx';
-import type { Card } from '@cartagraph/core/card/types.ts';
+import type { Card, PlayedCard } from '@cartagraph/core/card/types.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
 import type { TrailScene } from '@cartagraph/core/game/footprint/trail.ts';
 import { BlankCard } from './BlankCard.tsx';
@@ -21,7 +21,7 @@ export function HandDock({
   items: HandItem[];
   writing: boolean;
   onWriting: (writing: boolean) => void;
-  onPut: (card: Card) => void;
+  onPut: (card: PlayedCard) => void;
   onUnfocus: () => void;
 }) {
   if (writing) {

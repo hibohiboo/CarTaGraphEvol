@@ -32,6 +32,13 @@ export const cardSchema = z.strictObject({
 });
 export type Card = z.output<typeof cardSchema>;
 
+/** 行動カード。種類は、判定（roll）にだけ書く（#389） */
+export const actionSchema = cardSchema.pick({ id: true, name: true, text: true });
+
+/** 出したカード。判定しない行動カードには、種類が無い */
+export const playedCardSchema = cardSchema.partial({ kind: true });
+export type PlayedCard = z.output<typeof playedCardSchema>;
+
 export const traitSchema = z.strictObject({
   id: z.string(),
   name: z.string(),

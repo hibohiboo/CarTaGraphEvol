@@ -1,6 +1,8 @@
 import type { Dealt } from '@cartagraph/core/scenario/types.ts';
+import { KINDS } from '@cartagraph/schema/game/card.ts';
 import { setOptional } from '@cartagraph/core/scenario/write.ts';
-import { CardFields } from './CardFields.tsx';
+import { CardFields } from './card/CardFields.tsx';
+import { KindField } from './card/KindField.tsx';
 import { blankCard, type FormContext } from './context.ts';
 
 const GROUPS = ['持ち物', '仲間'] as const;
@@ -66,14 +68,25 @@ export function DealtForm({
             onRemove={() => {
               onChange(dealt.filter((_, j) => j !== i));
             }}
-          />
+          >
+            <KindField
+              label="カードの種類"
+              kind={d.card.kind}
+              onChange={(kind) => {
+                put(i, { ...d, card: { ...d.card, kind } });
+              }}
+            />
+          </CardFields>
         </div>
       ))}
       <button
         type="button"
         className="secondary"
         onClick={() => {
-          onChange([...dealt, { group: GROUPS[0], card: blankCard(ctx.newCardId) }]);
+          onChange([
+            ...dealt,
+            { group: GROUPS[0], card: { ...blankCard(ctx.newCardId), kind: KINDS[0] } },
+          ]);
         }}
       >
         {title}を足す

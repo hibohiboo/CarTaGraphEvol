@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import barnJson from '../../../../scenarios/barn.json';
 import rainJson from '../../../../scenarios/rain.json';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
-import type { Keepsake } from '../../src/card/types.ts';
+import type { Keepsake, Kind } from '../../src/card/types.ts';
 import { beginParty } from '../../src/game/progress/start.ts';
 import type { Play } from '../../src/game/play.ts';
 import { checkScenario } from '../../src/scenario/check.ts';
@@ -42,6 +42,7 @@ describe('性格のタグ（#267）', () => {
   it('判定に失敗したときの思い出のカードからも、選んだ行動のタグを数える（決定 0066）', () => {
     const yard = barn.beats['yard'];
     if (!yard) throw new Error('yard がありません');
+    const kind: Kind = '力わざ';
     const failed = { id: 'failed', name: '失敗', text: '' };
     const sceneCards = yard.sceneCards.map((c) =>
       c.card.id === 'hold-broom'
@@ -49,7 +50,7 @@ describe('性格のタグ（#267）', () => {
             ...c,
             outcome: {
               ...c.outcome,
-              roll: { target: 7, failure: { ...c.outcome, keepsake: [failed] } },
+              roll: { kind, target: 7, failure: { ...c.outcome, keepsake: [failed] } },
             },
           }
         : c,

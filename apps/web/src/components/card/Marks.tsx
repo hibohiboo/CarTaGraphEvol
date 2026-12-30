@@ -9,16 +9,16 @@ export function Marks({
   mark,
   feature,
 }: {
-  kind: Kind;
+  kind: Kind | undefined;
   mark: string | undefined;
   feature: FeatureFace | undefined;
 }) {
   if (mark !== undefined) return <i>{mark}</i>;
-  if (!feature) return <Glyph of={kind} />;
+  if (!feature) return kind ? <Glyph of={kind} /> : null;
   return (
     <>
       <Glyph of="特徴" />
-      {feature === 'found' ? <Glyph of={kind} alone /> : null}
+      {feature === 'found' && kind ? <Glyph of={kind} alone /> : null}
     </>
   );
 }

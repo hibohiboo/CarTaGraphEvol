@@ -1,13 +1,14 @@
-import type { Card } from '@cartagraph/core/card/types.ts';
+import type { PlayedCard } from '@cartagraph/core/card/types.ts';
 import type { ReactNode } from 'react';
-import { type FeatureFace, Marks } from './Marks.tsx';
+import { CardTop } from './CardTop.tsx';
+import type { FeatureFace } from './Marks.tsx';
 import './card.css';
 
 interface Props {
-  card: Card;
+  card: PlayedCard;
   /** 省くと、押せないカードになる */
   onPlay?: () => void;
-  /** 省くと、カードの種類 */
+  /** 省くと、カードの種類。どちらも無ければ、見出しの行を出さない */
   label?: ReactNode;
   /** 省くと、種類のアイコン */
   mark?: string;
@@ -29,16 +30,13 @@ export function CardView({
   const color = feature ? '特徴' : card.kind;
   const body = (
     <>
-      <span className="card-top">
-        <Marks kind={card.kind} mark={mark} feature={feature} />
-        {label ?? color}
-      </span>
+      <CardTop kind={card.kind} mark={mark} feature={feature} label={label} />
       <span className="card-name">{card.name}</span>
       <span className="card-text">{card.text}</span>
       {note ? <span className="card-note">{note}</span> : null}
     </>
   );
-  const className = `card k-${color}${chosen ? ' chosen' : ''}`;
+  const className = `card k-${color ?? 'plain'}${chosen ? ' chosen' : ''}`;
   return onPlay ? (
     <button type="button" className={className} aria-pressed={chosen} onClick={onPlay}>
       {body}

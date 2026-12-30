@@ -41,7 +41,11 @@ function battle(): Scenario {
               text: ['倒した'],
               to: 'b',
               from: 'seed',
-              roll: { target: 8, failure: { text: ['打たれた'], from: 'seed', hurt: 1 } },
+              roll: {
+                kind: '力わざ',
+                target: 8,
+                failure: { text: ['打たれた'], from: 'seed', hurt: 1 },
+              },
             },
           },
         ],
@@ -64,7 +68,13 @@ describe('判定・ダメージ・配られたカード（#42）', () => {
   it('2d6 が目標以上なら成功の結果', () => {
     const next = playCard(startAs(battle(), character), sword, fixed([4, 4]));
     expect(next.beatId).toBe('b');
-    expect(lastOf(next)?.roll).toEqual({ dice: [4, 4], bonus: 1, target: 8, ok: true });
+    expect(lastOf(next)?.roll).toEqual({
+      kind: '力わざ',
+      dice: [4, 4],
+      bonus: 1,
+      target: 8,
+      ok: true,
+    });
     expect(lastOf(next)?.at).toEqual(['beats', 'a', 'sceneCards', 0, 'outcome']);
   });
   it('目標に届かなければ失敗の結果になり、ダメージを受ける', () => {

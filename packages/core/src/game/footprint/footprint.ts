@@ -1,4 +1,4 @@
-import type { Card } from '../../card/types.ts';
+import type { Card, Kind, PlayedCard } from '../../card/types.ts';
 import type { Beat, Outcome } from '../../scenario/types.ts';
 import type { BattleEnd } from '../battle/battle.ts';
 import type { BattleLine } from '../battle/turn.ts';
@@ -20,11 +20,11 @@ export type Declaration =
 
 /** 出したカードの結果 */
 export interface Last {
-  card: Card;
+  card: PlayedCard;
   outcome: Outcome;
   /** 文を直すときに使う、シナリオの中の場所（#29） */
   at?: (string | number)[];
-  roll?: { dice: Dice; bonus: number; target: number; ok: boolean; birth?: string };
+  roll?: { kind: Kind; dice: Dice; bonus: number; target: number; ok: boolean; birth?: string };
   /** 失ったカードの名前 */
   lost?: string[];
   /** パーティーなら、全員が倒れたとき */

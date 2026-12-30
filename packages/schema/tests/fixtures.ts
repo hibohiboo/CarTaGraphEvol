@@ -94,7 +94,7 @@ export function scenario(): Scenario {
         situation: ['はじめのシーン'],
         sceneCards: [
           {
-            card: { id: 'go', name: '進む', kind: '身のこなし', text: '' },
+            card: { id: 'go', name: '進む', text: '' },
             outcome: { text: ['進んだ'], to: 'b', from: 'seed' },
           },
         ],

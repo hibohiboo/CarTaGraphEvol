@@ -158,42 +158,13 @@
                     "name": {
                       "type": "string"
                     },
-                    "kind": {
-                      "type": "string",
-                      "enum": [
-                        "力わざ",
-                        "身のこなし",
-                        "知恵",
-                        "話術",
-                        "観察"
-                      ]
-                    },
                     "text": {
                       "type": "string"
-                    },
-                    "up": {
-                      "type": "object",
-                      "propertyNames": {
-                        "type": "string",
-                        "enum": [
-                          "筋力",
-                          "敏捷",
-                          "知力",
-                          "魅力",
-                          "知覚"
-                        ]
-                      },
-                      "additionalProperties": {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
-                      }
                     }
                   },
                   "required": [
                     "id",
                     "name",
-                    "kind",
                     "text"
                   ],
                   "additionalProperties": false
@@ -534,6 +505,16 @@
                     "roll": {
                       "type": "object",
                       "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "力わざ",
+                            "身のこなし",
+                            "知恵",
+                            "話術",
+                            "観察"
+                          ]
+                        },
                         "target": {
                           "type": "integer",
                           "minimum": 2,
@@ -900,6 +881,7 @@
                         }
                       },
                       "required": [
+                        "kind",
                         "target",
                         "failure"
                       ],
@@ -1316,6 +1298,16 @@
                 "roll": {
                   "type": "object",
                   "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "力わざ",
+                        "身のこなし",
+                        "知恵",
+                        "話術",
+                        "観察"
+                      ]
+                    },
                     "target": {
                       "type": "integer",
                       "minimum": 2,
@@ -1682,6 +1674,7 @@
                     }
                   },
                   "required": [
+                    "kind",
                     "target",
                     "failure"
                   ],
@@ -2043,6 +2036,16 @@
                 "roll": {
                   "type": "object",
                   "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "力わざ",
+                        "身のこなし",
+                        "知恵",
+                        "話術",
+                        "観察"
+                      ]
+                    },
                     "target": {
                       "type": "integer",
                       "minimum": 2,
@@ -2409,6 +2412,7 @@
                     }
                   },
                   "required": [
+                    "kind",
                     "target",
                     "failure"
                   ],

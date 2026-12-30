@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { equipSchema } from './equip.ts';
 import {
+  actionSchema,
   adventurerSchema,
   cardSchema,
   faceSchema,
@@ -63,6 +64,8 @@ const plainOutcomeSchema = z.strictObject({
 
 /** 2d6＋ボーナスが target 以上なら成功で、もとの結果になる */
 export const rollSchema = z.strictObject({
+  /** どんなやり方か。足す能力値が決まり、カードの印にもなる */
+  kind: kindSchema,
   target: z.int().min(2).max(12),
   /** はじめに選んだ特徴のタグと合えば、＋1する */
   topic: topicSchema.optional(),
@@ -106,7 +109,7 @@ export const whenSchema = z.strictObject({
 export type When = z.output<typeof whenSchema>;
 
 export const sceneCardSchema = z.strictObject({
-  card: cardSchema,
+  card: actionSchema,
   outcome: outcomeSchema,
   /** このカードの id を、このシーンで出したあとにだけ出てくる */
   after: z.string().optional(),

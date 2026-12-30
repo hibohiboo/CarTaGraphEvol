@@ -1,5 +1,5 @@
 import { bonusFor, handOf, isChild, isJoined, statsOf, type Stats } from '../../card/character.ts';
-import type { Card, Character, CharacterBook } from '../../card/types.ts';
+import type { Card, Character, CharacterBook, PlayedCard } from '../../card/types.ts';
 import type { Outcome } from '../../scenario/types.ts';
 import { bonusOf, startingGear, type Equip } from './gear.ts';
 
@@ -27,22 +27,22 @@ export const standingIndexes = (members: Member[]): number[] =>
   members.flatMap((m, i) => (m.hp > 0 ? [i] : []));
 
 /** 行動カードや配られたカードなど、だれの手札でもないカードは、全員で持っているとみる */
-export function holdersOf(members: Member[], card: Card): number[] {
+export function holdersOf(members: Member[], card: PlayedCard): number[] {
   const own = members.flatMap((m, i) => (m.cards.includes(card.id) ? [i] : []));
   return own.length > 0 ? own : members.map((_, i) => i);
 }
 
 /** 倒れても続くシナリオを1人で遊ぶときなど、全員が倒れていれば、倒れた人でも出せる */
-export function actorsOf(members: Member[], card: Card): number[] {
+export function actorsOf(members: Member[], card: PlayedCard): number[] {
   const holders = holdersOf(members, card);
   if (standingIndexes(members).length === 0) return holders.filter((i) => !members[i]?.fate?.dead);
   return holders.filter((i) => (members[i]?.hp ?? 0) > 0);
 }
 
-export function actorOf(members: Member[], card: Card): number | undefined {
+export function actorOf(members: Member[], card: PlayedCard): number | undefined {
   const bonus = (i: number) => {
     const m = members[i];
-    return m ? bonusFor(m.stats, card.kind) : 0;
+    return m && card.kind ? bonusFor(m.stats, card.kind) : 0;
   };
   return actorsOf(members, card).reduce<number | undefined>(
     (best, i) => (best === undefined || bonus(i) > bonus(best) ? i : best),

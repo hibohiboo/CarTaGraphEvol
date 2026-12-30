@@ -9,7 +9,7 @@ import {
   actorOf,
   withLeader,
 } from '../party/members.ts';
-import type { Kind, Card } from '../../card/types.ts';
+import type { PlayedCard } from '../../card/types.ts';
 import { type Dice, rollDice } from '../dice.ts';
 import { bonusFor } from '../../card/character.ts';
 import { type Play, currentBeat, isHeld } from '../play.ts';
@@ -43,29 +43,23 @@ interface Judged {
 
 export const BIRTH_BONUS = 1;
 
-function judge(
-  outcome: Outcome,
-  at: Last['at'],
-  { stats }: Member,
-  kind: Kind,
-  dice: () => Dice,
-): Judged {
+function judge(outcome: Outcome, at: Last['at'], { stats }: Member, dice: () => Dice): Judged {
   if (!outcome.roll) return { outcome, at };
   const d = dice();
-  const { target, failure, topic } = outcome.roll;
+  const { kind, target, failure, topic } = outcome.roll;
   const birth = topic && stats.birth?.topics.includes(topic) ? stats.birth.name : undefined;
   const bonus = bonusFor(stats, kind) + (birth ? BIRTH_BONUS : 0);
   const ok = d[0] + d[1] + bonus >= target;
-  const roll = { dice: d, bonus, target, ok, ...(birth ? { birth } : {}) };
+  const roll = { kind, dice: d, bonus, target, ok, ...(birth ? { birth } : {}) };
   return ok
     ? { outcome, at, roll }
     : { outcome: failure, at: at && [...at, 'roll', 'failure'], roll };
 }
 
-function respondTo(play: Play, card: Card, actor: Member, dice: () => Dice): Judged {
+function respondTo(play: Play, card: PlayedCard, actor: Member, dice: () => Dice): Judged {
   const r = responder(currentBeat(play), card, isHeld(play, card), play.tried, havingOf(play));
   const at = r && ['beats', play.beatId, ...r.at];
-  return judge(r?.outcome ?? STAY, at, actor, card.kind, dice);
+  return judge(r?.outcome ?? STAY, at, actor, dice);
 }
 
 interface Wounded {
@@ -89,7 +83,7 @@ function wound(play: Play, outcome: Outcome, actor: number, pick: PickOne): Woun
 const lostNames = (scenario: Scenario, ids: string[]): string[] =>
   ids.map((id) => dealtIn(scenario).find((d) => d.card.id === id)?.card.name ?? id);
 
-function resultOf(play: Play, card: Card, judged: Judged, w: Wounded, actor: number): Result {
+function resultOf(play: Play, card: PlayedCard, judged: Judged, w: Wounded, actor: number): Result {
   const { outcome, at, roll } = judged;
   const party = w.members.length > 1;
   const name = (i: number) => w.members[i]?.character.name ?? '';
@@ -106,7 +100,7 @@ function resultOf(play: Play, card: Card, judged: Judged, w: Wounded, actor: num
   return { type: 'card', last };
 }
 
-function land(play: Play, next: Play, card: Card, route: Route): Play {
+function land(play: Play, next: Play, card: PlayedCard, route: Route): Play {
   if (route.to !== undefined && route.to !== play.beatId) return arrive(next, route);
   const stay = { ...next, tried: [...play.tried, card.id] };
   const focus = focusAfter(stay, card);
@@ -114,7 +108,11 @@ function land(play: Play, next: Play, card: Card, route: Route): Play {
 }
 
 /** 判定の出目と、ランダムにダメージを受けた人を残す */
-const declaredCard = (card: Card, { outcome, roll }: Judged, { hit }: Wounded): Declaration => ({
+const declaredCard = (
+  card: PlayedCard,
+  { outcome, roll }: Judged,
+  { hit }: Wounded,
+): Declaration => ({
   do: 'card',
   id: card.id,
   ...(roll ? { dice: roll.dice } : {}),
@@ -128,7 +126,7 @@ function granting(play: Play, { grant }: Outcome, actor: number): Pick<Play, 'gr
 
 export function playCard(
   play: Play,
-  card: Card,
+  card: PlayedCard,
   dice: () => Dice = rollDice,
   pick: PickOne = pickAtRandom,
 ): Play {

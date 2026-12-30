@@ -1,14 +1,17 @@
-import type { Card } from '@cartagraph/core/card/types.ts';
-import { KINDS } from '@cartagraph/schema/game/card.ts';
+import type { ReactNode } from 'react';
+import type { SceneCard } from '@cartagraph/core/scenario/types.ts';
 
 /** id は自動で付け、見せるだけ */
-export function CardFields({
+export function CardFields<T extends SceneCard['card']>({
   card,
+  children,
   onChange,
   onRemove,
 }: {
-  card: Card;
-  onChange: (c: Card) => void;
+  card: T;
+  /** カード名の横に並べる欄 */
+  children?: ReactNode;
+  onChange: (c: T) => void;
   onRemove: () => void;
 }) {
   return (
@@ -23,19 +26,7 @@ export function CardFields({
             }}
           />
         </label>
-        <label>
-          カードの種類
-          <select
-            value={card.kind}
-            onChange={(e) => {
-              onChange({ ...card, kind: KINDS.find((k) => k === e.target.value) ?? card.kind });
-            }}
-          >
-            {KINDS.map((k) => (
-              <option key={k}>{k}</option>
-            ))}
-          </select>
-        </label>
+        {children}
         <button type="button" className="secondary" onClick={onRemove}>
           このカードを消す
         </button>

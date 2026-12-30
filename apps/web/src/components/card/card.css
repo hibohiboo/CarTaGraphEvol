@@ -110,7 +110,8 @@ button.card:disabled {
   font-size: 0.7rem;
   color: var(--kc);
 }
-.k-blank {
+.k-blank,
+.k-plain {
   --kc: var(--muted);
 }
 .card.k-blank {

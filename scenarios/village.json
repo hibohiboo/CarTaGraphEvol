@@ -24,7 +24,6 @@
           "card": {
             "id": "to-square",
             "name": "広場へ行く",
-            "kind": "身のこなし",
             "text": "村の広場へ向かう。"
           },
           "outcome": {
@@ -52,7 +51,6 @@
           "card": {
             "id": "to-mill",
             "name": "粉ひき小屋へ行く",
-            "kind": "話術",
             "text": "水車が止まったと、親方がぼやいていた。"
           },
           "outcome": {
@@ -73,7 +71,6 @@
           "card": {
             "id": "to-hill",
             "name": "丘へ子ヤギを探しに行く",
-            "kind": "身のこなし",
             "text": "村長の孫が、子ヤギがいなくなったと泣いていた。"
           },
           "outcome": {
@@ -93,7 +90,6 @@
           "card": {
             "id": "to-shop",
             "name": "よろず屋へ行く",
-            "kind": "話術",
             "text": "雑貨と古い道具の並ぶ、村のよろず屋。"
           },
           "outcome": {
@@ -108,7 +104,6 @@
           "card": {
             "id": "to-road",
             "name": "村を出る",
-            "kind": "身のこなし",
             "text": "街へ続く一本道へ向かう。"
           },
           "outcome": {
@@ -137,7 +132,6 @@
           "card": {
             "id": "push-axle",
             "name": "軸を押し戻す",
-            "kind": "力わざ",
             "text": "冷たい川に入り、ずれた軸を力ずくで押し戻す。"
           },
           "outcome": {
@@ -159,6 +153,7 @@
               }
             ],
             "roll": {
+              "kind": "力わざ",
               "target": 7,
               "failure": {
                 "text": [
@@ -174,7 +169,6 @@
           "card": {
             "id": "mill-back",
             "name": "広場へ戻る",
-            "kind": "身のこなし",
             "text": "いったん広場へ戻る。"
           },
           "outcome": {
@@ -242,7 +236,6 @@
           "card": {
             "id": "look-hill",
             "name": "丘を見渡す",
-            "kind": "観察",
             "text": "どこに隠れていそうか、丘を見渡す。"
           },
           "outcome": {
@@ -256,7 +249,6 @@
           "card": {
             "id": "hoof-marks",
             "name": "ぬかるみを見る",
-            "kind": "観察",
             "text": "窪地のぬかるみを見る。"
           },
           "outcome": {
@@ -284,7 +276,6 @@
           "card": {
             "id": "rocks",
             "name": "岩場を見る",
-            "kind": "観察",
             "text": "岩場の陰を見る。"
           },
           "outcome": {
@@ -299,7 +290,6 @@
           "card": {
             "id": "call-goat",
             "name": "呼びかける",
-            "kind": "話術",
             "text": "子ヤギの名前を呼んで回る。"
           },
           "outcome": {
@@ -321,6 +311,7 @@
               }
             ],
             "roll": {
+              "kind": "話術",
               "target": 8,
               "failure": {
                 "text": [
@@ -335,7 +326,6 @@
           "card": {
             "id": "hill-back",
             "name": "広場へ戻る",
-            "kind": "身のこなし",
             "text": "いったん広場へ戻る。"
           },
           "outcome": {
@@ -384,7 +374,6 @@
           "card": {
             "id": "trade-letter",
             "name": "礼状を見せる",
-            "kind": "話術",
             "text": "親方の礼状を、店主に見せる。"
           },
           "outcome": {
@@ -419,7 +408,6 @@
           "card": {
             "id": "shop-back",
             "name": "広場へ戻る",
-            "kind": "身のこなし",
             "text": "店を出て、広場へ戻る。"
           },
           "outcome": {
@@ -447,7 +435,6 @@
           "card": {
             "id": "set-off",
             "name": "街へ歩き出す",
-            "kind": "身のこなし",
             "text": "振り返らずに、歩き出す。"
           },
           "outcome": {
@@ -462,7 +449,6 @@
           "card": {
             "id": "wave-back",
             "name": "見送りに手を振る",
-            "kind": "話術",
             "text": "丘のほうで、だれかが手を振っている。"
           },
           "outcome": {

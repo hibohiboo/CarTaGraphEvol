@@ -72,7 +72,6 @@
           "card": {
             "id": "take-job",
             "name": "護衛を引き受ける",
-            "kind": "話術",
             "text": "一行で、荷馬車の護衛を引き受ける。"
           },
           "outcome": {
@@ -88,7 +87,6 @@
           "card": {
             "id": "check-load",
             "name": "荷を確かめる",
-            "kind": "観察",
             "text": "何を運ぶのかを見ておく。"
           },
           "outcome": {
@@ -121,7 +119,6 @@
           "card": {
             "id": "invite",
             "name": "いっしょに行こうと誘う",
-            "kind": "話術",
             "text": "旅の剣士を、護衛に加える。"
           },
           "outcome": {
@@ -159,7 +156,6 @@
           "card": {
             "id": "pass-by",
             "name": "会釈して通り過ぎる",
-            "kind": "身のこなし",
             "text": "知らない者は、連れて行かない。"
           },
           "outcome": {
@@ -196,7 +192,6 @@
           "card": {
             "id": "cross",
             "name": "橋を渡る",
-            "kind": "身のこなし",
             "text": "欠けた板を避けて、一歩ずつ渡る。"
           },
           "outcome": {
@@ -206,6 +201,7 @@
             "from": "seed",
             "to": "cut",
             "roll": {
+              "kind": "身のこなし",
               "target": 7,
               "failure": {
                 "text": [
@@ -261,7 +257,6 @@
           "card": {
             "id": "dash",
             "name": "駆け抜ける",
-            "kind": "身のこなし",
             "text": "馬車を急がせて、一気に抜ける。"
           },
           "outcome": {
@@ -271,6 +266,7 @@
             "from": "seed",
             "to": "ambush",
             "roll": {
+              "kind": "身のこなし",
               "target": 8,
               "failure": {
                 "text": [
@@ -302,7 +298,6 @@
           "card": {
             "id": "look-up",
             "name": "崖の上を見る",
-            "kind": "観察",
             "text": "落ちてきそうな岩を確かめる。"
           },
           "outcome": {
@@ -317,7 +312,6 @@
           "card": {
             "id": "cut-rope",
             "name": "仕掛けの縄を外す",
-            "kind": "力わざ",
             "text": "縄をたぐり寄せて、岩の仕掛けを外す。"
           },
           "outcome": {
