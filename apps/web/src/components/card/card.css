@@ -39,6 +39,10 @@ button.card:disabled {
 .hand > .gear-item > .card {
   aspect-ratio: 1 / 1.414;
   min-height: auto;
+  padding: 0.5rem 0.6rem;
+}
+.hand .card-note {
+  line-height: 1.4;
 }
 .card-top {
   display: flex;
@@ -113,5 +117,4 @@ button.card:disabled {
 }
 .card.keepsake {
   --kc: #7a6a86;
-  min-height: 0;
 }

@@ -56,5 +56,5 @@
 }
 .clears .end-card {
   width: auto;
-  aspect-ratio: auto;
+  min-height: auto;
 }
