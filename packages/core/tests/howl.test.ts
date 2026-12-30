@@ -59,6 +59,11 @@ describe('3話目「狼の遠ぼえ」（#364）', () => {
     expect(memory('born-shepherd')).toBe('howl-bounce');
     expect(memory('born-hunter')).toBe('howl-clang');
   });
+  it('わけを相談しても先へは進まず、そのあと子狼を帰せる', () => {
+    const asked = put(atCub('born-shop'), 'ask-why');
+    expect(currentBeat(asked).title).toBe('遠ぼえのぬし');
+    expect(currentBeat(put(asked, 'wait-cub')).title).toBe('猟師の弓');
+  });
   it('ポヨがどちらへはねても、結末に着く', () => {
     for (const dice of [
       [6, 6],
