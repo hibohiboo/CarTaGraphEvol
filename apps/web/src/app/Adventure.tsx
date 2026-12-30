@@ -162,9 +162,6 @@ export function Adventure() {
           keep(addTo(roster, made));
           leaveTo(character ? 'ledger' : 'top');
         }}
-        onCancel={() => {
-          leaveTo(character ? 'ledger' : 'door');
-        }}
       />
     );
   }

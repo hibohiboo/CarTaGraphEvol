@@ -5,25 +5,24 @@ import './create.css';
 
 const LEAVE = 'leave';
 
-const leaveCard = (text: string): HandItem => ({
+const LEAVE_CARD: HandItem = {
   type: 'card',
-  card: { id: LEAVE, name: 'やめる', text, kind: '話術' },
+  card: { id: LEAVE, name: 'やめる', text: '遊ばずに、もどる。', kind: '話術' },
   label: 'もどる',
   mark: '戻',
-});
+};
 
 export function CreateHand({
   cards,
   feature,
-  leave,
   onPut,
   onCancel,
 }: {
   cards: Card[];
   feature?: 'born';
-  leave: string;
   onPut: (id: string) => void;
-  onCancel: () => void;
+  /** ブラウザの「戻る」で戻れない画面だけに渡す */
+  onCancel?: (() => void) | undefined;
 }) {
   const items = cards.map((card): HandItem => ({
     type: 'card',
@@ -36,10 +35,10 @@ export function CreateHand({
       <HandScroll
         wide
         isQuick={(it) => feature === undefined && it.type === 'card' && it.card.id !== LEAVE}
-        items={[...items, leaveCard(leave)]}
+        items={onCancel ? [...items, LEAVE_CARD] : items}
         onPlay={(it) => {
           if (it.type !== 'card') return;
-          if (it.card.id === LEAVE) onCancel();
+          if (it.card.id === LEAVE) onCancel?.();
           else onPut(it.card.id);
         }}
       />

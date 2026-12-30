@@ -17,11 +17,9 @@ const PAPER: Card = {
 export function NameStep({
   book,
   onDone,
-  onCancel,
 }: {
   book: CharacterBook;
   onDone: (name: string, face: Face) => void;
-  onCancel: () => void;
 }) {
   const [raw, setRaw] = useState('');
   const [face, setFace] = useState<Face>();
@@ -57,13 +55,11 @@ export function NameStep({
       </section>
       <CreateHand
         cards={[PAPER]}
-        leave="登録をやめて、もどる。"
         onPut={() => {
           const name = normalizeName(raw);
           if (name && face) onDone(name, face);
           else setError(name ? FACE_ERROR : NAME_ERROR);
         }}
-        onCancel={onCancel}
       />
     </>
   );

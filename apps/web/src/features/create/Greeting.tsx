@@ -31,12 +31,10 @@ const DRAW: Card = {
 export function Greeting({
   book,
   onDone,
-  onCancel,
 }: {
   book: CharacterBook;
   /** told は、ここで読んだ文 */
   onDone: (ch: Character, told: LogScene[]) => void;
-  onCancel: () => void;
 }) {
   const [arrived, setArrived] = useState(false);
   const [raw, setRaw] = useState('');
@@ -53,7 +51,6 @@ export function Greeting({
         onPut={() => {
           setArrived(true);
         }}
-        onCancel={onCancel}
       />
     );
   }
@@ -68,7 +65,6 @@ export function Greeting({
           if (ok) setName(ok);
           else setError(NAME_ERROR);
         }}
-        onCancel={onCancel}
       >
         <NameField
           book={book}
@@ -90,7 +86,6 @@ export function Greeting({
         onDone={(b) => {
           setBirth(b);
         }}
-        onCancel={onCancel}
       />
     );
   }
@@ -107,7 +102,6 @@ export function Greeting({
         const child = { name, birth, face };
         onDone(child, greetingLog(name, birthOf(book, child)?.name ?? ''));
       }}
-      onCancel={onCancel}
     >
       <FacePicker
         face={face}

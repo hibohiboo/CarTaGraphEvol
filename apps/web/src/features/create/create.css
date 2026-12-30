@@ -32,3 +32,8 @@
 .create-hand .rail-label {
   display: none;
 }
+/* 1枚だけなら、まん中に置く */
+.create-hand .hand-scroll.tall .rail:not(:has(.slot + .slot, .rail-group + .rail-group)) {
+  justify-content: center;
+  padding-inline: 0;
+}

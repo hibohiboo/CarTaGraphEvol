@@ -189,7 +189,6 @@ export const TODAY = '2026-12-24T12:00:00+09:00';
 export async function registerMio(page: Page) {
   await goInn(page, 'ledger');
   await putPlace(page, '新しく登録');
-  await expect(page.getByRole('button', { name: 'やめる' })).toBeVisible();
   await page.getByRole('textbox').fill('ミオ');
   await fixLots(page);
   await page.getByRole('radio', { name: '男' }).check({ force: true });

@@ -21,7 +21,6 @@ export function Try({ scenario }: { scenario: Scenario }) {
         book={book}
         title={scenario.title}
         ask="この話だけを試しに遊ぶ。名簿にも、冒険の記憶にも残らない。どの家の子で遊ぶ？"
-        leave="遊ばずに、もどる。"
         onDone={(birth) => {
           setParty([{ name: 'リオ', birth, face: dealFrom(FACE_IDS, 1)[0] }]);
         }}

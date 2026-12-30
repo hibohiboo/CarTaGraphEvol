@@ -9,16 +9,14 @@ export function BirthStep({
   book,
   title = '納屋裏の冒険者ギルド',
   ask,
-  leave,
   onDone,
   onCancel,
 }: {
   book: CharacterBook;
   title?: string;
   ask: string;
-  leave?: string;
   onDone: (birth: string) => void;
-  onCancel: () => void;
+  onCancel?: () => void;
 }) {
   return (
     <CreateStep
@@ -26,7 +24,6 @@ export function BirthStep({
       text={[ask]}
       cards={cardsOf(book)}
       feature="born"
-      leave={leave}
       onPut={onDone}
       onCancel={onCancel}
     />

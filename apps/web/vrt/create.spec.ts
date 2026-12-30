@@ -43,7 +43,7 @@ test('キャラクター作り', async ({ page }) => {
   await expect(page.locator('.status')).toHaveCount(0);
   await shot(page, 'create-1-name.png');
   await card(page, '名乗る').click();
-  // 初めから、説明の文まで読める。「やめる」は手札の端のカードで、押しただけでは戻らない（#319）
+  // 初めから、説明の文まで読める。「やめる」は置かない（#380）
   await expect(page.getByText('空を見れば、あしたの天気が分かる。')).toBeInViewport({ ratio: 1 });
   const cut = await page
     .locator('.create-hand .card')
@@ -57,10 +57,7 @@ test('キャラクター作り', async ({ page }) => {
     );
   expect(cut).toBe(0);
   await shot(page, 'create-3-birth.png');
-  await card(page, 'やめる').click();
-  await expect(page.getByRole('button', { name: '「やめる」を出す' })).toBeVisible();
-  await shot(page, 'create-3-birth-leave.png');
-  await page.getByRole('button', { name: PUT_BACK }).click();
+  await expect(card(page, 'やめる')).toHaveCount(0);
   await card(page, '羊飼い育ち').click();
   await expect(page.getByRole('button', { name: /を出す$/ })).toBeInViewport({ ratio: 1 });
   await expect(page.locator('.create-hand .card-tags')).toHaveCount(0);

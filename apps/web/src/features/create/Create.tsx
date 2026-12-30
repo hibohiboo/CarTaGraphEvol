@@ -2,15 +2,7 @@ import { drawCharacter } from '@cartagraph/core/card/character.ts';
 import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
 import { NameStep } from './NameStep.tsx';
 
-export function Create({
-  book,
-  onDone,
-  onCancel,
-}: {
-  book: CharacterBook;
-  onDone: (ch: Character) => void;
-  onCancel: () => void;
-}) {
+export function Create({ book, onDone }: { book: CharacterBook; onDone: (ch: Character) => void }) {
   return (
     <div className="full-page">
       <NameStep
@@ -18,7 +10,6 @@ export function Create({
         onDone={(name, face) => {
           onDone({ ...drawCharacter(book, name), face });
         }}
-        onCancel={onCancel}
       />
     </div>
   );

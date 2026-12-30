@@ -7,7 +7,6 @@ export function CreateStep({
   text,
   cards,
   feature,
-  leave = '受付ごっこをやめて、もどる。',
   onPut,
   onCancel,
   children,
@@ -16,9 +15,8 @@ export function CreateStep({
   text: string[];
   cards: Card[];
   feature?: 'born';
-  leave?: string | undefined;
   onPut: (id: string) => void;
-  onCancel: () => void;
+  onCancel?: (() => void) | undefined;
   children?: ReactNode;
 }) {
   return (
@@ -35,7 +33,6 @@ export function CreateStep({
       <CreateHand
         cards={cards}
         {...(feature ? { feature } : {})}
-        leave={leave}
         onPut={(id) => {
           onPut(id);
           window.scrollTo(0, 0);

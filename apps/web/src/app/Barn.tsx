@@ -33,9 +33,6 @@ export function Barn({
           leaveTo('guild');
           onStart(made, told);
         }}
-        onCancel={() => {
-          leaveTo(child ? 'guild' : 'door');
-        }}
       />
     );
   }
@@ -48,9 +45,6 @@ export function Barn({
         ask={`ネル：「${child.name}さんの冒険者証に、おうちを書くのを忘れていました。おうちは、どこですか？」`}
         onDone={(birth) => {
           onBirth(at, birth);
-        }}
-        onCancel={() => {
-          leaveTo('door');
         }}
       />
     );
