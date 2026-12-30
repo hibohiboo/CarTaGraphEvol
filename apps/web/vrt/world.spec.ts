@@ -108,7 +108,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await page.goto('./#/world');
   const cards = page.locator('.world-pool .card');
   await page.getByRole('button', { name: 'カード', exact: true }).click();
-  await expect(cards).toHaveCount(29);
+  await expect(cards).toHaveCount(30);
   await shot(page, 'world-4-pool.png');
   await page.getByRole('button', { name: 'NPC', exact: true }).click();
   await expect(cards).toHaveCount(5);
