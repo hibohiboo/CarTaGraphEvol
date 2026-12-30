@@ -12,20 +12,6 @@
   border-bottom: 1px solid var(--line);
   font-size: 1rem;
 }
-.log p {
-  margin: 0.4rem 0;
-}
-.log .log-put {
-  margin-top: 1rem;
-  font-weight: bold;
-}
-.log .log-put::before {
-  content: '▶ ';
-}
-.log .log-note {
-  color: var(--muted);
-  font-size: 0.9rem;
-}
 /* 下まで送っても、物語へ戻れるようにする */
 .play > .tabs {
   position: sticky;

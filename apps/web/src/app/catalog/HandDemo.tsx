@@ -2,9 +2,9 @@ import { useState, type ComponentType } from 'react';
 import { BlankFace } from '../../components/card/BlankFace.tsx';
 import { CardView } from '../../components/card/CardView.tsx';
 import type { HandItem, HandProps } from '../../components/hand/hand.tsx';
-import { currentBeat } from '@cartagraph/core/game/play.ts';
 import { fillText } from '@cartagraph/core/card/character.ts';
-import { Prose } from '../../features/play/scene/Prose.tsx';
+import { Talk } from '../../components/talk/Talk.tsx';
+import { sceneLogOf } from '@cartagraph/core/game/footprint/log.ts';
 import { book } from '../data.ts';
 import { sampleCharacter, sampleItems, startedPlay } from './sample.ts';
 import './catalog.css';
@@ -34,7 +34,10 @@ export function HandDemo({ hand: Hand }: { hand: ComponentType<HandProps> }) {
             <span className="table-empty">（まだ何も出していない）</span>
           )}
         </div>
-        <Prose lines={currentBeat(startedPlay).text} fill={fill} />
+        <Talk
+          lines={sceneLogOf(startedPlay).map((l) => ({ ...l, text: fill(l.text) }))}
+          party={[sampleCharacter]}
+        />
       </div>
       <Hand
         items={played ? sampleItems.filter((it) => it !== played) : sampleItems}

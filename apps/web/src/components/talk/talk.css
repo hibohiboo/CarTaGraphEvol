@@ -1,0 +1,98 @@
+.talk {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin: 0 0 0.8rem;
+}
+.talk-turn {
+  --tone: #a08c5b;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.talk-turn.tone-1 {
+  --tone: #6f9a52;
+}
+.talk-turn.tone-2 {
+  --tone: #c98a3c;
+}
+.talk-turn.tone-3 {
+  --tone: #a56a9c;
+}
+.talk-turn.tone-4 {
+  --tone: #4f9a92;
+}
+.talk-turn.tone-5 {
+  --tone: #cf7a63;
+}
+.talk-turn.tone-6 {
+  --tone: #7c79c4;
+}
+.talk-turn.tone-7 {
+  --tone: #8a7a4a;
+}
+.talk-turn.is-gm {
+  --tone: #a3834a;
+}
+.talk-turn.is-me {
+  --tone: #3d7fb0;
+  flex-direction: row-reverse;
+}
+/* どの明るさの画面でも、影絵が見えるように、明るい丸にする */
+.talk-face {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tone) 35%, #fff);
+  color: #2b2a28;
+  font-weight: bold;
+  overflow: hidden;
+}
+.talk-face img {
+  width: 82%;
+}
+.is-gm .talk-face img {
+  width: 65%;
+}
+.talk-said {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  min-width: 0;
+  max-width: calc(100% - 5rem);
+}
+.is-me .talk-said {
+  align-items: flex-end;
+}
+.is-gm .talk-said {
+  max-width: calc(100% - 3rem);
+}
+.talk-who {
+  margin: 0 0.2rem -0.2rem;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.talk .talk-said p {
+  margin: 0;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--tone) 35%, var(--card));
+  border-radius: 0.3rem 0.9rem 0.9rem;
+  background: color-mix(in srgb, var(--tone) 14%, var(--card));
+  line-height: 1.65;
+}
+.talk .is-me .talk-said p {
+  border-radius: 0.9rem 0.3rem 0.9rem 0.9rem;
+}
+.talk-said b {
+  display: block;
+}
+.talk .talk-note p {
+  margin: 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+}

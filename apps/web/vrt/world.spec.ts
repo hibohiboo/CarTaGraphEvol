@@ -145,7 +145,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await expect(modal).toContainText('友だち');
   await expect(modal.locator('.world-art')).toBeVisible();
   await modal.getByText('利用素材').click();
-  await expect(modal).toContainText('人の影絵');
+  await expect(modal).toContainText('男の影絵');
   await page.getByRole('button', { name: CLOSE }).click();
   await expect(modal).toHaveCount(0);
   expect(await page.evaluate(() => window.scrollY)).toBe(at);

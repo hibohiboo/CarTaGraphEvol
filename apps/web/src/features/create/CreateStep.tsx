@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { PlayedCard } from '@cartagraph/core/card/types.ts';
+import { Talk } from '../../components/talk/Talk.tsx';
 import { CreateHand } from './CreateHand.tsx';
 
 export function CreateStep({
@@ -23,11 +24,7 @@ export function CreateStep({
     <div className="full-page">
       <section>
         <h1>{title}</h1>
-        {text.map((t) => (
-          <p key={t} className="lead">
-            {t}
-          </p>
-        ))}
+        <Talk lines={text.map((t) => ({ kind: 'line', text: t }))} party={[]} />
         {children}
       </section>
       <CreateHand

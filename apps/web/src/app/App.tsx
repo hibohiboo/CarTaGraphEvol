@@ -7,7 +7,9 @@ import { World } from '../features/world/World.tsx';
 import { Write } from '../features/write/Write.tsx';
 import { Adventure } from './Adventure.tsx';
 import { Catalog } from './catalog/Catalog.tsx';
+import { TalkFaces } from '../components/talk/faces.ts';
 import { book, scenarios, world } from './data.ts';
+import { talkFaces } from './talk-faces.ts';
 import { Try } from './Try.tsx';
 import { gmMode, subscribeModes } from '../lib/mode-store.ts';
 import './app.css';
@@ -57,7 +59,9 @@ export function App() {
   const hash = open(useHashRoute());
   return (
     <>
-      <main key={hash}>{routes[hash]?.page()}</main>
+      <TalkFaces value={talkFaces}>
+        <main key={hash}>{routes[hash]?.page()}</main>
+      </TalkFaces>
       <nav className="tabbar">
         {Object.entries(routes).map(([h, r]) =>
           r.label && open(h) === h ? (
