@@ -21,6 +21,8 @@
 .picks > .card {
   width: calc((100% - 1.2rem) / 3);
   max-width: 7rem;
+  aspect-ratio: 1 / 1.414;
+  min-height: auto;
 }
 .found-taken {
   margin: 0;
@@ -33,7 +35,15 @@
 }
 /* 狭い画面で、アイコンが2つ並んでも「特徴」の字が折り返さないように（#376） */
 .picks .card {
-  padding-inline: 0.4rem;
+  padding: 0.45rem 0.4rem;
+}
+.picks .card-name {
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.picks .card-text {
+  font-size: 0.72rem;
+  line-height: 1.45;
 }
 .picks .card-top {
   gap: 0.2rem;

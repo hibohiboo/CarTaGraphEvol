@@ -82,9 +82,6 @@
 .license-natures span {
   white-space: nowrap;
 }
-.license .card {
-  min-height: 0;
-}
 .license-vitals {
   font-size: 0.85rem;
 }
