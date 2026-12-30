@@ -60,7 +60,7 @@ test('キャラクター作り', async ({ page }) => {
   await page.getByRole('button', { name: PUT_BACK }).click();
   await card(page, '羊飼い育ち').click();
   await expect(page.getByRole('button', { name: /を出す$/ })).toBeInViewport({ ratio: 1 });
-  await expect(page.getByText('の判定に')).toHaveCount(0);
+  await expect(page.locator('.birth-hand .card-tags')).toHaveCount(0);
   await shot(page, 'create-3-birth-picked.png');
   await page.getByRole('button', { name: PUT_BACK }).click();
   await answerHome(page, '羊飼い育ち');
