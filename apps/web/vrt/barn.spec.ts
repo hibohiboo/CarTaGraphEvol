@@ -12,6 +12,7 @@ import {
   dockOf,
   licenseHead,
   openLicense,
+  partyBar,
   SWITCH,
   mioIn,
   putPlace,
@@ -250,6 +251,9 @@ test('5話目を終えると、二つ名が付き、どの冒険者証にも出�
   const epithet = page.locator('.license-epithet');
   await page.goto('./#/try/last');
   await answerHome(page);
+  // HP を使わない話では、名前だけを並べる。もらったカードは、文で伝える（#385）
+  await expect(partyBar(page)).toHaveText('リオ');
+  await expect(page.locator('.play')).not.toContainText('持っているカード');
   await put(page, '白紙を読みあげる');
   await readThrough(page);
   // 告げられるまでは、出さない
@@ -262,6 +266,7 @@ test('5話目を終えると、二つ名が付き、どの冒険者証にも出�
     await readThrough(page);
   }
   await expect(page.locator('.play')).toContainText('二つ名をおくります。——『やさしい語り部』');
+  await expect(partyBar(page)).toHaveCount(0);
   const keepsakes = [
     {
       id: 'last-blank',

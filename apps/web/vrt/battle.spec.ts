@@ -5,6 +5,7 @@ import {
   put,
   readThrough,
   openLicense,
+  partyBar,
   start,
   makeCharacter,
   ADD,
@@ -31,6 +32,8 @@ test('洞窟の実地試験の戦闘', async ({ page }) => {
   await page.locator('.foes button', { hasText: '頭目' }).click();
   await card(page, '殴る').click();
   await page.getByRole('button', { name: /を出す$/ }).click();
+  // 窓が出ても、札が画面の中ほどへ動かない（#385）
+  await expect(partyBar(page)).toBeHidden();
   await shot(page, 'cave-2-battle-message.png');
 });
 

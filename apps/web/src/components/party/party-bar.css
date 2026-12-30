@@ -14,11 +14,12 @@
   border-top: 1px solid var(--line);
 }
 .party-bar button {
-  flex: 0 1 8rem;
+  flex: 0 1 auto;
   display: flex;
   align-items: center;
   gap: 0.35rem;
   min-width: 0;
+  max-width: 100%;
   margin: 0;
   padding: 0 0.35rem;
   text-align: left;
@@ -66,10 +67,10 @@
     display: none;
   }
 }
-/* カードを選んでいるあいだと、文を書いているあいだは、画面を広く使う */
-.play:has(.is-choosing, .edit-line:focus) {
+/* カードを選んでいるあいだと、文を書いているあいだは、画面を広く使う。戦闘の知らせの窓が出ているあいだは、ボードの HP を見る */
+.play:has(.is-choosing, .edit-line:focus, .battle-modal) {
   --party-bar: 0px;
 }
-.play:has(.is-choosing, .edit-line:focus) .party-bar {
+.play:has(.is-choosing, .edit-line:focus, .battle-modal) .party-bar {
   display: none;
 }
