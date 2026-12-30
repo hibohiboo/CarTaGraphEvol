@@ -53,10 +53,10 @@ describe('過去ログ（#330）', () => {
     if (!situation) throw new Error('situation');
     expect(textsOf(play).filter((t) => t === situation)).toHaveLength(1);
   });
-  it('入ったときに受け取ったカードも載る', () => {
+  it('入ったときに配られた、持っているカードも載る', () => {
     let play = beginPlay(cave, book, character);
     for (const id of ['look-mina', 'team-up']) play = put(play, id, [6, 6]);
-    expect(textsOf(play).join()).toContain('受け取ったカード：「');
+    expect(textsOf(play).join()).toContain('持っているカード：「');
   });
   it('生死判定のあいだに、画面に出ていない状況を載せない', () => {
     const wolves = parseScenario(wolvesJson);

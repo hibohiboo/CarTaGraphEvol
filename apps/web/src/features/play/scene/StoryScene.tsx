@@ -1,3 +1,4 @@
+import { DEALT_LABEL } from '@cartagraph/core/scenario/dealt.ts';
 import { hasEnteredScene, showsSituation } from '@cartagraph/core/game/footprint/messages.ts';
 import type { ComponentProps } from 'react';
 import { currentBeat } from '@cartagraph/core/game/play.ts';
@@ -16,7 +17,7 @@ export function StoryScene({ play, fill, ed }: ComponentProps<typeof EditScene>)
       </div>
       {dealt.length > 0 ? (
         <p className="dealt">
-          受け取ったカード：{dealt.map((d) => `「${d.card.name}」（${d.group}）`).join('・')}
+          {DEALT_LABEL}：{dealt.map((d) => `「${d.card.name}」（${d.group}）`).join('・')}
         </p>
       ) : null}
     </>

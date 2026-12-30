@@ -1,6 +1,9 @@
 import type { Card, Keepsake } from '../card/types.ts';
 import type { Beat, Dealt, Outcome, Scenario } from './types.ts';
 
+/** 前の話でもらったカードも、まだ手札に出ないカードも並ぶ（#370） */
+export const DEALT_LABEL = '持っているカード';
+
 const outcomesIn = (b: Beat): Outcome[] =>
   [
     ...b.sceneCards.map((c) => c.outcome),
