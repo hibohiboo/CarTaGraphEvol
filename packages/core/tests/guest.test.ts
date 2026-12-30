@@ -47,7 +47,7 @@ describe('4話目「本物の冒険者」（#372）', () => {
   });
   it('いちばん片寄った性格の1枚と、その反対の1枚を見せる', () => {
     expect(shown(walk(start(), 'spar', 'tie-cloth', 'lend-lid'))).toEqual(PAIRS[0]);
-    expect(shown(walk(start(), 'watch-guest', 'chat', 'ask-scared', 'lend-lid'))).toEqual(PAIRS[1]);
+    expect(shown(walk(start(), 'watch-guest', 'chat', 'ask-first', 'lend-lid'))).toEqual(PAIRS[1]);
     expect(shown(walk(start(), 'chat', 'chat', 'stamp-back'))).toEqual(PAIRS[2]);
   });
   it('どの性格にも、ちょうど1組の2枚が出る', () => {

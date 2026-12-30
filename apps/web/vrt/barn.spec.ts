@@ -223,7 +223,7 @@ test('リンクを開くと、その話だけを遊べ、名簿には残らな�
 test('4話目で選んだ特徴のカードは、聞かれずにデッキへ入る（#372）', async ({ page }) => {
   await page.goto('./#/try/guest');
   await answerHome(page);
-  for (const name of ['「見に行こう」とさそう', '食べおわるのを待つ', 'なぜしらべるのか聞く']) {
+  for (const name of ['「見に行こう」とさそう', '食べおわるのを待つ', '狼をどうするのか聞く']) {
     await put(page, name);
     await readThrough(page);
   }
