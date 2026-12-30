@@ -13,6 +13,7 @@ const ending: Ending = {
   scenario: 's',
   beat: 'b',
   offers: [{ by: 0, name: 'リオ', cards: [card('a'), card('b')] }],
+  grants: [],
   keepings: [],
   kept: { 0: [card('b')] },
 };

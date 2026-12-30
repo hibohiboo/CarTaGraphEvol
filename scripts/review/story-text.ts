@@ -92,7 +92,8 @@ function conditionOf(card: SceneCard, beat: Beat): string {
   const first = beat.sceneCards.find((c) => c.card.id === card.after);
   return [
     ...(first ? [`（「${first.card.name}」のあとに出る）`] : []),
-    ...(card.when ? ['（持っているカードや生まれによって出る）'] : []),
+    ...(card.when?.lead ? ['（この枠の行動は、それまでに選んだ行動によって、2枚だけ出る）'] : []),
+    ...(card.when?.has || card.when?.lacks ? ['（持っているカードや生まれによって出る）'] : []),
   ].join('');
 }
 

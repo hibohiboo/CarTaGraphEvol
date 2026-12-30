@@ -3,7 +3,7 @@ import barnJson from '../../../../scenarios/barn.json';
 import rainJson from '../../../../scenarios/rain.json';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 import type { Keepsake } from '../../src/card/types.ts';
-import { beginPlay } from '../../src/game/progress/start.ts';
+import { beginParty } from '../../src/game/progress/start.ts';
 import type { Play } from '../../src/game/play.ts';
 import { checkScenario } from '../../src/scenario/check.ts';
 import { leadOf, naturesOf, natureWord } from '../../src/scenario/natures.ts';
@@ -15,12 +15,15 @@ const rain = parseScenario(rainJson);
 const stories = [barn, rain];
 
 const playThrough = (s: Scenario, ids: string[], keepsakes: Keepsake[] = []): Play =>
-  ids.reduce((p, id) => put(p, id, [1, 1]), beginPlay(s, book, { name: 'リオ', keepsakes }));
+  ids.reduce(
+    (p, id) => put(p, id, [1, 1]),
+    beginParty(s, book, [{ name: 'リオ', keepsakes }], stories),
+  );
 const keptIn = (p: Play) => (p.keepsakes ?? []).map((k) => k.card);
 const kept = (...ids: string[]) => keptIn(playThrough(barn, ['take-quest', ...ids]));
 const natures = (...ids: string[]) => naturesOf(stories, kept(...ids));
 const word = (before: Keepsake[], ...ids: string[]) =>
-  natureWord(playThrough(rain, ['take-slime', ...ids], before), stories);
+  natureWord(playThrough(rain, ['take-slime', ...ids], before));
 const problems = (change: (c: SceneCard) => SceneCard) => {
   const yard = barn.beats['yard'];
   if (!yard) throw new Error('yard がありません');
@@ -73,7 +76,7 @@ describe('性格のタグ（#267）', () => {
   });
   it('タグが1つも無ければ、ひみつのままになる', () => {
     const done = { ...playThrough(rain, []), beatId: 'done' };
-    expect(natureWord(done, stories)).toBe('まだ、ひみつ');
+    expect(natureWord(done)).toBe('まだ、ひみつ');
   });
   it('思い出のカードから数えられないタグは、検査に掛かる', () => {
     const dropped = problems((c) =>

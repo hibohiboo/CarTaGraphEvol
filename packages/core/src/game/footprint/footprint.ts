@@ -35,7 +35,14 @@ export interface Last {
 
 export type Result =
   /** beat は、入ったときの中身。GM があとで直しても、過去は変わらない（#340） */
-  | { type: 'enter'; beatId: string; beat: Beat; dealt: Card[] }
+  | {
+      type: 'enter';
+      beatId: string;
+      beat: Beat;
+      dealt: Card[];
+      /** 入ったときの {ひとこと}。あとの行動で性格が変わっても、過去は変わらない（#372） */
+      word: string;
+    }
   | { type: 'card'; last: Last }
   | { type: 'equip'; gear: Pick<Equip, 'id' | 'name' | 'text'>; on: boolean }
   | { type: 'battle' }

@@ -7,6 +7,7 @@ export type {
   DealtGroup,
   FighterSpec,
   Foe,
+  Lead,
   Move,
   Nature,
   Outcome,

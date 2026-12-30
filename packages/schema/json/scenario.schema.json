@@ -397,6 +397,65 @@
                         ]
                       }
                     },
+                    "grant": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "力わざ",
+                                  "身のこなし",
+                                  "知恵",
+                                  "話術",
+                                  "観察"
+                                ]
+                              },
+                              "text": {
+                                "type": "string"
+                              },
+                              "up": {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string",
+                                  "enum": [
+                                    "筋力",
+                                    "敏捷",
+                                    "知力",
+                                    "魅力",
+                                    "知覚"
+                                  ]
+                                },
+                                "additionalProperties": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                }
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "kind",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    },
                     "keepsake": {
                       "type": "array",
                       "items": {
@@ -698,6 +757,65 @@
                                 ]
                               }
                             },
+                            "grant": {
+                              "type": "array",
+                              "items": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "kind": {
+                                        "type": "string",
+                                        "enum": [
+                                          "力わざ",
+                                          "身のこなし",
+                                          "知恵",
+                                          "話術",
+                                          "観察"
+                                        ]
+                                      },
+                                      "text": {
+                                        "type": "string"
+                                      },
+                                      "up": {
+                                        "type": "object",
+                                        "propertyNames": {
+                                          "type": "string",
+                                          "enum": [
+                                            "筋力",
+                                            "敏捷",
+                                            "知力",
+                                            "魅力",
+                                            "知覚"
+                                          ]
+                                        },
+                                        "additionalProperties": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "name",
+                                      "kind",
+                                      "text"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                ]
+                              }
+                            },
                             "keepsake": {
                               "type": "array",
                               "items": {
@@ -781,6 +899,22 @@
                       "type": "array",
                       "items": {
                         "type": "string"
+                      }
+                    },
+                    "lead": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "bold",
+                          "careful",
+                          "heart",
+                          "head",
+                          "dreamer",
+                          "realist",
+                          "none"
+                        ]
                       }
                     }
                   },
@@ -980,6 +1114,65 @@
                   }
                 },
                 "feature": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "力わざ",
+                              "身のこなし",
+                              "知恵",
+                              "話術",
+                              "観察"
+                            ]
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "up": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "enum": [
+                                "筋力",
+                                "敏捷",
+                                "知力",
+                                "魅力",
+                                "知覚"
+                              ]
+                            },
+                            "additionalProperties": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "kind",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "grant": {
                   "type": "array",
                   "items": {
                     "anyOf": [
@@ -1281,6 +1474,65 @@
                           }
                         },
                         "feature": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "力わざ",
+                                      "身のこなし",
+                                      "知恵",
+                                      "話術",
+                                      "観察"
+                                    ]
+                                  },
+                                  "text": {
+                                    "type": "string"
+                                  },
+                                  "up": {
+                                    "type": "object",
+                                    "propertyNames": {
+                                      "type": "string",
+                                      "enum": [
+                                        "筋力",
+                                        "敏捷",
+                                        "知力",
+                                        "魅力",
+                                        "知覚"
+                                      ]
+                                    },
+                                    "additionalProperties": {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "kind",
+                                  "text"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
+                          }
+                        },
+                        "grant": {
                           "type": "array",
                           "items": {
                             "anyOf": [
@@ -1647,6 +1899,65 @@
                     ]
                   }
                 },
+                "grant": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "力わざ",
+                              "身のこなし",
+                              "知恵",
+                              "話術",
+                              "観察"
+                            ]
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "up": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "enum": [
+                                "筋力",
+                                "敏捷",
+                                "知力",
+                                "魅力",
+                                "知覚"
+                              ]
+                            },
+                            "additionalProperties": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "kind",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
                 "keepsake": {
                   "type": "array",
                   "items": {
@@ -1890,6 +2201,65 @@
                           }
                         },
                         "feature": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "力わざ",
+                                      "身のこなし",
+                                      "知恵",
+                                      "話術",
+                                      "観察"
+                                    ]
+                                  },
+                                  "text": {
+                                    "type": "string"
+                                  },
+                                  "up": {
+                                    "type": "object",
+                                    "propertyNames": {
+                                      "type": "string",
+                                      "enum": [
+                                        "筋力",
+                                        "敏捷",
+                                        "知力",
+                                        "魅力",
+                                        "知覚"
+                                      ]
+                                    },
+                                    "additionalProperties": {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "kind",
+                                  "text"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
+                          }
+                        },
+                        "grant": {
                           "type": "array",
                           "items": {
                             "anyOf": [

@@ -219,3 +219,25 @@ test('リンクを開くと、その話だけを遊べ、名簿には残らな�
   await page.goto('./#/rules');
   await expect(page.getByText('したいことから引く')).toHaveCount(0);
 });
+
+test('4話目で選んだ特徴のカードは、聞かれずにデッキへ入る（#372）', async ({ page }) => {
+  await page.goto('./#/try/guest');
+  await answerHome(page);
+  for (const name of ['「見に行こう」とさそう', '食べおわるのを待つ', 'なぜしらべるのか聞く']) {
+    await put(page, name);
+    await readThrough(page);
+  }
+  await put(page, '石垣に目印を結ぶ');
+  await readThrough(page);
+  await put(page, '帰る時間を決める');
+  await readThrough(page);
+  await expect(card(page, '負けずぎらい')).toBeVisible();
+  await expect(card(page, 'おっとり')).toHaveCount(0);
+  await put(page, 'こわがり');
+  await readThrough(page);
+  const given = page.getByRole('region', { name: 'リオがもらったカード' });
+  await expect(given).toContainText('こわがり');
+  await expect(given.getByRole('button')).toHaveCount(0);
+  await page.getByRole('button', { name: '過去ログ' }).click();
+  await expect(page.locator('.play')).toContainText('リオさんは、ちゃんと、たしかめる人です');
+});

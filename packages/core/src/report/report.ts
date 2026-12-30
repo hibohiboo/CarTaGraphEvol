@@ -68,8 +68,14 @@ function replayStep(p: Play, book: CharacterBook, step: Step): Play {
   return playAct(p, act, target, fixed);
 }
 
-export function replay(scenario: Scenario, book: CharacterBook, state: ReportState): Play {
-  const start = beginParty(scenario, book, [state.character, ...(state.followers ?? [])]);
+export function replay(
+  scenario: Scenario,
+  book: CharacterBook,
+  state: ReportState,
+  known?: Scenario[],
+): Play {
+  const party = [state.character, ...(state.followers ?? [])];
+  const start = beginParty(scenario, book, party, known);
   const play = state.steps.reduce((p, step) => replayStep(p, book, step), start);
   return state.focused ? play : unfocus(play);
 }

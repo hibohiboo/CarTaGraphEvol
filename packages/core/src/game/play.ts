@@ -7,6 +7,7 @@ import type { Footprint } from './footprint/footprint.ts';
 import type { Found } from '../card/features.ts';
 import type { FoundKeepsake } from '../card/keepsakes.ts';
 import type { Card, Birth } from '../card/types.ts';
+import type { NatureMap } from '../scenario/natures.ts';
 
 /** いま、シーン・戦闘・生死判定のどこにいるか（#339） */
 export type Now =
@@ -37,7 +38,11 @@ export interface Play {
   now: Now;
   /** 遊んでいるあいだは知らせず、結末で採るかを選ぶ（#161） */
   found?: Found[];
+  /** 話の中で選んだので、結末ではそのまま加える（#372） */
+  granted?: Found[];
   keepsakes?: FoundKeepsake[];
+  /** 前の話のぶんも数えるので、すべての話のタグを持つ */
+  natures: NatureMap;
   /** いちばん新しい足跡の知らせを、読んだところまでのボード */
   frames: Frame[];
 }

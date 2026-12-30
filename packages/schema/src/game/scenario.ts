@@ -53,6 +53,8 @@ const plainOutcomeSchema = z.strictObject({
   equip: z.array(equipSchema).optional(),
   /** カードを出した人が見つけ、結末で冒険者デッキに加えるかを選ぶ。遊んでいるあいだは知らせない */
   feature: featureSchema,
+  /** 話の中で選んだ特徴。結末で選ばせず、そのまま冒険者デッキに加える（#372） */
+  grant: featureSchema,
   /** 選ばなくても、冒険者証に残る */
   keepsake: z.array(keepsakeSchema).optional(),
   /** id はそのシーンの field のカード。名前と文は、裏返ったあとの面 */
@@ -71,23 +73,29 @@ export type Roll = z.output<typeof rollSchema>;
 export const outcomeSchema = plainOutcomeSchema.extend({ roll: rollSchema.optional() });
 export type Outcome = z.output<typeof outcomeSchema>;
 
-/** どちらも、仲間・持ち物のカードか、生まれの id */
-export const whenSchema = z.strictObject({
-  has: z.array(z.string()).optional(),
-  lacks: z.array(z.string()).optional(),
-});
-export type When = z.output<typeof whenSchema>;
-
 /** 遊ぶ人には知らせず、最後の二つ名を決めるのに数える（#267） */
 export const natureSchema = z.enum(['bold', 'careful', 'heart', 'head', 'dreamer', 'realist']);
 export type Nature = z.output<typeof natureSchema>;
+
+/** いちばん片寄った性格。none は、まだ1つもタグが無いとき */
+const leadSchema = z.enum([...natureSchema.options, 'none']);
+export type Lead = z.output<typeof leadSchema>;
+
+/** has と lacks は、仲間・持ち物のカードか、生まれの id */
+export const whenSchema = z.strictObject({
+  has: z.array(z.string()).optional(),
+  lacks: z.array(z.string()).optional(),
+  /** 冒険者の性格が、このどれかのときだけ（#372） */
+  lead: z.array(leadSchema).min(1).optional(),
+});
+export type When = z.output<typeof whenSchema>;
 
 export const sceneCardSchema = z.strictObject({
   card: cardSchema,
   outcome: outcomeSchema,
   /** このカードの id を、このシーンで出したあとにだけ出てくる */
   after: z.string().optional(),
-  /** has をすべて持ち、lacks をどれも持たないときだけ出てくる */
+  /** 書いた条件を、すべて満たすときだけ出てくる */
   when: whenSchema.optional(),
   /** 話が分かれるところの行動にだけ付ける。遊ぶ画面には出さない */
   nature: natureSchema.optional(),
@@ -165,8 +173,8 @@ export const beatSchema = z.strictObject({
   text: z.array(z.string()),
   /** text を窓で1文ずつ送り、読み終えたら situation を出す。結末と戦闘では使えない（#316） */
   paced: z.boolean().optional(),
-  /** 冒険者の性格で変わることば。text の {ひとこと} に入る。none は、まだ1つもタグが無いとき */
-  byNature: z.record(z.enum([...natureSchema.options, 'none']), z.string()).optional(),
+  /** 冒険者の性格で変わることば。text の {ひとこと} に入る */
+  byNature: z.record(leadSchema, z.string()).optional(),
   /** カードを選ぶ間、ずっと見せる */
   situation: z.array(z.string()).optional(),
   sceneCards: z.array(sceneCardSchema),

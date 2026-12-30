@@ -34,7 +34,7 @@ test('世界観カード（#221）', async ({ page }) => {
   await expect(detail).toHaveCount(0);
   expect(await page.evaluate(() => window.scrollY)).toBe(y);
   // 窓の中でたどった先が、図のまん中になる
-  await expect(page.locator(WORLD_LINK, { hasText: 'あこがれる？' })).toBeVisible();
+  await expect(page.locator(WORLD_LINK, { hasText: 'あこがれている' })).toBeVisible();
   await expect(worldNode(page, TOTO)).toHaveAttribute(PRESSED, 'true');
   await worldNode(page, TOTO).click();
   await expect(page.locator(PEEK)).toHaveCount(0);

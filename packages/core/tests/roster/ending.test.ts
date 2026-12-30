@@ -6,7 +6,7 @@ import { book, cave, character } from '../cave.ts';
 
 const end = Object.keys(cave.beats).find((id) => cave.beats[id]?.end) ?? '';
 const feature = { id: 'big', name: '大柄', kind: '力わざ', text: '' } as const;
-const rest = { run: 'r1', trail: [], offers: [], keepings: [], kept: {} };
+const rest = { run: 'r1', trail: [], offers: [], grants: [], keepings: [], kept: {} };
 
 const begun = beginParty(cave, book, [
   { ...character, id: 'a' },

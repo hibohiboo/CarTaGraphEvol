@@ -277,6 +277,7 @@ export function Catalog() {
         joined={[]}
         lost={[]}
         offers={[]}
+        grants={[]}
         keepings={[]}
         kept={{}}
         onAdopt={noop}

@@ -63,7 +63,7 @@ export function Play({
   trial = false,
   SceneEditor,
 }: Props) {
-  const p = usePlay(book, party, scenario);
+  const p = usePlay(book, party, scenario, scenarios);
   const character = leaderOf(p.play.party).character;
   const ed = useTextEdits();
   const { play, joined, ending } = p;
@@ -83,7 +83,7 @@ export function Play({
   const [editingScene, setEditingScene] = useState(false);
   const [draft, setDraft] = useState(scenario);
 
-  const word = natureWord(play, scenarios);
+  const word = natureWord(play);
   const fill = (t: string) => fillText(t, book, character).replaceAll(NATURE_WORD, word);
   const listening = p.reading && !ed.editing && p.messages.length > 0;
   const view = usePlayView({

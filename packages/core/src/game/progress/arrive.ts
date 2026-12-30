@@ -14,6 +14,7 @@ import {
 import { advanceToPlayerTurn } from '../battle/turn.ts';
 import { type Result, noticesOf } from '../footprint/footprint.ts';
 import { type Found, findFeatures } from '../../card/features.ts';
+import { natureWord } from '../../scenario/natures.ts';
 import { type Route, nextPendingFate, routeTo } from '../party/fate.ts';
 
 export function enter(play: Play, beatId: string): Play {
@@ -21,7 +22,10 @@ export function enter(play: Play, beatId: string): Play {
   const fresh = deal.filter((d) => !play.held.some((h) => h.card.id === d.card.id));
   const next = { ...unfocus(play), beatId, tried: [], held: [...play.held, ...fresh] };
   const dealt = fresh.map((d) => d.card);
-  return startBattleIfAny(happen(next, { type: 'enter', beatId, beat: currentBeat(next), dealt }));
+  const word = natureWord(next);
+  return startBattleIfAny(
+    happen(next, { type: 'enter', beatId, beat: currentBeat(next), dealt, word }),
+  );
 }
 
 function startBattleIfAny(play: Play): Play {

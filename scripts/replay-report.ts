@@ -1,17 +1,18 @@
 /** 使い方：gh api repos/<owner>/<repo>/issues/<番号> --jq .body | npx tsx scripts/replay-report.ts */
 import { lastOf } from '@cartagraph/core/game/footprint/footprint.ts';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { handOf } from '@cartagraph/core/card/character.ts';
 import { parseCharacterBook } from '@cartagraph/schema/game/card.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import { leaderOf } from '@cartagraph/core/game/party/members.ts';
 import { hasEnteredScene, showsSituation } from '@cartagraph/core/game/footprint/messages.ts';
-import { canAnswer, isOpen, havingIds } from '@cartagraph/core/game/progress/answer.ts';
-import { currentBeat, birthsOf } from '@cartagraph/core/game/play.ts';
+import { canAnswer, isOpen, havingOf } from '@cartagraph/core/game/progress/answer.ts';
+import { currentBeat } from '@cartagraph/core/game/play.ts';
 import { replay, reportJson } from '@cartagraph/core/report/report.ts';
 import { parseReportState } from '@cartagraph/schema/game/report.ts';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
-import { readJson } from './repo-files.ts';
+import { readJson, root } from './repo-files.ts';
 
 const raw = reportJson(readFileSync(0, 'utf8'));
 const state = raw === undefined ? undefined : parseReportState(raw);
@@ -20,8 +21,12 @@ if (!state) {
   process.exit(1);
 }
 const book = parseCharacterBook(readJson('data/character.json'));
-const scenario = parseScenario(readJson(`scenarios/${state.scenario}.json`));
-const play = replay(scenario, book, state);
+const known = readdirSync(join(root, 'scenarios')).map((f) =>
+  parseScenario(readJson(`scenarios/${f}`)),
+);
+const scenario = known.find((s) => s.id === state.scenario);
+if (!scenario) throw new Error(`シナリオ "${state.scenario}" がありません`);
+const play = replay(scenario, book, state, known);
 const mark = (card: Card, group: string, held: boolean): string => {
   const why = play.tried.includes(card.id)
     ? '・もう出した'
@@ -43,7 +48,7 @@ const out = [
   ].map((t) => `  ${t}`),
   '手札（画面と同じ並び。しぼっているときは、出てきたカードと白紙のカードだけ）：',
   ...beat.sceneCards
-    .filter((c) => isOpen(c, play.tried, havingIds(play.held, birthsOf(play))))
+    .filter((c) => isOpen(c, play.tried, havingOf(play)))
     .filter((c) => play.focus === undefined || c.after === play.focus)
     .map(
       (c) =>

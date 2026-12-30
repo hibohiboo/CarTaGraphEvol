@@ -12,9 +12,9 @@ import {
 import type { Kind, Card } from '../../card/types.ts';
 import { type Dice, rollDice } from '../dice.ts';
 import { bonusFor } from '../../card/character.ts';
-import { type Play, birthsOf, currentBeat, isHeld } from '../play.ts';
+import { type Play, currentBeat, isHeld } from '../play.ts';
 import { unfocus, declare } from './declare.ts';
-import { havingIds, responder, focusAfter } from './answer.ts';
+import { havingOf, responder, focusAfter } from './answer.ts';
 import type { Route } from '../party/fate.ts';
 import { dealtIn } from '../../scenario/dealt.ts';
 import { arrive } from './arrive.ts';
@@ -63,8 +63,7 @@ function judge(
 }
 
 function respondTo(play: Play, card: Card, actor: Member, dice: () => Dice): Judged {
-  const having = havingIds(play.held, birthsOf(play));
-  const r = responder(currentBeat(play), card, isHeld(play, card), play.tried, having);
+  const r = responder(currentBeat(play), card, isHeld(play, card), play.tried, havingOf(play));
   const at = r && ['beats', play.beatId, ...r.at];
   return judge(r?.outcome ?? STAY, at, actor, card.kind, dice);
 }
@@ -122,6 +121,11 @@ const declaredCard = (card: Card, { outcome, roll }: Judged, { hit }: Wounded): 
   ...(outcome.hurtWho === 'random' && hit[0] !== undefined ? { who: hit[0] } : {}),
 });
 
+function granting(play: Play, { grant }: Outcome, actor: number): Pick<Play, 'granted'> {
+  const { found: granted } = findFeatures(play.granted, grant, actor);
+  return granted ? { granted } : {};
+}
+
 export function playCard(
   play: Play,
   card: Card,
@@ -142,6 +146,7 @@ export function playCard(
     })),
     held: exchange(play.held, judged.outcome),
     ...findFeatures(play.found, judged.outcome.feature, actor),
+    ...granting(play, judged.outcome, actor),
     ...findKeepsakes(play.keepsakes, judged.outcome.keepsake, actor),
   };
   return land(play, next, card, w.route);

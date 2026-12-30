@@ -20,7 +20,7 @@ export function dealtIn(s: Scenario): Dealt[] {
 
 export const featuresIn = (s: Scenario): (string | Card)[] => [
   ...Object.values(s.beats).flatMap((b) => [
-    ...outcomesIn(b).flatMap((o) => o.feature ?? []),
+    ...outcomesIn(b).flatMap((o) => [...(o.feature ?? []), ...(o.grant ?? [])]),
     ...Object.values(b.battle?.feature ?? {}).flat(),
   ]),
   ...Object.values(s.companions ?? {}).flatMap((c) =>
