@@ -1,11 +1,12 @@
 import { type Play, currentBeat, birthsOf } from '../play.ts';
-import type { Card, Birth } from '../../card/types.ts';
-import type { Beat, Outcome, SceneCard, Dealt } from '../../scenario/types.ts';
+import { leadIn } from '../../scenario/natures.ts';
+import type { Card } from '../../card/types.ts';
+import type { Beat, Lead, Outcome, SceneCard } from '../../scenario/types.ts';
 
 /** 出てきたカードを出し切ったら、しぼりを外す（#296）。play は、card を出したあとのもの */
 export function focusAfter(play: Play, card: Card): string | undefined {
   const scene = currentBeat(play).sceneCards;
-  const having = havingIds(play.held, birthsOf(play));
+  const having = havingOf(play);
   const isLeft = (from: string) =>
     scene.some(
       (c) => c.after === from && !play.tried.includes(c.card.id) && isOpen(c, play.tried, having),
@@ -16,17 +17,26 @@ export function focusAfter(play: Play, card: Card): string | undefined {
   return focus !== undefined && inFocus && isLeft(focus) ? focus : undefined;
 }
 
-export function isOpen(scene: SceneCard, tried: string[], having: string[] = []): boolean {
-  if (scene.after !== undefined && !tried.includes(scene.after)) return false;
-  const { has = [], lacks = [] } = scene.when ?? {};
-  return has.every((id) => having.includes(id)) && !lacks.some((id) => having.includes(id));
+/** カードが出てくる条件（when）で見るもの */
+export interface Having {
+  /** 仲間・持ち物のカードと、生まれ */
+  ids: string[];
+  lead: Lead;
 }
 
-/** カードが出てくる条件（when）で見るもの */
-export const havingIds = (held: Dealt[], births: Birth[]): string[] => [
-  ...held.map((h) => h.card.id),
-  ...births.map((b) => b.id),
-];
+export const havingOf = (play: Play): Having => ({
+  ids: [...play.held.map((h) => h.card.id), ...birthsOf(play).map((b) => b.id)],
+  lead: leadIn(play),
+});
+
+const NOTHING: Having = { ids: [], lead: 'none' };
+
+export function isOpen(scene: SceneCard, tried: string[], having = NOTHING): boolean {
+  if (scene.after !== undefined && !tried.includes(scene.after)) return false;
+  const { has = [], lacks = [], lead } = scene.when ?? {};
+  if (lead && !lead.includes(having.lead)) return false;
+  return has.every((id) => having.ids.includes(id)) && !lacks.some((id) => having.ids.includes(id));
+}
 
 /** 応じる順は、ここだけに書く */
 export function responder(
@@ -34,7 +44,7 @@ export function responder(
   card: Card,
   held = false,
   tried: string[] = [],
-  having: string[] = [],
+  having = NOTHING,
 ): { outcome: Outcome; at: (string | number)[] } | undefined {
   const i = beat.sceneCards.findIndex((c) => c.card.id === card.id && isOpen(c, tried, having));
   const scene = beat.sceneCards[i];

@@ -14,6 +14,8 @@ export interface Ending {
   members: Character[];
   deadIds: string[];
   offers: Offer[];
+  /** 話の中で選んだので、聞かずに加える（#372） */
+  grants: Offer[];
   keepings: Keeping[];
   /** 決めた人の分だけ入っている。人の位置で引く */
   kept: Partial<Record<number, Card[]>>;

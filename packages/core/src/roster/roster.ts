@@ -147,6 +147,12 @@ export const keepKeepsakes = (r: Roster, e: Ending): Roster =>
     });
   }, r);
 
+export const keepGrants = (r: Roster, e: Ending): Roster =>
+  e.grants.reduce((acc, { by, cards }) => {
+    const who = e.members[by]?.id;
+    return who ? changeById(acc, who, (ch) => cards.reduce(adopt, ch)) : acc;
+  }, r);
+
 /** 見せたカードは決めたことにし、前の冒険から持っている同じカードも、もう選ばせない（#220） */
 export const decideFinds = (r: Roster, who: string, shown: Card[], picked: Card[]): Roster =>
   changeById(r, who, (ch) => {
@@ -173,5 +179,5 @@ export function finishAdventure(r: Roster, e: Ending, at: string, trial: boolean
   const who = e.members.flatMap((m) => m.id ?? []);
   const filed = trial ? r : fileEnding(r, { scenario: e.scenario, beat: e.beat, who, ...last });
   // 亡くなった人にも思い出のカードが残るように、「旅の終わり」に移す前に渡す（#222）
-  return holdFinds(bury(keepKeepsakes(filed, e), trial ? [] : e.deadIds, last), e);
+  return holdFinds(bury(keepGrants(keepKeepsakes(filed, e), e), trial ? [] : e.deadIds, last), e);
 }

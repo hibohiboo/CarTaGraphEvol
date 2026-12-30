@@ -120,6 +120,7 @@ describe('特徴を付ける（#161）', () => {
     members: [{ ...a, id: 'a' }],
     deadIds: [],
     offers: [{ by: 0, name: 'a', cards: [big, small] }],
+    grants: [],
     keepings: [{ by: 0, name: 'a', cards: [{ id: 'k', name: '竜払い', text: '' }] }],
     kept,
   });
@@ -186,9 +187,16 @@ describe('冒険を終える（#358）', () => {
     members: start.list,
     deadIds: ['a'],
     offers: [{ by: 1, name: 'b', cards: [find] }],
+    grants: [],
     keepings: [{ by: 0, name: 'a', cards: [keepsake] }],
     kept: {},
   };
+  test('話の中で選んだ特徴は、聞かずにデッキへ入り、もう一度知らせても重ならない（#372）', () => {
+    const given = { ...ending, offers: [], grants: [{ by: 1, name: 'b', cards: [find] }] };
+    const next = finishAdventure(start, given, '2026-12-30', false);
+    expect(next.list.map((x) => [x.id, x.features, x.finds])).toEqual([['b', [find], undefined]]);
+    expect(finishAdventure(next, given, '2026-12-30', false)).toBe(next);
+  });
   test('依頼を済ませ、亡くなった人は思い出のカードを持って旅の終わりへ移り、残った人はカードを預かる', () => {
     const next = finishAdventure(start, ending, '2026-12-24', false);
     expect(next.endings?.map((e) => [e.beat, e.who])).toEqual([['end', ['a', 'b']]]);

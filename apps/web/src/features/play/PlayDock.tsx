@@ -56,6 +56,7 @@ export function PlayDock({
         trail={p.trail}
         joined={newcomers ?? []}
         offers={p.offers}
+        grants={p.grants}
         keepings={p.keepings}
         kept={p.kept}
         note={note}

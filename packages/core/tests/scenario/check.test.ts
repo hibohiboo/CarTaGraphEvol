@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkBook, checkScenario } from '../../src/scenario/check.ts';
+import { LEADS } from '../../src/scenario/natures.ts';
 import type { Scenario } from '../../src/scenario/types.ts';
 import { book, scenario } from '@cartagraph/schema/tests/fixtures.ts';
 
@@ -26,6 +27,20 @@ describe('シナリオの検査', () => {
     const s = scenario();
     if (s.beats.a) s.beats.a.sceneCards = [];
     expect(rulesOf(s)).toEqual(['can-advance']);
+  });
+  it('性格で出てくる行動カードだけなら、どの性格にも先へ進めるカードが要る（#372）', () => {
+    const s = scenario();
+    const [go] = s.beats.a?.sceneCards ?? [];
+    if (!s.beats.a || !go) throw new Error('a');
+    const others = LEADS.filter((lead) => lead !== 'none');
+    s.beats.a.sceneCards = [{ ...go, when: { lead: others } }];
+    expect(rulesOf(s)).toEqual(['can-advance']);
+    const none = { ...go, card: { ...go.card, id: 'none' } };
+    s.beats.a.sceneCards.push({ ...none, when: { lead: ['none'] } });
+    expect(rulesOf(s)).toEqual([]);
+    s.beats.a.sceneCards.pop();
+    s.beats.a.sceneCards.push({ ...none, when: { lead: ['none'], has: ['talk'] } });
+    expect(rulesOf(s)).toContain('can-advance');
   });
   it('結末にカードがある', () => {
     const s = scenario();

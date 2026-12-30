@@ -18,7 +18,7 @@ export function HoldingsForm<T extends Roll['failure']>({
   const lose = value.lose ?? [];
   const kept = [
     value.equip ? '装備' : '',
-    value.feature ? '特徴' : '',
+    value.feature || value.grant ? '特徴' : '',
     value.keepsake ? '思い出のカード' : '',
   ].filter(Boolean);
   return (

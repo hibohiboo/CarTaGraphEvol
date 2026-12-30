@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import rainJson from '../../../scenarios/rain.json';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 import { beginPlay } from '../src/game/progress/start.ts';
-import { birthsOf, currentBeat } from '../src/game/play.ts';
-import { havingIds, isOpen } from '../src/game/progress/answer.ts';
+import { currentBeat } from '../src/game/play.ts';
+import { havingOf, isOpen } from '../src/game/progress/answer.ts';
 import { checkScenario } from '../src/scenario/check.ts';
 import { outcomesOf } from '../src/scenario/dealt.ts';
 import { book, put } from './cave.ts';
@@ -16,7 +16,7 @@ const plays = (...ids: string[]) =>
   ['take-slime', ...ids].reduce((p, id) => put(p, id), beginPlay(rain, book, child));
 const onlyFor = (birth: string) => {
   const play = beginPlay(rain, book, { ...child, birth });
-  const having = havingIds(play.held, birthsOf(play));
+  const having = havingOf(play);
   return Object.values(rain.beats).flatMap((b) =>
     b.sceneCards.filter((c) => c.when && isOpen(c, [], having)).map((c) => c.card.name),
   );

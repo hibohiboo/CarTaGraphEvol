@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Birth, Card } from '@cartagraph/core/card/types.ts';
-import { canAnswer, isOpen, havingIds } from '@cartagraph/core/game/progress/answer.ts';
-import type { Beat, Dealt, SceneCard } from '@cartagraph/core/scenario/types.ts';
+import { canAnswer, isOpen } from '@cartagraph/core/game/progress/answer.ts';
+import type { Beat, Dealt, Lead, SceneCard } from '@cartagraph/core/scenario/types.ts';
 import { BlankFace } from '../card/BlankFace.tsx';
 import { CardView } from '../card/CardView.tsx';
 import './hand.css';
@@ -52,14 +52,15 @@ export const handItems = (
   focus?: string,
   owners: Record<string, string[]> = {},
   births: Birth[] = [],
+  lead: Lead = 'none',
 ): HandItem[] => {
-  const having = havingIds(held, births);
+  const ids = [...held.map((h) => h.card.id), ...births.map((b) => b.id)];
   const bornFor = (c: SceneCard) => births.find((b) => c.when?.has?.includes(b.id))?.name;
   const usable = (card: Card, isHeld: boolean) =>
     !tried.includes(card.id) && canAnswer(beat, card, isHeld);
   // 一度出してとどまった行動カードは、もう出せないので並べない（#54）
   const scene = beat.sceneCards
-    .filter((c) => isOpen(c, tried, having) && !tried.includes(c.card.id))
+    .filter((c) => isOpen(c, tried, { ids, lead }) && !tried.includes(c.card.id))
     .map((c): HandItem => ({
       type: 'card',
       card: c.card,

@@ -13,6 +13,14 @@ export const offersIn = (play: Play, book: CharacterBook): Offer[] =>
     play.party.map((m) => m.character),
   ).filter(({ by }) => !play.party.some((m, i) => i === by && isDead(m)));
 
+/** まだ持っていないものだけ */
+export const grantsIn = (play: Play, book: CharacterBook): Offer[] =>
+  offersOf(
+    book,
+    play.granted,
+    play.party.map((m) => m.character),
+  );
+
 export const keepingsIn = (play: Play): Keeping[] =>
   keepingsOf(
     play.keepsakes,
@@ -22,7 +30,7 @@ export const keepingsIn = (play: Play): Keeping[] =>
 /** 結末に着いていなければ undefined */
 export function endingOf(
   play: Play,
-  rest: Pick<Ending, 'run' | 'trail' | 'offers' | 'keepings' | 'kept'>,
+  rest: Pick<Ending, 'run' | 'trail' | 'offers' | 'grants' | 'keepings' | 'kept'>,
 ): Ending | undefined {
   const { title: end, end: isEnd } = currentBeat(play);
   if (!isEnd) return undefined;

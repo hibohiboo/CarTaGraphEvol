@@ -1,3 +1,4 @@
+import { NATURE_WORD } from '../../scenario/natures.ts';
 import { DEALT_LABEL } from '../../scenario/dealt.ts';
 import type { Card } from '../../card/types.ts';
 import type { Beat } from '../../scenario/types.ts';
@@ -50,7 +51,13 @@ interface Visit extends LogScene {
 const visit = (at: Entered): Visit => ({
   at,
   title: at.beat.title,
-  lines: [...proseOf(at.beatId, at.beat, 'text'), ...dealtOf(at)],
+  lines: [
+    ...proseOf(at.beatId, at.beat, 'text').map((l) => ({
+      ...l,
+      text: l.text.replaceAll(NATURE_WORD, at.word),
+    })),
+    ...dealtOf(at),
+  ],
 });
 
 function tellSituation(v: Visit, beat: Beat, entered: boolean): void {

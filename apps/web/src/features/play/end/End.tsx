@@ -14,6 +14,7 @@ export function End({
   joined,
   lost,
   offers,
+  grants,
   keepings,
   kept,
   note,
@@ -33,6 +34,8 @@ export function End({
   /** 外しかけたカードを忘れないように、過去ログのあいだも外さずに隠す（#330） */
   hidden?: boolean;
   offers: Offer[];
+  /** 話の中で選んだカード。ここでは選ばせない（#372） */
+  grants: Offer[];
   keepings: Keeping[];
   /** 人の位置で引く */
   kept: Partial<Record<number, Card[]>>;
@@ -71,6 +74,12 @@ export function End({
               onAdopt(offer.by, cards);
             }}
           />
+        </section>
+      ))}
+      {grants.length > 0 ? <h2>もらった特徴のカード</h2> : null}
+      {grants.map((g) => (
+        <section key={g.by} className="growth" aria-label={`${g.name}がもらったカード`}>
+          <Pick name={g.name} cards={g.cards} kept={g.cards} onKeep={() => undefined} />
         </section>
       ))}
       {keepings.length > 0 ? <h2>この冒険の思い出</h2> : null}

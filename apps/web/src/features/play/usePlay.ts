@@ -16,13 +16,19 @@ import { boardAtMessage, readingAt } from '@cartagraph/core/game/footprint/messa
 import { isDead } from '@cartagraph/core/game/party/fate.ts';
 import { trailOf } from '@cartagraph/core/game/footprint/trail.ts';
 import { joinersOf } from '@cartagraph/core/game/party/join.ts';
+import { leadIn } from '@cartagraph/core/scenario/natures.ts';
 import { newId } from '../../lib/id.ts';
-import { endingOf, keepingsIn, offersIn } from '@cartagraph/core/roster/ending.ts';
+import { endingOf, grantsIn, keepingsIn, offersIn } from '@cartagraph/core/roster/ending.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 
 /** 規則は @cartagraph/core にあり、ここは画面が持つ状態とつなぐだけ */
-export function usePlay(book: CharacterBook, party: Character[], scenario: Scenario) {
-  const start = () => beginParty(scenario, book, party);
+export function usePlay(
+  book: CharacterBook,
+  party: Character[],
+  scenario: Scenario,
+  known: Scenario[],
+) {
+  const start = () => beginParty(scenario, book, party, known);
   const [play, setPlay] = useState(start);
   // 冒険の記憶を、回ごとに1つにするための番号（#205）
   const [run, setRun] = useState(newId);
@@ -50,6 +56,8 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
   // 遊び始めたときのパーティーで決めるので、加えたあとも変わらない
   const offers = useMemo(() => offersIn(play, book), [play, book]);
 
+  const grants = useMemo(() => grantsIn(play, book), [play, book]);
+
   const keepings = useMemo(() => keepingsIn(play), [play]);
 
   const { messages, from, entering, next } = readingAt(play, at);
@@ -59,7 +67,16 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     play,
     beat,
     hand,
-    items: handItems(beat, hand, play.tried, play.held, play.focus, owners, birthsOf(play)),
+    items: handItems(
+      beat,
+      hand,
+      play.tried,
+      play.held,
+      play.focus,
+      owners,
+      birthsOf(play),
+      leadIn(play),
+    ),
     messages,
     board: listening && !entering ? boardAtMessage(play, at) : battle,
     entering,
@@ -70,10 +87,11 @@ export function usePlay(book: CharacterBook, party: Character[], scenario: Scena
     // 登録の知らせを何度も出さないように、play が変わったときだけ作り直す
     joined: useMemo(() => joinersOf(play), [play]),
     offers,
+    grants,
     keepings,
     ending: useMemo(
-      () => endingOf(play, { run, trail, offers, keepings, kept }),
-      [play, run, trail, offers, keepings, kept],
+      () => endingOf(play, { run, trail, offers, grants, keepings, kept }),
+      [play, run, trail, offers, grants, keepings, kept],
     ),
     kept,
     keep: (by: number, picked: Card[]) => {

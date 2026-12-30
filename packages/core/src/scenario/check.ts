@@ -10,8 +10,9 @@ import { endingRules } from './rules/ending-check.ts';
 import { fieldRules } from './rules/field-check.ts';
 import { featureRules } from './rules/feature-check.ts';
 import { joinRules } from './rules/join-check.ts';
+import { LEADS } from './natures.ts';
 import { natureRules } from './rules/nature-check.ts';
-import type { Outcome, Scenario } from './types.ts';
+import type { Lead, Outcome, SceneCard, Scenario } from './types.ts';
 
 export interface Problem {
   rule: string;
@@ -49,6 +50,12 @@ const advances = (o: Outcome, here: string): boolean => {
 
 const stays = (o: Outcome | undefined, here: string): boolean =>
   o !== undefined && (o.to === undefined || o.to === here);
+
+/** ほかの条件が何も無くても、この性格なら出てくる */
+const opensFor = ({ after, when }: SceneCard, lead: Lead): boolean => {
+  if (after !== undefined || when?.has || when?.lacks) return false;
+  return !when?.lead || when.lead.includes(lead);
+};
 
 export const scenarioRules: Rule<ScenarioWithBook>[] = [
   {
@@ -109,7 +116,7 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'can-advance',
     description:
-      '結末でないシーンには、だれでも出せて先へ進める行動カードがある（行き詰まらない）。after や when の付いたカードは数えない。戦闘のシーンは、勝敗で先へ進む',
+      '結末でないシーンには、だれでも出せて先へ進める行動カードがある（行き詰まらない）。after や when の付いたカードは数えない。ただし、when が性格（lead）だけで、どの性格にも1枚はあればよい。戦闘のシーンは、勝敗で先へ進む',
     origin: 7,
     check: ({ scenario: s }) =>
       Object.entries(s.beats)
@@ -117,8 +124,8 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
           ([id, b]) =>
             !b.end &&
             !b.battle &&
-            !b.sceneCards.some(
-              (c) => c.after === undefined && c.when === undefined && advances(c.outcome, id),
+            !LEADS.every((lead) =>
+              b.sceneCards.some((c) => opensFor(c, lead) && advances(c.outcome, id)),
             ),
         )
         .map(([id]) => `シーン "${id}" に、先へ進める行動カードがありません`),

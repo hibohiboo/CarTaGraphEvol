@@ -5,8 +5,8 @@ import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 import { characterLines } from '../src/game/party/members.ts';
 import { bonusText } from '../src/game/footprint/messages.ts';
 import { beginPlay } from '../src/game/progress/start.ts';
-import { birthsOf, currentBeat } from '../src/game/play.ts';
-import { havingIds, isOpen } from '../src/game/progress/answer.ts';
+import { currentBeat } from '../src/game/play.ts';
+import { havingOf, isOpen } from '../src/game/progress/answer.ts';
 import { trailOf } from '../src/game/footprint/trail.ts';
 import { checkScenario } from '../src/scenario/check.ts';
 import { outcomesOf } from '../src/scenario/dealt.ts';
@@ -90,7 +90,7 @@ describe('1話目「納屋裏の冒険者ギルド」（#218）', () => {
     const calm = barn.beats['yard']?.sceneCards.find((c) => c.card.id === 'calm-like-sheep');
     const opens = (birth?: string) => {
       const play = beginPlay(barn, book, { ...child, ...(birth ? { birth } : {}) });
-      return calm && isOpen(calm, [], havingIds(play.held, birthsOf(play)));
+      return calm && isOpen(calm, [], havingOf(play));
     };
     expect(opens('born-shepherd')).toBe(true);
     expect(opens('born-farmer')).toBe(false);
