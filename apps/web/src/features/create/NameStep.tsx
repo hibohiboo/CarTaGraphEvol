@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { dealFrom, normalizeName } from '@cartagraph/core/card/character.ts';
 import type { Card, CharacterBook, Face } from '@cartagraph/core/card/types.ts';
 import { FacePicker } from '../../components/face/FacePicker.tsx';
-import { FACE_IDS, NO_FACE } from '../../components/face/faces.ts';
+import { FACE_ERROR, FACE_IDS } from '../../components/face/faces.ts';
 import { CreateHand } from './CreateHand.tsx';
 import { NAME_ERROR, NameField } from './NameField.tsx';
 
@@ -24,7 +24,7 @@ export function NameStep({
   onCancel: () => void;
 }) {
   const [raw, setRaw] = useState('');
-  const [face, setFace] = useState<Face>(NO_FACE);
+  const [face, setFace] = useState<Face>();
   const [picked, setPicked] = useState(false);
   const [error, setError] = useState('');
   return (
@@ -43,13 +43,14 @@ export function NameStep({
             setError('');
           }}
           onDraw={() => {
-            if (!picked) setFace(dealFrom(FACE_IDS, 1)[0] ?? NO_FACE);
+            if (!picked) setFace(dealFrom(FACE_IDS, 1)[0]);
           }}
         />
         <FacePicker
           face={face}
           onPick={(f) => {
             setFace(f);
+            setError('');
             setPicked(true);
           }}
         />
@@ -59,8 +60,8 @@ export function NameStep({
         leave="登録をやめて、もどる。"
         onPut={() => {
           const name = normalizeName(raw);
-          if (name) onDone(name, face);
-          else setError(NAME_ERROR);
+          if (name && face) onDone(name, face);
+          else setError(name ? FACE_ERROR : NAME_ERROR);
         }}
         onCancel={onCancel}
       />

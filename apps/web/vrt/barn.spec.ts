@@ -183,9 +183,9 @@ test('1話目を通しで遊び、納屋裏に戻ると、済んだ依頼にな�
 
 test('おうちを聞く画面で「やめる」を出すと、受付から戻る（#319）', async ({ page }) => {
   await goBarn(page);
-  await put(page, GO_DESK);
+  await card(page, GO_DESK).click();
   await page.getByRole('textbox').fill('リオ');
-  await put(page, '名乗る');
+  await card(page, '名乗る').click();
   // 幅も高さも小さいスマホでも、聞かれていることとカードがいっしょに見える
   await page.setViewportSize({ width: 320, height: 568 });
   await expect(page.getByText('おうちは、どこですか？')).toBeInViewport({ ratio: 1 });

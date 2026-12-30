@@ -24,7 +24,7 @@ const centerInRail = (el: HTMLDivElement | null) => {
 };
 
 /** もう一度押しても出せる（#129）。ふだんはカードを低く持って、物語を広く見せる（#21） */
-export function HandScroll({ items, onPlay, lead, wide = false }: HandProps) {
+export function HandScroll({ items, onPlay, lead, wide = false, isQuick }: HandProps) {
   const [selected, setSelected] = useState<string>();
   // 選んだ直後の素早い2度押しでは出さない（#129）
   const [selectedAt, setSelectedAt] = useState(0);
@@ -58,6 +58,10 @@ export function HandScroll({ items, onPlay, lead, wide = false }: HandProps) {
         {...gesture.handlers(it, k)}
       >
         {cardFace(it, () => {
+          if (isQuick?.(it)) {
+            play(it);
+            return;
+          }
           const action = pressAction(on, performance.now() - selectedAt);
           if (action === 'play') play(it);
           if (action !== 'select') return;

@@ -1,11 +1,11 @@
 import { useId } from 'react';
 import type { Face } from '@cartagraph/core/card/types.ts';
-import { FACE_IDS, FACES, NO_FACE } from './faces.ts';
+import { FACE_IDS, FACES } from './faces.ts';
 import { Portrait } from './Portrait.tsx';
 import './face.css';
 
 export function FacePicker({
-  face = NO_FACE,
+  face,
   onPick,
 }: {
   face?: Face | undefined;

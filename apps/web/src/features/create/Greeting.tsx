@@ -3,7 +3,7 @@ import { birthOf, normalizeName } from '@cartagraph/core/card/character.ts';
 import type { Card, Character, CharacterBook, Face } from '@cartagraph/core/card/types.ts';
 import type { LogScene } from '@cartagraph/core/game/footprint/log.ts';
 import { FacePicker } from '../../components/face/FacePicker.tsx';
-import { NO_FACE } from '../../components/face/faces.ts';
+import { FACE_ERROR } from '../../components/face/faces.ts';
 import { BirthStep } from './BirthStep.tsx';
 import { CreateStep } from './CreateStep.tsx';
 import { ARRIVE, askHome, DESK, FACE, greetingLog } from './greeting.ts';
@@ -43,7 +43,7 @@ export function Greeting({
   const [error, setError] = useState('');
   const [name, setName] = useState<string>();
   const [birth, setBirth] = useState<string>();
-  const [face, setFace] = useState<Face>(NO_FACE);
+  const [face, setFace] = useState<Face>();
   if (!arrived) {
     return (
       <CreateStep
@@ -100,12 +100,23 @@ export function Greeting({
       text={[FACE.text]}
       cards={[DRAW]}
       onPut={() => {
+        if (!face) {
+          setError(FACE_ERROR);
+          return;
+        }
         const child = { name, birth, face };
         onDone(child, greetingLog(name, birthOf(book, child)?.name ?? ''));
       }}
       onCancel={onCancel}
     >
-      <FacePicker face={face} onPick={setFace} />
+      <FacePicker
+        face={face}
+        onPick={(f) => {
+          setFace(f);
+          setError('');
+        }}
+      />
+      {error ? <p className="status">{error}</p> : null}
     </CreateStep>
   );
 }

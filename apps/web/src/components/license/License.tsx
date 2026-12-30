@@ -19,7 +19,7 @@ import { abilityGlyph } from '../glyph/glyphs.ts';
 import { BirthView } from '../card/BirthView.tsx';
 import { CardView } from '../card/CardView.tsx';
 import { Credits } from '../credit/Credits.tsx';
-import { FACES, NO_FACE } from '../face/faces.ts';
+import { FACES } from '../face/faces.ts';
 import { CompanionLicense } from './CompanionLicense.tsx';
 import { LicenseHead } from './LicenseHead.tsx';
 import { GearList, type GearControl } from './GearList.tsx';
@@ -48,7 +48,7 @@ const vitals = (now: Props['now'], max: { hp: number; mp: number }) =>
   `HP ${gauge(now?.hp, max.hp)}${max.mp > 0 ? `　MP ${gauge(now?.mp, max.mp)}` : ''}`;
 
 const creditsOf = (ch: Character, met: Met[] = []) =>
-  [ch.face, ...met.map((m) => m.companion.face)].map((f) => FACES[f ?? NO_FACE].credit);
+  [ch.face, ...met.map((m) => m.companion.face)].flatMap((f) => (f ? FACES[f].credit : []));
 
 const metaOf = (book: CharacterBook, ch: Character) =>
   isJoined(ch) || isChild(ch)

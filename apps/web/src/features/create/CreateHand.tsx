@@ -20,7 +20,6 @@ export function CreateHand({
   onCancel,
 }: {
   cards: Card[];
-  /** 説明を読んで選ぶので、いつもカードを広げておく */
   feature?: 'born';
   leave: string;
   onPut: (id: string) => void;
@@ -35,7 +34,8 @@ export function CreateHand({
   return (
     <div className="hand-dock create-hand">
       <HandScroll
-        wide={feature === 'born'}
+        wide
+        isQuick={(it) => feature === undefined && it.type === 'card' && it.card.id !== LEAVE}
         items={[...items, leaveCard(leave)]}
         onPlay={(it) => {
           if (it.type !== 'card') return;
