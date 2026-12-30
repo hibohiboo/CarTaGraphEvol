@@ -23,7 +23,6 @@ export function Try({ scenario }: { scenario: Scenario }) {
         leave="遊ばずに、もどる。"
         onDone={(birth) => {
           setParty([{ name: 'リオ', birth, face: NO_FACE }]);
-          window.scrollTo(0, 0);
         }}
         onCancel={() => {
           location.hash = '#/';

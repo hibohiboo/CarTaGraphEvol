@@ -18,10 +18,8 @@ export function Create({
         onDone={(name, face) => {
           onDone({ ...drawCharacter(book, name), face });
         }}
+        onCancel={onCancel}
       />
-      <button type="button" className="secondary create-cancel" onClick={onCancel}>
-        やめる
-      </button>
     </div>
   );
 }

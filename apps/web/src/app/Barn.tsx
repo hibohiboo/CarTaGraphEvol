@@ -1,5 +1,6 @@
 import { birthOf } from '@cartagraph/core/card/character.ts';
 import type { Character } from '@cartagraph/core/card/types.ts';
+import type { LogScene } from '@cartagraph/core/game/footprint/log.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { BirthStep } from '../features/create/BirthStep.tsx';
 import { Greeting } from '../features/create/Greeting.tsx';
@@ -18,7 +19,7 @@ export function Barn({
 }: GuildPeople & {
   page: GuildPage;
   roster: Roster;
-  onStart: (child: Character) => void;
+  onStart: (child: Character, told: LogScene[]) => void;
   onPlay: (scenario: Scenario, child: Character) => void;
   onBirth: (i: number, birth: string) => void;
 }) {
@@ -28,9 +29,9 @@ export function Barn({
     return (
       <Greeting
         book={book}
-        onDone={(made) => {
+        onDone={(made, told) => {
           leaveTo('guild');
-          onStart(made);
+          onStart(made, told);
         }}
         onCancel={() => {
           leaveTo(child ? 'guild' : 'door');
@@ -47,7 +48,6 @@ export function Barn({
         ask={`ネル：「${child.name}さんの冒険者証に、おうちを書くのを忘れていました。おうちは、どこですか？」`}
         onDone={(birth) => {
           onBirth(at, birth);
-          window.scrollTo(0, 0);
         }}
         onCancel={() => {
           leaveTo('door');

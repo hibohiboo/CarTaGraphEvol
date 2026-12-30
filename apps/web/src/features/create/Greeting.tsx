@@ -1,10 +1,32 @@
 import { useState } from 'react';
-import { normalizeName } from '@cartagraph/core/card/character.ts';
-import type { Character, CharacterBook, Face } from '@cartagraph/core/card/types.ts';
+import { birthOf, normalizeName } from '@cartagraph/core/card/character.ts';
+import type { Card, Character, CharacterBook, Face } from '@cartagraph/core/card/types.ts';
+import type { LogScene } from '@cartagraph/core/game/footprint/log.ts';
 import { FacePicker } from '../../components/face/FacePicker.tsx';
 import { NO_FACE } from '../../components/face/faces.ts';
 import { BirthStep } from './BirthStep.tsx';
+import { CreateStep } from './CreateStep.tsx';
+import { ARRIVE, askHome, DESK, FACE, greetingLog } from './greeting.ts';
 import { NAME_ERROR, NameField } from './NameField.tsx';
+
+const GO: Card = {
+  id: 'go',
+  name: ARRIVE.put,
+  text: '樽の向こうで、ネルが待っている。',
+  kind: '身のこなし',
+};
+const NAME: Card = {
+  id: 'name',
+  name: DESK.put,
+  text: '書いた名前を、ネルに言う。',
+  kind: '話術',
+};
+const DRAW: Card = {
+  id: 'draw',
+  name: FACE.put,
+  text: '選んだ顔で、かいてもらう。',
+  kind: '話術',
+};
 
 export function Greeting({
   book,
@@ -12,7 +34,8 @@ export function Greeting({
   onCancel,
 }: {
   book: CharacterBook;
-  onDone: (ch: Character) => void;
+  /** told は、ここで読んだ文 */
+  onDone: (ch: Character, told: LogScene[]) => void;
   onCancel: () => void;
 }) {
   const [arrived, setArrived] = useState(false);
@@ -21,93 +44,68 @@ export function Greeting({
   const [name, setName] = useState<string>();
   const [birth, setBirth] = useState<string>();
   const [face, setFace] = useState<Face>(NO_FACE);
-  const cancel = (
-    <button type="button" className="secondary create-cancel" onClick={onCancel}>
-      やめる
-    </button>
-  );
   if (!arrived) {
     return (
-      <div className="full-page">
-        <section>
-          <h1>冒険者ごっこ</h1>
-          <p className="lead">冒険者にあこがれる子供は、どこの村にもいる。きみも、そのひとりだ。</p>
-          <p className="lead">
-            街の冒険者ギルドには、まだ行ったことがない。だから友だちと、納屋の裏に作った。ひっくり返した樽が受付で、受付嬢の役はネル。先輩冒険者の役は、トト。
-          </p>
-          <p className="lead">
-            ごっこ遊びの決まりは、ひとつだけ。ネルが「ドラゴン」と言ったら、それはドラゴンだ。
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setArrived(true);
-            }}
-          >
-            受付へ行く
-          </button>
-        </section>
-        {cancel}
-      </div>
+      <CreateStep
+        title={ARRIVE.title}
+        text={ARRIVE.text}
+        cards={[GO]}
+        onPut={() => {
+          setArrived(true);
+        }}
+        onCancel={onCancel}
+      />
     );
   }
-  if (name && !birth) {
+  if (!name) {
+    return (
+      <CreateStep
+        title={DESK.title}
+        text={DESK.text}
+        cards={[NAME]}
+        onPut={() => {
+          const ok = normalizeName(raw);
+          if (ok) setName(ok);
+          else setError(NAME_ERROR);
+        }}
+        onCancel={onCancel}
+      >
+        <NameField
+          book={book}
+          name={raw}
+          error={error}
+          onName={(n) => {
+            setRaw(n);
+            setError('');
+          }}
+        />
+      </CreateStep>
+    );
+  }
+  if (!birth) {
     return (
       <BirthStep
         book={book}
-        ask={`ネル：「${name}さん、ですね。おうちは、どこですか？」`}
+        ask={askHome(name)}
         onDone={(b) => {
           setBirth(b);
-          window.scrollTo(0, 0);
         }}
         onCancel={onCancel}
       />
     );
   }
   return (
-    <div className="full-page">
-      <section>
-        <h1>納屋裏の冒険者ギルド</h1>
-        {name && birth ? (
-          <>
-            <p className="lead">ネル：「では、似顔絵をかきます」</p>
-            <FacePicker face={face} onPick={setFace} />
-            <button
-              type="button"
-              onClick={() => {
-                onDone({ name, birth, face });
-              }}
-            >
-              かいてもらう
-            </button>
-          </>
-        ) : (
-          <>
-            <p className="lead">樽の向こうで、ネルがすましている。きょうのネルは、受付嬢だ。</p>
-            <p className="lead">ネル：「いらっしゃいませ。お名前は？」</p>
-            <NameField
-              book={book}
-              name={raw}
-              error={error}
-              onName={(n) => {
-                setRaw(n);
-                setError('');
-              }}
-            />
-            <button
-              type="button"
-              onClick={() => {
-                const ok = normalizeName(raw);
-                if (ok) setName(ok);
-                else setError(NAME_ERROR);
-              }}
-            >
-              名乗る
-            </button>
-          </>
-        )}
-      </section>
-      {cancel}
-    </div>
+    <CreateStep
+      title={DESK.title}
+      text={[FACE.text]}
+      cards={[DRAW]}
+      onPut={() => {
+        const child = { name, birth, face };
+        onDone(child, greetingLog(name, birthOf(book, child)?.name ?? ''));
+      }}
+      onCancel={onCancel}
+    >
+      <FacePicker face={face} onPick={setFace} />
+    </CreateStep>
   );
 }

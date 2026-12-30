@@ -1,6 +1,7 @@
 import { useState, useSyncExternalStore } from 'react';
 import { adopt } from '@cartagraph/core/card/features.ts';
 import type { Card, Character, Face, Finds } from '@cartagraph/core/card/types.ts';
+import type { LogScene } from '@cartagraph/core/game/footprint/log.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { Door } from '../features/home/inn/Door.tsx';
 import { Create } from '../features/create/Create.tsx';
@@ -51,6 +52,7 @@ export function Adventure() {
     scenario: Scenario;
     party: Character[];
     from: 'guild' | 'board';
+    told?: LogScene[];
   }>();
   const [newcomers, setNewcomers] = useState<Newcomers>();
   const character = leaderOf(roster);
@@ -67,6 +69,7 @@ export function Adventure() {
         party={playing.party}
         scenario={playing.scenario}
         scenarios={scenarios}
+        told={playing.told}
         onEnd={remember}
         onFinish={(ending) => {
           const at = new Date().toISOString();
@@ -132,10 +135,10 @@ export function Adventure() {
         page={page}
         roster={roster}
         {...people}
-        onStart={(child) => {
+        onStart={(child, told) => {
           const made = { ...child, id: newId() };
           keep(startWith(roster, made));
-          setPlaying({ scenario: opening, party: [made], from: 'guild' });
+          setPlaying({ scenario: opening, party: [made], from: 'guild', told });
         }}
         onBirth={(i, birth) => {
           keep(withBirth(roster, i, birth));

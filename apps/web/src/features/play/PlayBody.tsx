@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import type { Card, CharacterBook } from '@cartagraph/core/card/types.ts';
+import type { LogScene as LoggedScene } from '@cartagraph/core/game/footprint/log.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { PlaceCard } from '../../components/party/PlaceCard.tsx';
 import { TO_HAND } from '../../components/party/places.ts';
@@ -30,6 +31,7 @@ export function PlayBody({
   book,
   scenario,
   scenarios,
+  told,
   editingScene,
   draft,
   onDraft,
@@ -52,6 +54,7 @@ export function PlayBody({
   book: CharacterBook;
   scenario: Scenario;
   scenarios: Scenario[];
+  told: LoggedScene[] | undefined;
   editingScene: boolean;
   draft: Scenario;
   onDraft: (draft: Scenario) => void;
@@ -106,7 +109,7 @@ export function PlayBody({
       />
       <ViewTabs {...view} />
       {view.view === 'road' ? <RoadScene trail={p.trail} debug={debug} /> : null}
-      {view.view === 'log' ? <LogScene play={play} fill={fill} ed={ed} /> : null}
+      {view.view === 'log' ? <LogScene play={play} told={told} fill={fill} ed={ed} /> : null}
       {view.view === 'story' ? <PlayStage p={p} ed={ed} listening={listening} fill={fill} /> : null}
       {listening ? null : (
         <PlayDock

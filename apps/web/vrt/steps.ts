@@ -45,9 +45,14 @@ export const card = (page: Page, name: string) =>
 /** ふつうは readThrough で、人と同じく1通ずつ読む（#127） */
 export const skip = (page: Page) => page.getByRole('button', { name: 'とばす' }).click();
 
-export async function put(page: Page, name: string) {
+/** 出したあとの文は読まない */
+export async function playHandCard(page: Page, name: string) {
   await card(page, name).click();
   await page.getByRole('button', { name: /を出す$/ }).click();
+}
+
+export async function put(page: Page, name: string) {
+  await playHandCard(page, name);
   await readThrough(page);
 }
 
@@ -133,11 +138,11 @@ export async function answerHome(page: Page, birth = BORN) {
 }
 
 export async function greet(page: Page, name: string) {
-  await page.getByRole('button', { name: GO_DESK }).click();
+  await put(page, GO_DESK);
   await page.getByRole('textbox').fill(name);
-  await page.getByRole('button', { name: '名乗る' }).click();
+  await put(page, '名乗る');
   await answerHome(page);
-  await page.getByRole('button', { name: 'かいてもらう' }).click();
+  await playHandCard(page, 'かいてもらう');
 }
 
 /**
@@ -158,7 +163,7 @@ export async function makeCharacter(page: Page) {
   await goInn(page, 'inn');
   await page.getByRole('textbox').fill('リオ');
   await fixLots(page);
-  await page.getByRole('button', { name: '登録用紙を出す' }).click();
+  await playHandCard(page, '登録用紙');
 }
 
 export const PICKS = '.picks button.card';
@@ -190,7 +195,7 @@ export async function registerMio(page: Page) {
   await expect(page.getByRole('button', { name: 'やめる' })).toBeVisible();
   await page.getByRole('textbox').fill('ミオ');
   await fixLots(page);
-  await page.getByRole('button', { name: '登録用紙を出す' }).click();
+  await playHandCard(page, '登録用紙');
 }
 
 export const RETITLED = 'ギルドの受付（直した）';
