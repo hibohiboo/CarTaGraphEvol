@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { anchorOf, contents, type Section } from './contents.ts';
+import { flushSync } from 'react-dom';
+import { anchorOf, type Section } from './contents.ts';
 
 function jump(id: string): void {
   document.getElementById(anchorOf(id))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 /** ページの場所は hash（#/rules）で表しているので、リンクではなくボタンで見出しへ動かす */
-export function Toc() {
+export function Toc({ contents }: { contents: Section[] }) {
   const [open, setOpen] = useState(false);
   const tree = (list: Section[]) => (
     <ul>
@@ -15,7 +16,10 @@ export function Toc() {
           <button
             type="button"
             onClick={() => {
-              setOpen(false);
+              // 開いた目次が縮むぶん、見出しがずれるので、閉じてから動かす
+              flushSync(() => {
+                setOpen(false);
+              });
               jump(s.id);
             }}
           >

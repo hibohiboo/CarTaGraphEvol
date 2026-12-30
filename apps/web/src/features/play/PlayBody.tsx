@@ -42,6 +42,7 @@ export function PlayBody({
   newcomers,
   note,
   debug,
+  trial,
   Editor,
 }: {
   p: ReturnType<typeof usePlay>;
@@ -62,6 +63,7 @@ export function PlayBody({
   newcomers: string[] | undefined;
   note: string | undefined;
   debug: boolean | undefined;
+  trial: boolean;
   Editor: SceneEditor | undefined;
 }) {
   const { play } = p;
@@ -114,6 +116,7 @@ export function PlayBody({
           onAdopt={onAdopt}
           newcomers={newcomers}
           note={note}
+          trial={trial}
           debug={debug}
         />
       )}

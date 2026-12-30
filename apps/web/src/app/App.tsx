@@ -1,3 +1,4 @@
+import { campaignIn, tryHash } from '@cartagraph/core/scenario/facts.ts';
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Proposals } from '../features/proposals/Proposals.tsx';
 import { Rules } from '../features/rules/Rules.tsx';
@@ -7,8 +8,11 @@ import { Write } from '../features/write/Write.tsx';
 import { Adventure } from './Adventure.tsx';
 import { Catalog } from './catalog/Catalog.tsx';
 import { book, scenarios, world } from './data.ts';
+import { Try } from './Try.tsx';
 import { gmMode, subscribeModes } from '../lib/mode-store.ts';
 import './app.css';
+
+const campaign = campaignIn(scenarios);
 
 /** label の無い画面は、URL でだけ開く。gm の画面は、GM モードのときだけナビに出す */
 const routes: Record<string, { label?: string; gm?: boolean; page: () => ReactNode }> = {
@@ -24,9 +28,10 @@ const routes: Record<string, { label?: string; gm?: boolean; page: () => ReactNo
     gm: true,
     page: () => <World world={world} scenarios={scenarios} />,
   },
-  '#/rules': { label: 'ルール', page: () => <Rules book={book} /> },
+  '#/rules': { label: 'ルール', page: () => <Rules book={book} campaign={campaign} /> },
   '#/settings': { label: '設定', page: () => <Settings /> },
   '#/catalog': { page: () => <Catalog /> },
+  ...Object.fromEntries(campaign.map((s) => [tryHash(s.id), { page: () => <Try scenario={s} /> }])),
 };
 
 const current = () => (location.hash in routes ? location.hash : '#/');

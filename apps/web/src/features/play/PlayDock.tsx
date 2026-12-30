@@ -8,11 +8,12 @@ import { HandDock } from './hand/HandDock.tsx';
 import type { PartyHand } from './hand/HandWithParty.tsx';
 import { FateDock } from './fate/FateDock.tsx';
 import { End } from './end/End.tsx';
+import { exitOf } from './end/exit.ts';
 import type { usePlay } from './usePlay.ts';
 
-/** GM モードなら、結末カードは残さず（#211）、亡くなった人も名簿に残り（#259）、どの依頼もまた遊べる */
-function leftBy({ play, beat, lost, again }: ReturnType<typeof usePlay>, gm: boolean) {
-  if (gm) return { card: undefined, lost: [], onAgain: again };
+/** GM モードや、名簿の外で試しているときは、結末カードは残さず（#211）、亡くなった人も名簿に残り（#259）、どの依頼もまた遊べる */
+function leftBy({ play, beat, lost, again }: ReturnType<typeof usePlay>, trial: boolean) {
+  if (trial) return { card: undefined, lost: [], onAgain: again };
   return {
     card: { end: beat.title, title: play.scenario.title },
     lost,
@@ -31,6 +32,7 @@ export function PlayDock({
   newcomers,
   note,
   debug,
+  trial,
 }: {
   p: ReturnType<typeof usePlay>;
   writing: boolean;
@@ -42,12 +44,14 @@ export function PlayDock({
   newcomers: string[] | undefined;
   note: string | undefined;
   debug?: boolean;
+  trial: boolean;
 }) {
   const { play, beat } = p;
   if (beat.end) {
     return (
       <End
-        {...leftBy(p, gmMode.load())}
+        {...leftBy(p, trial || gmMode.load())}
+        exit={exitOf(trial)}
         hidden={hideEnd}
         trail={p.trail}
         joined={newcomers ?? []}

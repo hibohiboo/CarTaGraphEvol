@@ -1,4 +1,4 @@
-import { factsOf, usesHp } from '../../src/scenario/facts.ts';
+import { campaignIn, factsOf, tryHash, usesHp } from '../../src/scenario/facts.ts';
 import type { Beat, Scenario } from '../../src/scenario/types.ts';
 
 const beat: Beat = { title: 'て', text: [], sceneCards: [], byCard: {}, byKind: {} };
@@ -57,5 +57,19 @@ describe('貼り紙に並べるシナリオの情報（#187）', () => {
     const beats = Object.fromEntries(Array.from({ length: n }, (_, i) => [`b${String(i)}`, beat]));
     expect(factsOf({ ...base, beats })[2]?.value).toBe(label);
     expect(factsOf({ ...base, beats }, true)[2]?.value).toBe(counted);
+  });
+});
+
+const named = (id: string, more: Partial<Scenario> = {}): Scenario => ({ ...base, id, ...more });
+
+describe('1つだけ遊べる話（#368）', () => {
+  it('キャンペーンの話だけを、前の話から順に並べる', () => {
+    const all = [
+      named('c', { follows: 'b' }),
+      named('old', { hidden: true }),
+      named('b', { follows: 'a' }),
+      named('a'),
+    ];
+    expect(campaignIn(all).map((s) => tryHash(s.id))).toEqual(['#/try/a', '#/try/b', '#/try/c']);
   });
 });

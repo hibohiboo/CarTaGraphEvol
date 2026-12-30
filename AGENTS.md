@@ -15,26 +15,27 @@
 
 ## どこが正か
 
-| 情報                               | 正（1か所）                                                                             | 見せ方                          |
-| ---------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------- |
-| シナリオの中身・結果の出どころ     | `scenarios/*.json`                                                                      | アプリの「遊ぶ」                |
-| カード・生まれ・職業               | `data/character.json`                                                                   | アプリの「遊ぶ」                |
-| 外から読む JSON の形               | `packages/schema/src/`（シナリオとカードは `game/`、GitHub の返事は `github/`）         | エディタの補完（JSON Schema）   |
-| 遊び方（ルールブック）             | `apps/web/src/features/rules/Rulebook.tsx`                                              | アプリの「ルール」              |
-| シナリオの書き方                   | `apps/web/src/features/rules/WriterGuide.tsx`                                           | アプリの「ルール」              |
-| ルールの見出しと目次               | `apps/web/src/features/rules/contents.ts`                                               | アプリの「ルール」              |
-| 世界観カード（場所・人）とつながり | `data/world.json`                                                                       | GM モードの「世界観」           |
-| 準備中のシナリオ                   | `data/scenarios.json`                                                                   | アプリの「遊ぶ」                |
-| 提案・やりたいこと・注文           | GitHub Issues                                                                           | アプリの「提案」、GitHub        |
-| 守るルールと、そのきっかけ         | `packages/lint/`・`packages/core/src/scenario/check.ts`・`.jscpd.json`・`.textlintrc.*` | 検査の一覧のページ（`checks/`） |
-| 決めた理由と、採らなかった案       | `docs/decisions/`                                                                       | —                               |
-| 言葉の意味と、使わない言い方       | `docs/glossary.md`                                                                      | —                               |
-| 構想（縛りではないメモ）           | `docs/vision.md`                                                                        | —                               |
-| 進め方                             | `docs/process.md`                                                                       | —                               |
-| 遊ぶ人の目で確かめる観点           | `.claude/skills/playtest/SKILL.md`（#179）                                              | `/playtest`                     |
-| push の前のレビューの手順          | `.claude/skills/self-review/SKILL.md`（#190）                                           | `/self-review`                  |
-| 話の文を AI に読ませる手順         | `.claude/skills/read-story/SKILL.md`（#325）                                            | `/read-story`                   |
-| リポジトリの場所                   | `packages/lint/src/repo.ts`                                                             | —                               |
+| 情報                               | 正（1か所）                                                                             | 見せ方                              |
+| ---------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------- |
+| シナリオの中身・結果の出どころ     | `scenarios/*.json`                                                                      | アプリの「遊ぶ」                    |
+| カード・生まれ・職業               | `data/character.json`                                                                   | アプリの「遊ぶ」                    |
+| 外から読む JSON の形               | `packages/schema/src/`（シナリオとカードは `game/`、GitHub の返事は `github/`）         | エディタの補完（JSON Schema）       |
+| 遊び方（ルールブック）             | `apps/web/src/features/rules/Rulebook.tsx`                                              | アプリの「ルール」                  |
+| シナリオの書き方                   | `apps/web/src/features/rules/WriterGuide.tsx`                                           | アプリの「ルール」                  |
+| GM のしたいことごとの手順          | `apps/web/src/features/rules/GmGuide.tsx`                                               | アプリの「ルール」（GM モードだけ） |
+| ルールの見出しと目次               | `apps/web/src/features/rules/contents.ts`                                               | アプリの「ルール」                  |
+| 世界観カード（場所・人）とつながり | `data/world.json`                                                                       | GM モードの「世界観」               |
+| 準備中のシナリオ                   | `data/scenarios.json`                                                                   | アプリの「遊ぶ」                    |
+| 提案・やりたいこと・注文           | GitHub Issues                                                                           | アプリの「提案」、GitHub            |
+| 守るルールと、そのきっかけ         | `packages/lint/`・`packages/core/src/scenario/check.ts`・`.jscpd.json`・`.textlintrc.*` | 検査の一覧のページ（`checks/`）     |
+| 決めた理由と、採らなかった案       | `docs/decisions/`                                                                       | —                                   |
+| 言葉の意味と、使わない言い方       | `docs/glossary.md`                                                                      | —                                   |
+| 構想（縛りではないメモ）           | `docs/vision.md`                                                                        | —                                   |
+| 進め方                             | `docs/process.md`                                                                       | —                                   |
+| 遊ぶ人の目で確かめる観点           | `.claude/skills/playtest/SKILL.md`（#179）                                              | `/playtest`                         |
+| push の前のレビューの手順          | `.claude/skills/self-review/SKILL.md`（#190）                                           | `/self-review`                      |
+| 話の文を AI に読ませる手順         | `.claude/skills/read-story/SKILL.md`（#325）                                            | `/read-story`                       |
+| リポジトリの場所                   | `packages/lint/src/repo.ts`                                                             | —                                   |
 
 ## コマンド
 

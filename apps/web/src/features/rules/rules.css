@@ -91,7 +91,8 @@ main:has(.rules) {
   }
   .toc > ul {
     display: block;
-    max-height: calc(100vh - 2rem);
+    /* 下のナビに重ならない高さ */
+    max-height: calc(100vh - 6rem);
   }
   .rules-text {
     max-width: 36rem;
