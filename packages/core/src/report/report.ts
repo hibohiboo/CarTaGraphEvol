@@ -1,12 +1,13 @@
 import { FATE } from '../game/party/fate.ts';
 import { lastOf, type Declaration } from '../game/footprint/footprint.ts';
 import { cardOf } from '../card/character.ts';
-import type { Card, Character, CharacterBook } from '../card/types.ts';
+import type { Card, Character, CharacterBook, PlayedCard } from '../card/types.ts';
 import { currentBeat, type Play } from '../game/play.ts';
 import { unfocus } from '../game/progress/declare.ts';
 import { maxVitalsOf, characterLines, leaderOf } from '../game/party/members.ts';
 import { playFate } from '../game/progress/fate.ts';
 import { FLEE, playAct, playMove } from '../game/progress/act.ts';
+import { actionCard } from '../game/progress/answer.ts';
 import { playCard } from '../game/progress/card.ts';
 import { playEquip } from '../game/progress/equip.ts';
 import { beginParty } from '../game/progress/start.ts';
@@ -48,9 +49,9 @@ export const reportState = (play: Play): ReportState => ({
   focused: play.focus !== undefined,
 });
 
-function cardIn(play: Play, book: CharacterBook, id: string): Card {
+function cardIn(play: Play, book: CharacterBook, id: string): PlayedCard {
   const scene = currentBeat(play).sceneCards.find((c) => c.card.id === id);
-  if (scene) return scene.card;
+  if (scene) return actionCard(scene, book.features);
   const held = play.held.find((h) => h.card.id === id);
   if (held) return held.card;
   return cardOf(book, id);

@@ -7,11 +7,11 @@ import { FieldLine } from '../field/FieldLine.tsx';
 import { FateLines } from './FateLines.tsx';
 import { BattleRounds } from './BattleRounds.tsx';
 
-function rollText({ roll, card }: TrailCard): string {
+function rollText({ roll }: TrailCard): string {
   if (!roll) return '';
   const [a, b] = roll.dice;
   const sum = a + b + roll.bonus;
-  return `2d6＋${abilityOf(card.kind)}：${String(a)}＋${String(b)}${bonusText(roll)}＝${String(sum)}（目標値 ${String(roll.target)}）……${roll.ok ? '成功' : '失敗'}`;
+  return `2d6＋${abilityOf(roll.kind)}：${String(a)}＋${String(b)}${bonusText(roll)}＝${String(sum)}（目標値 ${String(roll.target)}）……${roll.ok ? '成功' : '失敗'}`;
 }
 
 const names = (cards: Card[] = []): string =>

@@ -1,9 +1,9 @@
-import type { Card, CharacterBook } from '@cartagraph/core/card/types.ts';
+import type { PlayedCard, CharacterBook } from '@cartagraph/core/card/types.ts';
 import { CreateStep } from './CreateStep.tsx';
 
 /** 判定もタグもまだ分からない人が選ぶので、タグは出さず、冒険者証で見せる（#287） */
-const cardsOf = (book: CharacterBook): Card[] =>
-  book.births.map(({ id, name, text }) => ({ id, name, text, kind: '話術' }));
+const cardsOf = (book: CharacterBook): PlayedCard[] =>
+  book.births.map(({ id, name, text }) => ({ id, name, text }));
 
 export function BirthStep({
   book,

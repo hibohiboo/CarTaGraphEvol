@@ -1,9 +1,10 @@
 import { z } from 'zod';
-import { cardSchema, characterSchema } from './card.ts';
+import { cardSchema, characterSchema, kindSchema, playedCardSchema } from './card.ts';
 import { fieldFaceSchema } from './scenario.ts';
 
 /** bonus は、足した能力値のボーナス */
 const rollSchema = z.strictObject({
+  kind: kindSchema,
   dice: z.tuple([z.number(), z.number()]),
   bonus: z.number(),
   target: z.number(),
@@ -11,7 +12,7 @@ const rollSchema = z.strictObject({
 });
 
 const trailCardSchema = z.strictObject({
-  card: cardSchema,
+  card: playedCardSchema,
   /** 特徴のカードを出したか、特徴をもらう行動だった（#376） */
   feature: z.boolean().optional(),
   roll: rollSchema.optional(),

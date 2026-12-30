@@ -5,7 +5,6 @@ import bookJson from '../../../data/character.json';
 import villageJson from '../../../scenarios/village.json';
 import { handItems } from '../src/components/hand/hand.tsx';
 import { parseCharacterBook } from '@cartagraph/schema/game/card.ts';
-import type { Card } from '@cartagraph/core/card/types.ts';
 import { messagesOf } from '@cartagraph/core/game/footprint/messages.ts';
 import { currentBeat, type Play } from '@cartagraph/core/game/play.ts';
 import { playCard } from '@cartagraph/core/game/progress/card.ts';
@@ -22,7 +21,7 @@ const sceneIds = (play: Play) =>
     x.type === 'card' && x.group === 'このシーンの行動' ? [x.card.id] : [],
   );
 const put = (play: Play, id: string, dice: [number, number] = [6, 6]) => {
-  const card: Card | undefined = currentBeat(play).sceneCards.find((c) => c.card.id === id)?.card;
+  const card = currentBeat(play).sceneCards.find((c) => c.card.id === id)?.card;
   if (!card) throw new Error(`行動カード ${id} がありません`);
   return playCard(play, card, () => dice);
 };

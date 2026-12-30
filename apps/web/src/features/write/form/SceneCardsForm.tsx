@@ -2,7 +2,7 @@ import { NATURE_AXES, NATURE_NAMES } from '@cartagraph/core/scenario/natures.ts'
 import type { SceneCard } from '@cartagraph/core/scenario/types.ts';
 import { setOptional } from '@cartagraph/core/scenario/write.ts';
 import { natureSchema } from '@cartagraph/schema/game/scenario.ts';
-import { CardFields } from './CardFields.tsx';
+import { CardFields } from './card/CardFields.tsx';
 import { blankCard, type FormContext } from './context.ts';
 import { OutcomeForm } from './OutcomeForm.tsx';
 

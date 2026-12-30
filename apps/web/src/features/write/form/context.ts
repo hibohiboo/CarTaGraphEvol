@@ -1,7 +1,6 @@
-import type { Card } from '@cartagraph/core/card/types.ts';
+import type { SceneCard } from '@cartagraph/core/scenario/types.ts';
 import type { World } from '@cartagraph/core/world/world.ts';
 import type { Phase } from '@cartagraph/core/board/phase.ts';
-import { KINDS } from '@cartagraph/schema/game/card.ts';
 
 export interface BeatOption {
   id: string;
@@ -23,4 +22,4 @@ export interface FormContext {
   newCardId: string;
 }
 
-export const blankCard = (id: string): Card => ({ id, name: '', kind: KINDS[0], text: '' });
+export const blankCard = (id: string): SceneCard['card'] => ({ id, name: '', text: '' });

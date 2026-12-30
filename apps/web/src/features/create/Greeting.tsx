@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { birthOf, normalizeName } from '@cartagraph/core/card/character.ts';
-import type { Card, Character, CharacterBook, Face } from '@cartagraph/core/card/types.ts';
+import type { PlayedCard, Character, CharacterBook, Face } from '@cartagraph/core/card/types.ts';
 import type { LogScene } from '@cartagraph/core/game/footprint/log.ts';
 import { FacePicker } from '../../components/face/FacePicker.tsx';
 import { FACE_ERROR } from '../../components/face/faces.ts';
@@ -9,23 +9,20 @@ import { CreateStep } from './CreateStep.tsx';
 import { ARRIVE, askHome, DESK, FACE, greetingLog } from './greeting.ts';
 import { NAME_ERROR, NameField } from './NameField.tsx';
 
-const GO: Card = {
+const GO: PlayedCard = {
   id: 'go',
   name: ARRIVE.put,
   text: '樽の向こうで、ネルが待っている。',
-  kind: '身のこなし',
 };
-const NAME: Card = {
+const NAME: PlayedCard = {
   id: 'name',
   name: DESK.put,
   text: '書いた名前を、ネルに言う。',
-  kind: '話術',
 };
-const DRAW: Card = {
+const DRAW: PlayedCard = {
   id: 'draw',
   name: FACE.put,
   text: '選んだ顔で、かいてもらう。',
-  kind: '話術',
 };
 
 export function Greeting({

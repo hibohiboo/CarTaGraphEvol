@@ -8,12 +8,12 @@ import '../play.css';
 
 /** 出したカードは「旅路ボード」に残るので、ここには出さない（#215） */
 export function Outcome({ last, children }: { last: Last; children?: ReactNode }) {
-  const { card, outcome, roll } = last;
+  const { outcome, roll } = last;
   return (
     <div className="outcome">
       {roll ? (
         <p className={roll.ok ? 'roll is-ok' : 'roll is-ng'}>
-          判定 2d6＋{abilityOf(card.kind)}：{roll.dice[0]}＋{roll.dice[1]}
+          判定 2d6＋{abilityOf(roll.kind)}：{roll.dice[0]}＋{roll.dice[1]}
           {bonusText(roll)}＝{roll.dice[0] + roll.dice[1] + roll.bonus}（{roll.target}
           以上で成功）……
           {roll.ok ? '成功' : '失敗'}

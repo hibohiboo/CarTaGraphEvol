@@ -1,5 +1,10 @@
-import type { Birth, Card } from '@cartagraph/core/card/types.ts';
-import { canAnswer, type Having, isOpen } from '@cartagraph/core/game/progress/answer.ts';
+import type { Birth, Card, CharacterBook, PlayedCard } from '@cartagraph/core/card/types.ts';
+import {
+  actionCard,
+  canAnswer,
+  type Having,
+  isOpen,
+} from '@cartagraph/core/game/progress/answer.ts';
 import type { Beat, Dealt, SceneCard } from '@cartagraph/core/scenario/types.ts';
 import { BlankFace } from '../card/BlankFace.tsx';
 import { CardView } from '../card/CardView.tsx';
@@ -10,7 +15,7 @@ import './hand.css';
 export type HandItem =
   | {
       type: 'card';
-      card: Card;
+      card: PlayedCard;
       /** 省くと「手札」 */
       group?: HandGroup;
       label?: string;
@@ -55,6 +60,7 @@ export const handItems = (
   births: Birth[] = [],
   { lead, kept }: Omit<Having, 'ids'> = { lead: 'none', kept: [] },
   features: string[] = [],
+  known: CharacterBook['features'] = {},
 ): HandItem[] => {
   const ids = [...held.map((h) => h.card.id), ...births.map((b) => b.id)];
   const bornFor = (c: SceneCard) => births.find((b) => c.when?.has?.includes(b.id))?.name;
@@ -65,7 +71,7 @@ export const handItems = (
     .filter((c) => isOpen(c, tried, { ids, lead, kept }) && !tried.includes(c.card.id))
     .map((c): HandItem => ({
       type: 'card',
-      card: c.card,
+      card: actionCard(c, known),
       group: 'このシーンの行動',
       ...(c.outcome.grant ? { feature: 'found' } : {}),
       ...noteOf(c, bornFor(c)),

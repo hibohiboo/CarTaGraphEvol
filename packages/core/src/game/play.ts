@@ -6,7 +6,7 @@ import type { Member } from './party/members.ts';
 import type { Footprint } from './footprint/footprint.ts';
 import type { Found } from '../card/features.ts';
 import type { FoundKeepsake } from '../card/keepsakes.ts';
-import type { Card, Birth } from '../card/types.ts';
+import type { Birth, PlayedCard } from '../card/types.ts';
 import type { NatureMap } from '../scenario/natures.ts';
 
 /** いま、シーン・戦闘・生死判定のどこにいるか（#339） */
@@ -47,7 +47,7 @@ export interface Play {
   frames: Frame[];
 }
 
-export const isHeld = (play: Play, card: Card): boolean =>
+export const isHeld = (play: Play, card: PlayedCard): boolean =>
   play.held.some((h) => h.card.id === card.id);
 
 export function currentBeat(play: Play): Beat {

@@ -26,7 +26,6 @@
           "card": {
             "id": "take-quest",
             "name": "依頼を受ける",
-            "kind": "話術",
             "text": "「やります」と、胸を張る。"
           },
           "outcome": {
@@ -43,7 +42,6 @@
           "card": {
             "id": "read-quest",
             "name": "依頼書をよく読む",
-            "kind": "観察",
             "text": "字は、ぜんぶネルの字だ。"
           },
           "outcome": {
@@ -95,7 +93,6 @@
           "card": {
             "id": "calm-like-sheep",
             "name": "羊にするようになだめる",
-            "kind": "話術",
             "text": "家で毎日やっている。羊もドラゴンも、きっと同じだ。"
           },
           "outcome": {
@@ -132,7 +129,6 @@
           "card": {
             "id": "hold-broom",
             "name": "ほうきを構える",
-            "kind": "力わざ",
             "text": "伝説の剣（納屋のほうき）を、まっすぐ構えて進む。"
           },
           "outcome": {
@@ -163,7 +159,6 @@
           "card": {
             "id": "throw-crumbs",
             "name": "パンくずをまく",
-            "kind": "知恵",
             "text": "おやつの残りを、ドラゴンにささげる。"
           },
           "outcome": {
@@ -194,7 +189,6 @@
           "card": {
             "id": "watch-dragon",
             "name": "ドラゴンをよく見る",
-            "kind": "観察",
             "text": "弱点があるかもしれない。"
           },
           "outcome": {
@@ -209,7 +203,6 @@
           "card": {
             "id": "go-wide",
             "name": "草むらを避けて歩く",
-            "kind": "身のこなし",
             "text": "近づかないと分かれば、怒らないかもしれない。"
           },
           "outcome": {
@@ -385,7 +378,6 @@
           "card": {
             "id": "dig-hay",
             "name": "両手でかき分ける",
-            "kind": "力わざ",
             "text": "王冠が出てくるまで、掘る。"
           },
           "outcome": {
@@ -416,7 +408,6 @@
           "card": {
             "id": "dive-hay",
             "name": "てっぺんから飛びこむ",
-            "kind": "身のこなし",
             "text": "宝の山は、上からも攻められる。"
           },
           "outcome": {
@@ -449,7 +440,6 @@
           "card": {
             "id": "look-hay",
             "name": "すきまをのぞく",
-            "kind": "観察",
             "text": "光り方の違うところを探す。"
           },
           "outcome": {
@@ -471,7 +461,6 @@
           "card": {
             "id": "pull-red",
             "name": "赤い端を引く",
-            "kind": "知恵",
             "text": "切れないように、そっと。"
           },
           "outcome": {
@@ -627,7 +616,6 @@
           "card": {
             "id": "return-crown",
             "name": "王冠をお返しする",
-            "kind": "話術",
             "text": "ひざをついて、うやうやしく。"
           },
           "outcome": {
@@ -652,7 +640,6 @@
           "card": {
             "id": "credit-toto",
             "name": "トトの手柄も話す",
-            "kind": "話術",
             "text": "先輩は、うしろを守ってくれた。"
           },
           "outcome": {

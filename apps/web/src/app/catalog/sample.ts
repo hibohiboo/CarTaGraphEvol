@@ -1,7 +1,8 @@
+import { actionCard } from '@cartagraph/core/game/progress/answer.ts';
 import { handItems, type HandItem } from '../../components/hand/hand.tsx';
 import { handOf, jobOf } from '@cartagraph/core/card/character.ts';
 import type { Beat } from '@cartagraph/core/scenario/types.ts';
-import type { Card, Character } from '@cartagraph/core/card/types.ts';
+import type { Card, PlayedCard, Character } from '@cartagraph/core/card/types.ts';
 import { KINDS } from '@cartagraph/schema/game/card.ts';
 import { battleOf, currentBeat, type Play } from '@cartagraph/core/game/play.ts';
 import { playAct } from '@cartagraph/core/game/progress/act.ts';
@@ -44,6 +45,17 @@ export const cardsByKind: Card[] = KINDS.flatMap((k) => {
 
 export const startedPlay: Play = beginPlay(sampleScenario, book, sampleCharacter);
 
+const actions = scenarios.flatMap((s) => Object.values(s.beats)).flatMap((b) => b.sceneCards);
+/** 判定しないものと、するもの */
+export const sampleActions: PlayedCard[] = [false, true].map((rolls) =>
+  actionCard(
+    first(
+      actions.filter((c) => Boolean(c.outcome.roll) === rolls),
+      '行動カード',
+    ),
+  ),
+);
+
 /** 見本では出目を決めておく（見た目の比べ合わせで変わらないように） */
 const six = (): Dice => [6, 6];
 
@@ -58,7 +70,7 @@ const finishedPlay: Play = (() => {
     play =
       battleOf(play) && act
         ? playAct(play, act, undefined, six)
-        : playCard(play, first(currentBeat(play).sceneCards, '行動カード').card, six);
+        : playCard(play, actionCard(first(currentBeat(play).sceneCards, '行動カード')), six);
   }
   return play;
 })();
@@ -67,7 +79,7 @@ export const finishedTrail: TrailScene[] = trailOf(finishedPlay, book);
 
 export const firstStep: Play = playCard(
   startedPlay,
-  first(currentBeat(startedPlay).sceneCards, '行動カード').card,
+  actionCard(first(currentBeat(startedPlay).sceneCards, '行動カード')),
 );
 export const firstLast = lastOf(firstStep);
 

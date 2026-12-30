@@ -4,7 +4,13 @@ import { jobOf } from '@cartagraph/core/card/character.ts';
 import { partyHand } from '@cartagraph/core/game/party/members.ts';
 import { canUse } from '@cartagraph/core/game/battle/turn.ts';
 import { memberIndexOf, turnOf } from '@cartagraph/core/game/battle/battle.ts';
-import type { Act, Card, Character, CharacterBook } from '@cartagraph/core/card/types.ts';
+import type {
+  Act,
+  Card,
+  Character,
+  CharacterBook,
+  PlayedCard,
+} from '@cartagraph/core/card/types.ts';
 import { battleOf, birthsOf, currentBeat, type Play } from '@cartagraph/core/game/play.ts';
 import { unfocus } from '@cartagraph/core/game/progress/declare.ts';
 import { playFate } from '@cartagraph/core/game/progress/fate.ts';
@@ -77,6 +83,7 @@ export function usePlay(
       birthsOf(play),
       havingOf(play),
       party.flatMap((ch) => (ch.features ?? []).map((f) => f.id)),
+      book.features,
     ),
     messages,
     board: listening && !entering ? boardAtMessage(play, at) : battle,
@@ -109,7 +116,7 @@ export function usePlay(
       // 読んでいる途中で送る文が減ると、窓も手札も出なくなる（#316）
       setAt(0);
     },
-    put: (card: Card) => {
+    put: (card: PlayedCard) => {
       setPlay((p) => playCard(p, card));
       read();
     },

@@ -12,5 +12,6 @@ export type {
   Keepsake,
   Kind,
   Made,
+  PlayedCard,
   Trait,
 } from '@cartagraph/schema/game/card.ts';

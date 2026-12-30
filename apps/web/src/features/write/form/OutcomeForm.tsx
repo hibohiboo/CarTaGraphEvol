@@ -1,11 +1,13 @@
 import type { Outcome } from '@cartagraph/core/scenario/types.ts';
-import { TOPICS } from '@cartagraph/schema/game/card.ts';
+import { KINDS, TOPICS } from '@cartagraph/schema/game/card.ts';
 import { setOptional } from '@cartagraph/core/scenario/write.ts';
 import { NumberField } from '../../../components/form/NumberField.tsx';
+import { KindField } from './card/KindField.tsx';
 import type { FormContext } from './context.ts';
 import { PlainFields } from './PlainFields.tsx';
 
 const FIRST_ROLL: NonNullable<Outcome['roll']> = {
+  kind: KINDS[0],
   target: 7,
   failure: { text: [], from: 'seed' },
 };
@@ -36,6 +38,13 @@ export function OutcomeForm({
       {roll ? (
         <div className="roll-form">
           <div className="field-row">
+            <KindField
+              label="種類（足す能力値が決まる）"
+              kind={roll.kind}
+              onChange={(kind) => {
+                onChange({ ...outcome, roll: { ...roll, kind } });
+              }}
+            />
             <NumberField
               label="目標値"
               value={roll.target}

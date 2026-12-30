@@ -1,3 +1,4 @@
+import { actionCard } from '../src/game/progress/answer.ts';
 import bookJson from '../../../data/character.json';
 import caveJson from '../../../scenarios/cave.json';
 import { parseCharacterBook } from '@cartagraph/schema/game/card.ts';
@@ -11,8 +12,9 @@ export const cave = parseScenario(caveJson);
 export const character = { name: 'リオ', origin: 'mountain', job: 'warrior' };
 
 export const put = (play: Play, id: string, dice?: [number, number]): Play => {
+  const scene = currentBeat(play).sceneCards.find((c) => c.card.id === id);
   const card =
-    currentBeat(play).sceneCards.find((c) => c.card.id === id)?.card ??
+    (scene && actionCard(scene, book.features)) ??
     play.held.find((h) => h.card.id === id)?.card ??
     cardOf(book, id);
   return dice ? playCard(play, card, () => dice) : playCard(play, card);

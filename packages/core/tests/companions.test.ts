@@ -34,7 +34,7 @@ function party(deal: Dealt[]): Scenario {
         deal,
         sceneCards: [
           {
-            card: { id: 'go', name: '進む', kind: '身のこなし', text: '' },
+            card: { id: 'go', name: '進む', text: '' },
             outcome: { text: [], to: 'b', from: 'seed' },
           },
         ],

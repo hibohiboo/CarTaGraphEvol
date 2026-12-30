@@ -90,7 +90,6 @@
           "card": {
             "id": "accept",
             "name": "引き受ける",
-            "kind": "話術",
             "text": "狼の退治を、仲間と引き受ける。"
           },
           "outcome": {
@@ -119,7 +118,6 @@
           "card": {
             "id": "look-fence",
             "name": "壊れた柵を調べる",
-            "kind": "観察",
             "text": "狼が何匹で来たのかを見る。"
           },
           "outcome": {
@@ -173,7 +171,6 @@
           "card": {
             "id": "follow",
             "name": "足跡を追う",
-            "kind": "観察",
             "text": "足跡をたどって、巣を探す。"
           },
           "outcome": {

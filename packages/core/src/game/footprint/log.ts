@@ -1,5 +1,5 @@
 import { fillWords } from '../../scenario/natures.ts';
-import type { Card } from '../../card/types.ts';
+import type { PlayedCard } from '../../card/types.ts';
 import type { Beat } from '../../scenario/types.ts';
 import { isSituationShown, messagesIn, type Message } from './messages.ts';
 import { currentBeat, type Play } from '../play.ts';
@@ -20,7 +20,7 @@ type Entered = Extract<Result, { type: 'enter' }>;
 const proseOf = (beatId: string, beat: Beat, key: 'text' | 'situation'): LogLine[] =>
   (beat[key] ?? []).map((text, i) => ({ kind: 'line', text, path: ['beats', beatId, key, i] }));
 
-const nameWith = ({ name }: Card, by: string | undefined): string =>
+const nameWith = ({ name }: PlayedCard, by: string | undefined): string =>
   by ? `${name}（${by}）` : name;
 
 /** 戦闘の行動・生死判定・装備の付け外しは、だれが何をしたかが、知らせの文に出る */

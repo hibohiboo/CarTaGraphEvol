@@ -29,7 +29,10 @@ const rolling = parseScenario({
         c.card.id === 'hold-broom'
           ? {
               ...c,
-              outcome: { ...c.outcome, roll: { target: 7, topic: '家畜', failure: c.outcome } },
+              outcome: {
+                ...c.outcome,
+                roll: { kind: '力わざ', target: 7, topic: '家畜', failure: c.outcome },
+              },
             }
           : c,
       ),

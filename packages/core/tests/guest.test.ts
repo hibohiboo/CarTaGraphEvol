@@ -7,7 +7,7 @@ import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 import { currentBeat, type Play } from '../src/game/play.ts';
 import { trailOf } from '../src/game/footprint/trail.ts';
 import { logOf } from '../src/game/footprint/log.ts';
-import { havingOf, isOpen } from '../src/game/progress/answer.ts';
+import { actionCard, havingOf, isOpen } from '../src/game/progress/answer.ts';
 import { beginParty } from '../src/game/progress/start.ts';
 import { replay, reportState } from '../src/report/report.ts';
 import { grantsIn, offersIn } from '../src/roster/ending.ts';
@@ -78,10 +78,11 @@ describe('4話目「本物の冒険者」（#372）', () => {
     expect(currentBeat(play).end).toBe(true);
     expect(offersIn(play, book)).toEqual([]);
     expect(grantsIn(play, book).map((g) => g.cards)).toEqual([[book.features?.['timid']]]);
-    for (const { card, outcome } of guest.beats['gift']?.sceneCards ?? []) {
-      const [given] = outcome.grant ?? [];
+    for (const c of guest.beats['gift']?.sceneCards ?? []) {
+      const [given] = c.outcome.grant ?? [];
       const feature = typeof given === 'string' ? book.features?.[given] : given;
-      expect(feature).toMatchObject({ name: card.name, kind: card.kind, text: card.text });
+      expect(feature).toMatchObject({ name: c.card.name, text: c.card.text });
+      expect(actionCard(c, book.features).kind).toBe(feature?.kind);
     }
   });
   it('旅路ボードでも、もらう行動だけを、特徴として見せる（#376）', () => {

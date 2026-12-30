@@ -69,6 +69,7 @@ import {
   sampleCharacter,
   sampleHand,
   sampleScenario,
+  sampleActions,
   startedPlay,
   sampleBeat,
 } from './sample.ts';
@@ -78,7 +79,6 @@ const noop = () => undefined;
 
 /** 部品を足したら、ここにも足す（tests/catalog.test.ts が見張る）。機能をまたいで並べるので、app に置く */
 export function Catalog() {
-  const scene = currentBeat(startedPlay).sceneCards[0];
   return (
     <section className="catalog">
       <h1>見本帳</h1>
@@ -105,12 +105,13 @@ export function Catalog() {
         {book.features?.stubborn ? <CardView card={book.features.stubborn} /> : null}
       </div>
 
-      <h2>出せるカード・行動カード</h2>
+      <h2>出せるカード・行動カード（判定しないもの・するもの）</h2>
       <div className="hand">
         {sampleHand[1] ? <CardView card={sampleHand[1]} onPlay={noop} /> : null}
-        {scene ? (
-          <CardView card={scene.card} label={`行動カード・${scene.card.kind}`} onPlay={noop} />
-        ) : null}
+        {/* 見出しの行を出すかは components/card/CardTop.tsx */}
+        {sampleActions.map((c) => (
+          <CardView key={c.id} card={c} onPlay={noop} />
+        ))}
       </div>
 
       <h2>白紙のカード</h2>
