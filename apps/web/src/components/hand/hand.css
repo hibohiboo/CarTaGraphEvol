@@ -43,47 +43,6 @@
   font-size: 0.85rem;
 }
 
-/* カードを選んでいるあいだは、手札を広く使う */
-.hand-row {
-  display: flex;
-  align-items: flex-end;
-}
-.hand-row .rail {
-  flex: 1;
-  min-width: 0;
-}
-.hand-lead {
-  flex: 0 0 4.6rem;
-  padding: 0 0.3rem 0.3rem;
-}
-.hand-scroll:not(.is-choosing) .hand-lead ~ .rail {
-  padding-left: 0.6rem;
-}
-/* 左端のカードを隠した分だけ空け、選んだときに手札が横へずれないようにする */
-.hand-scroll.is-choosing .hand-lead ~ .rail {
-  padding-left: 5.2rem;
-}
-.hand-lead .card {
-  justify-content: center;
-  padding: 0.3rem 0.1rem;
-  text-align: center;
-}
-.hand-lead .card-picture img {
-  width: 1.7rem;
-  height: 1.7rem;
-}
-/* 低く持つカードの文字の大きさ（下の .card-name）より優先し、「パーティー」を1行に収める */
-.hand-scroll:not(.is-choosing) .hand-lead .card-name {
-  font-size: 0.68rem;
-}
-.hand-dock:has(.hand-lead) .tall.party-strip {
-  justify-content: start;
-}
-.is-choosing .hand-lead,
-.hand-dock:has(.is-choosing) .party-strip {
-  display: none;
-}
-
 /* --lift は、選んだカードを持ち上げる高さ */
 .rail {
   --lift: 0.8rem;
@@ -91,7 +50,8 @@
   gap: 0.6rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding: 0.4rem calc(50% - 3.6rem) 0.4rem;
+  /* 左端は、選んで広げてもそろえておく。ずれると、もう一度押したときに隣のカードに当たる */
+  padding: 0.4rem calc(50% - 3.6rem) 0.4rem 0.6rem;
   scrollbar-width: none;
 }
 .rail .slot {
@@ -120,7 +80,7 @@
 
 /* カードを選んでいる間（is-choosing。HandScroll の wide なら、いつも）だけ、上の大きさに広げる */
 .hand-scroll:not(.is-choosing) .rail {
-  padding: 0.6rem calc(50% - 3rem) 0.3rem;
+  padding: 0.6rem calc(50% - 3rem) 0.3rem 0.6rem;
 }
 .hand-scroll:not(.is-choosing) .rail .slot {
   flex-basis: 6rem;
@@ -166,7 +126,7 @@
 
 .hand-dock {
   position: sticky;
-  bottom: env(safe-area-inset-bottom);
+  bottom: calc(env(safe-area-inset-bottom) + var(--party-bar, 0px));
   margin: auto -1rem 0;
   padding: 0 0.5rem 0.4rem;
   background: var(--bg);

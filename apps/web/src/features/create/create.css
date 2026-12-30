@@ -13,10 +13,6 @@
   flex: none;
   margin: 0;
 }
-/* 左端に「パーティー」のカードが無い分だけ詰め、続きのカードがあると分かるようにする */
-.create-hand .hand-scroll.tall .rail {
-  padding-left: 0.6rem;
-}
 /* 説明が切れず、続きのカードの端も見える大きさにする（#319） */
 .create-hand .rail .slot {
   flex-basis: 9.4rem;

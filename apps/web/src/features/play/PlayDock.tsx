@@ -5,7 +5,6 @@ import { gmMode } from '../../lib/mode-store.ts';
 import { AllyDock } from './battle/AllyDock.tsx';
 import { BattleDock } from './battle/BattleDock.tsx';
 import { HandDock } from './hand/HandDock.tsx';
-import type { PartyHand } from './hand/HandWithParty.tsx';
 import { FateDock } from './fate/FateDock.tsx';
 import { End } from './end/End.tsx';
 import { exitOf } from './end/exit.ts';
@@ -21,11 +20,23 @@ function leftBy({ play, beat, lost, again }: ReturnType<typeof usePlay>, trial: 
   };
 }
 
+export interface DockProps {
+  p: ReturnType<typeof usePlay>;
+  writing: boolean;
+  hideEnd: boolean;
+  onWriting: (writing: boolean) => void;
+  onBack: () => void;
+  onAdopt: (by: number, cards: Card[]) => void;
+  newcomers: string[] | undefined;
+  note: string | undefined;
+  debug: boolean | undefined;
+  trial: boolean;
+}
+
 export function PlayDock({
   p,
   writing,
   hideEnd,
-  who,
   onWriting,
   onBack,
   onAdopt,
@@ -33,19 +44,7 @@ export function PlayDock({
   note,
   debug,
   trial,
-}: {
-  p: ReturnType<typeof usePlay>;
-  writing: boolean;
-  hideEnd: boolean;
-  who: PartyHand;
-  onWriting: (writing: boolean) => void;
-  onBack: () => void;
-  onAdopt: (by: number, cards: Card[]) => void;
-  newcomers: string[] | undefined;
-  note: string | undefined;
-  debug?: boolean;
-  trial: boolean;
-}) {
+}: DockProps) {
   const { play, beat } = p;
   if (beat.end) {
     return (
@@ -70,7 +69,7 @@ export function PlayDock({
     );
   }
   if (play.now.in === 'trial') {
-    return <FateDock failed={play.now.failed !== undefined} who={who} onRoll={p.fate} />;
+    return <FateDock failed={play.now.failed !== undefined} onRoll={p.fate} />;
   }
   const { turn } = p;
   if (turn?.command) {
@@ -78,7 +77,7 @@ export function PlayDock({
     return (
       <AllyDock
         ally={turn}
-        who={who}
+
         onMove={(name) => {
           p.move(by, name);
         }}
@@ -86,7 +85,7 @@ export function PlayDock({
     );
   }
   if (play.now.in === 'battle')
-    return <BattleDock who={who} acts={p.acts} canFlee={canFlee(play)} onAct={p.act} />;
+    return <BattleDock acts={p.acts} canFlee={canFlee(play)} onAct={p.act} />;
   return (
     <HandDock
       play={play}
@@ -94,7 +93,7 @@ export function PlayDock({
       hand={p.hand}
       items={p.items}
       writing={writing}
-      who={who}
+
       onWriting={onWriting}
       onPut={p.put}
       onUnfocus={p.unfocus}

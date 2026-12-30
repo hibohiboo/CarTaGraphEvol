@@ -93,13 +93,21 @@ export const stripOf = (page: Page) => page.locator('.party-strip');
 
 export const PARTY = 'パーティー';
 
+export const partyBar = (page: Page) => page.locator('.party-bar');
+
 export async function openLicense(page: Page, name: string) {
-  await putPlace(page, PARTY);
-  await page
-    .locator('.party-strip')
+  await partyBar(page)
     .getByRole('button', { name: new RegExp(name) })
     .click();
   // 移る前に撮り始めると、読み込みを待てず、途中の画面が写る（#255）
+  await expect(licenseHead(page).first()).toBeVisible();
+}
+
+export async function openInnLicense(page: Page, name: string) {
+  await putPlace(page, PARTY);
+  await stripOf(page)
+    .getByRole('button', { name: new RegExp(name) })
+    .click();
   await expect(licenseHead(page).first()).toBeVisible();
 }
 

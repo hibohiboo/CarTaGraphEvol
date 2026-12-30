@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type { Birth, Card } from '@cartagraph/core/card/types.ts';
 import { canAnswer, type Having, isOpen } from '@cartagraph/core/game/progress/answer.ts';
 import type { Beat, Dealt, SceneCard } from '@cartagraph/core/scenario/types.ts';
@@ -34,9 +33,7 @@ export const groupOf = (item: HandItem): HandGroup =>
 export interface HandProps {
   items: HandItem[];
   onPlay: (item: HandItem) => void;
-  /** 手札の左端に、いつも見せておくカード */
-  lead?: ReactNode;
-  /** カードを選んでいなくても、説明の文まで読める大きさで開いておく。lead は隠れる */
+  /** カードを選んでいなくても、説明の文まで読める大きさで開いておく */
   wide?: boolean;
   /** 1回押すだけで出すカード。取り返しがつくものだけにする（決定 0046） */
   isQuick?: (item: HandItem) => boolean;

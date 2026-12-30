@@ -1,19 +1,10 @@
 import { FATE, RETRY } from '@cartagraph/core/game/party/fate.ts';
-import { HandWithParty, type PartyHand } from '../hand/HandWithParty.tsx';
+import { HandScroll } from '../../../components/hand/HandScroll.tsx';
 
-export function FateDock({
-  failed,
-  who,
-  onRoll,
-}: {
-  failed: boolean;
-  who: PartyHand;
-  onRoll: () => void;
-}) {
+export function FateDock({ failed, onRoll }: { failed: boolean; onRoll: () => void }) {
   return (
     <div className="hand-dock">
-      <HandWithParty
-        who={who}
+      <HandScroll
         items={[
           {
             type: 'card',

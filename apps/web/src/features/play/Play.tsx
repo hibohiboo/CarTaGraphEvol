@@ -2,7 +2,6 @@ import { leaderOf } from '@cartagraph/core/game/party/members.ts';
 import type { LogScene } from '@cartagraph/core/game/footprint/log.ts';
 import { useEffect, useState } from 'react';
 import type { Card, Character, CharacterBook, Joined } from '@cartagraph/core/card/types.ts';
-import { pcsOf } from '@cartagraph/core/game/battle/battle.ts';
 import { fillText } from '@cartagraph/core/card/character.ts';
 import { fillWords, wordsOf } from '@cartagraph/core/scenario/natures.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
@@ -108,7 +107,6 @@ export function Play({
         trail={p.trail}
         hand={p.hand}
         reading={listening}
-        hps={p.board && pcsOf(p.board).map((f) => f.hp)}
         editing={ed.editing}
         onReread={
           view.busy || ed.editing

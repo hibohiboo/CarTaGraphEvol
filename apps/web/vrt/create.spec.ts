@@ -6,6 +6,7 @@ import {
   readThrough,
   goInn,
   licenseHead,
+  openInnLicense,
   openLicense,
   putPlace,
   GO_DESK,
@@ -131,7 +132,7 @@ test('GM モードの登録', async ({ page }) => {
   await page.getByRole('button', { name: 'おまかせ' }).click();
   await expect(face('女')).toBeChecked();
   await card(page, '登録用紙').click();
-  await openLicense(page, 'リオ');
+  await openInnLicense(page, 'リオ');
   await page.getByText('顔を変える').click();
   await expect(face('女')).toBeChecked();
   await goInn(page, 'board');
