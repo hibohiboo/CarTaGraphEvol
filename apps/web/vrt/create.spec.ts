@@ -16,6 +16,7 @@ import {
   PUT_BACK,
   HOME,
   gmOn,
+  dockOf,
   goBarn,
   LOG,
   ACCEPT,
@@ -37,6 +38,13 @@ test('キャラクター作り', async ({ page }) => {
   await expect(page.getByRole('heading', { name: BARN })).toBeVisible();
   await put(page, '名乗る');
   await expect(page.locator('.status')).toContainText('1〜10文字');
+  // 横向きのスマホでも、知らせが手札の裏に隠れない（#380）
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 844, height: 390 });
+  const bottom = await page.locator('.status').evaluate((e) => e.getBoundingClientRect().bottom);
+  const dock = await dockOf(page).evaluate((e) => e.getBoundingClientRect().top);
+  expect(bottom).toBeLessThanOrEqual(dock);
+  if (size) await page.setViewportSize(size);
   await page.evaluate(() => {
     Math.random = () => 0;
   });

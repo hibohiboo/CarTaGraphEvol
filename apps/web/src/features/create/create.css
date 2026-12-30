@@ -18,13 +18,13 @@
   padding-left: 0.6rem;
 }
 /* 説明が切れず、続きのカードの端も見える大きさにする（#319） */
-.create-hand .rail .slot {
+.create-hand .is-choosing .rail .slot {
   flex-basis: 9.4rem;
 }
-.create-hand .tall .card {
+.create-hand .is-choosing .card {
   font-size: 0.95rem;
 }
-.create-hand .tall .card-text {
+.create-hand .is-choosing .card-text {
   font-size: 0.8rem;
   -webkit-line-clamp: none;
 }
