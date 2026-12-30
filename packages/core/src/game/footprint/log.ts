@@ -1,5 +1,4 @@
 import { fillWords } from '../../scenario/natures.ts';
-import { DEALT_LABEL } from '../../scenario/dealt.ts';
 import type { Card } from '../../card/types.ts';
 import type { Beat } from '../../scenario/types.ts';
 import { isSituationShown, messagesIn, type Message } from './messages.ts';
@@ -20,11 +19,6 @@ type Entered = Extract<Result, { type: 'enter' }>;
 
 const proseOf = (beatId: string, beat: Beat, key: 'text' | 'situation'): LogLine[] =>
   (beat[key] ?? []).map((text, i) => ({ kind: 'line', text, path: ['beats', beatId, key, i] }));
-
-const dealtOf = ({ beat }: Entered): LogLine[] => {
-  const cards = (beat.deal ?? []).map((d) => `「${d.card.name}」（${d.group}）`);
-  return cards.length > 0 ? [{ kind: 'note', text: `${DEALT_LABEL}：${cards.join('・')}` }] : [];
-};
 
 const nameWith = ({ name }: Card, by: string | undefined): string =>
   by ? `${name}（${by}）` : name;
@@ -51,13 +45,10 @@ interface Visit extends LogScene {
 const visit = (at: Entered): Visit => ({
   at,
   title: at.beat.title,
-  lines: [
-    ...proseOf(at.beatId, at.beat, 'text').map((l) => ({
-      ...l,
-      text: fillWords(l.text, at.words),
-    })),
-    ...dealtOf(at),
-  ],
+  lines: proseOf(at.beatId, at.beat, 'text').map((l) => ({
+    ...l,
+    text: fillWords(l.text, at.words),
+  })),
 });
 
 function tellSituation(v: Visit, beat: Beat, entered: boolean): void {

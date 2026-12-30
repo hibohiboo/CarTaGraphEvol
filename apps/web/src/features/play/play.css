@@ -96,23 +96,9 @@
 .outcome .hurt {
   color: #b3261e;
 }
-.vitals {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 0.8rem;
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-.vitals > span {
-  white-space: nowrap;
-}
-.dealt {
-  font-size: 0.85rem;
-  color: var(--accent);
-}
 .message-dock {
   position: sticky;
-  bottom: env(safe-area-inset-bottom);
+  bottom: calc(env(safe-area-inset-bottom) + var(--party-bar, 0px));
   margin: auto -0.5rem 0;
   padding: 0 0 0.6rem;
   background: var(--bg);

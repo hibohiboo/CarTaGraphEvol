@@ -1,20 +1,20 @@
 import type { ComponentType } from 'react';
-import type { Card, CharacterBook } from '@cartagraph/core/card/types.ts';
+import type { CharacterBook } from '@cartagraph/core/card/types.ts';
 import type { LogScene as LoggedScene } from '@cartagraph/core/game/footprint/log.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { PlaceCard } from '../../components/party/PlaceCard.tsx';
 import { TO_HAND } from '../../components/party/places.ts';
 import { EditBar } from './edit/EditBar.tsx';
 import type { TextEdits } from './edit/useTextEdits.ts';
-import { PlayDock } from './PlayDock.tsx';
+import { PlayDock, type DockProps } from './PlayDock.tsx';
 import { PlayLicense } from './head/PlayLicense.tsx';
+import { PlayParty } from './head/PlayParty.tsx';
 import type { PartySheet } from './head/usePartySheet.ts';
 import { RoadScene } from './view/RoadScene.tsx';
 import { LogScene } from './view/LogScene.tsx';
 import type { usePlayView } from './view/usePlayView.ts';
 import { ViewTabs } from './view/ViewTabs.tsx';
 import { PlayStage } from './scene/PlayStage.tsx';
-import type { usePlay } from './usePlay.ts';
 
 /** GM モードのときだけ、app から渡る */
 export type SceneEditor = ComponentType<{
@@ -47,8 +47,7 @@ export function PlayBody({
   debug,
   trial,
   Editor,
-}: {
-  p: ReturnType<typeof usePlay>;
+}: Omit<DockProps, 'hideEnd'> & {
   view: ReturnType<typeof usePlayView>;
   ed: TextEdits;
   book: CharacterBook;
@@ -61,14 +60,6 @@ export function PlayBody({
   sheet: PartySheet;
   listening: boolean;
   fill: (t: string) => string;
-  writing: boolean;
-  onWriting: (writing: boolean) => void;
-  onBack: () => void;
-  onAdopt: (by: number, cards: Card[]) => void;
-  newcomers: string[] | undefined;
-  note: string | undefined;
-  debug: boolean | undefined;
-  trial: boolean;
   Editor: SceneEditor | undefined;
 }) {
   const { play } = p;
@@ -92,7 +83,7 @@ export function PlayBody({
         />
         <div className="hand-dock">
           <div className="tall places is-low">
-            <PlaceCard art={TO_HAND} onPut={sheet.back} />
+            <PlaceCard art={TO_HAND} onPut={sheet.close} />
           </div>
         </div>
       </>
@@ -116,7 +107,6 @@ export function PlayBody({
           p={p}
           writing={writing}
           hideEnd={view.view === 'log'}
-          who={{ book, party: play.party.map((m) => m.character), sheet }}
           onWriting={onWriting}
           onBack={onBack}
           onAdopt={onAdopt}
@@ -126,6 +116,7 @@ export function PlayBody({
           debug={debug}
         />
       )}
+      <PlayParty p={p} listening={listening} writing={writing} onWho={sheet.look} />
     </>
   );
 }

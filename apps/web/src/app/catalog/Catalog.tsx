@@ -30,6 +30,7 @@ import { HandScroll } from '../../components/hand/HandScroll.tsx';
 import { License } from '../../components/license/License.tsx';
 import { LicenseHead } from '../../components/license/LicenseHead.tsx';
 import { LicenseSwitch } from '../../components/license/LicenseSwitch.tsx';
+import { PartyBar } from '../../components/party/PartyBar.tsx';
 import { PartyStrip } from '../../components/party/PartyStrip.tsx';
 import { Trail } from '../../components/trail/Trail.tsx';
 import { TrailDetail } from '../../components/trail/TrailDetail.tsx';
@@ -223,7 +224,19 @@ export function Catalog() {
       <ModalDemo />
 
       <h2>パーティー</h2>
-      <p className="lead">「パーティー」のカードを押すと、顔ぶれが開く：</p>
+      <p className="lead">
+        冒険のあいだ、画面のいちばん下に並べる（いちばん多い4人と、長い名前）：
+      </p>
+      <PartyBar
+        people={[
+          { name: 'リオ', face: 'man', vitals: ['HP 10／12'] },
+          { name: 'アレクサンドリーナ', face: 'woman', vitals: ['HP 6／8', 'MP 10／12'] },
+          { name: 'ミオ', face: 'woman', vitals: ['HP 0／9'] },
+          { name: 'カイ', vitals: ['HP 9／9'] },
+        ]}
+        onWho={noop}
+      />
+      <p className="lead">酒場で「パーティー」のカードを押すと、顔ぶれが開く：</p>
       <PartyStrip book={book} party={[sampleCharacter]} onWho={noop} />
       <div className="tall places is-low">
         <PlaceCard art={PARTY} open onPut={noop} />

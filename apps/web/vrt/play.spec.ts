@@ -9,8 +9,7 @@ import {
   goInn,
   DOCK,
   licenseHead,
-  stripOf,
-  PARTY,
+  partyBar,
   openLicense,
   SWITCH,
   mioIn,
@@ -53,6 +52,8 @@ test('冒険者試験を通しで遊ぶ', async ({ page }) => {
   await page.waitForTimeout(400);
   await shot(page, 'exam-1-chosen.png');
   await page.getByRole('button', { name: /を出す$/ }).click();
+  // 知らせを読んでいるあいだも並ぶが、押せない（#385）
+  await expect(partyBar(page).getByRole('button')).toBeDisabled();
   await shot(page, 'exam-2-message.png');
   // 出したカードは「旅路ボード」に残るので、物語には出さない（#215）
   await expect(page.locator('.play .card')).toHaveCount(0);
@@ -176,10 +177,8 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   await expect(licenseHead(page)).toContainText('ミオ');
   await shot(page, 'escort-1-license.png');
   await putPlace(page, '手札に戻る');
-  // 顔ぶれは開いたまま。カードを出すと閉じる
-  await expect(stripOf(page)).toBeVisible();
+  await expect(partyBar(page).getByRole('button')).toHaveText([/リオHP/, /ミオHP/]);
   await put(page, 'カイに先を行かせる');
-  await expect(stripOf(page)).toHaveCount(0);
   await put(page, '崖の上を見る');
   await put(page, '仕掛けの縄を外す');
   await page.getByRole('button', { name: ROAD }).click();
@@ -191,13 +190,11 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   await shot(page, 'escort-2-road.png');
   await openStory(page);
   await shot(page, 'escort-2-battle.png');
-  await putPlace(page, PARTY);
-  await shot(page, 'escort-2-party.png');
   // カードを選んでいるあいだは隠れ、戻すとまた出る
   await firstCard(page).click();
-  await expect(stripOf(page)).toBeHidden();
+  await expect(partyBar(page)).toBeHidden();
   await page.getByRole('button', { name: PUT_BACK }).click();
-  await expect(stripOf(page)).toBeVisible();
+  await expect(partyBar(page)).toBeVisible();
   await fightOn(page, 0.99, '.end');
   // 勝ちの結末で、いっしょにいたカイが冒険者として酒場に登録される（#147）
   await expect(page.getByText('冒険者として酒場に登録された')).toBeVisible();

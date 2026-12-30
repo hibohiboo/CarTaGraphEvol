@@ -7,6 +7,7 @@ import {
   licenseHead,
   stripOf,
   PARTY,
+  openInnLicense,
   openLicense,
   SWITCH,
   mioIn,
@@ -32,7 +33,7 @@ test('シナリオ選びと冒険者証', async ({ page }) => {
   await card(page, '冒険者の酒場').click();
   await shot(page, 'home.png');
   await expect(stripOf(page)).toHaveCount(0);
-  await openLicense(page, 'リオ');
+  await openInnLicense(page, 'リオ');
   await shot(page, 'home-license.png');
   // 顔は冒険者証で変えられ、カードの顔も変わる。使っている絵は、いちばん下の「利用素材」に出る（#193）
   const face = page.locator('.license-head .portrait img');
@@ -101,7 +102,7 @@ test('冒険者の名簿', async ({ page }) => {
   await shot(page, 'home-poster-unfit.png');
   await page.getByRole('button', { name: PUT_BACK }).click();
   await goInn(page, 'inn');
-  await openLicense(page, 'ミオ');
+  await openInnLicense(page, 'ミオ');
   await expect(licenseHead(page)).toContainText('ミオ');
   await putPlace(page, BACK);
   await putPlace(page, '掲示板');
