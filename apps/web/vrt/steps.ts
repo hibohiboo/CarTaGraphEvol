@@ -126,7 +126,7 @@ export async function start(page: Page, title: string) {
 }
 
 export const GO_DESK = '受付へ行く';
-const BORN = 'よろず屋の生まれ';
+const BORN = 'よろず屋育ち';
 
 export async function answerHome(page: Page, birth = BORN) {
   await put(page, birth);

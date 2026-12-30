@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import type { Card, Keepsake } from '../src/card/types.ts';
+import { playCard } from '../src/game/progress/card.ts';
 import barnJson from '../../../scenarios/barn.json';
 import guestJson from '../../../scenarios/guest.json';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
-import type { Keepsake } from '../src/card/types.ts';
 import { currentBeat, type Play } from '../src/game/play.ts';
+import { trailOf } from '../src/game/footprint/trail.ts';
 import { logOf } from '../src/game/footprint/log.ts';
 import { havingOf, isOpen } from '../src/game/progress/answer.ts';
 import { beginParty } from '../src/game/progress/start.ts';
@@ -79,6 +81,18 @@ describe('4話目「本物の冒険者」（#372）', () => {
       const feature = typeof given === 'string' ? book.features?.[given] : given;
       expect(feature).toMatchObject({ name: card.name, kind: card.kind, text: card.text });
     }
+  });
+  it('旅路ボードでも、もらう行動だけを、特徴として見せる（#376）', () => {
+    const play = put(walk(start(), 'spar', 'tie-cloth', 'promise-bell'), 'get-timid');
+    const cards = trailOf(play, book).flatMap((s) => s.cards);
+    expect(cards.filter((c) => c.feature).map((c) => c.card.id)).toEqual(['get-timid']);
+  });
+  it('能力値の上がらない特徴も、出せば旅路ボードで特徴として見せる（#376）', () => {
+    const order: Card = { id: 'order', name: '号令', kind: '話術', text: '' };
+    const party = [{ name: 'リオ', features: [order] }];
+    const at = put(beginParty(guest, book, party, stories), 'go-see');
+    const cards = trailOf(playCard(at, order), book).flatMap((s) => s.cards);
+    expect(cards.filter((c) => c.feature).map((c) => c.card.id)).toEqual(['order']);
   });
   it('気づきから作り直しても、同じ2枚が出る', () => {
     const play = walk(start(keptIn(barn, 'bold')), 'chat', 'chat', 'lend-lid');

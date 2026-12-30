@@ -64,7 +64,7 @@ const plainOutcomeSchema = z.strictObject({
 /** 2d6＋ボーナスが target 以上なら成功で、もとの結果になる */
 export const rollSchema = z.strictObject({
   target: z.int().min(2).max(12),
-  /** 生まれの分野と合えば、＋1する */
+  /** はじめに選んだ特徴のタグと合えば、＋1する */
   topic: topicSchema.optional(),
   failure: plainOutcomeSchema,
 });
@@ -81,7 +81,7 @@ export type Nature = z.output<typeof natureSchema>;
 const leadSchema = z.enum([...natureSchema.options, 'none']);
 export type Lead = z.output<typeof leadSchema>;
 
-/** has と lacks は、仲間・持ち物のカードか、生まれの id */
+/** has と lacks は、仲間・持ち物のカードか、はじめに選ぶ特徴の id */
 export const whenSchema = z.strictObject({
   has: z.array(z.string()).optional(),
   lacks: z.array(z.string()).optional(),

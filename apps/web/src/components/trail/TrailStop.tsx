@@ -42,7 +42,12 @@ export function TrailStop({
       {/* 装備の付け外しは、出したカードではないので、押したときだけ見せる */}
       {s.cards.map((c, i) =>
         c.equip ? null : (
-          <PlayedCard key={`${String(i)}:${c.card.id}`} card={c.card} roll={c.roll} />
+          <PlayedCard
+            key={`${String(i)}:${c.card.id}`}
+            card={c.card}
+            roll={c.roll}
+            feature={c.feature}
+          />
         ),
       )}
     </>

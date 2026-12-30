@@ -46,7 +46,7 @@ export function TrailDetail({ scene: s, debug }: { scene: TrailScene; debug?: bo
         <ul className="trail-played">
           {s.cards.map((c, i) => (
             <li key={`${String(i)}:${c.card.id}`}>
-              <PlayedCard card={c.card} roll={c.roll} />
+              <PlayedCard card={c.card} roll={c.roll} feature={c.feature} />
               <div>
                 {[rollText(c), ...c.notes, debug ? featureText(c) : '']
                   .filter((t) => t)

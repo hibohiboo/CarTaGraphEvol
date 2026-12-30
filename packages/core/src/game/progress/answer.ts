@@ -19,7 +19,7 @@ export function focusAfter(play: Play, card: Card): string | undefined {
 
 /** カードが出てくる条件（when）で見るもの */
 export interface Having {
-  /** 仲間・持ち物のカードと、生まれ */
+  /** 仲間・持ち物のカードと、はじめに選んだ特徴 */
   ids: string[];
   lead: Lead;
 }

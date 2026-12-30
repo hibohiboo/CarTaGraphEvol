@@ -18,7 +18,7 @@ const waysOut = (beat: string) =>
   outcomesOf(barn).flatMap((o) => (o.beat === beat && o.outcome.to ? [o.outcome] : []));
 const plays = (...ids: string[]) =>
   ['take-quest', ...ids].reduce((p, id) => put(p, id), beginPlay(barn, book, child));
-/** 1話目に判定は無いので、分野のある判定を足して確かめる */
+/** 1話目に判定は無いので、タグのある判定を足して確かめる */
 const rolling = parseScenario({
   ...barn,
   beats: {
@@ -78,15 +78,15 @@ describe('1話目「納屋裏の冒険者ギルド」（#218）', () => {
   it('判定が無い（#314）', () => {
     expect(outcomesOf(barn).filter((o) => o.outcome.roll)).toEqual([]);
   });
-  it('農家の生まれは、家畜の判定に＋1する（#270）', () => {
+  it('農家育ちは、家畜の判定に＋1する（#270）', () => {
     const farmer = withBroom('born-farmer')?.roll;
-    expect(farmer).toMatchObject({ bonus: 2, ok: true, birth: '農家の生まれ' });
-    expect(farmer && bonusText(farmer)).toBe('＋1＋1（農家の生まれ）');
+    expect(farmer).toMatchObject({ bonus: 2, ok: true, birth: '農家育ち' });
+    expect(farmer && bonusText(farmer)).toBe('＋1＋1（農家育ち）');
     const hunter = withBroom('born-hunter')?.roll;
     expect(hunter).toMatchObject({ bonus: 1, ok: false });
     expect(hunter && bonusText(hunter)).toBe('＋1');
   });
-  it('羊飼いの生まれのときだけ、羊のようになだめられる（#270）', () => {
+  it('羊飼い育ちのときだけ、羊のようになだめられる（#270）', () => {
     const calm = barn.beats['yard']?.sceneCards.find((c) => c.card.id === 'calm-like-sheep');
     const opens = (birth?: string) => {
       const play = beginPlay(barn, book, { ...child, ...(birth ? { birth } : {}) });
@@ -96,8 +96,8 @@ describe('1話目「納屋裏の冒険者ギルド」（#218）', () => {
     expect(opens('born-farmer')).toBe(false);
     expect(opens()).toBe(false);
   });
-  it('報告と提案に、子供の生まれが出る（#270）', () => {
-    expect(lines('born-farmer')).toEqual(['- キャラクター：リオ（農家の生まれの子供）']);
+  it('報告と提案に、はじめに選んだ特徴が出る（#270）', () => {
+    expect(lines('born-farmer')).toEqual(['- キャラクター：リオ（農家育ちの子供）']);
     expect(lines()).toEqual(['- キャラクター：リオ（子供）']);
   });
 });

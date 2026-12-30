@@ -58,12 +58,12 @@ test('キャラクター作り', async ({ page }) => {
   await expect(page.getByRole('button', { name: '「やめる」を出す' })).toBeVisible();
   await shot(page, 'create-3-birth-leave.png');
   await page.getByRole('button', { name: PUT_BACK }).click();
-  await card(page, '羊飼いの生まれ').click();
+  await card(page, '羊飼い育ち').click();
   await expect(page.getByRole('button', { name: /を出す$/ })).toBeInViewport({ ratio: 1 });
-  await expect(page.getByText('の判定に')).toHaveCount(0);
+  await expect(page.locator('.birth-hand .card-tags')).toHaveCount(0);
   await shot(page, 'create-3-birth-picked.png');
   await page.getByRole('button', { name: PUT_BACK }).click();
-  await answerHome(page, '羊飼いの生まれ');
+  await answerHome(page, '羊飼い育ち');
   await page.getByRole('radio', { name: '女' }).check({ force: true });
   await shot(page, 'create-2-face.png');
   await page.getByRole('button', { name: 'かいてもらう' }).click();
@@ -72,15 +72,20 @@ test('キャラクター作り', async ({ page }) => {
   await shot(page, 'barn-1-desk.png');
   await openLicense(page, 'リオ');
   await expect(licenseHead(page)).toContainText('農村の子供');
-  await expect(deckOf(page).locator('.card')).toHaveCount(3);
-  await expect(page.locator('.license .birth')).toContainText('獣・丘・見張り');
+  // はじめに選んだ特徴と、子供の手札3枚（#376）
+  await expect(deckOf(page).locator('.card')).toHaveCount(4);
+  await expect(deckOf(page).locator('.card').first().locator('.card-tags > span')).toHaveText([
+    '獣',
+    '丘',
+    '見張り',
+  ]);
   await shot(page, 'barn-1-license.png');
-  // 羊飼いの生まれのときだけの行動カード（#270）
+  // 羊飼い育ちのときだけの行動カード（#270）
   await putPlace(page, '手札に戻る');
   await readThrough(page);
   await put(page, '依頼を受ける');
   await readThrough(page);
-  await expect(card(page, '羊にするようになだめる')).toContainText('羊飼いの生まれ');
+  await expect(card(page, '羊にするようになだめる')).toContainText('羊飼い育ち');
   await shot(page, 'barn-1-born.png');
 });
 

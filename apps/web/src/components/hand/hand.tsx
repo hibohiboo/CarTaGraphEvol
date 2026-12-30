@@ -4,6 +4,7 @@ import { canAnswer, isOpen } from '@cartagraph/core/game/progress/answer.ts';
 import type { Beat, Dealt, Lead, SceneCard } from '@cartagraph/core/scenario/types.ts';
 import { BlankFace } from '../card/BlankFace.tsx';
 import { CardView } from '../card/CardView.tsx';
+import type { FeatureFace } from '../card/Marks.tsx';
 import './hand.css';
 
 /** 押しまちがいで出さないように、選ぶのと出すのを2段にする */
@@ -14,8 +15,9 @@ export type HandItem =
       /** 省くと「手札」 */
       group?: HandGroup;
       label?: string;
-      /** 省くと、種類の印 */
+      /** 省くと、種類のアイコン */
       mark?: string;
+      feature?: FeatureFace;
       note?: string;
       /** このシーンで新しく出てきたカード。手札を開いたとき、真ん中に見せる */
       fresh?: boolean;
@@ -53,6 +55,7 @@ export const handItems = (
   owners: Record<string, string[]> = {},
   births: Birth[] = [],
   lead: Lead = 'none',
+  features: string[] = [],
 ): HandItem[] => {
   const ids = [...held.map((h) => h.card.id), ...births.map((b) => b.id)];
   const bornFor = (c: SceneCard) => births.find((b) => c.when?.has?.includes(b.id))?.name;
@@ -65,6 +68,7 @@ export const handItems = (
       type: 'card',
       card: c.card,
       group: 'このシーンの行動',
+      ...(c.outcome.grant ? { feature: 'found' } : {}),
       ...noteOf(c, bornFor(c)),
     }));
   if (focus !== undefined) {
@@ -83,7 +87,13 @@ export const handItems = (
       .filter((card) => usable(card, false))
       .map((card): HandItem => {
         const who = owners[card.id];
-        return { type: 'card', card, group: '手札', ...(who ? { note: who.join('・') } : {}) };
+        return {
+          type: 'card',
+          card,
+          group: '手札',
+          ...(features.includes(card.id) ? { feature: 'found' } : {}),
+          ...(who ? { note: who.join('・') } : {}),
+        };
       }),
     { type: 'blank' },
   ];
@@ -102,6 +112,7 @@ export function cardFace(item: HandItem, onSelect: () => void) {
       onPlay={onSelect}
       {...(item.label === undefined ? {} : { label: item.label })}
       {...(item.mark === undefined ? {} : { mark: item.mark })}
+      {...(item.feature === undefined ? {} : { feature: item.feature })}
       {...(item.note === undefined ? {} : { note: item.note })}
     />
   );

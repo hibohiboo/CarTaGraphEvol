@@ -93,7 +93,9 @@ function conditionOf(card: SceneCard, beat: Beat): string {
   return [
     ...(first ? [`（「${first.card.name}」のあとに出る）`] : []),
     ...(card.when?.lead ? ['（この枠の行動は、それまでに選んだ行動によって、2枚だけ出る）'] : []),
-    ...(card.when?.has || card.when?.lacks ? ['（持っているカードや生まれによって出る）'] : []),
+    ...(card.when?.has || card.when?.lacks
+      ? ['（持っているカードや、はじめに選んだ特徴によって出る）']
+      : []),
   ].join('');
 }
 

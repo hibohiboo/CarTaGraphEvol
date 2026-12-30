@@ -10,7 +10,7 @@ export function previewNote(scenarios: Scenario[], url: string, sha: string): st
     MARK,
     `**プレビュー**：${url}`,
     '',
-    '1つの話だけを、すぐ遊ぶ（生まれを選ぶと始まる。名簿や冒険の記憶には残らない）：',
+    '1つの話だけを、すぐ遊ぶ（特徴のカードを1枚選ぶと始まる。名簿や冒険の記憶には残らない）：',
     '',
     ...links,
     '',
