@@ -2,13 +2,14 @@ import { addKeepsakes } from '../card/keepsakes.ts';
 import type { Keepsake } from '../card/types.ts';
 import { leaderOf } from '../game/party/members.ts';
 import type { Play } from '../game/play.ts';
-import type { Lead, Nature, Outcome, Scenario } from './types.ts';
+import { keepsakesIn } from './dealt.ts';
+import type { EpithetKey, Lead, Nature, Outcome, Scenario } from './types.ts';
 
-export const NATURE_AXES: readonly (readonly [Nature, Nature])[] = [
+export const NATURE_AXES = [
   ['bold', 'careful'],
   ['heart', 'head'],
   ['dreamer', 'realist'],
-];
+] as const satisfies readonly (readonly [Nature, Nature])[];
 
 export const LEADS: readonly Lead[] = [...NATURE_AXES.flat(), 'none'];
 
@@ -51,31 +52,88 @@ export const naturesOf = (scenarios: Scenario[], keepsakes: Keepsake[] = []): Na
 export const countOf = (natures: Nature[], n: Nature): number =>
   natures.filter((x) => x === n).length;
 
+type Axis = readonly [Nature, Nature];
+
+/** 組の中の多いほう。同じなら、あとで付いたほう */
+function poleOf(natures: Nature[], [a, b]: Axis): { pole: Nature; gap: number } | undefined {
+  const gap = countOf(natures, a) - countOf(natures, b);
+  const latest = natures.filter((n) => n === a || n === b).at(-1);
+  const pole = gap === 0 ? latest : gap > 0 ? a : b;
+  return pole && { pole, gap: Math.abs(gap) };
+}
+
 /**
- * いちばん片寄った組の、多いほう。組の中で同じなら、あとで付いたほう。
+ * いちばん片寄った組の、多いほう。
  * 組どうしで同じなら、先に付いたほう（あとにすると、話の終わりの報告でいつも決まってしまう）
  */
 export function leadOf(natures: Nature[]): Nature | undefined {
-  const leads = NATURE_AXES.flatMap(([a, b]) => {
-    const gap = countOf(natures, a) - countOf(natures, b);
-    const latest = natures.filter((n) => n === a || n === b).at(-1);
-    const lead = gap === 0 ? latest : gap > 0 ? a : b;
-    return lead ? [{ lead, gap: Math.abs(gap), at: natures.indexOf(lead) }] : [];
-  });
+  const leads = NATURE_AXES.flatMap((axis) => poleOf(natures, axis) ?? []);
   const widest = Math.max(...leads.map((x) => x.gap));
-  const tied = leads.filter((x) => x.gap === widest);
-  return tied.find((x) => x.at === Math.min(...tied.map((t) => t.at)))?.lead;
+  const tied = leads.filter((x) => x.gap === widest).map((x) => natures.indexOf(x.pole));
+  return natures[Math.min(...tied)];
+}
+
+/** リーダーが、前の話と、いま遊んでいる話で見つけた思い出のカード */
+export const keepsakesOf = (play: Play): Keepsake[] =>
+  addKeepsakes(
+    leaderOf(play.party).character.keepsakes ?? [],
+    (play.keepsakes ?? []).filter((f) => f.by === 0).map((f) => f.card),
+  );
+
+/** 前の話と、いま遊んでいる話の、両方で選んだ行動から決まる */
+export const leadIn = (play: Play): Lead =>
+  leadOf(taggedIn(play.natures, keepsakesOf(play))) ?? 'none';
+
+/** タグが1つも無い組は、quiet にする。手札だけで進んだ人にも、二つ名が付く */
+const sideOf = <A extends Nature, B extends Nature>(
+  natures: Nature[],
+  axis: readonly [A, B],
+  quiet: A | B,
+): A | B => axis.find((n) => n === poleOf(natures, axis)?.pole) ?? quiet;
+
+const [MOVE, TOUCH, SIGHT] = NATURE_AXES;
+
+const epithetKey = (natures: Nature[]): EpithetKey =>
+  `${sideOf(natures, MOVE, 'careful')}-${sideOf(natures, TOUCH, 'heart')}-${sideOf(natures, SIGHT, 'realist')}`;
+
+/** 二つ名の理由。組ごとに、多いほうのタグが最初に付いた思い出を、見つけた順に並べる */
+export function reasonsOf(byId: NatureMap, keepsakes: Keepsake[]): Keepsake[] {
+  const natures = taggedIn(byId, keepsakes);
+  const poles = NATURE_AXES.flatMap((axis) => poleOf(natures, axis)?.pole ?? []);
+  const first = poles.flatMap((n) => keepsakes.find((k) => byId.get(k.id) === n) ?? []);
+  return keepsakes.filter((k) => first.includes(k));
+}
+
+/** 二つ名も冒険者に書かず、思い出のカードから決める。二つ名の付く話を終えるまでは無い（#378） */
+export function epithetOf(scenarios: Scenario[], keepsakes: Keepsake[] = []): string | undefined {
+  const ids = new Set(keepsakes.map((k) => k.id));
+  const ended = scenarios.filter((s) => keepsakesIn(s).some((k) => ids.has(k.id)));
+  const [names] = ended.flatMap((s) => Object.values(s.beats).flatMap((b) => b.epithets ?? []));
+  return names?.[epithetKey(naturesOf(scenarios, keepsakes))];
 }
 
 export const NATURE_WORD = '{ひとこと}';
-
-/** 前の話と、いま遊んでいる話の、両方で選んだ行動から決まる */
-export function leadIn(play: Play): Lead {
-  const now = (play.keepsakes ?? []).filter((f) => f.by === 0).map((f) => f.card);
-  const all = addKeepsakes(leaderOf(play.party).character.keepsakes ?? [], now);
-  return leadOf(taggedIn(play.natures, all)) ?? 'none';
-}
+export const EPITHET_WORD = '{二つ名}';
+export const REASONS_WORD = '{思い出}';
 
 /** 文の中の {ひとこと} に入れることば。リーダーの性格で決まる */
 export const natureWord = (play: Play): string =>
   play.scenario.beats[play.beatId]?.byNature?.[leadIn(play)] ?? '';
+
+/** 文の中の {…} と、そこに入れることば */
+export type Words = Record<string, string>;
+
+export function wordsOf(play: Play): Words {
+  const epithets = play.scenario.beats[play.beatId]?.epithets;
+  const have = keepsakesOf(play);
+  return {
+    [NATURE_WORD]: natureWord(play),
+    [EPITHET_WORD]: epithets?.[epithetKey(taggedIn(play.natures, have))] ?? '',
+    [REASONS_WORD]: reasonsOf(play.natures, have)
+      .map((k) => `——${k.text}`)
+      .join('\n'),
+  };
+}
+
+export const fillWords = (text: string, words: Words): string =>
+  Object.entries(words).reduce((t, [word, value]) => t.replaceAll(word, value), text);

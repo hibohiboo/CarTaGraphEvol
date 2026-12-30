@@ -1,4 +1,4 @@
-import { NATURE_WORD } from '../../scenario/natures.ts';
+import { fillWords } from '../../scenario/natures.ts';
 import { DEALT_LABEL } from '../../scenario/dealt.ts';
 import type { Card } from '../../card/types.ts';
 import type { Beat } from '../../scenario/types.ts';
@@ -54,7 +54,7 @@ const visit = (at: Entered): Visit => ({
   lines: [
     ...proseOf(at.beatId, at.beat, 'text').map((l) => ({
       ...l,
-      text: l.text.replaceAll(NATURE_WORD, at.word),
+      text: fillWords(l.text, at.words),
     })),
     ...dealtOf(at),
   ],

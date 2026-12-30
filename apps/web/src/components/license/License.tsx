@@ -29,6 +29,7 @@ import './license.css';
 interface Props {
   book: CharacterBook;
   character: Character;
+  epithet?: string | undefined;
   /** 遊んでいる途中だけ渡す */
   during?: { met: Met[]; items: Card[] };
   /** 無ければ、最大だけを見せる */
@@ -56,7 +57,16 @@ const metaOf = (book: CharacterBook, ch: Character) =>
         <span key={t}>{t}</span>
       ));
 
-export function License({ book, character: ch, during, now, gear, onFace, children }: Props) {
+export function License({
+  book,
+  character: ch,
+  epithet,
+  during,
+  now,
+  gear,
+  onFace,
+  children,
+}: Props) {
   const job = jobOf(book, ch);
   const birth = birthOf(book, ch);
   const items = gear?.items ?? startingGear(book, ch);
@@ -68,6 +78,7 @@ export function License({ book, character: ch, during, now, gear, onFace, childr
         top="冒険者証"
         name={ch.name}
         meta={metaOf(book, ch)}
+        epithet={epithet}
         face={ch.face}
         onFace={onFace}
       />

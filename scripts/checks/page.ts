@@ -1,5 +1,6 @@
 /** 開発向けの一覧なので、アプリの「ルール」には出さず、裏側のページにする（#167） */
 import { bookRules, scenarioRules } from '@cartagraph/core/scenario/check.ts';
+import { storyRules } from '@cartagraph/core/scenario/rules/story-check.ts';
 import { worldRules } from '@cartagraph/core/world/check.ts';
 import { issueUrl } from '@cartagraph/lint/issue.ts';
 import { rules as lintRules } from '@cartagraph/lint';
@@ -25,7 +26,7 @@ export function checkSections(): CheckSection[] {
     {
       title: 'シナリオとカードの検査',
       lead: 'scenarios/ と data/character.json・data/world.json を、次の決まりで検査している（npm run check:scenarios）。',
-      lines: [...scenarioRules, ...bookRules, ...worldRules].map((r) => ({
+      lines: [...scenarioRules, ...storyRules, ...bookRules, ...worldRules].map((r) => ({
         description: r.description,
         origin: r.origin,
       })),

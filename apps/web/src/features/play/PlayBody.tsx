@@ -29,6 +29,7 @@ export function PlayBody({
   ed,
   book,
   scenario,
+  scenarios,
   editingScene,
   draft,
   onDraft,
@@ -50,6 +51,7 @@ export function PlayBody({
   ed: TextEdits;
   book: CharacterBook;
   scenario: Scenario;
+  scenarios: Scenario[];
   editingScene: boolean;
   draft: Scenario;
   onDraft: (draft: Scenario) => void;
@@ -76,6 +78,7 @@ export function PlayBody({
         <PlayLicense
           book={book}
           play={play}
+          scenarios={scenarios}
           at={sheet.at}
           onWho={sheet.look}
           onEquip={(id, on) => {

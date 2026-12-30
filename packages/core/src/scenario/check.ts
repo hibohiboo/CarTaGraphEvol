@@ -12,6 +12,7 @@ import { featureRules } from './rules/feature-check.ts';
 import { joinRules } from './rules/join-check.ts';
 import { LEADS } from './natures.ts';
 import { natureRules } from './rules/nature-check.ts';
+import { storyRules } from './rules/story-check.ts';
 import type { Lead, Outcome, SceneCard, Scenario } from './types.ts';
 
 export interface Problem {
@@ -53,7 +54,7 @@ const stays = (o: Outcome | undefined, here: string): boolean =>
 
 /** ほかの条件が何も無くても、この性格なら出てくる */
 const opensFor = ({ after, when }: SceneCard, lead: Lead): boolean => {
-  if (after !== undefined || when?.has || when?.lacks) return false;
+  if (after !== undefined || when?.has || when?.lacks || when?.kept) return false;
   return !when?.lead || when.lead.includes(lead);
 };
 
@@ -397,5 +398,7 @@ function run<T>(rules: Rule<T>[], target: T): Problem[] {
 
 export const checkScenario = (scenario: Scenario, book: CharacterBook): Problem[] =>
   run(scenarioRules, { scenario, book });
+
+export const checkStories = (all: Scenario[]): Problem[] => run(storyRules, all);
 
 export const checkBook = (book: CharacterBook): Problem[] => run(bookRules, book);

@@ -79,13 +79,25 @@ function beatLines(beat: Beat, names: Names): string[] {
   ];
 }
 
-function withNature(text: string, beat: Beat): string[] {
-  const [first, ...others] = Object.values(beat.byNature ?? {});
-  if (first === undefined || !text.includes('{ひとこと}')) return [`  ${text}`];
+const swap = (text: string, word: string, values: string[]): string[] => {
+  const [first, ...others] = values;
+  if (first === undefined || !text.includes(word)) return [`  ${text}`];
   return [
-    `  ${text.replaceAll('{ひとこと}', first)}`,
+    `  ${text.replaceAll(word, first)}`,
     `  （「${first}」は、遊び方によって変わる：${others.join('／')}）`,
   ];
+};
+
+const REASONS =
+  '（ここに、これまでに見つけた思い出のカードの文が、1行に1つ、3つまで入る。例：——トトのとなりに座って、自分もこわいと言った。）';
+
+function withNature(text: string, beat: Beat): string[] {
+  if (text.includes('{二つ名}')) return swap(text, '{二つ名}', Object.values(beat.epithets ?? {}));
+  return swap(
+    text.replaceAll('{思い出}', REASONS),
+    '{ひとこと}',
+    Object.values(beat.byNature ?? {}),
+  );
 }
 
 function conditionOf(card: SceneCard, beat: Beat): string {
@@ -93,6 +105,7 @@ function conditionOf(card: SceneCard, beat: Beat): string {
   return [
     ...(first ? [`（「${first.card.name}」のあとに出る）`] : []),
     ...(card.when?.lead ? ['（この枠の行動は、それまでに選んだ行動によって、2枚だけ出る）'] : []),
+    ...(card.when?.kept ? ['（前の話で選んだ行動によって出る）'] : []),
     ...(card.when?.has || card.when?.lacks
       ? ['（持っているカードや、はじめに選んだ特徴によって出る）']
       : []),

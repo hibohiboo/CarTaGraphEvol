@@ -1,6 +1,6 @@
 import type { Rule, ScenarioWithBook } from '../check.ts';
 import { outcomesOf } from '../dealt.ts';
-import { NATURE_WORD } from '../natures.ts';
+import { EPITHET_WORD, NATURE_WORD, REASONS_WORD } from '../natures.ts';
 import type { Outcome, Scenario } from '../types.ts';
 
 const idsOf = (o: Outcome | undefined): string[] => (o?.keepsake ?? []).map((k) => k.id);
@@ -53,5 +53,16 @@ export const natureRules: Rule<ScenarioWithBook>[] = [
       Object.entries(s.beats)
         .filter(([, b]) => b.text.some((t) => t.includes(NATURE_WORD)) !== Boolean(b.byNature))
         .map(([id]) => `シーン "${id}" に、byNature と ${NATURE_WORD} の片方しかありません`),
+  },
+  {
+    id: 'epithet-word-pairs',
+    description: `二つ名（epithets）と、文の中の ${EPITHET_WORD}・${REASONS_WORD} は、同じシーンにそろえて書く`,
+    origin: 378,
+    check: ({ scenario: s }) =>
+      Object.entries(s.beats).flatMap(([id, b]) =>
+        [EPITHET_WORD, REASONS_WORD]
+          .filter((word) => b.text.some((t) => t.includes(word)) !== Boolean(b.epithets))
+          .map((word) => `シーン "${id}" に、epithets と ${word} の片方しかありません`),
+      ),
   },
 ];

@@ -11,6 +11,7 @@ import {
   setGm,
   dockOf,
   licenseHead,
+  openLicense,
   SWITCH,
   mioIn,
   putPlace,
@@ -240,4 +241,44 @@ test('4話目で選んだ特徴のカードは、聞かれずにデッキへ入�
   await expect(given.getByRole('button')).toHaveCount(0);
   await page.getByRole('button', { name: '過去ログ' }).click();
   await expect(page.locator('.play')).toContainText('リオさんは、ちゃんと、たしかめる人です');
+});
+
+test('5話目を終えると、二つ名が付き、どの冒険者証にも出る（#378）', async ({ page }) => {
+  const epithet = page.locator('.license-epithet');
+  await page.goto('./#/try/last');
+  await answerHome(page);
+  await put(page, '白紙を読みあげる');
+  await readThrough(page);
+  // 告げられるまでは、出さない
+  await openLicense(page, 'リオ');
+  await expect(licenseHead(page)).toBeVisible();
+  await expect(epithet).toHaveCount(0);
+  await putPlace(page, '手札に戻る');
+  for (const name of ['坂の下へ先まわりする', '「ギルドは つづく」と書く']) {
+    await put(page, name);
+    await readThrough(page);
+  }
+  await expect(page.locator('.play')).toContainText('二つ名をおくります。——『やさしい語り部』');
+  const keepsakes = [
+    {
+      id: 'last-blank',
+      name: 'ひみつの依頼',
+      text: '白紙の依頼書を、ひみつの依頼だと読みあげた。',
+    },
+  ];
+  await page.evaluate((k) => {
+    const rio = { name: 'リオ', birth: 'born-farmer', keepsakes: k };
+    localStorage.setItem('cartagraph.roster', JSON.stringify({ list: [rio], party: [0] }));
+  }, keepsakes);
+  await setGm(page, true);
+  await goBarn(page, '/license');
+  await page.reload();
+  await expect(epithet).toHaveText('やさしい語り部');
+  await shot(page, 'barn-license-epithet.png');
+  await goBarn(page);
+  await card(page, BARN).click();
+  await page.getByRole('button', { name: ACCEPT }).click();
+  await readThrough(page);
+  await openLicense(page, 'リオ');
+  await expect(epithet).toHaveText('やさしい語り部');
 });

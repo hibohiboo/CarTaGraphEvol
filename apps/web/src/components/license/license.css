@@ -53,6 +53,12 @@
   font-size: 1.5rem;
   font-weight: bold;
 }
+.license-epithet {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: bold;
+  color: var(--accent);
+}
 .license-meta {
   font-size: 0.85rem;
   color: var(--muted);

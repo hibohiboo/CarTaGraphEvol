@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Card, CharacterBook, Face, Finds } from '@cartagraph/core/card/types.ts';
+import { epithetOf } from '@cartagraph/core/scenario/natures.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import type { EndCard } from '@cartagraph/schema/game/memory.ts';
 import { License } from '../../components/license/License.tsx';
@@ -74,6 +75,7 @@ export function LicensePage({
         key={ch.id ?? rosterIndex}
         book={book}
         character={ch}
+        epithet={epithetOf(scenarios, ch.keepsakes)}
         onFace={(f) => {
           onFace(rosterIndex, f);
         }}

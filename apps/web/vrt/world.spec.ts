@@ -5,7 +5,9 @@ const PEEK = '.world-peek';
 const MORE = 'くわしく';
 const WORLD_LINK = '.world-link';
 
-const worldNode = (page: Page, name: string) => page.locator('.world-node', { hasText: name });
+/** 名前の終わりまで見る。「トトの父さん」を、トトと取り違えない */
+const worldNode = (page: Page, name: string) =>
+  page.locator('.world-node', { hasText: new RegExp(`${name}$`) });
 
 test('世界観カード（#221）', async ({ page }) => {
   // GM モードでなければ、どこにも出ない
@@ -19,7 +21,7 @@ test('世界観カード（#221）', async ({ page }) => {
   await shot(page, 'world-1-graph.png');
   // カードを押すと、そのカードがまん中になり、短い説明が浮かぶ。画面は動かない
   const y = await page.evaluate(() => window.scrollY);
-  await worldNode(page, 'ガチョウ').dispatchEvent('click');
+  await worldNode(page, 'ガチョウの母さん').dispatchEvent('click');
   await expect(page.locator(PEEK)).toContainText('庭でひなを育てている');
   await shotView(page, 'world-2-peek.png');
   await page.getByRole('button', { name: MORE }).click();
@@ -108,10 +110,10 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await page.goto('./#/world');
   const cards = page.locator('.world-pool .card');
   await page.getByRole('button', { name: 'カード', exact: true }).click();
-  await expect(cards).toHaveCount(30);
+  await expect(cards).toHaveCount(32);
   await shot(page, 'world-4-pool.png');
   await page.getByRole('button', { name: 'NPC', exact: true }).click();
-  await expect(cards).toHaveCount(5);
+  await expect(cards).toHaveCount(6);
   const story = page.getByLabel('シナリオ');
   await story.selectOption('納屋裏の冒険者ギルド');
   await expect(cards.filter({ hasText: 'ネル' })).toContainText('樽の受付・報告・依頼達成');

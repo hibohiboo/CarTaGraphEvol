@@ -133,7 +133,9 @@ export function Home({
           }}
         />
       ) : null}
-      {page === 'gone' ? <GonePage book={book} gone={roster.gone ?? []} clears={clears} /> : null}
+      {page === 'gone' ? (
+        <GonePage book={book} scenarios={scenarios} gone={roster.gone ?? []} clears={clears} />
+      ) : null}
       <InnHand
         arts={INN}
         places={handOf(page, roster)}

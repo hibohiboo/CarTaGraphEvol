@@ -8,12 +8,15 @@ export function LicenseHead({
   top,
   name,
   meta,
+  epithet,
   face,
   onFace,
 }: {
   top: string;
   name: string;
   meta: ReactNode;
+  /** 二つ名（決定 0066） */
+  epithet?: string | undefined;
   face?: Face | undefined;
   onFace?: ((face: Face) => void) | undefined;
 }) {
@@ -23,6 +26,7 @@ export function LicenseHead({
         <Portrait face={face} />
         <div>
           <p className="license-top">{top}</p>
+          {epithet ? <p className="license-epithet">{epithet}</p> : null}
           <p className="license-name">{name}</p>
           <p className="license-meta">{meta}</p>
         </div>

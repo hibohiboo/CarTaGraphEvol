@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import type { CharacterBook } from '@cartagraph/core/card/types.ts';
+import { epithetOf } from '@cartagraph/core/scenario/natures.ts';
+import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import type { EndCard, Gone } from '@cartagraph/schema/game/memory.ts';
 import { License } from '../../../components/license/License.tsx';
 import { LicenseSwitch } from '../../../components/license/LicenseSwitch.tsx';
@@ -8,10 +10,12 @@ import { Past } from '../memory/Past.tsx';
 
 export function GonePage({
   book,
+  scenarios,
   gone,
   clears,
 }: {
   book: CharacterBook;
+  scenarios: Scenario[];
   gone: Gone[];
   clears: EndCard[];
 }) {
@@ -33,7 +37,12 @@ export function GonePage({
       <p className="lead">
         {dayOf(g.at)}　{g.title}「{g.end}」
       </p>
-      <License key={ch.id ?? at} book={book} character={ch}>
+      <License
+        key={ch.id ?? at}
+        book={book}
+        character={ch}
+        epithet={epithetOf(scenarios, ch.keepsakes)}
+      >
         <Past who={ch} clears={clears} />
       </License>
     </>

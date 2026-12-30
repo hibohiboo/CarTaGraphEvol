@@ -109,6 +109,35 @@
               "none"
             ]
           },
+          "epithets": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "enum": [
+                "bold-heart-dreamer",
+                "bold-heart-realist",
+                "bold-head-dreamer",
+                "bold-head-realist",
+                "careful-heart-dreamer",
+                "careful-heart-realist",
+                "careful-head-dreamer",
+                "careful-head-realist"
+              ]
+            },
+            "additionalProperties": {
+              "type": "string"
+            },
+            "required": [
+              "bold-heart-dreamer",
+              "bold-heart-realist",
+              "bold-head-dreamer",
+              "bold-head-realist",
+              "careful-heart-dreamer",
+              "careful-heart-realist",
+              "careful-head-dreamer",
+              "careful-head-realist"
+            ]
+          },
           "situation": {
             "type": "array",
             "items": {
@@ -915,6 +944,13 @@
                           "realist",
                           "none"
                         ]
+                      }
+                    },
+                    "kept": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
                       }
                     }
                   },

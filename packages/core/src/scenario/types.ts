@@ -5,6 +5,7 @@ export type {
   Companion,
   Dealt,
   DealtGroup,
+  EpithetKey,
   FighterSpec,
   Foe,
   Lead,

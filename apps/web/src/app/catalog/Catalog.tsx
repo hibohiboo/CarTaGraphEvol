@@ -243,7 +243,7 @@ export function Catalog() {
         at={0}
         onPick={noop}
       />
-      <License book={book} character={sampleCharacter} />
+      <License book={book} character={sampleCharacter} epithet="物語の勇者" />
       <p className="lead">遊んでいる途中に開いたとき（仲間・持ち物と傷も見せる）：</p>
       <License
         book={book}
