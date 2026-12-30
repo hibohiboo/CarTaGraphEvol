@@ -12,6 +12,8 @@ const rollSchema = z.strictObject({
 
 const trailCardSchema = z.strictObject({
   card: cardSchema,
+  /** 特徴のカードを出したか、特徴をもらう行動だった（#376） */
+  feature: z.boolean().optional(),
   roll: rollSchema.optional(),
   /** カードを出したのではなく、装備を付け外しした（#213） */
   equip: z.enum(['on', 'off']).optional(),

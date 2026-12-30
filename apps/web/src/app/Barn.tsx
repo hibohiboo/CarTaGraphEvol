@@ -38,7 +38,7 @@ export function Barn({
       />
     );
   }
-  // 生まれを選べるようになる前（#270）に始めた子供に聞く
+  // はじめの特徴を選べるようになる前（#270）に始めた子供に聞く
   if (!birthOf(book, child)) {
     return (
       <BirthStep

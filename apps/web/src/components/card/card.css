@@ -4,8 +4,11 @@
   gap: 0.6rem;
   margin: 0.6rem 0 1rem;
 }
-.card {
+/* 種類の色（glyph.css）に、いつも負けるようにする */
+:where(.card) {
   --kc: var(--accent);
+}
+.card {
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
@@ -87,21 +90,6 @@ button.card:disabled {
   font-size: 0.72rem;
   color: var(--kc);
 }
-.k-力わざ {
-  --kc: #b5543c;
-}
-.k-身のこなし {
-  --kc: #3f8a5b;
-}
-.k-知恵 {
-  --kc: #4a63a8;
-}
-.k-話術 {
-  --kc: #b0832a;
-}
-.k-観察 {
-  --kc: #7a5aa3;
-}
 .k-blank {
   --kc: var(--muted);
 }
@@ -116,13 +104,6 @@ button.card:disabled {
   width: 7.5rem;
   min-height: 0;
   aspect-ratio: 1 / 1.414;
-}
-/* 手札のカードと違い、種類の色を持たない */
-.card.birth {
-  --kc: #b0832a;
-}
-.license-birth {
-  margin: 0.6rem 0;
 }
 .card.keepsake {
   --kc: #7a6a86;

@@ -76,6 +76,7 @@ export function usePlay(
       owners,
       birthsOf(play),
       leadIn(play),
+      party.flatMap((ch) => (ch.features ?? []).map((f) => f.id)),
     ),
     messages,
     board: listening && !entering ? boardAtMessage(play, at) : battle,

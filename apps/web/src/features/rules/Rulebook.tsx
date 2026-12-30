@@ -10,6 +10,8 @@ import {
 } from '@cartagraph/core/card/character.ts';
 import { BIRTH_BONUS } from '@cartagraph/core/game/progress/card.ts';
 import type { CharacterBook, Job, Trait } from '@cartagraph/core/card/types.ts';
+import { Glyph } from '../../components/glyph/Glyph.tsx';
+import { abilityGlyph } from '../../components/glyph/glyphs.ts';
 import { ABILITIES, KINDS } from '@cartagraph/schema/game/card.ts';
 import { BattleRules } from './BattleRules.tsx';
 import { Heading } from './Heading.tsx';
@@ -46,7 +48,7 @@ export function Rulebook({ book, gm }: { book: CharacterBook; gm: boolean }) {
           文字）。「おまかせ」を押すと、候補から1つ入る。
         </li>
         <li>
-          <b>おうち</b>を聞かれるので、生まれのカードを1枚出す：
+          <b>おうち</b>を聞かれるので、特徴のカードを1枚出す：
           {book.births.map((b) => `${b.name}（${b.topics.join('・')}）`).join('、')}。
         </li>
         <li>
@@ -90,19 +92,31 @@ export function Rulebook({ book, gm }: { book: CharacterBook; gm: boolean }) {
         になる。割り算の端数は、どこでも切り上げる。能力値{ABILITY_PER_BONUS}までなら＋1、
         {ABILITY_PER_BONUS + 1}から{ABILITY_PER_BONUS * 2}なら＋2。冒険者証には「敏捷
         3（＋1）」のように出る。判定では、出したカードの種類に対応する能力値のボーナスを 2d6
-        に足す（下の「判定」）：
-        {KINDS.map((k) => `${k}は${abilityOf(k)}`).join('、')}。
+        に足す（下の「カード」と「判定」）。
       </p>
 
       <Heading id="cards" level={3} />
       <p>
-        カードには種類がある：{KINDS.join('・')}
-        。シーンは、出されたカードそのものか、そのカードの種類に応じる。種類は、どんなやり方をするかを表す言葉で、数は付かない。
+        カードには種類がある。種類ごとに、判定で使う能力値が決まっていて、アイコンの色が同じになる：
+      </p>
+      <ul>
+        {KINDS.map((k) => (
+          <li key={k}>
+            <Glyph of={k} /> {k}（<Glyph of={abilityGlyph(k)} /> {abilityOf(k)}）
+          </li>
+        ))}
+      </ul>
+      <p>
+        シーンは、出されたカードそのものか、そのカードの種類に応じる。種類は、どんなやり方をするかを表す言葉で、数は付かない。
       </p>
 
       <Heading id="features" level={3} />
       <p>
-        シナリオの中での行動によって、冒険者の特徴（大柄・好奇心・号令、など）が見つかることがある。カードの出し方や、戦いでの仲間への指示、戦いの終わり方（勝ち・負け・逃げ）で見つかる。遊んでいるあいだは知らされず、結末に並び、冒険者デッキに加えられる。要らないカードは外してよい。決めずに離れても、納屋裏で開いた冒険者証で選べる。ごっこ遊び時代の話では、特徴は見つからない。その代わり、話の中で1枚を選んで、もらうことがある。もらったカードは、そのままデッキに入る。
+        <Glyph of="特徴" /> の付いたカードは、どんな冒険者かを表す<b>特徴</b>
+        。能力値が上がる特徴には、種類のアイコンも付く。1枚めは、冒険者になるときに選ぶ（農家育ち、など）。
+      </p>
+      <p>
+        シナリオの中での行動によって、冒険者の特徴（大柄・好奇心・号令、など）が見つかることがある。カードの出し方や、戦いでの仲間への指示、戦いの終わり方（勝ち・負け・逃げ）で見つかる。遊んでいるあいだは知らされず、結末に並び、冒険者デッキに加えられる。要らないカードは外してよい。決めずに離れても、納屋裏で開いた冒険者証で選べる。ごっこ遊び時代の話では、特徴は新しく見つからない。その代わり、話の中で1枚を選んで、もらうことがある。もらったカードは、そのままデッキに入る。
       </p>
       <p>
         加えた特徴は、その冒険者のデッキに入る。シーンによっては、特徴のカードそのものに応じる。どのシナリオでも見つかる特徴と、そのシナリオだけで見つかる特徴がある。加えなかった特徴も、また見つければ選べる。
@@ -163,9 +177,10 @@ export function Rulebook({ book, gm }: { book: CharacterBook; gm: boolean }) {
         に、出したカードの種類に対応する能力値のボーナスを足し、目標値以上なら成功、届かなければ失敗の結果になる。出目は結果の上に出る。状況に合う自分のカード・仲間や持ち物のカードを出せば、判定なしで成功する。
       </p>
       <p>
-        カードを出した人の生まれが、判定の分野に合うと、さらに{BIRTH_BONUS}
-        を足す。農家の生まれなら、家畜を相手にする判定で＋{BIRTH_BONUS}
-        になる。生まれは手札に入らず、合えば自動で足される。その生まれのときだけ、行動カードが増えるシーンもある。
+        カードを出した人が、はじめに選んだ特徴の得意な分野が、判定の分野に合うと、さらに
+        {BIRTH_BONUS}
+        を足す。農家育ちなら、家畜を相手にする判定で＋{BIRTH_BONUS}
+        になる。この特徴は手札に入らず、合えば自動で足される。その特徴を持つときだけ、行動カードが増えるシーンもある。
       </p>
       <p>
         行動カードの判定をするのは、成功と失敗で話が変わるところだけ。失敗しても、話は別の形で続く。

@@ -9,8 +9,7 @@ const handOfBirths = (book: CharacterBook): HandItem[] =>
     type: 'card',
     group: 'このシーンの行動',
     card: { id, name, text, kind: '話術' },
-    label: '生まれ',
-    mark: '家',
+    feature: 'born',
   }));
 
 const LEAVE = 'leave';

@@ -49,11 +49,11 @@ describe('3話目「狼の遠ぼえ」（#364）', () => {
       'report-howl': 'dreamer',
     });
   });
-  it('農家の生まれにだけ、専用の行動カードが出る', () => {
+  it('農家育ちにだけ、専用の行動カードが出る', () => {
     const cards = Object.values(howl.beats).flatMap((b) => b.sceneCards.filter((c) => c.when));
     expect(cards.map((c) => [c.card.id, c.when])).toEqual([['fog-way', { has: ['born-farmer'] }]]);
   });
-  it('判定は「ポヨをはねさせる」だけで、羊飼いの生まれは当たりやすい', () => {
+  it('判定は「ポヨをはねさせる」だけで、羊飼い育ちは当たりやすい', () => {
     const rolls = outcomesOf(howl).filter((o) => o.outcome.roll);
     expect(rolls).toHaveLength(1);
     expect(memory('born-shepherd')).toBe('howl-bounce');

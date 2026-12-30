@@ -41,11 +41,18 @@ const sceneOf = ({ beatId, beat, dealt }: Extract<Result, { type: 'enter' }>): T
   ...(beat.battle ? { battle: { rounds: [{ round: 1, lines: [] }] } } : {}),
 });
 
-function cardOf(last: Last, leader: string, book: CharacterBook): TrailCard {
+interface Party {
+  leader: string;
+  /** 持っている特徴のカードの id */
+  features: string[];
+}
+
+function cardOf(last: Last, { leader, features }: Party, book: CharacterBook): TrailCard {
   const { card, roll } = last;
   const cards = (last.outcome.feature ?? []).map((f) => featureOf(book, f));
   return {
     card,
+    ...(last.outcome.grant || features.includes(card.id) ? { feature: true } : {}),
     ...(roll ? { roll } : {}),
     notes: outcomeNotes(last),
     ...(cards.length > 0 ? { features: { cards, by: last.by ?? leader } } : {}),
@@ -80,10 +87,10 @@ function addCard(scene: TrailScene, card: TrailCard, last?: Last): void {
   if (scene.field) scene.field = withFlips(scene.field, last);
 }
 
-function addTo(scene: TrailScene, r: Result, leader: string, book: CharacterBook): void {
+function addTo(scene: TrailScene, r: Result, party: Party, book: CharacterBook): void {
   const { battle } = scene;
   if (r.type === 'fate') scene.fates = [...(scene.fates ?? []), r.text];
-  else if (r.type === 'card') addCard(scene, cardOf(r.last, leader, book), r.last);
+  else if (r.type === 'card') addCard(scene, cardOf(r.last, party, book), r.last);
   else if (r.type === 'equip' && (!battle || battle.end)) addCard(scene, equipCard(r));
   else if (battle) addToBattle(battle, r, book);
 }
@@ -98,7 +105,10 @@ function refreshLast(scenes: TrailScene[], play: Play): TrailScene[] {
 }
 
 export function trailOf(play: Play, book: CharacterBook): TrailScene[] {
-  const leader = leaderOf(play.party).character.name;
+  const party: Party = {
+    leader: leaderOf(play.party).character.name,
+    features: play.party.flatMap((m) => (m.character.features ?? []).map((f) => f.id)),
+  };
   const scenes: TrailScene[] = [];
   for (const r of play.footprints.flatMap((f) => f.results)) {
     const scene = scenes.at(-1);
@@ -107,7 +117,7 @@ export function trailOf(play: Play, book: CharacterBook): TrailScene[] {
       // 同じシーンに戻ってきたら、場のカードは、前に裏返したままにする（#216）
       const been = scenes.filter((s) => s.beatId === r.beatId).at(-1);
       scenes.push(been?.field ? { ...fresh, field: been.field } : fresh);
-    } else if (scene) addTo(scene, r, leader, book);
+    } else if (scene) addTo(scene, r, party, book);
   }
   return refreshLast(scenes, play);
 }

@@ -44,7 +44,7 @@ export const book: CharacterBook = {
       cards: ['talk'],
     },
   ],
-  births: [{ id: 'born-woods', name: '森の生まれ', text: '', topics: ['森'] }],
+  births: [{ id: 'born-woods', name: '森育ち', text: '', topics: ['森'] }],
   child: {
     origin: { id: 'field', name: '農村', text: '', cards: [] },
     job: {

@@ -10,6 +10,8 @@ import { WorldArt } from '../../components/world/WorldArt.tsx';
 import { BlankFace } from '../../components/card/BlankFace.tsx';
 import { CardView } from '../../components/card/CardView.tsx';
 import { EndCardView } from '../../components/card/EndCardView.tsx';
+import { Glyph } from '../../components/glyph/Glyph.tsx';
+import { GLYPH_NAMES, GLYPHS } from '../../components/glyph/glyphs.ts';
 import { BirthView } from '../../components/card/BirthView.tsx';
 import { KeepsakeView } from '../../components/card/KeepsakeView.tsx';
 import { ChoiceCard } from '../../components/card/ChoiceCard.tsx';
@@ -88,6 +90,20 @@ export function Catalog() {
         ))}
       </div>
 
+      <h2>種類と特徴のアイコン</h2>
+      <p className="lead">種類のアイコンは、対応する能力値にも付ける。魅力だけは別の絵：</p>
+      <div className="catalog-kinds">
+        {GLYPH_NAMES.map((g) => (
+          <Glyph key={g} of={g} alone />
+        ))}
+      </div>
+      <CreditList credits={Object.values(GLYPHS).map((g) => g.credit)} />
+      <p className="lead">特徴のカード（能力値が上がるものは、アイコンが2つ）：</p>
+      {/* 並べ方は components/card/Marks.tsx */}
+      <div className="hand">
+        {book.features?.stubborn ? <CardView card={book.features.stubborn} /> : null}
+      </div>
+
       <h2>出せるカード・行動カード</h2>
       <div className="hand">
         {sampleHand[1] ? <CardView card={sampleHand[1]} onPlay={noop} /> : null}
@@ -129,7 +145,7 @@ export function Catalog() {
         <EndCardView end="合格" title={sampleScenario.title} note="2026/12/24" />
       </div>
 
-      <p className="lead">生まれのカード（受付と冒険者証に出す）：</p>
+      <p className="lead">はじめに選ぶ特徴のカード（受付と冒険者証に出す）：</p>
       <div className="hand">
         {book.births.slice(0, 1).map((b) => (
           <BirthView key={b.id} birth={b} />

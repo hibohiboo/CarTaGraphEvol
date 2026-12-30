@@ -1,14 +1,7 @@
-import type { Card, Kind } from '@cartagraph/core/card/types.ts';
+import type { Card } from '@cartagraph/core/card/types.ts';
 import type { ReactNode } from 'react';
+import { type FeatureFace, Marks } from './Marks.tsx';
 import './card.css';
-
-const GLYPH: Record<Kind, string> = {
-  力わざ: '力',
-  身のこなし: '身',
-  知恵: '知',
-  話術: '話',
-  観察: '観',
-};
 
 interface Props {
   card: Card;
@@ -16,25 +9,36 @@ interface Props {
   onPlay?: () => void;
   /** 省くと、カードの種類 */
   label?: ReactNode;
-  /** 省くと、種類の印 */
+  /** 省くと、種類のアイコン */
   mark?: string;
+  /** 省いても、能力値が上がるカードは特徴として見せる */
+  feature?: FeatureFace;
   note?: string;
   chosen?: boolean;
 }
 
-export function CardView({ card, onPlay, label, mark, note, chosen }: Props) {
+export function CardView({
+  card,
+  onPlay,
+  label,
+  mark,
+  feature = card.up ? 'found' : undefined,
+  note,
+  chosen,
+}: Props) {
+  const color = feature ? '特徴' : card.kind;
   const body = (
     <>
       <span className="card-top">
-        <i>{mark ?? GLYPH[card.kind]}</i>
-        {label ?? card.kind}
+        <Marks kind={card.kind} mark={mark} feature={feature} />
+        {label ?? color}
       </span>
       <span className="card-name">{card.name}</span>
       <span className="card-text">{card.text}</span>
       {note ? <span className="card-note">{note}</span> : null}
     </>
   );
-  const className = `card k-${card.kind}${chosen ? ' chosen' : ''}`;
+  const className = `card k-${color}${chosen ? ' chosen' : ''}`;
   return onPlay ? (
     <button type="button" className={className} aria-pressed={chosen} onClick={onPlay}>
       {body}

@@ -15,7 +15,7 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     story: { type: 'string', default: '納屋裏の冒険者ギルド' },
-    birth: { type: 'string', default: '農家の生まれ' },
+    birth: { type: 'string', default: '農家育ち' },
     out: { type: 'string' },
   },
 });

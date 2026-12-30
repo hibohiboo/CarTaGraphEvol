@@ -120,6 +120,14 @@
   height: 1.15rem;
   font-size: 0.65rem;
 }
+.trail-card .glyph {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.trail-card .glyph > span {
+  width: 0.78rem;
+  height: 0.78rem;
+}
 .trail-card .card-text {
   display: none;
 }

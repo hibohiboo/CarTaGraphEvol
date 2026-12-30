@@ -94,6 +94,9 @@ const ABILITY_OF: Record<Kind, Ability> = {
 
 const ABILITIES = Object.values(ABILITY_OF);
 
+const isKind = (k: string): k is Kind => k in ABILITY_OF;
+const KINDS = Object.keys(ABILITY_OF).filter(isKind);
+
 export const abilityOf = (kind: Kind): Ability => ABILITY_OF[kind];
 
 export const ABILITY_BASE = 3;
@@ -117,10 +120,12 @@ const bonusIn = (abilities: Abilities, a: Ability): number =>
 export const bonusFor = (stats: Stats, kind: Kind): number =>
   bonusIn(stats.abilities, abilityOf(kind));
 
-export const abilityTexts = (abilities: Abilities): string[] =>
-  ABILITIES.map(
-    (a) => `${a} ${String(abilities[a] ?? ABILITY_BASE)}（${signed(bonusIn(abilities, a))}）`,
-  );
+export const abilityLines = (abilities: Abilities): { kind: Kind; text: string }[] =>
+  KINDS.map((kind) => {
+    const a = abilityOf(kind);
+    const value = String(abilities[a] ?? ABILITY_BASE);
+    return { kind, text: `${a} ${value}（${signed(bonusIn(abilities, a))}）` };
+  });
 
 export const upText = (card: Card): string =>
   ABILITIES.flatMap((a) => (card.up?.[a] ? [`${a}${signed(card.up[a])}`] : [])).join('・');

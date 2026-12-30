@@ -24,7 +24,7 @@ export function Pick({
       <>
         <div className="picks">
           {kept.map((card) => (
-            <CardView key={card.id} card={card} note={upText(card)} />
+            <CardView key={card.id} card={card} feature="found" note={upText(card)} />
           ))}
         </div>
         <p className="found-taken">
@@ -41,6 +41,7 @@ export function Pick({
           <CardView
             key={card.id}
             card={card}
+            feature="found"
             note={upText(card)}
             chosen={chosen.includes(card)}
             onPlay={() => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  abilityLines,
   dealFrom,
   drawCharacter,
   handOf,
@@ -41,6 +42,16 @@ describe('キャラクター', () => {
       mp: 0,
       speed: 6,
     });
+  });
+
+  it('能力値は、対応する種類といっしょに並べる（#376）', () => {
+    expect(abilityLines({ 筋力: 6 })).toEqual([
+      { kind: '力わざ', text: '筋力 6（＋2）' },
+      { kind: '身のこなし', text: '敏捷 3（＋1）' },
+      { kind: '知恵', text: '知力 3（＋1）' },
+      { kind: '話術', text: '魅力 3（＋1）' },
+      { kind: '観察', text: '知覚 3（＋1）' },
+    ]);
   });
 
   it('子供（#218）は、生まれも職業も持たず、子供のカードと共通のカードで始める', () => {

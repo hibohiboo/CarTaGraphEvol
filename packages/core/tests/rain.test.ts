@@ -36,7 +36,7 @@ describe('2話目「雨あがりのポヨ」（#230）', () => {
     for (const word of ['ポヨ', 'はねる', 'スライム', '洞窟', '溶かす'])
       expect(desk).toContain(word);
   });
-  it('どの生まれにも、専用の行動カードが1枚ずつある（#314）', () => {
+  it('はじめに選ぶどの特徴にも、専用の行動カードが1枚ずつある（#314）', () => {
     expect(onlyFor('born-farmer')).toEqual(['卵のように取る']);
     expect(onlyFor('born-hunter')).toEqual(['ぬれた跡をたどる']);
     expect(onlyFor('born-shop')).toEqual(['高いお皿を見分ける']);

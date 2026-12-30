@@ -1,6 +1,6 @@
 import {
   abilitiesOf,
-  abilityTexts,
+  abilityLines,
   birthOf,
   handOf,
   isJoined,
@@ -14,6 +14,8 @@ import type { Character, CharacterBook, Face } from '@cartagraph/core/card/types
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { ReactNode } from 'react';
 import type { Met } from '@cartagraph/core/game/party/companions.ts';
+import { Glyph } from '../glyph/Glyph.tsx';
+import { abilityGlyph } from '../glyph/glyphs.ts';
 import { BirthView } from '../card/BirthView.tsx';
 import { CardView } from '../card/CardView.tsx';
 import { Credits } from '../credit/Credits.tsx';
@@ -70,24 +72,22 @@ export function License({ book, character: ch, during, now, gear, onFace, childr
         onFace={onFace}
       />
       <p className="license-abilities">
-        {abilityTexts(abilitiesOf(book, ch)).map((t) => (
-          <span key={t}>{t}</span>
+        {abilityLines(abilitiesOf(book, ch)).map(({ kind, text }) => (
+          <span key={kind}>
+            <Glyph of={abilityGlyph(kind)} /> {text}
+          </span>
         ))}
       </p>
       <p className="license-vitals">{vitals(now, max)}</p>
-      {birth ? (
-        <div className="license-birth">
-          <BirthView birth={birth} />
-        </div>
-      ) : null}
       <p className="lbl">冒険者デッキ</p>
       <div className="hand">
+        {birth ? <BirthView birth={birth} /> : null}
         {handOf(book, ch).map((c) => (
           <CardView
             key={c.id}
             card={c}
             {...(ch.features?.some((f) => f.id === c.id)
-              ? { note: ['特徴', upText(c)].filter(Boolean).join('：') }
+              ? { feature: 'found', note: upText(c) }
               : {})}
           />
         ))}
