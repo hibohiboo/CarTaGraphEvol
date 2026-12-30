@@ -20,6 +20,7 @@ export function End({
   debug,
   onAdopt,
   onAgain,
+  exit,
   onBack,
 }: {
   /** 酒場に残さないときは渡さない */
@@ -40,6 +41,7 @@ export function End({
   onAdopt: (by: number, cards: Card[]) => void;
   /** また受けられないときは渡さない */
   onAgain: (() => void) | undefined;
+  exit: string;
   onBack: () => void;
 }) {
   return (
@@ -92,7 +94,7 @@ export function End({
           </button>
         )}
         <button type="button" className="secondary" onClick={onBack}>
-          シナリオ選びへ
+          {exit}へ
         </button>
       </div>
     </div>

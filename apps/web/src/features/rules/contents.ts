@@ -51,10 +51,22 @@ export const contents: Section[] = [
   },
 ];
 
+/** GM モードのときだけ出す（#368） */
+export const gmContents: Section = {
+  id: 'gm',
+  title: 'GM 向け：したいことから引く',
+  children: [
+    { id: 'g-try', title: '話を遊んで確かめたい' },
+    { id: 'g-fix', title: '話を直したい・足したい' },
+    { id: 'g-world', title: '村や人の設定を見たい・直したい' },
+    { id: 'g-look', title: '裏側を見たい' },
+  ],
+};
+
 const flat = (list: Section[]): Section[] => list.flatMap((s) => [s, ...flat(s.children ?? [])]);
 
 export function titleOf(id: string): string {
-  const found = flat(contents).find((s) => s.id === id);
+  const found = flat([...contents, gmContents]).find((s) => s.id === id);
   if (!found) throw new Error(`目次に "${id}" がありません`);
   return found.title;
 }

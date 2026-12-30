@@ -177,7 +177,7 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          body=$(printf '<!-- cartagraph-preview -->\n**プレビュー**：%s\n\nコミット %s のビルド。冒険者証やトークンは、main（GitHub Pages）とは別に残ります。' "$URL" "${SHA:0:7}")
+          body=$(npx tsx scripts/preview/run.ts "$URL" "$SHA")
           id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
             --jq '[.[] | select(.body | startswith("<!-- cartagraph-preview -->"))][0].id // empty')
           if [ -n "$id" ]; then

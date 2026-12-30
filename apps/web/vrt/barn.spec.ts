@@ -16,6 +16,7 @@ import {
   putPlace,
   GO_DESK,
   greet,
+  answerHome,
   PICKS,
   EDIT_SCENE,
   STOP_EDIT,
@@ -194,3 +195,27 @@ test('おうちを聞く画面で「やめる」を出すと、受付から戻�
 });
 
 const posterEnd = (page: Page) => page.locator('.poster .end-card');
+
+test('リンクを開くと、その話だけを遊べ、名簿には残らない（#368）', async ({ page }) => {
+  await goBarn(page);
+  await setGm(page, true);
+  await page.goto('./#/rules');
+  await expect(page.getByRole('heading', { name: 'GM 向け：したいことから引く' })).toBeVisible();
+  await page.getByRole('button', { name: '目次' }).click();
+  await page.getByRole('button', { name: '裏側を見たい' }).click();
+  await expect(page.getByRole('heading', { name: '裏側を見たい' })).toBeInViewport();
+  await page.getByRole('link', { name: '雨あがりのポヨ' }).click();
+  await setGm(page, false);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: '雨あがりのポヨ' })).toBeVisible();
+  await answerHome(page);
+  await expect(page.locator('.play-head')).toContainText('雨あがりのポヨ');
+  page.on('dialog', (d) => void d.accept());
+  await openMenu(page, 'やめる');
+  await answerHome(page);
+  await expect(page.locator('.play')).toBeVisible();
+  await goBarn(page);
+  await expect(page.getByRole('button', { name: GO_DESK })).toBeVisible();
+  await page.goto('./#/rules');
+  await expect(page.getByText('したいことから引く')).toHaveCount(0);
+});
