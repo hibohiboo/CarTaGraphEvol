@@ -1,4 +1,4 @@
-import type { Card } from '@cartagraph/core/card/types.ts';
+import type { PlayedCard } from '@cartagraph/core/card/types.ts';
 import type { HandItem } from '../../components/hand/hand.tsx';
 import { HandScroll } from '../../components/hand/HandScroll.tsx';
 import './create.css';
@@ -7,7 +7,7 @@ const LEAVE = 'leave';
 
 const LEAVE_CARD: HandItem = {
   type: 'card',
-  card: { id: LEAVE, name: 'やめる', text: '遊ばずに、もどる。', kind: '話術' },
+  card: { id: LEAVE, name: 'やめる', text: '遊ばずに、もどる。' },
   label: 'もどる',
   mark: '戻',
 };
@@ -18,7 +18,7 @@ export function CreateHand({
   onPut,
   onCancel,
 }: {
-  cards: Card[];
+  cards: PlayedCard[];
   feature?: 'born';
   onPut: (id: string) => void;
   /** ブラウザの「戻る」で戻れない画面だけに渡す */

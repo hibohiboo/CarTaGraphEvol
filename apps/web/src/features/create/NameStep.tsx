@@ -1,16 +1,15 @@
 import { useState } from 'react';
 import { dealFrom, normalizeName } from '@cartagraph/core/card/character.ts';
-import type { Card, CharacterBook, Face } from '@cartagraph/core/card/types.ts';
+import type { PlayedCard, CharacterBook, Face } from '@cartagraph/core/card/types.ts';
 import { FacePicker } from '../../components/face/FacePicker.tsx';
 import { FACE_ERROR, FACE_IDS } from '../../components/face/faces.ts';
 import { CreateHand } from './CreateHand.tsx';
 import { NAME_ERROR, NameField } from './NameField.tsx';
 
-const PAPER: Card = {
+const PAPER: PlayedCard = {
   id: 'paper',
   name: '登録用紙',
   text: '書いた名前と顔で、登録する。',
-  kind: '話術',
 };
 
 /** 「おまかせ」では顔もランダムに決めるが、自分で選んだ顔は変えない（#193） */

@@ -70,7 +70,7 @@ const finishedPlay: Play = (() => {
     play =
       battleOf(play) && act
         ? playAct(play, act, undefined, six)
-        : playCard(play, first(currentBeat(play).sceneCards, '行動カード').card, six);
+        : playCard(play, actionCard(first(currentBeat(play).sceneCards, '行動カード')), six);
   }
   return play;
 })();
@@ -79,7 +79,7 @@ export const finishedTrail: TrailScene[] = trailOf(finishedPlay, book);
 
 export const firstStep: Play = playCard(
   startedPlay,
-  first(currentBeat(startedPlay).sceneCards, '行動カード').card,
+  actionCard(first(currentBeat(startedPlay).sceneCards, '行動カード')),
 );
 export const firstLast = lastOf(firstStep);
 

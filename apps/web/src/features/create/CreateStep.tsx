@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Card } from '@cartagraph/core/card/types.ts';
+import type { PlayedCard } from '@cartagraph/core/card/types.ts';
 import { CreateHand } from './CreateHand.tsx';
 
 export function CreateStep({
@@ -13,7 +13,7 @@ export function CreateStep({
 }: {
   title: string;
   text: string[];
-  cards: Card[];
+  cards: PlayedCard[];
   feature?: 'born';
   onPut: (id: string) => void;
   onCancel?: (() => void) | undefined;
