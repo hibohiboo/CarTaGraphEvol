@@ -89,7 +89,7 @@ const swap = (text: string, word: string, values: string[]): string[] => {
 };
 
 const REASONS =
-  '（ここに、これまでに見つけた思い出のカードの文が、3つまで入る。例：ドラゴンに追われて、庭を二周しても、つかまらなかった。トトのとなりに座って、自分もこわいと言った。）';
+  '（ここに、これまでに見つけた思い出のカードの文が、1行に1つ、3つまで入る。例：——トトのとなりに座って、自分もこわいと言った。）';
 
 function withNature(text: string, beat: Beat): string[] {
   if (text.includes('{二つ名}')) return swap(text, '{二つ名}', Object.values(beat.epithets ?? {}));

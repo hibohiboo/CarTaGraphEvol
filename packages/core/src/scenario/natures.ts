@@ -130,8 +130,8 @@ export function wordsOf(play: Play): Words {
     [NATURE_WORD]: natureWord(play),
     [EPITHET_WORD]: epithets?.[epithetKey(taggedIn(play.natures, have))] ?? '',
     [REASONS_WORD]: reasonsOf(play.natures, have)
-      .map((k) => k.text)
-      .join(''),
+      .map((k) => `——${k.text}`)
+      .join('\n'),
   };
 }
 

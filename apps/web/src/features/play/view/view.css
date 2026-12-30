@@ -1,3 +1,7 @@
+/* 結末の {思い出} は、1つずつ行を分ける（#378） */
+.play p {
+  white-space: pre-line;
+}
 /* 駒が上にはみ出すぶんを空ける */
 .road {
   padding: 1rem 0.2rem 0;
