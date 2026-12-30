@@ -64,7 +64,7 @@ const plainOutcomeSchema = z.strictObject({
 /** 2d6＋ボーナスが target 以上なら成功で、もとの結果になる */
 export const rollSchema = z.strictObject({
   target: z.int().min(2).max(12),
-  /** はじめに選んだ特徴の分野と合えば、＋1する */
+  /** はじめに選んだ特徴のタグと合えば、＋1する */
   topic: topicSchema.optional(),
   failure: plainOutcomeSchema,
 });

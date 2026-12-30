@@ -41,9 +41,6 @@ button.card:disabled {
   min-height: auto;
   padding: 0.5rem 0.6rem;
 }
-.hand .card-note {
-  line-height: 1.4;
-}
 .card-top {
   display: flex;
   align-items: center;
@@ -98,6 +95,19 @@ button.card:disabled {
 .card-note {
   margin-top: auto;
   font-size: 0.72rem;
+  color: var(--kc);
+}
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: auto;
+}
+.card-tags > span {
+  padding: 0 0.4rem;
+  border: 1px solid var(--kc);
+  border-radius: 1rem;
+  font-size: 0.7rem;
   color: var(--kc);
 }
 .k-blank {

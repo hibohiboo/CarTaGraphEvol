@@ -3,7 +3,7 @@ import type { HandItem } from '../../components/hand/hand.tsx';
 import { HandScroll } from '../../components/hand/HandScroll.tsx';
 import './create.css';
 
-/** 判定も分野もまだ分からない人が選ぶので、＋1 のことは書かず、冒険者証で見せる（#287） */
+/** 判定もタグもまだ分からない人が選ぶので、タグは出さず、冒険者証で見せる（#287） */
 const handOfBirths = (book: CharacterBook): HandItem[] =>
   book.births.map(({ id, name, text }) => ({
     type: 'card',

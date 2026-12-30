@@ -74,7 +74,11 @@ test('キャラクター作り', async ({ page }) => {
   await expect(licenseHead(page)).toContainText('農村の子供');
   // はじめに選んだ特徴と、子供の手札3枚（#376）
   await expect(deckOf(page).locator('.card')).toHaveCount(4);
-  await expect(deckOf(page).locator('.card').first()).toContainText('獣・丘・見張り');
+  await expect(deckOf(page).locator('.card').first().locator('.card-tags > span')).toHaveText([
+    '獣',
+    '丘',
+    '見張り',
+  ]);
   await shot(page, 'barn-1-license.png');
   // 羊飼い育ちのときだけの行動カード（#270）
   await putPlace(page, '手札に戻る');

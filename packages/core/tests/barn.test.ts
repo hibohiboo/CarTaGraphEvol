@@ -18,7 +18,7 @@ const waysOut = (beat: string) =>
   outcomesOf(barn).flatMap((o) => (o.beat === beat && o.outcome.to ? [o.outcome] : []));
 const plays = (...ids: string[]) =>
   ['take-quest', ...ids].reduce((p, id) => put(p, id), beginPlay(barn, book, child));
-/** 1話目に判定は無いので、分野のある判定を足して確かめる */
+/** 1話目に判定は無いので、タグのある判定を足して確かめる */
 const rolling = parseScenario({
   ...barn,
   beats: {

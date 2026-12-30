@@ -46,7 +46,7 @@ export function OutcomeForm({
               }}
             />
             <label>
-              分野（合う特徴なら＋1）
+              タグ（合う特徴なら＋1）
               <select
                 value={roll.topic ?? ''}
                 onChange={(e) => {

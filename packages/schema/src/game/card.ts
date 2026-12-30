@@ -61,7 +61,7 @@ export const TOPICS = [
 export const topicSchema = z.enum(TOPICS, { error: `${TOPICS.join('・')} のどれか` });
 export type Topic = z.output<typeof topicSchema>;
 
-/** 子供がはじめに選ぶ特徴（農家育ちなど）。手札には入らず、分野が合う判定に＋1する */
+/** 子供がはじめに選ぶ特徴（農家育ちなど）。手札には入らず、タグが合う判定に＋1する */
 export const birthSchema = z.strictObject({
   id: z.string(),
   name: z.string(),
