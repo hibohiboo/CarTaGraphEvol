@@ -1,6 +1,11 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { checkBook, checkScenario, type Problem } from '@cartagraph/core/scenario/check.ts';
+import {
+  checkBook,
+  checkScenario,
+  checkStories,
+  type Problem,
+} from '@cartagraph/core/scenario/check.ts';
 import { parseCharacterBook } from '@cartagraph/schema/game/card.ts';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 import { checkWorld } from '@cartagraph/core/world/check.ts';
@@ -21,6 +26,7 @@ const world = parseWorld(readJson(WORLD), WORLD);
 const found = [
   ...lines(BOOK, checkBook(book)),
   ...parsed.flatMap(({ path, scenario }) => lines(path, checkScenario(scenario, book))),
+  ...lines('scenarios', checkStories(parsed.map((p) => p.scenario))),
   ...lines(
     WORLD,
     checkWorld(

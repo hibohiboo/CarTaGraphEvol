@@ -83,6 +83,11 @@ export function BeatForm({
           {'{ひとこと}'}に入ることばは、このフォームでは直せない（そのまま残す）
         </p>
       ) : null}
+      {beat.epithets ? (
+        <p className="part-note">
+          {'{二つ名}'}と{'{思い出}'}に入ることばは、このフォームでは直せない（そのまま残す）
+        </p>
+      ) : null}
       {beat.join ? (
         <p className="part-note">酒場に登録する仲間は、このフォームでは直せない（そのまま残す）</p>
       ) : null}

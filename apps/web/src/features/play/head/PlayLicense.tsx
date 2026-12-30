@@ -7,16 +7,20 @@ import { metOf } from '@cartagraph/core/game/party/companions.ts';
 import { pcKey, turnOf } from '@cartagraph/core/game/battle/battle.ts';
 import { EQUIP_COUNT } from '@cartagraph/core/game/party/gear.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
+import { epithetOf } from '@cartagraph/core/scenario/natures.ts';
+import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 
 export function PlayLicense({
   book,
   play,
+  scenarios,
   at,
   onWho,
   onEquip,
 }: {
   book: CharacterBook;
   play: Play;
+  scenarios: Scenario[];
   /** パーティーの位置 */
   at: number;
   onWho: (at: number) => void;
@@ -46,6 +50,7 @@ export function PlayLicense({
           key={at}
           book={book}
           character={other.character}
+          epithet={epithetOf(scenarios, other.character.keepsakes)}
           now={{ hp: other.hp, mp: other.mp }}
           gear={{ items: other.gear }}
         />
@@ -53,6 +58,7 @@ export function PlayLicense({
         <License
           book={book}
           character={lead.character}
+          epithet={epithetOf(scenarios, lead.character.keepsakes)}
           during={{
             met: metOf(play.scenario, play.held),
             items: play.held.filter((d) => d.group === '持ち物').map((d) => d.card),

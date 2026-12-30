@@ -55,7 +55,9 @@ describe('4話目「本物の冒険者」（#372）', () => {
   it('どの性格にも、ちょうど1組の2枚が出る', () => {
     const cards = guest.beats['gift']?.sceneCards ?? [];
     for (const lead of LEADS) {
-      const names = cards.filter((c) => isOpen(c, [], { ids: [], lead })).map((c) => c.card.name);
+      const names = cards
+        .filter((c) => isOpen(c, [], { ids: [], lead, kept: [] }))
+        .map((c) => c.card.name);
       expect(PAIRS).toContainEqual(names);
     }
   });

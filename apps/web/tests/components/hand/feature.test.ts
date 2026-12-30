@@ -24,7 +24,7 @@ describe('手札の、特徴のカード（#376）', () => {
       undefined,
       {},
       [],
-      'none',
+      undefined,
       ['order'],
     );
     const shown = items.flatMap((it) =>

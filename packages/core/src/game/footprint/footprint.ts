@@ -4,6 +4,7 @@ import type { BattleEnd } from '../battle/battle.ts';
 import type { BattleLine } from '../battle/turn.ts';
 import type { Dice } from '../dice.ts';
 import type { Equip } from '../party/gear.ts';
+import type { Words } from '../../scenario/natures.ts';
 import type { Now, Play } from '../play.ts';
 
 /** 冒険者がすることを決めて、伝えること。気づきから同じシーンを作り直すのにも使う（#58） */
@@ -40,8 +41,8 @@ export type Result =
       beatId: string;
       beat: Beat;
       dealt: Card[];
-      /** 入ったときの {ひとこと}。あとの行動で性格が変わっても、過去は変わらない（#372） */
-      word: string;
+      /** 入ったときの {ひとこと} など。あとの行動で性格が変わっても、過去は変わらない（#372） */
+      words: Words;
     }
   | { type: 'card'; last: Last }
   | { type: 'equip'; gear: Pick<Equip, 'id' | 'name' | 'text'>; on: boolean }

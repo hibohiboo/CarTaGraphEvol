@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import type { Card, Character, CharacterBook, Joined } from '@cartagraph/core/card/types.ts';
 import { pcsOf } from '@cartagraph/core/game/battle/battle.ts';
 import { fillText } from '@cartagraph/core/card/character.ts';
-import { NATURE_WORD, natureWord } from '@cartagraph/core/scenario/natures.ts';
+import { fillWords, wordsOf } from '@cartagraph/core/scenario/natures.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import './play.css';
 import { PlayBody, type SceneEditor } from './PlayBody.tsx';
@@ -83,8 +83,8 @@ export function Play({
   const [editingScene, setEditingScene] = useState(false);
   const [draft, setDraft] = useState(scenario);
 
-  const word = natureWord(play);
-  const fill = (t: string) => fillText(t, book, character).replaceAll(NATURE_WORD, word);
+  const words = wordsOf(play);
+  const fill = (t: string) => fillWords(fillText(t, book, character), words);
   const listening = p.reading && !ed.editing && p.messages.length > 0;
   const view = usePlayView({
     busy: listening || writing,
@@ -136,6 +136,7 @@ export function Play({
         ed={ed}
         book={book}
         scenario={scenario}
+        scenarios={scenarios}
         editingScene={editingScene}
         draft={draft}
         onDraft={(next) => {

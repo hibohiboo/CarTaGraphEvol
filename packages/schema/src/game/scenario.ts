@@ -81,12 +81,27 @@ export type Nature = z.output<typeof natureSchema>;
 const leadSchema = z.enum([...natureSchema.options, 'none']);
 export type Lead = z.output<typeof leadSchema>;
 
+/** 組ごとの多いほうを、並べたもの（決定 0066） */
+const epithetKeySchema = z.enum([
+  'bold-heart-dreamer',
+  'bold-heart-realist',
+  'bold-head-dreamer',
+  'bold-head-realist',
+  'careful-heart-dreamer',
+  'careful-heart-realist',
+  'careful-head-dreamer',
+  'careful-head-realist',
+]);
+export type EpithetKey = z.output<typeof epithetKeySchema>;
+
 /** has と lacks は、仲間・持ち物のカードか、はじめに選ぶ特徴の id */
 export const whenSchema = z.strictObject({
   has: z.array(z.string()).optional(),
   lacks: z.array(z.string()).optional(),
   /** 冒険者の性格が、このどれかのときだけ（#372） */
   lead: z.array(leadSchema).min(1).optional(),
+  /** 前の話で見つけた、思い出のカードの id。すべて持つときだけ（#378） */
+  kept: z.array(z.string()).min(1).optional(),
 });
 export type When = z.output<typeof whenSchema>;
 
@@ -175,6 +190,8 @@ export const beatSchema = z.strictObject({
   paced: z.boolean().optional(),
   /** 冒険者の性格で変わることば。text の {ひとこと} に入る */
   byNature: z.record(leadSchema, z.string()).optional(),
+  /** 二つ名。text の {二つ名} に入る。{思い出} には、その理由になった思い出の文が入る（#378） */
+  epithets: z.record(epithetKeySchema, z.string()).optional(),
   /** カードを選ぶ間、ずっと見せる */
   situation: z.array(z.string()).optional(),
   sceneCards: z.array(sceneCardSchema),

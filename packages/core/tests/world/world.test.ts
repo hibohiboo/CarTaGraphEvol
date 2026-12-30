@@ -49,7 +49,13 @@ describe('世界観カード（#221）', () => {
   it('どこの中にあるかを、外側から順にたどる。中にあるものも引ける（#269）', () => {
     expect(pathTo(world, 'goose').map((c) => c.id)).toEqual(['village', 'farm', 'yard']);
     expect(pathTo(world, 'poyo')).toEqual([]);
-    expect(insideOf(world, 'farm').map((c) => c.id)).toEqual(['toto', 'barn-back', 'yard']);
+    expect(insideOf(world, 'farm').map((c) => c.id)).toEqual([
+      'toto',
+      'toto-father',
+      'donkey',
+      'barn-back',
+      'yard',
+    ]);
     expect(insideOf(world, undefined).map((c) => c.id)).toEqual(
       expect.arrayContaining(['village', 'forest', 'town', 'poyo']),
     );
@@ -116,7 +122,7 @@ describe('世界観カード（#221）', () => {
     const idsOf = (filter: Parameters<typeof poolOf>[2]) =>
       poolOf(world, [barn], filter).map((c) => c.card.id);
     expect(idsOf({})).toEqual(world.cards.map((c) => c.id));
-    expect(idsOf({ kind: 'object', tag: '動物' })).toEqual(['goose']);
+    expect(idsOf({ kind: 'object', tag: '動物' })).toEqual(['goose', 'donkey']);
     expect(idsOf({ tag: 'もう無いタグ' })).toEqual(idsOf({}));
     expect(idsOf({ story: barn.id, tag: '冒険者ギルド' })).toEqual(['barn-back']);
     expect(poolOf(world, [barn], { story: barn.id })[0]?.beats).toContain('樽の受付');

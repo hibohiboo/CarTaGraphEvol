@@ -11,12 +11,12 @@ import { playFate } from '@cartagraph/core/game/progress/fate.ts';
 import { playAct, playMove } from '@cartagraph/core/game/progress/act.ts';
 import { playCard } from '@cartagraph/core/game/progress/card.ts';
 import { playEquip } from '@cartagraph/core/game/progress/equip.ts';
+import { havingOf } from '@cartagraph/core/game/progress/answer.ts';
 import { beginParty } from '@cartagraph/core/game/progress/start.ts';
 import { boardAtMessage, readingAt } from '@cartagraph/core/game/footprint/messages.ts';
 import { isDead } from '@cartagraph/core/game/party/fate.ts';
 import { trailOf } from '@cartagraph/core/game/footprint/trail.ts';
 import { joinersOf } from '@cartagraph/core/game/party/join.ts';
-import { leadIn } from '@cartagraph/core/scenario/natures.ts';
 import { newId } from '../../lib/id.ts';
 import { endingOf, grantsIn, keepingsIn, offersIn } from '@cartagraph/core/roster/ending.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
@@ -75,7 +75,7 @@ export function usePlay(
       play.focus,
       owners,
       birthsOf(play),
-      leadIn(play),
+      havingOf(play),
       party.flatMap((ch) => (ch.features ?? []).map((f) => f.id)),
     ),
     messages,
