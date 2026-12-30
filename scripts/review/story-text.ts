@@ -1,3 +1,4 @@
+import { DEALT_LABEL } from '@cartagraph/core/scenario/dealt.ts';
 import type { CharacterBook } from '@cartagraph/schema/game/card.ts';
 import type { Outcome, Roll, Scenario } from '@cartagraph/schema/game/scenario.ts';
 
@@ -60,7 +61,7 @@ function beatLines(beat: Beat, names: Names): string[] {
     `## シーン「${beat.title}」`,
     ...(beat.field ?? []).map((f) => `（場のカード：${f.name}　${f.text}）`),
     ...beat.text.flatMap((t) => withNature(t, beat)),
-    ...(beat.deal ?? []).map((d) => `（受け取ったカード：${d.card.name}　${d.card.text}）`),
+    ...(beat.deal ?? []).map((d) => `（${DEALT_LABEL}：${d.card.name}　${d.card.text}）`),
     ...(beat.situation ?? []).map((t) => `  ［カードを選ぶ間、見えている文］${t}`),
     ...battleLines(beat, names),
     ...beat.sceneCards.flatMap((c) => [

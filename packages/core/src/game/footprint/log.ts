@@ -1,3 +1,4 @@
+import { DEALT_LABEL } from '../../scenario/dealt.ts';
 import type { Card } from '../../card/types.ts';
 import type { Beat } from '../../scenario/types.ts';
 import { isSituationShown, messagesIn, type Message } from './messages.ts';
@@ -21,7 +22,7 @@ const proseOf = (beatId: string, beat: Beat, key: 'text' | 'situation'): LogLine
 
 const dealtOf = ({ beat }: Entered): LogLine[] => {
   const cards = (beat.deal ?? []).map((d) => `「${d.card.name}」（${d.group}）`);
-  return cards.length > 0 ? [{ kind: 'note', text: `受け取ったカード：${cards.join('・')}` }] : [];
+  return cards.length > 0 ? [{ kind: 'note', text: `${DEALT_LABEL}：${cards.join('・')}` }] : [];
 };
 
 const nameWith = ({ name }: Card, by: string | undefined): string =>
