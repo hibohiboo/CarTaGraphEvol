@@ -13,26 +13,27 @@
   flex: none;
   margin: 0;
 }
-.create-cancel {
-  margin-top: 0.8rem;
-  align-self: flex-start;
-}
 /* 左端に「パーティー」のカードが無い分だけ詰め、続きのカードがあると分かるようにする */
-.birth-hand .hand-scroll.tall .rail {
+.create-hand .hand-scroll.tall .rail {
   padding-left: 0.6rem;
 }
 /* 説明が切れず、続きのカードの端も見える大きさにする（#319） */
-.birth-hand .rail .slot {
+.create-hand .rail .slot {
   flex-basis: 9.4rem;
 }
-.birth-hand .tall .card {
+.create-hand .tall .card {
   font-size: 0.95rem;
 }
-.birth-hand .tall .card-text {
+.create-hand .tall .card-text {
   font-size: 0.8rem;
   -webkit-line-clamp: none;
 }
-/* 組を分けるのは、特徴と「やめる」のあいだに線を引くため。シーンの行動でも手札でもないので、見出しは出さない */
-.birth-hand .rail-label {
+/* 組を分けるのは、進むカードと「やめる」のあいだに線を引くため。シーンの行動でも手札でもないので、見出しは出さない */
+.create-hand .rail-label {
   display: none;
+}
+/* 1枚だけなら、まん中に置く */
+.create-hand .hand-scroll.tall .rail:not(:has(.slot + .slot, .rail-group + .rail-group)) {
+  justify-content: center;
+  padding-inline: 0;
 }

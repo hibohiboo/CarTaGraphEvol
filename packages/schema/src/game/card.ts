@@ -119,7 +119,7 @@ export const characterBookSchema = z.strictObject({
 export type CharacterBook = z.output<typeof characterBookSchema>;
 
 /** 名前と絵は、アプリの components/face/faces.ts が持つ */
-export const faceSchema = z.enum(['man', 'woman', 'hood']);
+export const faceSchema = z.enum(['man', 'woman']);
 export type Face = z.output<typeof faceSchema>;
 
 /** 知らない顔（あとで無くした顔など）でも、冒険者ごと捨てない */

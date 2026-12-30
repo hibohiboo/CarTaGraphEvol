@@ -181,16 +181,19 @@ test('1話目を通しで遊び、納屋裏に戻ると、済んだ依頼にな�
   await expect(page.locator(SWITCH).getByRole('button')).toHaveCount(2);
 });
 
-test('おうちを聞く画面で「やめる」を出すと、受付から戻る（#319）', async ({ page }) => {
-  await goBarn(page);
-  await page.getByRole('button', { name: GO_DESK }).click();
+test('おうちを聞く画面でブラウザの「戻る」を押すと、受付から戻る（#319・#380）', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await card(page, HOME).click();
+  await card(page, GO_DESK).click();
   await page.getByRole('textbox').fill('リオ');
-  await page.getByRole('button', { name: '名乗る' }).click();
+  await card(page, '名乗る').click();
   // 幅も高さも小さいスマホでも、聞かれていることとカードがいっしょに見える
   await page.setViewportSize({ width: 320, height: 568 });
   await expect(page.getByText('おうちは、どこですか？')).toBeInViewport({ ratio: 1 });
   await shot(page, 'create-3-birth-320.png');
-  await put(page, 'やめる');
+  await page.goBack();
   await expect(card(page, HOME)).toBeVisible();
   await expect(page.locator('.tabbar')).toBeVisible();
 });

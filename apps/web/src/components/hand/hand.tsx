@@ -38,6 +38,8 @@ export interface HandProps {
   lead?: ReactNode;
   /** カードを選んでいなくても、説明の文まで読める大きさで開いておく。lead は隠れる */
   wide?: boolean;
+  /** 1回押すだけで出すカード。取り返しがつくものだけにする（決定 0046） */
+  isQuick?: (item: HandItem) => boolean;
 }
 
 const noteOf = (c: SceneCard, born: string | undefined) => {

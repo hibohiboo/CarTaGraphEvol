@@ -10,7 +10,7 @@ description: シナリオの文を、何も知らない読み手のサブエー�
 ## 手順
 
 1. `npm run --silent review -- snapshot` で、いまの中身を控える。
-2. `npm run --silent story -- barn rain > <作業用の場所>/story.txt` で、画面に出る文だけを書き出す。続きものは、最初の話から、見てほしい話まで並べる。子供の話なら、`apps/web/src/features/create/Greeting.tsx` の最初の画面の文を、頭に写す。
+2. `npm run --silent story -- barn rain > <作業用の場所>/story.txt` で、画面に出る文だけを書き出す。続きものは、最初の話から、見てほしい話まで並べる。子供の話なら、`apps/web/src/features/create/greeting.ts` の最初の画面の文を、頭に写す。
 3. サブエージェントを3つ、同時に頼む。初見の読み手が2つ（1つだと見落とす）、設定との照らし合わせが1つ。
 4. `npm run review -- read <1で控えた番号>` で、読ませたことを控える。読ませていないのに、これだけを流さない。
 5. 指摘をまとめる。下の「まとめ方」に従い、重い順に5つまで、直した文の案を添えて人間に見せる。PR を出すなら、返事を待たずに出し、本文にも書く。

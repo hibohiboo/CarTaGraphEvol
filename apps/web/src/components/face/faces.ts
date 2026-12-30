@@ -1,6 +1,5 @@
 import type { Face } from '@cartagraph/core/card/types.ts';
 import { type Art, own } from '../credit/credit.ts';
-import hood from './icons/hood.svg';
 import man from './icons/man.svg';
 import woman from './icons/woman.svg';
 
@@ -11,12 +10,10 @@ import woman from './icons/woman.svg';
 export const FACES: Record<Face, Art> = {
   man: { label: '男', icon: man, credit: own('男の影絵') },
   woman: { label: '女', icon: woman, credit: own('女の影絵') },
-  hood: { label: 'フード', icon: hood, credit: own('フードの影絵') },
 };
 
 const isFace = (k: string): k is Face => k in FACES;
 
 export const FACE_IDS: Face[] = Object.keys(FACES).filter(isFace);
 
-/** 顔を作る前に登録した冒険者などは、まだ顔を選んでいない */
-export const NO_FACE: Face = 'hood';
+export const FACE_ERROR = '顔を選んでください';

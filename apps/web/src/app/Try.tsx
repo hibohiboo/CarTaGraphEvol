@@ -1,7 +1,8 @@
 import { useState, useSyncExternalStore } from 'react';
+import { dealFrom } from '@cartagraph/core/card/character.ts';
 import type { Character } from '@cartagraph/core/card/types.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
-import { NO_FACE } from '../components/face/faces.ts';
+import { FACE_IDS } from '../components/face/faces.ts';
 import { BirthStep } from '../features/create/BirthStep.tsx';
 import { Play } from '../features/play/Play.tsx';
 import { debugMode, gmMode, subscribeModes } from '../lib/mode-store.ts';
@@ -20,10 +21,8 @@ export function Try({ scenario }: { scenario: Scenario }) {
         book={book}
         title={scenario.title}
         ask="この話だけを試しに遊ぶ。名簿にも、冒険の記憶にも残らない。どの家の子で遊ぶ？"
-        leave="遊ばずに、もどる。"
         onDone={(birth) => {
-          setParty([{ name: 'リオ', birth, face: NO_FACE }]);
-          window.scrollTo(0, 0);
+          setParty([{ name: 'リオ', birth, face: dealFrom(FACE_IDS, 1)[0] }]);
         }}
         onCancel={() => {
           location.hash = '#/';

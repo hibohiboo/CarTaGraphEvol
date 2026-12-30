@@ -133,11 +133,12 @@ export async function answerHome(page: Page, birth = BORN) {
 }
 
 export async function greet(page: Page, name: string) {
-  await page.getByRole('button', { name: GO_DESK }).click();
+  await card(page, GO_DESK).click();
   await page.getByRole('textbox').fill(name);
-  await page.getByRole('button', { name: '名乗る' }).click();
+  await card(page, '名乗る').click();
   await answerHome(page);
-  await page.getByRole('button', { name: 'かいてもらう' }).click();
+  await page.getByRole('radio', { name: '女' }).check({ force: true });
+  await card(page, 'かいてもらう').click();
 }
 
 /**
@@ -158,7 +159,8 @@ export async function makeCharacter(page: Page) {
   await goInn(page, 'inn');
   await page.getByRole('textbox').fill('リオ');
   await fixLots(page);
-  await page.getByRole('button', { name: '登録用紙を出す' }).click();
+  await page.getByRole('radio', { name: '男' }).check({ force: true });
+  await card(page, '登録用紙').click();
 }
 
 export const PICKS = '.picks button.card';
@@ -187,10 +189,10 @@ export const TODAY = '2026-12-24T12:00:00+09:00';
 export async function registerMio(page: Page) {
   await goInn(page, 'ledger');
   await putPlace(page, '新しく登録');
-  await expect(page.getByRole('button', { name: 'やめる' })).toBeVisible();
   await page.getByRole('textbox').fill('ミオ');
   await fixLots(page);
-  await page.getByRole('button', { name: '登録用紙を出す' }).click();
+  await page.getByRole('radio', { name: '男' }).check({ force: true });
+  await card(page, '登録用紙').click();
 }
 
 export const RETITLED = 'ギルドの受付（直した）';

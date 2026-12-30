@@ -15,6 +15,9 @@ import {
   PUT_BACK,
   HOME,
   gmOn,
+  goBarn,
+  LOG,
+  ACCEPT,
 } from './steps.ts';
 
 const deckOf = (page: Page) => page.locator('.license .hand').first();
@@ -29,9 +32,9 @@ test('キャラクター作り', async ({ page }) => {
   await card(page, HOME).click();
   await expect(page.locator('.tabbar')).toBeHidden();
   await shot(page, 'create-0-play.png');
-  await page.getByRole('button', { name: GO_DESK }).click();
+  await card(page, GO_DESK).click();
   await expect(page.getByRole('heading', { name: BARN })).toBeVisible();
-  await page.getByRole('button', { name: '名乗る' }).click();
+  await card(page, '名乗る').click();
   await expect(page.locator('.status')).toContainText('1〜10文字');
   await page.evaluate(() => {
     Math.random = () => 0;
@@ -39,11 +42,11 @@ test('キャラクター作り', async ({ page }) => {
   await page.getByRole('button', { name: 'おまかせ' }).click();
   await expect(page.locator('.status')).toHaveCount(0);
   await shot(page, 'create-1-name.png');
-  await page.getByRole('button', { name: '名乗る' }).click();
-  // 初めから、説明の文まで読める。「やめる」は手札の端のカードで、押しただけでは戻らない（#319）
+  await card(page, '名乗る').click();
+  // 初めから、説明の文まで読める。「やめる」は置かない（#380）
   await expect(page.getByText('空を見れば、あしたの天気が分かる。')).toBeInViewport({ ratio: 1 });
   const cut = await page
-    .locator('.birth-hand .card')
+    .locator('.create-hand .card')
     .evaluateAll(
       (cards) =>
         cards.flatMap((c) =>
@@ -54,19 +57,21 @@ test('キャラクター作り', async ({ page }) => {
     );
   expect(cut).toBe(0);
   await shot(page, 'create-3-birth.png');
-  await card(page, 'やめる').click();
-  await expect(page.getByRole('button', { name: '「やめる」を出す' })).toBeVisible();
-  await shot(page, 'create-3-birth-leave.png');
-  await page.getByRole('button', { name: PUT_BACK }).click();
+  await expect(card(page, 'やめる')).toHaveCount(0);
   await card(page, '羊飼い育ち').click();
   await expect(page.getByRole('button', { name: /を出す$/ })).toBeInViewport({ ratio: 1 });
-  await expect(page.locator('.birth-hand .card-tags')).toHaveCount(0);
+  await expect(page.locator('.create-hand .card-tags')).toHaveCount(0);
   await shot(page, 'create-3-birth-picked.png');
   await page.getByRole('button', { name: PUT_BACK }).click();
   await answerHome(page, '羊飼い育ち');
+  // 顔は男か女から選ぶ。選ばなければ進まない（#382）
+  await expect(page.getByRole('radio')).toHaveCount(2);
+  await card(page, 'かいてもらう').click();
+  await expect(page.locator('.status')).toContainText('顔を選んで');
   await page.getByRole('radio', { name: '女' }).check({ force: true });
+  await expect(page.locator('.status')).toHaveCount(0);
   await shot(page, 'create-2-face.png');
-  await page.getByRole('button', { name: 'かいてもらう' }).click();
+  await card(page, 'かいてもらう').click();
   // そのまま1話目が始まり、選んだ顔と、子供の手札を持っている
   await expect(page.locator('.play')).toContainText('樽の受付');
   await shot(page, 'barn-1-desk.png');
@@ -87,6 +92,29 @@ test('キャラクター作り', async ({ page }) => {
   await readThrough(page);
   await expect(card(page, '羊にするようになだめる')).toContainText('羊飼い育ち');
   await shot(page, 'barn-1-born.png');
+  // 始まりの画面で読んだ文は、続けて始まった冒険の過去ログにだけ載る（#380）
+  await page.getByRole('button', { name: LOG }).click();
+  const log = page.locator('.log');
+  await expect(log).toContainText('受付嬢の役はネル');
+  await expect(log).toContainText('「リオさん、ですね。おうちは、どこですか？」');
+  await expect(log.getByRole('heading')).toHaveText([
+    '冒険者ごっこ',
+    '納屋裏の冒険者ギルド',
+    '樽の受付',
+    /./,
+  ]);
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+  });
+  await shot(page, 'create-4-log.png');
+  await goBarn(page);
+  await page.reload();
+  await card(page, BARN).click();
+  await page.getByRole('button', { name: ACCEPT }).click();
+  await readThrough(page);
+  await page.getByRole('button', { name: LOG }).click();
+  await expect(log).toContainText('樽');
+  await expect(log).not.toContainText('受付嬢の役はネル');
 });
 
 test('GM モードの登録', async ({ page }) => {
@@ -94,7 +122,6 @@ test('GM モードの登録', async ({ page }) => {
   await goInn(page, 'inn');
   // 「おまかせ」では顔もランダムに決まるが、自分で選んだ顔は変えない。選んだ顔で登録される（#193）
   const face = (name: string) => page.getByRole('radio', { name });
-  await expect(face('フード')).toBeChecked();
   await page.evaluate(() => {
     Math.random = () => 0;
   });
@@ -103,7 +130,7 @@ test('GM モードの登録', async ({ page }) => {
   await face('女').check({ force: true });
   await page.getByRole('button', { name: 'おまかせ' }).click();
   await expect(face('女')).toBeChecked();
-  await page.getByRole('button', { name: '登録用紙を出す' }).click();
+  await card(page, '登録用紙').click();
   await openLicense(page, 'リオ');
   await page.getByText('顔を変える').click();
   await expect(face('女')).toBeChecked();

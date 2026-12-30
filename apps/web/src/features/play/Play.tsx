@@ -1,4 +1,5 @@
 import { leaderOf } from '@cartagraph/core/game/party/members.ts';
+import type { LogScene } from '@cartagraph/core/game/footprint/log.ts';
 import { useEffect, useState } from 'react';
 import type { Card, Character, CharacterBook, Joined } from '@cartagraph/core/card/types.ts';
 import { pcsOf } from '@cartagraph/core/game/battle/battle.ts';
@@ -31,6 +32,8 @@ interface Props {
   scenario: Scenario;
   /** 前の話で付いた性格のタグも数える（#267） */
   scenarios: Scenario[];
+  /** 遊び始める前に、続けて読んだ文。過去ログの頭に載せる */
+  told?: LogScene[] | undefined;
   onBack: () => void;
   onJoin: (joined: Joined[], run: string) => void;
   newcomers?: Newcomers | undefined;
@@ -52,6 +55,7 @@ export function Play({
   party,
   scenario,
   scenarios,
+  told,
   onBack,
   onJoin,
   newcomers,
@@ -137,6 +141,7 @@ export function Play({
         book={book}
         scenario={scenario}
         scenarios={scenarios}
+        told={told}
         editingScene={editingScene}
         draft={draft}
         onDraft={(next) => {

@@ -60,12 +60,13 @@ async function look(page: Page, errors: string[]): Promise<Seen> {
 /** GM モードにして、前の話を終えていなくても受けられるようにする */
 async function begin(page: Page, url: string): Promise<void> {
   await page.goto(`${url}#/barn`);
-  await page.getByRole('button', { name: '受付へ行く' }).click();
+  await cardOf(page, '受付へ行く').click();
   await page.getByRole('textbox').fill('リオ');
-  await page.getByRole('button', { name: '名乗る' }).click();
-  await page.getByRole('button', { name: new RegExp(values.birth) }).click();
+  await cardOf(page, '名乗る').click();
+  await cardOf(page, values.birth).click();
   await page.getByRole('button', { name: /を出す$/ }).click();
-  await page.getByRole('button', { name: 'かいてもらう' }).click();
+  await page.getByRole('radio', { name: '男' }).check({ force: true });
+  await cardOf(page, 'かいてもらう').click();
   await page.locator('.play').waitFor();
   await page.evaluate("localStorage.setItem('cartagraph.gm', 'on')");
   await page.goto('about:blank');
