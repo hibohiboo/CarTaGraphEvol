@@ -38,6 +38,11 @@ test('世界観カード（#221）', async ({ page }) => {
     '怒り',
     '考え中',
     '焦り',
+    '寝ぼけ',
+    'リボンなし',
+    'リボンなし・笑顔',
+    'リボンなし・驚き',
+    'リボンなし・しょんぼり',
   ]);
   await detail.getByRole('button', { name: TOTO }).click();
   await expect(detail.getByRole('heading')).toHaveText(TOTO);

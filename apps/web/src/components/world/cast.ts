@@ -1,5 +1,9 @@
 import type { Art } from '../credit/credit.ts';
 import { type Looks, look } from '../face/looks.ts';
+import nelBarePlain from './icons/nel/bare/plain.webp';
+import nelBareSad from './icons/nel/bare/sad.webp';
+import nelBareSmile from './icons/nel/bare/smile.webp';
+import nelBareSurprise from './icons/nel/bare/surprise.webp';
 import nelAnger from './icons/nel/anger.webp';
 import nelPanic from './icons/nel/panic.webp';
 import nelPlain from './icons/nel/plain.webp';
@@ -33,6 +37,11 @@ export const NEL_LOOKS: Looks = {
   考え中: nel('考え中', nelThinking),
   焦り: nel('焦り', nelPanic),
   寝ぼけ: nel('寝ぼけ', nelSleepy),
+  // 1話目で、落としたリボンが返ってくるまで
+  リボンなし: nel('リボンなし', nelBarePlain),
+  'リボンなし・笑顔': nel('リボンなし・笑顔', nelBareSmile),
+  'リボンなし・驚き': nel('リボンなし・驚き', nelBareSurprise),
+  'リボンなし・しょんぼり': nel('リボンなし・しょんぼり', nelBareSad),
 };
 export const TOTO: Art = { ...toto('ふつう', totoPlain), label: 'トト' };
 export const TOTO_LOOKS: Looks = {
