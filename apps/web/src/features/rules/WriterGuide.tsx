@@ -337,7 +337,8 @@ export function WriterGuide() {
       </p>
       <p>
         キャンペーンの話には each: true を書く。follows に前の話の id
-        を書くと、その話を終えた人にだけ納屋裏に出る。
+        を書くと、その話を終えた人にだけ出る。campaign に、出来合いのパーティーのキャンペーンの
+        id（data/campaigns.json）を書くと、その全員で遊ぶ話になる。書かなければ、納屋裏の話。
       </p>
       <p>
         結末に join（仲間の id

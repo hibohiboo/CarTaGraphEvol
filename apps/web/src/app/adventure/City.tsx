@@ -3,13 +3,13 @@ import { castRoster, newCast, type Campaign } from '@cartagraph/core/campaign/ca
 import { partyOf, withIds, type Roster } from '@cartagraph/core/roster/roster.ts';
 import { storiesOf } from '@cartagraph/core/scenario/facts.ts';
 import { CityHome } from '../../features/home/city/CityHome.tsx';
-import { goInn, isCityPage, type InnPage } from '../../features/home/useInnPage.ts';
+import type { CityPage } from '../../features/home/useInnPage.ts';
 import { newId } from '../../lib/id.ts';
 import { forget } from '../../lib/memory-store.ts';
 import { loadCast, saveCast } from '../../lib/roster-store.ts';
 import { book, scenarios } from '../data.ts';
 import { peopleOf } from './people.ts';
-import { Playing, type Adventuring } from './Playing.tsx';
+import { Playing, type AdventuringProps } from './Playing.tsx';
 
 /** 出来合いのパーティーで遊ぶキャンペーン（#411）。登録はしない */
 export function City({
@@ -17,14 +17,9 @@ export function City({
   page,
   gm,
   playing,
-  onPlaying,
-}: {
-  campaign: Campaign;
-  page: InnPage;
-  gm: boolean;
-  playing: Adventuring | undefined;
-  onPlaying: (next: Adventuring | undefined) => void;
-}) {
+  onPlay,
+  onLeave,
+}: AdventuringProps & { campaign: Campaign; page: CityPage }) {
   const save = (r: Roster): Roster => {
     const named = withIds(r, newId);
     saveCast(campaign.id, named);
@@ -37,28 +32,17 @@ export function City({
     setRoster(save(r));
   };
   if (playing) {
-    return (
-      <Playing
-        now={playing}
-        roster={roster}
-        onKeep={keep}
-        gm={gm}
-        onBack={() => {
-          onPlaying(undefined);
-          if (page !== 'city') goInn('city');
-        }}
-      />
-    );
+    return <Playing now={playing} roster={roster} onKeep={keep} gm={gm} onBack={onLeave} />;
   }
   return (
     <CityHome
-      page={isCityPage(page) ? page : 'city'}
+      page={page}
       name={campaign.name}
       book={book}
       roster={roster}
       scenarios={storiesOf(scenarios, campaign.id)}
       onPlay={(scenario) => {
-        onPlaying({ scenario, party: partyOf(roster) });
+        onPlay({ scenario, party: partyOf(roster), from: 'city' });
         window.scrollTo(0, 0);
       }}
       onReset={() => {
@@ -67,7 +51,7 @@ export function City({
         for (const { id } of roster.list) if (id) void forget(id).catch(() => undefined);
         keep(newCast(campaign));
       }}
-      {...peopleOf(roster, keep)}
+      onDecide={peopleOf(roster, keep).onDecide}
     />
   );
 }

@@ -5,6 +5,8 @@ import {
   fightOn,
   GO_DESK,
   goBarn,
+  greet,
+  HOME,
   licenseHead,
   put,
   putPlace,
@@ -42,4 +44,19 @@ test('ベルハイムには、GM モードのときだけ入れる（#412）', a
   await page.goto('./#/bell');
   await expect(card(page, GO_DESK)).toBeVisible();
   await expect(stripOf(page)).toHaveCount(0);
+});
+
+test('納屋裏で遊んでいるあいだに、ベルハイムまで「戻る」を押しても、遊びは消えない（#412）', async ({
+  page,
+}) => {
+  await goBarn(page);
+  await setGm(page, true);
+  await page.goto('./#/bell');
+  await putPlace(page, '街を出る');
+  await card(page, HOME).click();
+  await greet(page, 'リオ');
+  await page.goBack();
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/bell$/);
+  await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible();
 });

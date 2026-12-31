@@ -9,7 +9,7 @@ import { WriterGuide } from './WriterGuide.tsx';
 import './rules.css';
 
 /** 開発向けの検査の一覧は、ここには出さず、裏側のページに出す（#167） */
-export function Rules({ book, campaign }: { book: CharacterBook; campaign: Scenario[] }) {
+export function Rules({ book, stories }: { book: CharacterBook; stories: Scenario[] }) {
   const gm = gmMode.load();
   return (
     <section className="rules">
@@ -17,7 +17,7 @@ export function Rules({ book, campaign }: { book: CharacterBook; campaign: Scena
       <div className="rules-body">
         <Toc contents={gm ? [gmContents, ...contents] : contents} />
         <div className="rules-text">
-          {gm ? <GmGuide campaign={campaign} /> : null}
+          {gm ? <GmGuide stories={stories} /> : null}
           <Rulebook book={book} gm={gm} />
           <WriterGuide />
         </div>

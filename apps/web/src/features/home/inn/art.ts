@@ -35,7 +35,7 @@ export const GUILD = {
 } satisfies Record<string, Art>;
 
 export const CITY = {
-  city: { label: 'ベルハイム', icon: bell, credit: own('鐘のある門') },
+  city: { label: '街', icon: bell, credit: own('鐘のある門') },
   license: INN.license,
   back: { label: '街に戻る', icon: bell, credit: own('鐘のある門') },
   reset: { ...INN.join, label: 'はじめから' },

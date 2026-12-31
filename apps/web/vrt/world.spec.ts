@@ -152,7 +152,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await page.getByRole('button', { name: CLOSE }).click();
   await page.getByRole('button', { name: 'モンスター', exact: true }).click();
   // 押すと、窓が重なって詳しく見える。閉じると、見ていた位置のまま
-  await cards.filter({ hasText: 'ベルハイム' }).scrollIntoViewIfNeeded();
+  await cards.filter({ hasText: '門で二つに分かれた街' }).scrollIntoViewIfNeeded();
   const at = await page.evaluate(() => window.scrollY);
   // click() は押す前に自分で動かすので、押すことだけを送る
   await cards.filter({ hasText: '先輩の冒険者' }).dispatchEvent('click');

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { CharacterBook, Face } from '@cartagraph/core/card/types.ts';
+import type { CharacterBook } from '@cartagraph/core/card/types.ts';
 import { partyOf, type Roster } from '@cartagraph/core/roster/roster.ts';
 import { clearsIn } from '@cartagraph/core/scenario/ending.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
@@ -21,7 +21,6 @@ export function CityHome({
   scenarios,
   onPlay,
   onReset,
-  onFace,
   onDecide,
 }: {
   page: CityPage;
@@ -32,7 +31,6 @@ export function CityHome({
   scenarios: Scenario[];
   onPlay: (s: Scenario) => void;
   onReset: () => void;
-  onFace: (i: number, face: Face) => void;
   onDecide: Decide;
 }) {
   const [at, setAt] = useState(0);
@@ -74,7 +72,6 @@ export function CityHome({
             i,
             top: i === 0 ? 'リーダー' : `${String(i + 1)}人目`,
           }))}
-          onFace={onFace}
           onDecide={onDecide}
         />
       )}

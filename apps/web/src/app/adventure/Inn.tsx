@@ -25,10 +25,10 @@ import {
 import { newId } from '../../lib/id.ts';
 import { forget } from '../../lib/memory-store.ts';
 import { loadRoster, saveRoster } from '../../lib/roster-store.ts';
-import { book, coming, opening, scenarios } from '../data.ts';
+import { book, city, coming, opening, scenarios } from '../data.ts';
 import { Barn } from './Barn.tsx';
 import { peopleOf } from './people.ts';
-import { Playing, type Adventuring } from './Playing.tsx';
+import { Playing, type AdventuringProps } from './Playing.tsx';
 
 /** #205 より前に登録した冒険者には、番号が無い */
 function loadRosterWithIds(): Roster {
@@ -39,9 +39,14 @@ function loadRosterWithIds(): Roster {
 }
 
 /** 納屋裏と、前の依頼を試す酒場 */
-export function Inn({ gm, page }: { gm: boolean; page: Exclude<InnPage, CityPage> }) {
+export function Inn({
+  page,
+  gm,
+  playing,
+  onPlay,
+  onLeave,
+}: AdventuringProps & { page: Exclude<InnPage, CityPage> }) {
   const [roster, setRoster] = useState(loadRosterWithIds);
-  const [playing, setPlaying] = useState<Adventuring & { from: 'guild' | 'board' }>();
   const character = leaderOf(roster);
   const keep = (r: Roster) => {
     const named = withIds(r, newId);
@@ -50,22 +55,10 @@ export function Inn({ gm, page }: { gm: boolean; page: Exclude<InnPage, CityPage
   };
 
   if (playing) {
-    return (
-      <Playing
-        now={playing}
-        roster={roster}
-        onKeep={keep}
-        gm={gm}
-        onBack={() => {
-          setPlaying(undefined);
-          // 遊んでいるあいだに「戻る」を押すと、URL だけが前のページに変わっている
-          if (page !== playing.from) goInn(playing.from);
-        }}
-      />
-    );
+    return <Playing now={playing} roster={roster} onKeep={keep} gm={gm} onBack={onLeave} />;
   }
   if (page === 'door') {
-    return <Door gm={gm} onEnter={goInn} />;
+    return <Door city={city.name} gm={gm} onEnter={goInn} />;
   }
   const people = {
     ...peopleOf(roster, keep),
@@ -93,7 +86,7 @@ export function Inn({ gm, page }: { gm: boolean; page: Exclude<InnPage, CityPage
         onStart={(child, told) => {
           const made = { ...child, id: newId() };
           keep(startWith(roster, made));
-          setPlaying({ scenario: opening, party: [made], from: 'guild', told });
+          onPlay({ scenario: opening, party: [made], from: 'guild', told });
         }}
         onBirth={(i, birth) => {
           keep(withBirth(roster, i, birth));
@@ -102,7 +95,7 @@ export function Inn({ gm, page }: { gm: boolean; page: Exclude<InnPage, CityPage
           keep(playAs(roster, i));
         }}
         onPlay={(scenario, child) => {
-          setPlaying({ scenario, party: [child], from: 'guild' });
+          onPlay({ scenario, party: [child], from: 'guild' });
           window.scrollTo(0, 0);
         }}
       />
@@ -128,7 +121,7 @@ export function Inn({ gm, page }: { gm: boolean; page: Exclude<InnPage, CityPage
       scenarios={storiesOf(scenarios)}
       coming={coming}
       onPlay={(s) => {
-        setPlaying({ scenario: s, party: partyOf(roster), from: 'board' });
+        onPlay({ scenario: s, party: partyOf(roster), from: 'board' });
         window.scrollTo(0, 0);
       }}
       onToggle={(i) => {

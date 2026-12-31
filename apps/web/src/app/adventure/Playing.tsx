@@ -20,6 +20,15 @@ export interface Adventuring {
   scenario: Scenario;
   party: Character[];
   told?: LogScene[];
+  /** どのページから始めたか */
+  from: 'guild' | 'board' | 'city';
+}
+
+export interface AdventuringProps {
+  gm: boolean;
+  playing: Adventuring | undefined;
+  onPlay: (next: Adventuring) => void;
+  onLeave: () => void;
 }
 
 /** 遊んだ結果を、名簿と冒険の記憶に残す */

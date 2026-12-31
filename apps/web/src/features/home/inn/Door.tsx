@@ -6,9 +6,12 @@ import '../home.css';
 
 /** 絵の利用素材は、よく見る納屋裏や酒場の中ではなく、ここに置く */
 export function Door({
+  city,
   gm,
   onEnter,
 }: {
+  /** 出来合いのパーティーで遊ぶ街の名前 */
+  city: string;
   gm: boolean;
   onEnter: (page: 'guild' | 'city' | 'top') => void;
 }) {
@@ -27,7 +30,7 @@ export function Door({
           <>
             <ChoiceCard
               picture={<img src={CITY.city.icon} alt="" aria-hidden />}
-              name={CITY.city.label}
+              name={city}
               onChoose={() => {
                 onEnter('city');
               }}

@@ -35,9 +35,9 @@ export function LicensePage({
   /** 見る人を替えられるときだけ渡す。i は名簿の中の位置 */
   people?: { i: number; top: string }[];
   onWho?: (i: number) => void;
-  onFace: (i: number, face: Face) => void;
+  /** 出来合いのパーティーでは、onFace も onRemove も渡さない */
+  onFace?: (i: number, face: Face) => void;
   onDecide: Decide;
-  /** 出来合いのパーティーでは渡さない */
   onRemove?: (i: number) => void;
 }) {
   // 冒険の記憶に書き足すたびに、読み直す
@@ -78,9 +78,13 @@ export function LicensePage({
         book={book}
         character={ch}
         epithet={epithetOf(scenarios, ch.keepsakes)}
-        onFace={(f) => {
-          onFace(rosterIndex, f);
-        }}
+        {...(onFace
+          ? {
+              onFace: (f: Face) => {
+                onFace(rosterIndex, f);
+              },
+            }
+          : {})}
       >
         <Natures who={ch} scenarios={scenarios} />
         <Past key={noted} who={ch} clears={clears} />
