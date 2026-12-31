@@ -3,7 +3,7 @@ import type { Keepsake } from '../card/types.ts';
 import { leaderOf } from '../game/party/members.ts';
 import type { Play } from '../game/play.ts';
 import { keepsakesIn } from './dealt.ts';
-import type { EpithetKey, Lead, Nature, Outcome, Scenario } from './types.ts';
+import type { Beat, EpithetKey, Lead, Nature, Outcome, Scenario } from './types.ts';
 
 export const NATURE_AXES = [
   ['bold', 'careful'],
@@ -123,14 +123,20 @@ export const natureWord = (play: Play): string =>
 /** 文の中の {…} と、そこに入れることば */
 export type Words = Record<string, string>;
 
+/** 台詞の中に入れるので、文の中のかぎかっこは『』にする */
+const readBy = (reader: Beat['reader'], text: string): string =>
+  reader
+    ? text.replaceAll(reader.name, reader.self).replaceAll('「', '『').replaceAll('」', '』')
+    : text;
+
 export function wordsOf(play: Play): Words {
-  const epithets = play.scenario.beats[play.beatId]?.epithets;
+  const { epithets, reader } = play.scenario.beats[play.beatId] ?? {};
   const have = keepsakesOf(play);
   return {
     [NATURE_WORD]: natureWord(play),
     [EPITHET_WORD]: epithets?.[epithetKey(taggedIn(play.natures, have))] ?? '',
     [REASONS_WORD]: reasonsOf(play.natures, have)
-      .map((k) => `——${k.text}`)
+      .map((k) => `——${readBy(reader, k.text)}`)
       .join('\n'),
   };
 }
