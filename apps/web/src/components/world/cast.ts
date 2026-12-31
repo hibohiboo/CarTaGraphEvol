@@ -39,9 +39,9 @@ export const NEL_LOOKS: Looks = {
   寝ぼけ: nel('寝ぼけ', nelSleepy),
   // 1話目で、落としたリボンが返ってくるまで
   リボンなし: nel('リボンなし', nelBarePlain),
-  'リボンなし・笑顔': nel('リボンなし・笑顔', nelBareSmile),
-  'リボンなし・驚き': nel('リボンなし・驚き', nelBareSurprise),
-  'リボンなし・しょんぼり': nel('リボンなし・しょんぼり', nelBareSad),
+  リボンなしの笑顔: nel('リボンなしの笑顔', nelBareSmile),
+  リボンなしの驚き: nel('リボンなしの驚き', nelBareSurprise),
+  リボンなしのしょんぼり: nel('リボンなしのしょんぼり', nelBareSad),
 };
 export const TOTO: Art = { ...toto('ふつう', totoPlain), label: 'トト' };
 export const TOTO_LOOKS: Looks = {
