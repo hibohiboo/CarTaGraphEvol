@@ -32,7 +32,8 @@ export function CityHome({
   /** このキャンペーンの話だけ */
   scenarios: Scenario[];
   onPlay: (s: Scenario) => void;
-  onReset: () => void;
+  /** デバッグモードのときだけ渡す */
+  onReset?: (() => void) | undefined;
   /** GM モードのときだけ渡す */
   onLevel?: ((level: number) => void) | undefined;
   onFace: (i: number, face: Face) => void;
@@ -42,7 +43,7 @@ export function CityHome({
 }) {
   const [at, setAt] = useState(0);
   const top = page === 'city';
-  const places: CityPlace[] = top ? ['reset', 'door'] : ['back'];
+  const places: CityPlace[] = top ? [...(onReset ? (['reset'] as const) : []), 'door'] : ['back'];
   const who = roster.list.flatMap((c) => c.id ?? []);
   return (
     <section className="home full-page">
@@ -88,7 +89,7 @@ export function CityHome({
         places={places}
         low={!top}
         onPut={(place) => {
-          if (place === 'reset') onReset();
+          if (place === 'reset') onReset?.();
           else goInn(place === 'door' ? 'door' : 'city');
         }}
       />

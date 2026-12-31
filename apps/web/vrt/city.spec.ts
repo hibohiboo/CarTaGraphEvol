@@ -79,6 +79,7 @@ test('ベルハイムには、GM モードでなくても入れる。酒場に�
   await expect(card(page, '酒場')).toHaveCount(0);
   await card(page, '試作中').click();
   await expect(stripOf(page).getByRole('button')).toHaveCount(4);
+  await expect(card(page, 'はじめから')).toHaveCount(0);
   await page.goto('./#/inn');
   await expect(card(page, GO_DESK)).toBeVisible();
 });

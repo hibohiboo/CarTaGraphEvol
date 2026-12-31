@@ -25,7 +25,8 @@ export function Settings() {
       </ModeCheck>
       <ModeCheck name="デバッグモード" on={debug} onChange={debugMode.save}>
         作る人向けの表示を出す：旅路ボードの場所を押したとき、どこで特徴が見つかったか。提案から足された結果に、その
-        Issue の番号。いちばん下に、開発向けのページへのリンク。
+        Issue
+        の番号。ベルハイムに、四人の経験点と冒険の記憶を消す「はじめから」。いちばん下に、開発向けのページへのリンク。
       </ModeCheck>
       <Help about="GitHub のトークン" head={<h2>GitHub のトークン</h2>}>
         <p>

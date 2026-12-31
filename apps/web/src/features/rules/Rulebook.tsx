@@ -70,8 +70,7 @@ export function Rulebook({ book, gm }: { book: CharacterBook; gm: boolean }) {
       </p>
       <p>
         「遊ぶ」のベルハイムは試作中で、出来合いの四人のパーティーで遊ぶ。話を終えると<b>経験点</b>
-        が入り、決まった数になるとレベルが上がって、HP
-        や戦闘の技が増える。「はじめから」を押すと、四人の冒険の記憶と経験点を消して、やり直せる。
+        が入り、決まった数になるとレベルが上がって、HP や戦闘の技が増える。
       </p>
       {gm ? <TavernRules /> : null}
       <Heading id="origins" level={4} />
