@@ -81,7 +81,7 @@ describe('5話目「納屋裏ギルド、最後の依頼」（#378）', () => {
           const play = walk(begin(lived(a, b, c)), ...ROUTE);
           const name = last.beats['done']?.epithets?.[`${a}-${b}-${c}`] ?? '';
           expect(endOf(play)).toContain(
-            `ネル：「納屋裏ギルドは、{名前}さんに、二つ名をおくります。——『${name}』」`,
+            `ネル（笑顔）：「納屋裏ギルドは、{名前}さんに、二つ名をおくります。——『${name}』」`,
           );
           return name;
         }),
