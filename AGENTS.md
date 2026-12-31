@@ -22,7 +22,7 @@
 | 外から読む JSON の形               | `packages/schema/src/`（シナリオとカードは `game/`、GitHub の返事は `github/`）         | エディタの補完（JSON Schema）       |
 | 遊び方（ルールブック）             | `apps/web/src/features/rules/Rulebook.tsx`                                              | アプリの「ルール」                  |
 | シナリオの書き方                   | `apps/web/src/features/rules/WriterGuide.tsx`                                           | アプリの「ルール」                  |
-| GM のしたいことごとの手順          | `apps/web/src/features/rules/GmGuide.tsx`                                               | アプリの「ルール」（GM モードだけ） |
+| GM のしたいことごとの手順          | `apps/web/src/features/rules/gm/GmGuide.tsx`                                            | アプリの「ルール」（GM モードだけ） |
 | ルールの見出しと目次               | `apps/web/src/features/rules/contents.ts`                                               | アプリの「ルール」                  |
 | 世界観カード（場所・人）とつながり | `data/world.json`                                                                       | GM モードの「世界観」               |
 | 準備中のシナリオ                   | `data/scenarios.json`                                                                   | アプリの「遊ぶ」                    |

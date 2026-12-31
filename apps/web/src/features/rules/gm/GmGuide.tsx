@@ -1,6 +1,7 @@
 import { tryHash } from '@cartagraph/core/scenario/facts.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
-import { Heading } from './Heading.tsx';
+import { FaceGuide } from './FaceGuide.tsx';
+import { Heading } from '../Heading.tsx';
 
 export function GmGuide({ campaign }: { campaign: Scenario[] }) {
   return (
@@ -86,14 +87,11 @@ export function GmGuide({ campaign }: { campaign: Scenario[] }) {
           ：「世界観」の「つながり」で、まん中に出すカードを選ぶ。
         </li>
         <li>
-          <b>NPC に、どの表情があるかを見たい</b>
-          ：「世界観」の「カード」で、その人のカードを押す。世界観カードの無い仲間は、ここでは見られない。
-        </li>
-        <li>
           <b>設定を直したい・足したい</b>
           ：「世界観」の「カード」でカードを押し、「このカードを直す」。足すときは、いちばん下の「カードを足す」。
         </li>
       </ul>
+      <FaceGuide />
       <Heading id="g-look" level={3} />
       <ul className="list">
         <li>

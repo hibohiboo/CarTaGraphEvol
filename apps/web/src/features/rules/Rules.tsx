@@ -2,7 +2,7 @@ import type { CharacterBook } from '@cartagraph/core/card/types.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { gmMode } from '../../lib/mode-store.ts';
 import { contents, gmContents } from './contents.ts';
-import { GmGuide } from './GmGuide.tsx';
+import { GmGuide } from './gm/GmGuide.tsx';
 import { Rulebook } from './Rulebook.tsx';
 import { Toc } from './Toc.tsx';
 import { WriterGuide } from './WriterGuide.tsx';
