@@ -2,6 +2,23 @@ import type { WorldCard } from '@cartagraph/core/world/world.ts';
 import { WORLD_KINDS } from '@cartagraph/core/world/world.ts';
 import { type Art, own } from '../credit/credit.ts';
 import { FACE_LOOKS, type Looks, PLAIN_FACES } from '../face/looks.ts';
+import nelAnger from '../face/icons/nel/anger.svg';
+import nelPanic from '../face/icons/nel/panic.svg';
+import nelPlain from '../face/icons/nel/plain.svg';
+import nelSad from '../face/icons/nel/sad.svg';
+import nelShy from '../face/icons/nel/shy.svg';
+import nelSleepy from '../face/icons/nel/sleepy.svg';
+import nelSmile from '../face/icons/nel/smile.svg';
+import nelSurprise from '../face/icons/nel/surprise.svg';
+import nelThinking from '../face/icons/nel/thinking.svg';
+import totoAnger from '../face/icons/toto/anger.svg';
+import totoPanic from '../face/icons/toto/panic.svg';
+import totoPlain from '../face/icons/toto/plain.svg';
+import totoSad from '../face/icons/toto/sad.svg';
+import totoShy from '../face/icons/toto/shy.svg';
+import totoSmile from '../face/icons/toto/smile.svg';
+import totoSurprise from '../face/icons/toto/surprise.svg';
+import totoThinking from '../face/icons/toto/thinking.svg';
 import goose from './icons/goose.svg';
 import info from './icons/info.svg';
 import monster from './icons/monster.svg';
@@ -25,9 +42,9 @@ export const WORLD_ARTS: Record<WorldCard['kind'], Art> = {
  */
 export const CARD_ARTS: Partial<Record<string, Art>> = {
   goose: { label: 'ガチョウの母さん', icon: goose, credit: own('ガチョウ') },
-  nel: { ...PLAIN_FACES.woman, label: 'ネル' },
+  nel: { label: 'ネル', icon: nelPlain, credit: own('ネルの影絵（ふつう）') },
   'nel-mother': { ...PLAIN_FACES.woman, label: 'ネルの母さん' },
-  toto: { ...PLAIN_FACES.man, label: 'トト' },
+  toto: { label: 'トト', icon: totoPlain, credit: own('トトの影絵（ふつう）') },
   'toto-father': { ...PLAIN_FACES.man, label: 'トトの父さん' },
   poyo: { label: 'ポヨ', icon: poyo, credit: own('ポヨ') },
 };
@@ -36,10 +53,33 @@ export const CARD_ARTS: Partial<Record<string, Art>> = {
  * 台詞の「ネル（笑顔）：「…」」で選ぶ、表情ごとの絵（#396）。鍵は、世界観カードの id と、表情の名前。
  * 差し替えるときは、{ ...FACE_LOOKS.woman, 笑顔: 自分の絵 } のように書く。名前は自由に足せる
  */
+const look = (who: string, label: string, icon: string): Art => ({
+  label,
+  icon,
+  credit: own(`${who}の影絵（${label}）`),
+});
+
 export const CARD_LOOKS: Partial<Record<string, Looks>> = {
-  nel: FACE_LOOKS.woman,
+  nel: {
+    笑顔: look('ネル', '笑顔', nelSmile),
+    怒り: look('ネル', '怒り', nelAnger),
+    しょんぼり: look('ネル', 'しょんぼり', nelSad),
+    驚き: look('ネル', '驚き', nelSurprise),
+    考え中: look('ネル', '考え中', nelThinking),
+    焦り: look('ネル', '焦り', nelPanic),
+    照れ: look('ネル', '照れ', nelShy),
+    寝ぼけ: look('ネル', '寝ぼけ', nelSleepy),
+  },
   'nel-mother': FACE_LOOKS.woman,
-  toto: FACE_LOOKS.man,
+  toto: {
+    笑顔: look('トト', '笑顔', totoSmile),
+    怒り: look('トト', '怒り', totoAnger),
+    しょんぼり: look('トト', 'しょんぼり', totoSad),
+    驚き: look('トト', '驚き', totoSurprise),
+    考え中: look('トト', '考え中', totoThinking),
+    焦り: look('トト', '焦り', totoPanic),
+    照れ: look('トト', '照れ', totoShy),
+  },
   'toto-father': FACE_LOOKS.man,
 };
 
