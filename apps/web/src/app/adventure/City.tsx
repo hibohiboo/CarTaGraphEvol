@@ -53,7 +53,12 @@ export function City({
         window.scrollTo(0, 0);
       }}
       onReset={() => {
-        if (!window.confirm('最初からやり直しますか？ 四人の冒険の記憶も無くなります。')) return;
+        if (
+          !window.confirm(
+            '最初からやり直しますか？ 四人の経験点と覚えた技、冒険の記憶が無くなります。',
+          )
+        )
+          return;
         // 消せなくても、だれの記憶としても出てこないので、知らせない
         for (const { id } of roster.list) if (id) void forget(id).catch(() => undefined);
         keep(newCast(campaign));
