@@ -60,13 +60,22 @@ const wounded = (b: BattleState): Fighter[] =>
     .filter((f) => f.hp < f.maxHp)
     .toSorted((x, y) => y.maxHp - y.hp - (x.maxHp - x.hp));
 
+/** 起き上がった人は、倒れる前の構えを解き、次のラウンドから動く */
+const risenWith = (f: Fighter, hp: number): Fighter => ({
+  ...f,
+  hp,
+  count: 0,
+  guarding: false,
+  ward: 0,
+});
+
 function heal(b: BattleState, n: number): Turn {
   const [f] = wounded(b);
   if (!f) return { b, lines: [] };
   const hp = Math.min(f.hp + n, f.maxHp);
   const up = f.hp <= 0 && hp > 0;
   return {
-    b: update(b, f.key, (x) => ({ ...x, hp })),
+    b: update(b, f.key, (x) => (up ? risenWith(x, hp) : { ...x, hp })),
     lines: [
       `${f.name}のHPが${String(hp - f.hp)}回復した`,
       ...(up ? [`${f.name}は起き上がった`] : []),

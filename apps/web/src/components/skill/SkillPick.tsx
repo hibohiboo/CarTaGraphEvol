@@ -22,7 +22,7 @@ export function SkillPick({
           <SkillCard
             key={a.id}
             act={a}
-            chosen={a.id === chosen}
+            {...(chosen === undefined ? {} : { chosen: a.id === chosen })}
             onPlay={() => {
               setChosen(a.id);
             }}

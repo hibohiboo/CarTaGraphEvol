@@ -23,7 +23,7 @@ export function LevelSwitch({
           aria-pressed={i + 1 === now}
           aria-label={`レベル${String(i + 1)}`}
           onClick={() => {
-            onLevel(i + 1);
+            if (i + 1 !== now) onLevel(i + 1);
           }}
         >
           {i + 1}

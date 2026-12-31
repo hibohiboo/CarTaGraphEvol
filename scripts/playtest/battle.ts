@@ -15,6 +15,8 @@ const { values, positionals } = parseArgs({
   options: { times: { type: 'string', default: '1000' } },
 });
 const times = Number(values.times);
+if (!Number.isInteger(times) || times < 1)
+  throw new Error('--times には、1以上の数を書いてください');
 const book = parseCharacterBook(readJson('data/character.json'));
 const story = positionals[0] ?? 'cellar';
 const scenario = parseScenario(readJson(`scenarios/${story}.json`));
@@ -45,7 +47,7 @@ function report(beatId: string, name: string, party: Character[]): string {
   for (const f of all) for (const a of f.used) used.set(a, (used.get(a) ?? 0) + 1);
   return [
     `${beatId}　${name}`,
-    `  勝ち ${(won * 100).toFixed(1)}%・ラウンド ${mean(all, (f) => f.rounds)}・倒れた人 ${mean(all, (f) => f.down)}・受けたダメージ ${mean(all, (f) => f.hurt)}`,
+    `  勝ち ${(won * 100).toFixed(1)}%・ラウンド ${mean(all, (f) => f.rounds)}・倒れた人 ${mean(all, (f) => f.down)}・減ったHP（差し引き） ${mean(all, (f) => f.lost)}`,
     `  1戦あたりの回数：${[...used].map(([a, n]) => `${a} ${(n / times).toFixed(1)}`).join('・')}`,
   ].join('\n');
 }

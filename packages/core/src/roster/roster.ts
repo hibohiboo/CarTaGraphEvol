@@ -190,7 +190,7 @@ function gainFrom(filed: Roster, before: Roster, e: Ending, book: CharacterBook)
   );
 }
 
-/** trial は、GM モードで試したときや、シーンを直して着いたとき。依頼を済ませず（#211）、亡くなっても名簿に残す（#259） */
+/** trial は、GM モードで試したとき（ベルハイムを除く。決定 0080）。依頼を済ませず（#211）、亡くなっても名簿に残す（#259） */
 export function finishAdventure(
   r: Roster,
   e: Ending,

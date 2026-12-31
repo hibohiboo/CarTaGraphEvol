@@ -15,7 +15,7 @@ function foeState(f: Fighter): { label: string; tone: string } {
 /** 敵の守りは、技を選ぶのに要るので、数で見せる（#416） */
 function markOf(f: Fighter): string | undefined {
   if (f.ward) return '受け流し';
-  if (f.guarding) return 'かばう';
+  if (f.guarding) return f.key.startsWith('pc') ? '引きつけ中' : 'かばう';
   return f.side === 'foe' && f.armor ? `守り${String(guardOf(f))}` : undefined;
 }
 

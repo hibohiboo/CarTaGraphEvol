@@ -68,7 +68,10 @@ describe('ダメージのほかに、技が起こすこと（#416）', () => {
     const b = stateOf(fighter('ガ', 'pc', { hp: 5 }), fighter('ニ', 'pc', { hp: -1 }));
     const { b: next, lines } = support(b, 'ガ', heal);
     expect(of(next, 'ニ')?.hp).toBe(2);
+    expect(of(next, 'ニ')?.count).toBe(0);
     expect(lines).toContain('ニは起き上がった');
+    const light = support(stateOf(fighter('ガ', 'pc', { hp: 5 })), 'ガ', heal).b;
+    expect(of(light, 'ガ')).toMatchObject({ hp: 6, count: 5 });
     expect(isUseful(b, heal)).toBe(true);
     expect(isUseful(stateOf(fighter('ガ', 'pc')), heal)).toBe(false);
   });

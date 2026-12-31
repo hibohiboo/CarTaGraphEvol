@@ -20,7 +20,8 @@ export interface Fought {
   won: boolean;
   rounds: number;
   down: number;
-  hurt: number;
+  /** はじめと終わりの HP の差。手当てで戻った分は引かれ、技で払った分は入る */
+  lost: number;
   /** 出した技の名前。出した順 */
   used: string[];
 }
@@ -82,7 +83,7 @@ export function fight(
     won,
     rounds,
     down: play.party.filter((m) => m.hp <= 0).length,
-    hurt: full - play.party.reduce((n, m) => n + m.hp, 0),
+    lost: full - play.party.reduce((n, m) => n + m.hp, 0),
     used,
   };
 }
