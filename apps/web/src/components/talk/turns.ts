@@ -7,9 +7,9 @@ export interface Said {
   text: string;
 }
 
-/** gm は語り、other は話の中の人、me は遊ぶ人。note は仕組みの知らせで、だれも話していない */
+/** gm は語り、other は話の中の人、me は遊ぶ人が出したカード、ours はパーティーの人の台詞（#421）。note は仕組みの知らせで、だれも話していない */
 export interface Turn {
-  side: 'gm' | 'other' | 'me' | 'note';
+  side: 'gm' | 'other' | 'ours' | 'me' | 'note';
   who: string;
   /** 台詞の表情。無ければ、いつもの絵 */
   look?: string;
@@ -21,25 +21,29 @@ export interface Turn {
 const one = (side: Turn['side'], who: string, said: Said): Turn => ({ side, who, said: [said] });
 
 /** 「名前：「…」」は、その人の台詞。後ろに語りを続けた文は、検査（speech-alone）で止める */
-function spoken(text: string): Turn {
+function spoken(text: string, ours: string[]): Turn {
   const [, who, look, mark, words] = SPEECH.exec(text) ?? [];
   if (!who || words === undefined) return one('gm', 'GM', { text });
-  const turn = one('other', who, { text: words });
+  const turn = one(ours.includes(who) ? 'ours' : 'other', who, { text: words });
   return { ...turn, ...(look ? { look } : {}), ...(mark ? { mark } : {}) };
 }
 
-export function turnIn({ kind, text, more = '', by }: LogLine, leader = ''): Turn {
+export function turnIn(
+  { kind, text, more = '', by }: LogLine,
+  leader = '',
+  ours: string[] = [],
+): Turn {
   if (kind === 'put') return one('me', by ?? leader, { put: text, text: more });
-  return kind === 'note' ? one('note', '', { text }) : spoken(text);
+  return kind === 'note' ? one('note', '', { text }) : spoken(text, ours);
 }
 
 const isSame = (a: Turn, b: Turn): boolean =>
   a.side === b.side && a.who === b.who && a.look === b.look && a.mark === b.mark;
 
 /** 同じ人が同じ表情とマークで続けて話すときは、1つにまとめる */
-export function turnsOf(lines: LogLine[], leader: string): Turn[] {
+export function turnsOf(lines: LogLine[], leader: string, ours: string[] = []): Turn[] {
   const turns: Turn[] = [];
-  for (const t of lines.map((l) => turnIn(l, leader))) {
+  for (const t of lines.map((l) => turnIn(l, leader, ours))) {
     const last = turns.at(-1);
     if (last && isSame(last, t)) last.said.push(...t.said);
     else turns.push(t);

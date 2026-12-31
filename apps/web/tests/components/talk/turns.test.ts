@@ -38,6 +38,14 @@ describe('会話の並び（#392）', () => {
       { side: 'me', who: 'カイ', said: [{ put: '頼む', text: '頭を下げる。' }] },
     ]);
   });
+  it('パーティーの人の台詞は、出したカードと同じ側に出す（#421）', () => {
+    const lines = [line('酒場の主人：「頼むよ」'), line('セナ［汗］：「はい」')];
+    const turns = turnsOf(lines, 'ガレス', ['ガレス', 'セナ']);
+    expect(turns.map(({ side, who, mark }) => [side, who, mark])).toEqual([
+      ['other', '酒場の主人', undefined],
+      ['ours', 'セナ', '汗'],
+    ]);
+  });
   it('ごっこ遊び時代に出てくる人は、色で見分けられる', () => {
     const names = ['ネル', 'トト', 'ネルの母さん', 'トトの父さん', '旅の人', '猟師'];
     expect(new Set(names.map(toneOf)).size).toBe(names.length);
