@@ -267,7 +267,7 @@
     },
     "deflect": {
       "id": "deflect",
-      "name": "受け流し",
+      "name": "引きつけ",
       "kind": "身のこなし",
       "text": "前に出て敵を引きつけ、力を横へ逃がす。",
       "count": 2,
@@ -277,7 +277,7 @@
     },
     "mend-wound": {
       "id": "mend-wound",
-      "name": "手当て",
+      "name": "癒やしの術",
       "kind": "知恵",
       "text": "いちばん傷の深い仲間を、術で癒やす。",
       "count": 3,

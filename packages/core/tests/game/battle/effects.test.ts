@@ -54,7 +54,7 @@ describe('ダメージのほかに、技が起こすこと（#416）', () => {
     expect(done && freshened(done).count).toBe(2);
   });
 
-  it('受け流しは敵を引きつけ、次の1回だけダメージを減らす', () => {
+  it('引きつけは敵を引きつけ、次の1回だけダメージを減らす', () => {
     const b = support(stateOf(fighter('セナ', 'pc')), 'セナ', act({ ward: 3 })).b;
     expect(of(b, 'セナ')).toMatchObject({ guarding: true, ward: 3 });
     const first = damage(b, 'セナ', 2);
@@ -63,7 +63,7 @@ describe('ダメージのほかに、技が起こすこと（#416）', () => {
     expect(of(damage(first.b, 'セナ', 2).b, 'セナ')?.hp).toBe(4);
   });
 
-  it('手当ては、いちばん傷の深い仲間を治す。だれも傷ついていなければ、出せない', () => {
+  it('癒やしの術は、いちばん傷の深い仲間を治す。だれも傷ついていなければ、出せない', () => {
     const heal = act({ heal: 3 });
     const b = stateOf(fighter('ガ', 'pc', { hp: 5 }), fighter('ニ', 'pc', { hp: -1 }));
     const { b: next, lines } = support(b, 'ガ', heal);
