@@ -31,5 +31,17 @@ export const MARKS: Partial<Record<string, Art>> = {
 
 export const MARK_NAMES = Object.keys(MARKS);
 
-/** ♪ や絵文字のような記号は、登録しなくても、そのまま出す。ことばは、名前の書き間違いを見つけるために出さない */
-export const isSymbol = (name: string): boolean => /^[^\p{L}\p{N}]{1,4}$/u.test(name);
+/** 見た目の1文字ずつに分ける。「❤️」や「🙇🏻‍♀️」は、いくつもの符号でできている */
+const lettersOf = (text: string): string[] =>
+  Array.from(new Intl.Segmenter('ja').segment(text), (s) => s.segment);
+
+/** 絵文字か、目に見える記号。数字の絵文字（1️⃣）は、囲みの符号で見分ける */
+const SYMBOL = /^(?:[\p{P}\p{S}]|\p{Extended_Pictographic}|.*\u{20E3})/u;
+
+/** ♪ や絵文字のような記号は、2文字まで、登録しなくてもそのまま出す。ことばは、名前の書き間違いを見つけるために出さない */
+export const isSymbol = (name: string): boolean => {
+  const letters = lettersOf(name);
+  return letters.length <= 2 && letters.every((c) => SYMBOL.test(c));
+};
+
+export const isPair = (name: string): boolean => lettersOf(name).length > 1;

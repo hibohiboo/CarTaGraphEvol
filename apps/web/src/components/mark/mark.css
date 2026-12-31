@@ -13,6 +13,10 @@ span.mark {
   -webkit-text-stroke: 4px #fffdf6;
   paint-order: stroke;
 }
+/* 2文字でも、顔をおおわない大きさにする */
+span.mark.is-pair {
+  font-size: 0.85rem;
+}
 .mark-list {
   display: flex;
   flex-wrap: wrap;
@@ -21,7 +25,11 @@ span.mark {
   padding: 0;
   list-style: none;
 }
+.rules .mark-list li,
 .mark-list li {
+  margin: 0;
+  padding: 0;
+  border: 0;
   font-size: 0.8rem;
   text-align: center;
 }
