@@ -3,6 +3,7 @@ export type {
   Adventurer,
   Birth,
   Card,
+  CastFace,
   Character,
   CharacterBook,
   Face,
@@ -12,6 +13,7 @@ export type {
   Keepsake,
   Kind,
   Made,
+  PlainFace,
   PlayedCard,
   Trait,
 } from '@cartagraph/schema/game/card.ts';

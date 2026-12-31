@@ -4,10 +4,10 @@
       "id": "bell",
       "name": "ベルハイム",
       "party": [
-        { "name": "ガレス", "origin": "market", "job": "warrior", "face": "man" },
-        { "name": "セナ", "origin": "manor", "job": "swordsman", "face": "woman" },
-        { "name": "ニコ", "origin": "downtown", "job": "scout", "face": "man" },
-        { "name": "イリス", "origin": "tower", "job": "mage", "face": "woman" }
+        { "name": "ガレス", "origin": "market", "job": "warrior", "face": "gareth" },
+        { "name": "セナ", "origin": "manor", "job": "swordsman", "face": "sena" },
+        { "name": "ニコ", "origin": "downtown", "job": "scout", "face": "nico" },
+        { "name": "イリス", "origin": "tower", "job": "mage", "face": "iris" }
       ]
     }
   ]

@@ -32,7 +32,11 @@
                   "type": "string",
                   "enum": [
                     "man",
-                    "woman"
+                    "woman",
+                    "gareth",
+                    "sena",
+                    "nico",
+                    "iris"
                   ]
                 }
               },

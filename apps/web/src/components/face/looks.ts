@@ -1,4 +1,4 @@
-import type { Face } from '@cartagraph/core/card/types.ts';
+import type { PlainFace } from '@cartagraph/core/card/types.ts';
 import { type Art, own } from '../credit/credit.ts';
 import manPlain from './icons/man/plain.svg';
 import manSad from './icons/man/sad.svg';
@@ -21,13 +21,13 @@ export const look = (who: string, label: string, icon: string): Art => ({
 });
 
 /** NPC のふつうの顔。遊ぶ人の顔（faces.ts）は、目も口も描かない（#396） */
-export const PLAIN_FACES: Record<Face, Art> = {
+export const PLAIN_FACES: Record<PlainFace, Art> = {
   man: look('男', 'ふつう', manPlain),
   woman: look('女', 'ふつう', womanPlain),
 };
 
 /** 自分だけの絵がまだ無い人の、仮の表情（#396） */
-export const FACE_LOOKS: Record<Face, Looks> = {
+export const FACE_LOOKS: Record<PlainFace, Looks> = {
   man: {
     笑顔: look('男', '笑顔', manSmile),
     驚き: look('男', '驚き', manSurprise),

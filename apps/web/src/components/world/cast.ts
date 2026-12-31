@@ -1,3 +1,4 @@
+import type { CastFace } from '@cartagraph/core/card/types.ts';
 import type { Art } from '../credit/credit.ts';
 import { type Looks, look } from '../face/looks.ts';
 import nelBarePlain from './icons/nel/bare/plain.webp';
@@ -33,6 +34,10 @@ import fatherSad from './icons/toto-father/sad.webp';
 import fatherShy from './icons/toto-father/shy.webp';
 import fatherSmile from './icons/toto-father/smile.webp';
 import fatherSurprise from './icons/toto-father/surprise.webp';
+import garethPlain from './icons/gareth/plain.webp';
+import irisPlain from './icons/iris/plain.webp';
+import nicoPlain from './icons/nico/plain.webp';
+import senaPlain from './icons/sena/plain.webp';
 
 const plain = (who: string, icon: string): Art => ({ ...look(who, 'ふつう', icon), label: who });
 
@@ -82,3 +87,24 @@ export const FATHER_LOOKS = looks('トトの父さん', {
   照れ: fatherShy,
   怒り: fatherAnger,
 });
+
+/** ベルハイムの四人（#414）。冒険者証の「顔を変える」でも、この絵を選べる。label は、その人の名前にそろえる */
+export const CAST_FACES: Record<CastFace, Art> = {
+  gareth: plain('ガレス', garethPlain),
+  sena: plain('セナ', senaPlain),
+  nico: plain('ニコ', nicoPlain),
+  iris: plain('イリス', irisPlain),
+};
+
+/** 表情の絵が届くまでは、どの表情でも、ふつうの絵を出す（#414） */
+const untilDrawn = ({ label, icon }: Art): Looks =>
+  looks(
+    label,
+    Object.fromEntries(['笑顔', '驚き', 'しょんぼり', '照れ', '怒り'].map((x) => [x, icon])),
+  );
+export const CAST_LOOKS: Record<CastFace, Looks> = {
+  gareth: untilDrawn(CAST_FACES.gareth),
+  sena: untilDrawn(CAST_FACES.sena),
+  nico: untilDrawn(CAST_FACES.nico),
+  iris: untilDrawn(CAST_FACES.iris),
+};

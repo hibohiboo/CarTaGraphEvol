@@ -4,7 +4,7 @@ import {
   actionSchema,
   adventurerSchema,
   cardSchema,
-  faceSchema,
+  plainFaceSchema,
   kindSchema,
   keepsakeSchema,
   topicSchema,
@@ -219,7 +219,7 @@ export type Beat = z.output<typeof beatSchema>;
 export const companionSchema = z.strictObject({
   name: z.string(),
   text: z.string(),
-  face: faceSchema.optional(),
+  face: plainFaceSchema.optional(),
   battle: fighterSchema.optional(),
   /** 遊ぶ人が行動と狙いを選ぶ。無ければ、自分で動く */
   command: z.boolean().optional(),

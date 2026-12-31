@@ -3,6 +3,7 @@ import { WORLD_KINDS } from '@cartagraph/core/world/world.ts';
 import { type Art, own } from '../credit/credit.ts';
 import type { Looks } from '../face/looks.ts';
 import {
+  CAST_FACES,
   FATHER,
   FATHER_LOOKS,
   MOTHER,
@@ -39,6 +40,7 @@ export const CARD_ARTS: Partial<Record<string, Art>> = {
   'nel-mother': MOTHER,
   toto: TOTO,
   'toto-father': FATHER,
+  ...CAST_FACES,
   poyo: { label: 'ポヨ', icon: poyo, credit: own('ポヨ') },
 };
 
