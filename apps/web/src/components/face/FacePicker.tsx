@@ -1,7 +1,6 @@
 import { useId } from 'react';
 import type { Face } from '@cartagraph/core/card/types.ts';
-import type { Art } from '../credit/credit.ts';
-import { FACE_IDS, FACES } from './faces.ts';
+import { FACES, facesIn, type FaceArts } from './faces.ts';
 import { Portrait } from './Portrait.tsx';
 import './face.css';
 
@@ -11,14 +10,14 @@ export function FacePicker({
   onPick,
 }: {
   face?: Face | undefined;
-  arts?: Record<Face, Art>;
+  arts?: FaceArts;
   onPick: (f: Face) => void;
 }) {
   const name = useId();
   return (
     <fieldset className="face-picker">
       <legend>顔</legend>
-      {FACE_IDS.map((f) => (
+      {facesIn(arts).map(({ id: f, label, art }) => (
         <label key={f}>
           <input
             type="radio"
@@ -28,8 +27,8 @@ export function FacePicker({
               onPick(f);
             }}
           />
-          <Portrait art={arts[f]} />
-          {FACES[f].label}
+          <Portrait art={art} />
+          {label}
         </label>
       ))}
     </fieldset>

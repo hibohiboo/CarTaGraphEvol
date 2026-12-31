@@ -34,9 +34,12 @@ import fatherShy from './icons/toto-father/shy.webp';
 import fatherSmile from './icons/toto-father/smile.webp';
 import fatherSurprise from './icons/toto-father/surprise.webp';
 
-const plain = (who: string, icon: string): Art => ({ ...look(who, 'ふつう', icon), label: who });
+export const plain = (who: string, icon: string): Art => ({
+  ...look(who, 'ふつう', icon),
+  label: who,
+});
 
-const looks = (who: string, icons: Record<string, string>): Looks =>
+export const looks = (who: string, icons: Record<string, string>): Looks =>
   Object.fromEntries(Object.entries(icons).map(([label, icon]) => [label, look(who, label, icon)]));
 
 /** ネルとトト（#403）と、その親たち（#405）の絵。顔は描かず、しぐさで見せる */

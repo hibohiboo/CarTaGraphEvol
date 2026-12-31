@@ -2,6 +2,7 @@ import type { WorldCard } from '@cartagraph/core/world/world.ts';
 import { WORLD_KINDS } from '@cartagraph/core/world/world.ts';
 import { type Art, own } from '../credit/credit.ts';
 import type { Looks } from '../face/looks.ts';
+import { CAST_FACES, CAST_LOOKS } from './bell-cast.ts';
 import {
   FATHER,
   FATHER_LOOKS,
@@ -39,18 +40,20 @@ export const CARD_ARTS: Partial<Record<string, Art>> = {
   'nel-mother': MOTHER,
   toto: TOTO,
   'toto-father': FATHER,
+  ...CAST_FACES,
   poyo: { label: 'ポヨ', icon: poyo, credit: own('ポヨ') },
 };
 
 /**
  * 台詞の「ネル（笑顔）：「…」」で選ぶ、表情ごとの絵（#396）。鍵は、世界観カードの id と、表情の名前。
- * 絵は cast.ts に書く
+ * 絵は cast.ts と bell-cast.ts に書く
  */
 export const CARD_LOOKS: Partial<Record<string, Looks>> = {
   nel: NEL_LOOKS,
   'nel-mother': MOTHER_LOOKS,
   toto: TOTO_LOOKS,
   'toto-father': FATHER_LOOKS,
+  ...CAST_LOOKS,
 };
 
 export const artOf = (card: Pick<WorldCard, 'id' | 'kind'>, arts = CARD_ARTS): Art =>

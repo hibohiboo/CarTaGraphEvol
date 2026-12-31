@@ -126,7 +126,14 @@ export const characterBookSchema = z.strictObject({
 export type CharacterBook = z.output<typeof characterBookSchema>;
 
 /** 名前と絵は、アプリの components/face/faces.ts が持つ */
-export const faceSchema = z.enum(['man', 'woman']);
+export const plainFaceSchema = z.enum(['man', 'woman']);
+export type PlainFace = z.output<typeof plainFaceSchema>;
+
+/** ベルハイムの四人は、その人の絵を持つ（#414） */
+export const castFaceSchema = z.enum(['gareth', 'sena', 'nico', 'iris']);
+export type CastFace = z.output<typeof castFaceSchema>;
+
+export const faceSchema = z.enum([...plainFaceSchema.options, ...castFaceSchema.options]);
 export type Face = z.output<typeof faceSchema>;
 
 /** 知らない顔（あとで無くした顔など）でも、冒険者ごと捨てない */

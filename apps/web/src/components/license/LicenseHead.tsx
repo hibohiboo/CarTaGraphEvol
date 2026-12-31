@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Face } from '@cartagraph/core/card/types.ts';
-import type { Art } from '../credit/credit.ts';
 import { FacePicker } from '../face/FacePicker.tsx';
+import type { FaceArts } from '../face/faces.ts';
 import { Portrait } from '../face/Portrait.tsx';
 import './license.css';
 
@@ -20,7 +20,7 @@ export function LicenseHead({
   /** 二つ名（決定 0066） */
   epithet?: string | undefined;
   face?: Face | undefined;
-  arts: Record<Face, Art>;
+  arts: FaceArts;
   onFace?: ((face: Face) => void) | undefined;
 }) {
   return (
