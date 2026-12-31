@@ -1,9 +1,9 @@
 import type { CharacterBook } from '../card/types.ts';
 import { fitsParty } from '../game/party/party.ts';
 import type { Problem, Rule } from '../scenario/check.ts';
-import { SPEECH } from '../scenario/rules/talk-check.ts';
-import type { Beat, Scenario } from '../scenario/types.ts';
+import type { Scenario } from '../scenario/types.ts';
 import type { Campaign } from './campaign.ts';
+import { strayNames } from './narration.ts';
 
 interface CampaignsWithBook {
   campaigns: Campaign[];
@@ -11,25 +11,8 @@ interface CampaignsWithBook {
   book: CharacterBook;
 }
 
-const castOf = (s: Scenario, campaigns: Campaign[]): string[] =>
-  campaigns.find((c) => c.id === s.campaign)?.party.map((m) => m.name) ?? [];
-
-const isSpeech = (text: string): boolean => SPEECH.test(text);
-
-/** 組のシーンの、だれがいても出る語り。冒険者のカードの結果は、その人がいるときだけ出る */
-function narrationIn(
-  { group, text, situation = [], sceneCards, byCard, byKind }: Beat,
-  book: CharacterBook,
-): string[] {
-  if (group === undefined) return [];
-  const open = sceneCards.filter((c) => !c.when?.here).map((c) => c.outcome);
-  const carried = Object.entries(byCard).flatMap(([id, o]) => (book.cards[id] ? [] : [o]));
-  const told = [...open, ...carried, ...Object.values(byKind)].flatMap((o) => [
-    ...o.text,
-    ...(o.roll?.failure.text ?? []),
-  ]);
-  return [...text, ...situation, ...told].filter((t) => !isSpeech(t));
-}
+const partyOf = (s: Scenario, campaigns: Campaign[]): Campaign['party'] =>
+  campaigns.find((c) => c.id === s.campaign)?.party ?? [];
 
 export const campaignRules: Rule<CampaignsWithBook>[] = [
   {
@@ -101,7 +84,7 @@ export const campaignRules: Rule<CampaignsWithBook>[] = [
     origin: 419,
     check: ({ campaigns, scenarios }) =>
       scenarios.flatMap((s) => {
-        const cast = castOf(s, campaigns);
+        const cast = partyOf(s, campaigns).map((m) => m.name);
         return Object.values(s.beats).flatMap((b) =>
           b.sceneCards
             .flatMap((c) => c.when?.here ?? [])
@@ -116,17 +99,16 @@ export const campaignRules: Rule<CampaignsWithBook>[] = [
   {
     id: 'group-narration-no-names',
     description:
-      '組のシーンの語りには、パーティーの人の名前を書かない。だれが来るかは、遊ぶ人が選ぶので、いない人が動いてしまう。台詞と、その人がいるときだけ出るカード（here・その人の手札）の結果には書ける',
+      '組のシーンの語りには、パーティーの人の名前を書かない。だれが来るかは、遊ぶ人が選ぶので、いない人が動いてしまう。台詞と、その人がいるときだけ出る文（here・その人だけが持つ手札）には書ける',
     origin: 419,
     check: ({ campaigns, scenarios, book }) =>
       scenarios.flatMap((s) => {
-        const cast = castOf(s, campaigns);
+        const party = partyOf(s, campaigns);
         return Object.values(s.beats).flatMap((b) =>
-          narrationIn(b, book)
-            .filter((t) => cast.some((name) => t.includes(name)))
-            .map(
-              (t) => `「${s.title}」の「${b.title}」の語りに、パーティーの人の名前があります：${t}`,
-            ),
+          strayNames(b, party, book).map(
+            (t) =>
+              `「${s.title}」の「${b.title}」の語りに、いないかもしれない人の名前があります：${t}`,
+          ),
         );
       }),
   },

@@ -103,12 +103,25 @@ describe('出来合いのパーティー（#412）', () => {
     expect(
       rulesOf([city], [group({ text: ['ア：「イ」'], sceneCards: [onlyWith(['ア'])] })]),
     ).toEqual([]);
-    expect(rulesOf([city], [group({ sceneCards: [onlyWith(['ウ'])] })])).toEqual(['here-in-cast']);
+    expect(rulesOf([city], [group({ sceneCards: [onlyWith(['ウ'])] })])).toContain('here-in-cast');
     for (const b of [
       { text: ['アがいる。'] },
       { byCard: { lamp: told } },
       { byKind: { 観察: told } },
     ])
       expect(rulesOf([city], [group(b)])).toEqual(['group-narration-no-names']);
+  });
+
+  it('組のシーンで、いるとは限らない人の名前は、カードの説明・場のカード・手札の結果でも見つける（#419）', () => {
+    const rule = ['group-narration-no-names'];
+    expect(rulesOf([city], [group({ sceneCards: [onlyWith(['イ'])] })])).toEqual(rule);
+    expect(rulesOf([city], [group({ field: [{ id: 'f', name: 'アの盾', text: '' }] })])).toEqual(
+      rule,
+    );
+    const hand = group({ byCard: { [book.jobs[0]?.cards[0] ?? '']: told } });
+    expect(rulesOf([city], [hand])).toEqual(rule);
+    const [a] = city.party;
+    const alone = { ...city, party: a ? [a, { ...a, name: 'イ', origin: 'x', job: 'y' }] : [] };
+    expect(rulesOf([alone], [hand])).not.toContain(rule[0]);
   });
 });

@@ -62,12 +62,16 @@ export const isHeld = (play: Play, card: PlayedCard): boolean =>
 export const birthsOf = (play: Play): Birth[] =>
   membersHere(play).flatMap((m) => m.stats.birth ?? []);
 
-/** 新しく手に入れたカードは、その場の組が持つ */
+/** 新しく手に入れたカードは、その場の組が持つ。もうだれかが持っているカードは、移らない */
 export function holding(play: Play, got: Dealt[]): Pick<Play, 'split'> {
   const { split } = play;
   const mine = groupOf(play, currentBeat(play));
   if (!split || !mine) return {};
-  const fresh = Object.fromEntries(got.map((d) => [d.card.id, mine.id]));
+  const fresh = Object.fromEntries(
+    got.flatMap(({ card }) =>
+      play.held.some((h) => h.card.id === card.id) ? [] : [[card.id, mine.id]],
+    ),
+  );
   return { split: { ...split, holds: { ...split.holds, ...fresh } } };
 }
 
@@ -80,8 +84,9 @@ export const placeOf = (play: Play, beat = currentBeat(play)): string | undefine
 /** いない人が、いまどこにいるか。その組のシーンに、最後に入ったときの場所 */
 export function placeOfMember(play: Play, at: number): string | undefined {
   const mine = play.split?.groups.find((g) => g.who.includes(at));
-  const seen = play.footprints
-    .flatMap((f) => f.results)
+  const results = play.footprints.flatMap((f) => f.results);
+  const seen = results
+    .slice(results.findLastIndex((r) => r.type === 'split'))
     .flatMap((r) => (r.type === 'enter' && r.beat.group === mine?.id ? [r.place] : []));
   return seen.at(-1) ?? mine?.place;
 }

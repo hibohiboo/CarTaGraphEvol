@@ -6,7 +6,7 @@ import { LicenseSwitch } from '../../../components/license/LicenseSwitch.tsx';
 import type { CharacterBook } from '@cartagraph/core/card/types.ts';
 import { carriedBy } from '@cartagraph/core/game/party/split.ts';
 import { metOf } from '@cartagraph/core/game/party/companions.ts';
-import { pcKey, turnOf } from '@cartagraph/core/game/battle/battle.ts';
+import { canEquip } from '@cartagraph/core/game/progress/equip.ts';
 import { EQUIP_COUNT } from '@cartagraph/core/game/party/gear.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
 import { epithetOf } from '@cartagraph/core/scenario/natures.ts';
@@ -40,10 +40,8 @@ export function PlayLicense({
   onWho: (at: number) => void;
   onEquip: (id: string, on: boolean) => void;
 }) {
-  // 戦闘の中では、リーダーの手番にだけ付け替えられる（#111・#147）
   const b = battleOf(play);
   const note = b ? `戦闘中は、付け外しに${String(EQUIP_COUNT)}カウント払う` : undefined;
-  const locked = play.now.in === 'trial' || (b !== undefined && turnOf(b)?.key !== pcKey(0));
   const members = play.party;
   const lead = leaderOf(members);
   const other = at > 0 ? members[at] : undefined;
@@ -79,7 +77,7 @@ export function PlayLicense({
           now={{ hp: lead.hp, mp: lead.mp }}
           gear={{
             items: lead.gear,
-            control: { onToggle: onEquip, locked, ...(note ? { note } : {}) },
+            control: { onToggle: onEquip, locked: !canEquip(play), ...(note ? { note } : {}) },
           }}
         />
       )}

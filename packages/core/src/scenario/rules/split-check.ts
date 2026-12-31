@@ -52,6 +52,9 @@ function specProblems(s: Scenario, id: string, split: SplitSpec): string[] {
   const { min, max } = s.party ?? { min: 1, max: 1 };
   const dealt = new Set(dealtIn(s).map((d) => d.card.id));
   return [
+    ...(s.deadly
+      ? [`シーン "${id}" は、命の危険がある（deadly）話なので、二手に分かれられません`]
+      : []),
     ...(first.id === second.id ? [`シーン "${id}" の2つの組の id が、同じです`] : []),
     ...(min === max && pick < min
       ? []
@@ -72,7 +75,7 @@ export const splitRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'split-fits',
     description:
-      '二手に分かれるシーン（split）には、組の選び方だけを置く（カード・戦闘・結末は置かない）。2つの組の id は別にし、どちらにも1人以上が行く。組が持つカード（holds）は、このシナリオで手に入る',
+      '二手に分かれるシーン（split）には、組の選び方だけを置く（カード・戦闘・結末は置かない）。2つの組の id は別にし、どちらにも1人以上が行く。命の危険がある（deadly）話では分かれない（亡くなった人だけの組ができる）。組が持つカード（holds）は、このシナリオで手に入る',
     origin: 419,
     check: ({ scenario: s }) =>
       Object.entries(s.beats).flatMap(([id, b]) => {

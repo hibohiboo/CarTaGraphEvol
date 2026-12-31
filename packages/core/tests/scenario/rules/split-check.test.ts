@@ -48,6 +48,9 @@ describe('二手に分かれるシーンの検査（#419）', () => {
     expect(rules(story({}, { groups: [x, { ...y, holds: ['nope'] }] }))).toEqual(['split-fits']);
     expect(rules(story({}, { groups: [x, { ...y, id: 'x' }] }))).toContain('split-fits');
   });
+  it('命の危険がある話では、分かれられない', () => {
+    expect(rules({ ...story(), deadly: true })).toEqual(['split-fits']);
+  });
   it('分かれるシーンに、カードや戦闘は置けない', () => {
     const part = beat({ title: 'part', ...next('right'), split: spec });
     expect(rules(story({ part }))).toEqual(['split-fits']);

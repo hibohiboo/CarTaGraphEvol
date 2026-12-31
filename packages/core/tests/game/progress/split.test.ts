@@ -8,6 +8,7 @@ import {
   carriedBy,
   heldHere,
   hereOf,
+  holding,
   membersHere,
   placeOf,
   placeOfMember,
@@ -15,10 +16,11 @@ import {
 import type { Play } from '../../../src/game/play.ts';
 import { havingOf, isOpen } from '../../../src/game/progress/answer.ts';
 import { playCard } from '../../../src/game/progress/card.ts';
+import { canEquip } from '../../../src/game/progress/equip.ts';
 import { playSplit } from '../../../src/game/progress/split.ts';
 import { beginParty } from '../../../src/game/progress/start.ts';
 import { replay, reportState } from '../../../src/report/report.ts';
-import type { Outcome, Scenario } from '../../../src/scenario/types.ts';
+import type { Outcome, Scenario, SplitSpec } from '../../../src/scenario/types.ts';
 import { beat, book, card, character, ending } from '@cartagraph/schema/tests/fixtures.ts';
 
 const item = (id: string) => ({
@@ -158,6 +160,32 @@ describe('二手に分かれる（#419）', () => {
     expect(placeOf(talk(go))).toBeUndefined();
     expect(trailOf(go, book).map((s) => s.place)).toEqual([undefined, '屋敷', '水路']);
     expect(trailOf(go, book)[0]?.split).toEqual(['リオとカイは、残る', 'ミオは、市場へ']);
+  });
+
+  it('もう一度分かれたら、いない人の居場所は、新しい組の場所になる', () => {
+    const first = talk(playSplit(start, [0, 2]));
+    const [stay, go] = story.beats.part?.split?.groups ?? [];
+    if (!stay || !go) throw new Error('part');
+    const split: SplitSpec = {
+      ask: '',
+      pick: 2,
+      groups: [stay, { ...go, place: '港' }],
+      to: 'stay',
+    };
+    const beats = { ...story.beats, part: beat({ title: '', split }) };
+    const again: Play = { ...first, beatId: 'part', scenario: { ...story, beats } };
+    expect(placeOfMember(playSplit(again, [0, 2]), 1)).toBe('港');
+  });
+
+  it('もう一方の組が持つ物を、また手に入れても、持ち主は移らない', () => {
+    const stay = playSplit(start, [0, 1]);
+    const { split } = { ...stay, ...holding(stay, [item('lamp'), item('rope')]) };
+    expect(split?.holds).toMatchObject({ lamp: 'go', rope: 'stay' });
+  });
+
+  it('装備は、リーダーがその場にいるときだけ、付け外しできる', () => {
+    expect(canEquip(playSplit(start, [0, 1]))).toBe(true);
+    expect(canEquip(playSplit(start, [1, 2]))).toBe(false);
   });
 
   it('気づきから、同じ組で作り直せる', () => {
