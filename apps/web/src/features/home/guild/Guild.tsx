@@ -6,7 +6,7 @@ import { LicenseSwitch } from '../../../components/license/LicenseSwitch.tsx';
 import { childrenIn, type Roster } from '@cartagraph/core/roster/roster.ts';
 import { GUILD, type GuildPlace } from '../inn/art.ts';
 import { InnHand } from '../inn/InnHand.tsx';
-import { LicensePage, type Decide } from '../LicensePage.tsx';
+import { LicensePage, type Decide } from '../license/LicensePage.tsx';
 import { campaignOf, openTo } from '../open.ts';
 import { Postings } from '../Postings.tsx';
 import { goInn, type GuildPage, type InnPage } from '../useInnPage.ts';

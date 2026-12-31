@@ -4,7 +4,11 @@ import { basename, join } from 'node:path';
 const src = join(import.meta.dirname, '..', 'src');
 
 describe('見本帳', () => {
-  const catalog = readFileSync(join(src, 'app/catalog/Catalog.tsx'), 'utf8');
+  const dir = join(src, 'app/catalog');
+  const catalog = readdirSync(dir)
+    .filter((f) => f.endsWith('.tsx'))
+    .map((f) => readFileSync(join(dir, f), 'utf8'))
+    .join('\n');
   const parts = readdirSync(join(src, 'components'), { recursive: true, encoding: 'utf8' })
     .map((f) => f.replaceAll('\\', '/'))
     .filter((f) => /^[A-Z].*\.tsx$/.test(basename(f)));

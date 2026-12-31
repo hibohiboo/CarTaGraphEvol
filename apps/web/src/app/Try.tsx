@@ -41,6 +41,7 @@ export function Try({ scenario }: { scenario: Scenario }) {
       scenario={scenario}
       scenarios={scenarios}
       trial
+      unfiled
       onEnd={forgets}
       onFinish={forgets}
       onJoin={forgets}

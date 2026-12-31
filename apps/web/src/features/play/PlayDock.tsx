@@ -1,7 +1,8 @@
+import type { ReactNode } from 'react';
+import { xpNote } from '../../components/skill/act-note.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import { canFlee } from '@cartagraph/core/game/progress/act.ts';
 import { canReplay } from '@cartagraph/core/scenario/ending.ts';
-import { gmMode } from '../../lib/mode-store.ts';
 import { AllyDock } from './battle/AllyDock.tsx';
 import { BattleDock } from './battle/BattleDock.tsx';
 import { HandDock } from './hand/HandDock.tsx';
@@ -10,11 +11,15 @@ import { End } from './end/End.tsx';
 import { exitOf } from './end/exit.ts';
 import type { usePlay } from './usePlay.ts';
 
-/** GM モードや、名簿の外で試しているときは、結末カードは残さず（#211）、亡くなった人も名簿に残り（#259）、どの依頼もまた遊べる */
-function leftBy({ play, beat, lost, again }: ReturnType<typeof usePlay>, trial: boolean) {
-  if (trial) return { card: undefined, lost: [], onAgain: again };
+/** 納屋裏と酒場を GM モードで試しているときや、名簿の外で試しているときは、結末カードは残さず（#211）、亡くなった人も名簿に残り（#259）、どの依頼もまた遊べる */
+function leftBy({ play, beat, lost, again }: ReturnType<typeof usePlay>, unfiled: boolean) {
+  if (unfiled) return { card: undefined, lost: [], onAgain: again };
   return {
-    card: { end: beat.title, title: play.scenario.title },
+    card: {
+      end: beat.title,
+      title: play.scenario.title,
+      ...(beat.xp === undefined ? {} : { note: xpNote(beat.xp) }),
+    },
     lost,
     onAgain: canReplay(play.scenario, play.beatId) ? again : undefined,
   };
@@ -31,6 +36,9 @@ export interface DockProps {
   note: string | undefined;
   debug: boolean | undefined;
   trial: boolean;
+  /** 結末カードを残さない */
+  unfiled: boolean;
+  growth: ReactNode;
 }
 
 export function PlayDock({
@@ -44,12 +52,15 @@ export function PlayDock({
   note,
   debug,
   trial,
+  unfiled,
+  growth,
 }: DockProps) {
   const { play, beat } = p;
   if (beat.end) {
     return (
       <End
-        {...leftBy(p, trial || gmMode.load())}
+        {...leftBy(p, unfiled)}
+        growth={growth}
         exit={exitOf(trial)}
         hidden={hideEnd}
         trail={p.trail}

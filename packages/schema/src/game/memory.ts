@@ -85,6 +85,7 @@ export const endCardSchema = z.strictObject({
   beat: z.string(),
   title: z.string(),
   end: z.string(),
+  xp: z.number().optional(),
   at: z.string(),
   who: z.array(z.string()),
 });

@@ -3,6 +3,7 @@ import type { Fact } from '@cartagraph/core/scenario/facts.ts';
 import type { ScenarioKind } from '@cartagraph/core/scenario/types.ts';
 import type { EndCard } from '@cartagraph/schema/game/memory.ts';
 import { EndCardView } from '../../components/card/EndCardView.tsx';
+import { xpNote } from '../../components/skill/act-note.ts';
 import { dayOf } from '../../lib/day.ts';
 import { Credits, reveal } from '../../components/credit/Credits.tsx';
 import { KindMark } from '../../components/kind/KindMark.tsx';
@@ -73,7 +74,11 @@ export function Poster({
           {endings?.length ? (
             <div className="poster-ends">
               {endings.map((c) => (
-                <EndCardView key={c.beat} end={c.end} note={dayOf(c.at)} />
+                <EndCardView
+                  key={c.beat}
+                  end={c.end}
+                  note={[dayOf(c.at), ...(c.xp ? [xpNote(c.xp)] : [])].join('　')}
+                />
               ))}
             </div>
           ) : null}

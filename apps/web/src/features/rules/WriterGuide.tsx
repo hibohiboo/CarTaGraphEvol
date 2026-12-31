@@ -312,7 +312,8 @@ export function WriterGuide() {
       </p>
       <p>
         敵には
-        id・名前（name）・HP（hp）・速さ（speed）・回避（evade）・行動（moves）を書く。行動は名前・カウント（count）・ダメージ（damage）で、上から見て使える最初の1つをする。once
+        id・名前（name）・HP（hp）・速さ（speed）・回避（evade）・行動（moves）を書く。行動は名前・カウント（count）・ダメージ（damage）で、上から見て使える最初の1つをする。かたい敵には
+        guard（受けるダメージを減らす数）を書く。once
         を付けた行動は1戦闘に1回だけ。仲間を戦わせるときは、companions のその仲間に
         battle（hp・speed・moves）を書く。command: true
         も書くと、遊ぶ人がその仲間の行動と狙いを選ぶ（書かなければ、決まりで自分で動く）。行動に
@@ -339,6 +340,10 @@ export function WriterGuide() {
         キャンペーンの話には each: true を書く。follows に前の話の id
         を書くと、その話を終えた人にだけ出る。campaign に、出来合いのパーティーのキャンペーンの
         id（data/campaigns.json）を書くと、その全員で遊ぶ話になる。書かなければ、納屋裏の話。
+      </p>
+      <p>
+        出来合いのパーティーの話では、結末ごとに、xp（全員がもらう経験点）を書く。同じ結末からは、1度しか入らない。レベルに要る経験点と、職業ごとに覚える技は、character.json
+        の growth に書く。
       </p>
       <p>
         結末に join（仲間の id

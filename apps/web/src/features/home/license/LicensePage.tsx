@@ -3,12 +3,13 @@ import type { Card, CharacterBook, Face, Finds } from '@cartagraph/core/card/typ
 import { epithetOf } from '@cartagraph/core/scenario/natures.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import type { EndCard } from '@cartagraph/schema/game/memory.ts';
-import { faceArtOf } from '../../components/face/faces.ts';
-import { License } from '../../components/license/License.tsx';
-import { LicenseSwitch } from '../../components/license/LicenseSwitch.tsx';
-import { Pick } from '../../components/pick/Pick.tsx';
-import { Natures } from './memory/Natures.tsx';
-import { Past } from './memory/Past.tsx';
+import { faceArtOf } from '../../../components/face/faces.ts';
+import { License } from '../../../components/license/License.tsx';
+import { LicenseSwitch } from '../../../components/license/LicenseSwitch.tsx';
+import { Pick } from '../../../components/pick/Pick.tsx';
+import { NewSkill } from './NewSkill.tsx';
+import { Natures } from '../memory/Natures.tsx';
+import { Past } from '../memory/Past.tsx';
 import type { Roster } from '@cartagraph/core/roster/roster.ts';
 
 /** 冒険の記憶に書き終えるまで待つ */
@@ -25,6 +26,8 @@ export function LicensePage({
   onFace,
   onDecide,
   onRemove,
+  onPick,
+  onSwap,
 }: {
   book: CharacterBook;
   roster: Roster;
@@ -39,6 +42,9 @@ export function LicensePage({
   onDecide: Decide;
   /** 出来合いのパーティーでは渡さない */
   onRemove?: (i: number) => void;
+  /** 技を選ぶ・入れ替える。育つパーティーだけ */
+  onPick?: (i: number, id: string) => void;
+  onSwap?: (i: number, id: string) => void;
 }) {
   // 冒険の記憶に書き足すたびに、読み直す
   const [noted, setNoted] = useState(0);
@@ -73,11 +79,26 @@ export function LicensePage({
           />
         </section>
       ))}
+      {onPick ? (
+        <NewSkill
+          book={book}
+          who={ch}
+          onPick={(id) => {
+            onPick(rosterIndex, id);
+          }}
+        />
+      ) : null}
       <License
         key={ch.id ?? rosterIndex}
         book={book}
         character={ch}
         epithet={epithetOf(scenarios, ch.keepsakes)}
+        onToggle={
+          onSwap &&
+          ((id) => {
+            onSwap(rosterIndex, id);
+          })
+        }
         onFace={(f) => {
           onFace(rosterIndex, f);
         }}

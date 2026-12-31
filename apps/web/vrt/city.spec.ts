@@ -43,7 +43,18 @@ test('ベルハイムの四人で、試しの話を遊ぶ（#412）', async ({ p
   await shotView(page, 'city-cellar.png');
   await put(page, '正面から行く');
   await shotView(page, 'city-battle.png');
+  await setGm(page, true);
   await fightOn(page, 0.99, '.end');
+  // 経験点が入り、レベルが上がる。剣士は、その場で技を選ぶ（#416）
+  await expect(page.locator('.end')).toContainText('全員が、経験点を3もらった');
+  await expect(page.locator('.growth')).toHaveCount(4);
+  await shot(page, 'city-growth.png');
+  await card(page, '渾身の一撃').click();
+  await page.getByRole('button', { name: 'この技を覚える' }).click();
+  await expect(page.getByRole('button', { name: 'この技を覚える' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'シナリオ選びへ' }).click();
+  await card(page, 'セナ').click();
+  await expect(page.locator('.license')).toContainText('渾身の一撃');
 });
 
 test('ベルハイムには、GM モードのときだけ入れる（#412）', async ({ page }) => {

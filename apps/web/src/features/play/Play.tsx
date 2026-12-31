@@ -1,6 +1,6 @@
 import { leaderOf } from '@cartagraph/core/game/party/members.ts';
 import type { LogScene } from '@cartagraph/core/game/footprint/log.ts';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { Card, Character, CharacterBook, Joined } from '@cartagraph/core/card/types.ts';
 import { fillText } from '@cartagraph/core/card/character.ts';
 import { fillWords, wordsOf } from '@cartagraph/core/scenario/natures.ts';
@@ -14,6 +14,15 @@ import { exitOf } from './end/exit.ts';
 import { usePlay } from './usePlay.ts';
 import { usePlayView } from './view/usePlayView.ts';
 import { useTextEdits } from './edit/useTextEdits.ts';
+
+/** 前の回のものは出さないように、回の番号と組にする */
+export interface GrowthView {
+  run: string;
+  view: ReactNode;
+}
+
+const viewIn = (g: GrowthView | undefined, run: string | undefined): ReactNode =>
+  g?.run === run ? g?.view : undefined;
 
 export interface Newcomers {
   run: string;
@@ -45,6 +54,9 @@ interface Props {
   debug?: boolean;
   /** 名簿の外で、その話だけを試している（#368） */
   trial?: boolean;
+  /** 結末カードを残さない */
+  unfiled: boolean;
+  growth?: GrowthView | undefined;
   /** 直したシナリオ（draft）はここが持ち、直すたびに、遊んでいるシナリオにも当てる */
   SceneEditor?: SceneEditor | undefined;
 }
@@ -64,6 +76,8 @@ export function Play({
   note,
   debug,
   trial = false,
+  unfiled,
+  growth,
   SceneEditor,
 }: Props) {
   const p = usePlay(book, party, scenario, scenarios);
@@ -159,6 +173,8 @@ export function Play({
         note={note}
         debug={debug}
         trial={trial}
+        unfiled={unfiled}
+        growth={viewIn(growth, ending?.run)}
         Editor={SceneEditor}
       />
     </section>

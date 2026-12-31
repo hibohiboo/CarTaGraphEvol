@@ -18,7 +18,7 @@
 | 情報                               | 正（1か所）                                                                             | 見せ方                              |
 | ---------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------- |
 | シナリオの中身・結果の出どころ     | `scenarios/*.json`                                                                      | アプリの「遊ぶ」                    |
-| カード・生まれ・職業               | `data/character.json`                                                                   | アプリの「遊ぶ」                    |
+| カード・生まれ・職業・技の覚え方   | `data/character.json`                                                                   | アプリの「遊ぶ」                    |
 | 外から読む JSON の形               | `packages/schema/src/`（シナリオとカードは `game/`、GitHub の返事は `github/`）         | エディタの補完（JSON Schema）       |
 | 遊び方（ルールブック）             | `apps/web/src/features/rules/Rulebook.tsx`                                              | アプリの「ルール」                  |
 | シナリオの書き方                   | `apps/web/src/features/rules/WriterGuide.tsx`                                           | アプリの「ルール」                  |
@@ -44,6 +44,7 @@
 npm install          # git フック（.githooks。コミットに Issue 番号を付け、push の前に npm run check を流す。AI の push では、レビューと話の読ませが済んだかも見る）も設定される
 npm run dev          # 手元で遊ぶ
 npm run check        # lint・整形・textlint・型・テスト・シナリオの検査・書き写しの検査（CI と同じ）
+npm run battle -- cellar   # ベルハイムの話の戦闘を、何度も試算する
 npm run vrt          # 見た目の比べ合わせ。基準は CI が Playwright のコンテナで撮る（docs/process.md）
 ```
 

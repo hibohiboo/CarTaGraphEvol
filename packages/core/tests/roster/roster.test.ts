@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { book } from '@cartagraph/schema/tests/fixtures.ts';
 import type { Character, Joined } from '../../src/card/types.ts';
 import type { Ending } from '../../src/roster/memories.ts';
 import {
@@ -193,12 +194,12 @@ describe('冒険を終える（#358）', () => {
   };
   test('話の中で選んだ特徴は、聞かずにデッキへ入り、もう一度知らせても重ならない（#372）', () => {
     const given = { ...ending, offers: [], grants: [{ by: 1, name: 'b', cards: [find] }] };
-    const next = finishAdventure(start, given, '2026-12-30', false);
+    const next = finishAdventure(start, given, '2026-12-30', false, book);
     expect(next.list.map((x) => [x.id, x.features, x.finds])).toEqual([['b', [find], undefined]]);
-    expect(finishAdventure(next, given, '2026-12-30', false)).toBe(next);
+    expect(finishAdventure(next, given, '2026-12-30', false, book)).toBe(next);
   });
   test('依頼を済ませ、亡くなった人は思い出のカードを持って旅の終わりへ移り、残った人はカードを預かる', () => {
-    const next = finishAdventure(start, ending, '2026-12-24', false);
+    const next = finishAdventure(start, ending, '2026-12-24', false, book);
     expect(next.endings?.map((e) => [e.beat, e.who])).toEqual([['end', ['a', 'b']]]);
     expect(next.gone?.[0]).toMatchObject({
       character: { id: 'a', keepsakes: [keepsake] },
@@ -207,7 +208,7 @@ describe('冒険を終える（#358）', () => {
     expect(next.list.map((x) => [x.id, x.finds?.[0]?.cards])).toEqual([['b', [find]]]);
   });
   test('試したときは、依頼を済ませず、亡くなっても名簿に残る（#211・#259）', () => {
-    const next = finishAdventure(start, ending, '2026-12-24', true);
+    const next = finishAdventure(start, ending, '2026-12-24', true, book);
     expect(next.endings).toBeUndefined();
     expect(next.gone).toBeUndefined();
     expect(next.list.map((x) => x.id)).toEqual(['a', 'b']);

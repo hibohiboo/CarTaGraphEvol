@@ -1,0 +1,15 @@
+/* カードの下に効き目が並ぶので、2枚で1段にする */
+.picks.skills > .card {
+  width: calc((100% - 0.6rem) / 2);
+  max-width: 9.5rem;
+}
+.license .picks.skills {
+  justify-content: flex-start;
+}
+.license .license-level {
+  margin-top: 0.4rem;
+}
+.rise-name {
+  margin: 0;
+  font-weight: bold;
+}

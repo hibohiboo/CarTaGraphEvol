@@ -1,7 +1,13 @@
+import { isGrower } from '../../src/card/growth.ts';
 import { castRoster, newCast, type Campaign } from '../../src/campaign/campaign.ts';
 import { checkCampaigns } from '../../src/campaign/check.ts';
 import type { Scenario } from '../../src/scenario/types.ts';
-import { book } from '@cartagraph/schema/tests/fixtures.ts';
+import { beat, book as plain } from '@cartagraph/schema/tests/fixtures.ts';
+
+const book = {
+  ...plain,
+  growth: { xp: [0], jobs: { f: { learn: 'none' as const, fight: 'hit', levels: [{}] } } },
+};
 
 const origin = book.origins[0]?.id ?? '';
 const job = book.jobs[0]?.id ?? '';
@@ -46,9 +52,39 @@ describe('出来合いのパーティー（#412）', () => {
   it('無い職業・無いキャンペーン・合わない人数を見つける', () => {
     expect(rulesOf([city], [story])).toEqual([]);
     const jobless = { ...city, party: city.party.map((c) => ({ ...c, job: 'none' })) };
-    expect(rulesOf([jobless], [])).toEqual(['campaign-cast-exists', 'campaign-cast-exists']);
+    expect(rulesOf([jobless], [])).toEqual([
+      'campaign-cast-exists',
+      'campaign-cast-exists',
+      'campaign-cast-grows',
+      'campaign-cast-grows',
+    ]);
     expect(rulesOf([], [story])).toEqual(['campaign-fits-party']);
     const { party: _, ...alone } = story;
     expect(rulesOf([city], [alone])).toEqual(['campaign-fits-party']);
+  });
+
+  it('四人は経験点0から始まり、育ちを持たない前の保存は、はじめからにする（#416）', () => {
+    const r = newCast(city);
+    expect(r.list.map((c) => isGrower(c) && c.grown.xp)).toEqual([0, 0]);
+    const old = {
+      ...r,
+      list: city.party.map(({ name, origin: o, job: j, face }) => ({
+        name,
+        origin: o,
+        job: j,
+        face,
+      })),
+    };
+    expect(castRoster(city, old)).toEqual(r);
+  });
+
+  it('経験点は、キャンペーンの話の結末にだけ書く（#416）', () => {
+    const end = beat({ title: '終わり', end: true });
+    const { campaign: _campaign, ...barn } = story;
+    expect(rulesOf([city], [{ ...story, beats: { a: { ...end, xp: 3 } } }])).toEqual([]);
+    expect(rulesOf([city], [{ ...story, beats: { a: end } }])).toEqual(['campaign-end-has-xp']);
+    expect(rulesOf([city], [{ ...barn, beats: { a: { ...end, xp: 3 } } }])).toEqual([
+      'campaign-end-has-xp',
+    ]);
   });
 });

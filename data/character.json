@@ -162,7 +162,7 @@
       "kind": "力わざ",
       "text": "身を削って、すべてを一太刀にこめる。",
       "count": 4,
-      "damage": 6,
+      "damage": 7,
       "hp": 1
     },
     "swallow": {
@@ -209,6 +209,93 @@
       "text": "離れたところから、すばやく投げる。",
       "count": 3,
       "damage": 2
+    },
+    "fight-axe": {
+      "id": "fight-axe",
+      "name": "たたかう",
+      "kind": "力わざ",
+      "text": "両手で、斧を振りおろす。",
+      "count": 3,
+      "damage": 3,
+      "says": "斧を振りおろした"
+    },
+    "fight-sword": {
+      "id": "fight-sword",
+      "name": "たたかう",
+      "kind": "力わざ",
+      "text": "踏みこんで、剣で斬りつける。",
+      "count": 2,
+      "damage": 2,
+      "says": "剣で斬りつけた"
+    },
+    "fight-knife": {
+      "id": "fight-knife",
+      "name": "たたかう",
+      "kind": "身のこなし",
+      "text": "間合いの外から、ナイフを投げる。",
+      "count": 3,
+      "damage": 2,
+      "says": "ナイフを投げた"
+    },
+    "fight-staff": {
+      "id": "fight-staff",
+      "name": "たたかう",
+      "kind": "力わざ",
+      "text": "杖で打つ。術ほどには効かない。",
+      "count": 3,
+      "damage": 1,
+      "says": "杖で打った"
+    },
+    "trip": {
+      "id": "trip",
+      "name": "足止め",
+      "kind": "身のこなし",
+      "text": "足もとをねらって、動き出しをくじく。",
+      "count": 3,
+      "damage": 1,
+      "slow": 3
+    },
+    "unstrap": {
+      "id": "unstrap",
+      "name": "鎧はずし",
+      "kind": "身のこなし",
+      "text": "留め具をねらって、守りをゆるめる。",
+      "count": 3,
+      "damage": 1,
+      "hit": -1,
+      "strip": 1
+    },
+    "deflect": {
+      "id": "deflect",
+      "name": "受け流し",
+      "kind": "身のこなし",
+      "text": "前に出て敵を引きつけ、力を横へ逃がす。",
+      "count": 2,
+      "damage": 0,
+      "ward": 3,
+      "sure": true
+    },
+    "mend-wound": {
+      "id": "mend-wound",
+      "name": "手当て",
+      "kind": "知恵",
+      "text": "いちばん傷の深い仲間を、術で癒やす。",
+      "count": 3,
+      "damage": 0,
+      "heal": 3,
+      "mp": 1,
+      "sure": true
+    },
+    "light": {
+      "id": "light",
+      "name": "灯り",
+      "kind": "知恵",
+      "text": "明るい火を浮かべて、敵の姿を照らす。",
+      "count": 2,
+      "damage": 0,
+      "light": 1,
+      "mp": 1,
+      "sure": true
     }
   },
   "equips": {
@@ -269,77 +356,100 @@
       "name": "大柄",
       "kind": "力わざ",
       "text": "人より頭ひとつ大きい。重いものも、どかしてしまう。",
-      "up": { "筋力": 2, "敏捷": -1 }
+      "up": {
+        "筋力": 2,
+        "敏捷": -1
+      }
     },
     "curious": {
       "id": "curious",
       "name": "好奇心",
       "kind": "観察",
       "text": "気になったものは、のぞきこまずにいられない。",
-      "up": { "知覚": 1 }
+      "up": {
+        "知覚": 1
+      }
     },
     "caring": {
       "id": "caring",
       "name": "世話焼き",
       "kind": "話術",
       "text": "困っている人を見ると、つい声をかけてしまう。",
-      "up": { "魅力": 1 }
+      "up": {
+        "魅力": 1
+      }
     },
     "stubborn": {
       "id": "stubborn",
       "name": "負けずぎらい",
       "kind": "力わざ",
       "text": "負けるのも、あきらめるのも、大きらい。",
-      "up": { "筋力": 1 }
+      "up": {
+        "筋力": 1
+      }
     },
     "dodge": {
       "id": "dodge",
       "name": "逃げまわる",
       "kind": "身のこなし",
       "text": "追われても、つかまらずに走りつづける。",
-      "up": { "敏捷": 1 }
+      "up": {
+        "敏捷": 1
+      }
     },
     "feint": {
       "id": "feint",
       "name": "裏をかく",
       "kind": "身のこなし",
       "text": "右へ行くと見せて、左へ抜ける。",
-      "up": { "敏捷": 1 }
+      "up": {
+        "敏捷": 1
+      }
     },
     "calm": {
       "id": "calm",
       "name": "おっとり",
       "kind": "話術",
       "text": "何があっても、あわてない。そばの人まで、落ち着いてくる。",
-      "up": { "魅力": 1 }
+      "up": {
+        "魅力": 1
+      }
     },
     "sly": {
       "id": "sly",
       "name": "ちゃっかり者",
       "kind": "知恵",
       "text": "いつのまにか、いちばんいい所にいる。",
-      "up": { "知力": 1 }
+      "up": {
+        "知力": 1
+      }
     },
     "timid": {
       "id": "timid",
       "name": "こわがり",
       "kind": "観察",
       "text": "こわいものに、だれよりも早く気づく。",
-      "up": { "知覚": 1 }
+      "up": {
+        "知覚": 1
+      }
     },
     "dreamy": {
       "id": "dreamy",
       "name": "空想好き",
       "kind": "話術",
       "text": "何を見ても、冒険の始まりに見える。",
-      "up": { "魅力": 1 }
+      "up": {
+        "魅力": 1
+      }
     },
     "steady": {
       "id": "steady",
       "name": "しっかり者",
       "kind": "観察",
       "text": "みんなが浮かれているときも、足もとを見ている。",
-      "up": { "知覚": 1 }
+      "up": {
+        "知覚": 1
+      }
     }
   },
   "origins": [
@@ -388,7 +498,9 @@
       "hp": 5,
       "mp": 0,
       "speed": 7,
-      "abilities": { "筋力": 6 },
+      "abilities": {
+        "筋力": 6
+      },
       "acts": ["slash", "all-in", "swallow"],
       "cards": ["strike", "parry"],
       "equips": ["long-sword", "leather"]
@@ -400,7 +512,9 @@
       "hp": 3,
       "mp": 4,
       "speed": 6,
-      "abilities": { "知力": 6 },
+      "abilities": {
+        "知力": 6
+      },
       "acts": ["staff", "fire-arrow", "flame"],
       "cards": ["salve", "spark"],
       "equips": ["oak-staff", "robe"]
@@ -412,7 +526,9 @@
       "hp": 4,
       "mp": 0,
       "speed": 9,
-      "abilities": { "敏捷": 6 },
+      "abilities": {
+        "敏捷": 6
+      },
       "acts": ["knife"],
       "cards": ["listen", "unlock"],
       "equips": ["leather"]
@@ -424,7 +540,9 @@
       "hp": 6,
       "mp": 0,
       "speed": 6,
-      "abilities": { "筋力": 6 },
+      "abilities": {
+        "筋力": 6
+      },
       "acts": ["bash"],
       "cards": ["mend", "rope"],
       "equips": ["axe", "buckler", "iron-helm"]
@@ -502,5 +620,56 @@
     "リタ",
     "トーマ",
     "サラ"
-  ]
+  ],
+  "growth": {
+    "xp": [0, 2],
+    "jobs": {
+      "warrior": {
+        "learn": "none",
+        "fight": "fight-axe",
+        "levels": [
+          {},
+          {
+            "hp": 2
+          }
+        ]
+      },
+      "scout": {
+        "learn": "auto",
+        "fight": "fight-knife",
+        "levels": [
+          {
+            "acts": ["trip"]
+          },
+          {
+            "acts": ["unstrap"]
+          }
+        ]
+      },
+      "swordsman": {
+        "learn": "one",
+        "fight": "fight-sword",
+        "levels": [
+          {
+            "acts": ["swallow"]
+          },
+          {
+            "acts": ["all-in", "deflect"]
+          }
+        ]
+      },
+      "mage": {
+        "learn": "swap",
+        "fight": "fight-staff",
+        "levels": [
+          {
+            "acts": ["fire-arrow"]
+          },
+          {
+            "acts": ["mend-wound", "light"]
+          }
+        ]
+      }
+    }
+  }
 }
