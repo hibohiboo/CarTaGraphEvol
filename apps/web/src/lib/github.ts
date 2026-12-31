@@ -249,3 +249,7 @@ export async function openWorldPr(before: World, after: World, token: string): P
     token,
   );
 }
+
+/** リポジトリのファイルを、GitHub で開く */
+export const sourceUrl = (path: string): string =>
+  `https://github.com/${REPO.owner}/${REPO.name}/blob/main/${path}`;

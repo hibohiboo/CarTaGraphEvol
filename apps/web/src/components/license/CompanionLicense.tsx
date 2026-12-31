@@ -11,6 +11,7 @@ export function CompanionLicense({ met }: { met: Met }) {
         name={met.companion.name}
         meta={met.companion.text}
         face={met.companion.face}
+        npc
       />
       <div className="hand">
         {met.cards.map((c) => (

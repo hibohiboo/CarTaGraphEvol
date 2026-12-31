@@ -20,6 +20,7 @@ import { BirthView } from '../card/BirthView.tsx';
 import { CardView } from '../card/CardView.tsx';
 import { Credits } from '../credit/Credits.tsx';
 import { FACES } from '../face/faces.ts';
+import { PLAIN_FACES } from '../face/looks.ts';
 import { CompanionLicense } from './CompanionLicense.tsx';
 import { LicenseHead } from './LicenseHead.tsx';
 import { GearList, type GearControl } from './GearList.tsx';
@@ -47,8 +48,10 @@ const gauge = (cur: number | undefined, max: number) =>
 const vitals = (now: Props['now'], max: { hp: number; mp: number }) =>
   `HP ${gauge(now?.hp, max.hp)}${max.mp > 0 ? `　MP ${gauge(now?.mp, max.mp)}` : ''}`;
 
-const creditsOf = (ch: Character, met: Met[] = []) =>
-  [ch.face, ...met.map((m) => m.companion.face)].flatMap((f) => (f ? FACES[f].credit : []));
+const creditsOf = (ch: Character, met: Met[] = []) => [
+  ...(ch.face ? [FACES[ch.face].credit] : []),
+  ...met.flatMap(({ companion: { face } }) => (face ? PLAIN_FACES[face].credit : [])),
+];
 
 const metaOf = (book: CharacterBook, ch: Character) =>
   isJoined(ch) || isChild(ch)

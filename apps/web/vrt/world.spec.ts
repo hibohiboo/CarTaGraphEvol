@@ -29,6 +29,13 @@ test('世界観カード（#221）', async ({ page }) => {
   await detail.getByRole('button', { name: 'ネル' }).click();
   await expect(detail).toContainText('納屋裏の冒険者ギルド（樽の受付・報告・依頼達成）');
   await expect(detail).toContainText('きょうの依頼は「ドラゴン退治」');
+  // 台詞で選べる表情を、名前つきで見られる（#396）
+  await expect(detail.locator('.world-looks li')).toHaveText([
+    '笑顔',
+    '驚き',
+    'しょんぼり',
+    '照れ',
+  ]);
   await detail.getByRole('button', { name: TOTO }).click();
   await expect(detail.getByRole('heading')).toHaveText(TOTO);
   // 閉じると、図の見ていた位置のまま、カードも選ばれたまま。もう一度押すと、やめる

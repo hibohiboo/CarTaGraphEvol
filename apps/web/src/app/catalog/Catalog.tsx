@@ -6,6 +6,7 @@ import { StoryGuide } from '../../components/guide/StoryGuide.tsx';
 import { SCENE_ARTS } from '../../components/scene/arts.ts';
 import { SceneCard } from '../../components/scene/SceneCard.tsx';
 import { ModalDemo } from './ModalDemo.tsx';
+import { WorldLooks } from '../../components/world/WorldLooks.tsx';
 import { WorldArt } from '../../components/world/WorldArt.tsx';
 import { BlankFace } from '../../components/card/BlankFace.tsx';
 import { CardView } from '../../components/card/CardView.tsx';
@@ -55,6 +56,7 @@ import { Pick } from '../../components/pick/Pick.tsx';
 import { End } from '../../features/play/end/End.tsx';
 import { exitOf } from '../../features/play/end/exit.ts';
 import { Outcome } from '../../features/play/scene/Outcome.tsx';
+import { FACE_LOOKS, PLAIN_FACES } from '../../components/face/looks.ts';
 import { MessageText } from '../../components/talk/MessageText.tsx';
 import { Talk } from '../../components/talk/Talk.tsx';
 import { sceneLogOf } from '@cartagraph/core/game/footprint/log.ts';
@@ -180,6 +182,15 @@ export function Catalog() {
       <FacePicker onPick={noop} />
       <Credits credits={FACE_IDS.map((f) => FACES[f].credit)} />
 
+      <p className="lead">
+        台詞の「ネル（笑顔）：「…」」で選ぶ、仮の表情（先頭の2つは、書かないとき）：
+      </p>
+      <div className="catalog-kinds">
+        {[PLAIN_FACES, ...Object.values(FACE_LOOKS)]
+          .flatMap((looks) => Object.values(looks))
+          .map((a) => a && <img key={a.credit.name} src={a.icon} alt={a.credit.name} width={64} />)}
+      </div>
+
       <h2>世界観カードの絵</h2>
       <p className="lead">カードの種類ごとに1つ。カードごとの絵が無いときに出す：</p>
       <div className="catalog-kinds">
@@ -187,6 +198,8 @@ export function Catalog() {
           <WorldArt key={kind} card={{ id: '', kind }} />
         ))}
       </div>
+      <p className="lead">表情のある NPC では、詳しい窓に並ぶ：</p>
+      <WorldLooks card={{ id: 'nel' }} />
       <CreditList credits={Object.values(WORLD_ARTS).map((a) => a.credit)} />
 
       <h2>シーンカード</h2>

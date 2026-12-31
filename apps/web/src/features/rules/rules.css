@@ -98,3 +98,16 @@ main:has(.rules) {
     max-width: 36rem;
   }
 }
+
+.rulebook code {
+  overflow-wrap: anywhere;
+}
+.rules-code {
+  padding: 0.6rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}

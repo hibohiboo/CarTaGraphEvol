@@ -7,8 +7,9 @@ import {
   type WorldCard,
 } from '@cartagraph/core/world/world.ts';
 import { Credits } from '../../../components/credit/Credits.tsx';
-import { artOf } from '../../../components/world/arts.ts';
+import { artOf, looksOf } from '../../../components/world/arts.ts';
 import { WorldArt } from '../../../components/world/WorldArt.tsx';
+import { WorldLooks } from '../../../components/world/WorldLooks.tsx';
 import { LongText } from './LongText.tsx';
 import { WorldInside } from './WorldInside.tsx';
 import { WorldPath } from './WorldPath.tsx';
@@ -49,6 +50,7 @@ export function WorldDetail({
       <p>{card.text}</p>
       {card.look ? <p>見た目：{card.look}</p> : null}
       {card.habit ? <p>癖：{card.habit}</p> : null}
+      <WorldLooks card={card} />
       <LongText label="くわしく" text={card.more} />
       <LongText label="秘密" text={card.secret} />
       {card.want ? <p>欲しいもの：{card.want}</p> : null}
@@ -101,7 +103,7 @@ export function WorldDetail({
           </button>
         ) : null}
       </div>
-      <Credits credits={[artOf(card).credit]} />
+      <Credits credits={[artOf(card), ...looksOf(card)].map((a) => a.credit)} />
     </section>
   );
 }
