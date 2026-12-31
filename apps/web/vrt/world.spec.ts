@@ -125,7 +125,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await page.goto('./#/world');
   const cards = page.locator('.world-pool .card');
   await page.getByRole('button', { name: 'カード', exact: true }).click();
-  await expect(cards).toHaveCount(41);
+  await expect(cards).toHaveCount(44);
   await shot(page, 'world-4-pool.png');
   await page.getByRole('button', { name: 'NPC', exact: true }).click();
   await expect(cards).toHaveCount(10);
@@ -139,7 +139,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await page.getByRole('button', { name: 'NPC', exact: true }).click();
   // モンスター図鑑（#269）
   await page.getByRole('button', { name: 'モンスター', exact: true }).click();
-  await expect(cards).toHaveCount(3);
+  await expect(cards).toHaveCount(4);
   await cards.filter({ hasText: 'ポヨ' }).click();
   await expect(page.getByRole('dialog')).toContainText('洞窟のスライムと、同じ生き物');
   await expect(page.getByRole('dialog')).toContainText('見た目：まりのように丸く');
@@ -183,7 +183,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await modal.getByLabel('見た目').fill('');
   await modal.getByLabel('癖').fill('');
   await modal.getByLabel('種類').selectOption('情報');
-  await expect(page.locator('.world-pool .card.info')).toHaveCount(5);
+  await expect(page.locator('.world-pool .card.info')).toHaveCount(6);
   // 窓の高さは画面に合わせて変わるので、見えているところだけを撮る
   await shotView(page, 'world-6-modal.png');
   await modal.getByRole('button', { name: '直し終える' }).click();
