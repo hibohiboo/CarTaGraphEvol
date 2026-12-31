@@ -139,7 +139,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await page.getByRole('button', { name: 'NPC', exact: true }).click();
   // モンスター図鑑（#269）
   await page.getByRole('button', { name: 'モンスター', exact: true }).click();
-  await expect(cards).toHaveCount(3);
+  await expect(cards).toHaveCount(4);
   await cards.filter({ hasText: 'ポヨ' }).click();
   await expect(page.getByRole('dialog')).toContainText('洞窟のスライムと、同じ生き物');
   await expect(page.getByRole('dialog')).toContainText('見た目：まりのように丸く');
