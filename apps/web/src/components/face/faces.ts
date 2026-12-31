@@ -1,7 +1,7 @@
 import { isChild } from '@cartagraph/core/card/character.ts';
 import type { CastFace, Character, Face, PlainFace } from '@cartagraph/core/card/types.ts';
 import { type Art, own } from '../credit/credit.ts';
-import { CAST_FACES } from '../world/cast.ts';
+import { CAST_FACES } from '../world/bell-cast.ts';
 import boy from './icons/boy.webp';
 import girl from './icons/girl.webp';
 import { PLAIN_FACES } from './looks.ts';

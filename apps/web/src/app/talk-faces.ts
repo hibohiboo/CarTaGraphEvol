@@ -1,7 +1,7 @@
 import type { Face, PlainFace } from '@cartagraph/core/card/types.ts';
 import { FACE_LOOKS, PLAIN_FACES } from '../components/face/looks.ts';
 import type { TalkFace } from '../components/talk/faces.ts';
-import { CAST_FACES, CAST_LOOKS } from '../components/world/cast.ts';
+import { CAST_FACES, CAST_LOOKS } from '../components/world/bell-cast.ts';
 import { CARD_ARTS, CARD_LOOKS } from '../components/world/arts.ts';
 import { campaigns, scenarios, world } from './data.ts';
 

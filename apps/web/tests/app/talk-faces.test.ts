@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { campaigns, scenarios } from '../../src/app/data.ts';
 import { talkFaces, talkFacesWith } from '../../src/app/talk-faces.ts';
 import { FACE_LOOKS } from '../../src/components/face/looks.ts';
-import { CAST_FACES } from '../../src/components/world/cast.ts';
+import { CAST_FACES } from '../../src/components/world/bell-cast.ts';
 import { lookProblems } from '../../src/components/talk/look-check.ts';
 import { greetingLog } from '../../src/features/create/greeting.ts';
 
