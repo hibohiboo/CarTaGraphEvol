@@ -55,6 +55,7 @@ import { Pick } from '../../components/pick/Pick.tsx';
 import { End } from '../../features/play/end/End.tsx';
 import { exitOf } from '../../features/play/end/exit.ts';
 import { Outcome } from '../../features/play/scene/Outcome.tsx';
+import { MessageText } from '../../components/talk/MessageText.tsx';
 import { Talk } from '../../components/talk/Talk.tsx';
 import { sceneLogOf } from '@cartagraph/core/game/footprint/log.ts';
 import { Prose } from '../../features/play/scene/Prose.tsx';
@@ -285,6 +286,13 @@ export function Catalog() {
           <Prose lines={firstLast.outcome.text} fill={fill} />
         </Outcome>
       ) : null}
+      <p className="lead">下の窓の文（話す人がいるとき・語り）：</p>
+      <p>
+        <MessageText kind="line" text="ネル：「きょうの依頼は、これだけです」" />
+      </p>
+      <p>
+        <MessageText kind="line" text="雨があがった朝。" />
+      </p>
       {/* アイコンは components/talk/Speaker.tsx */}
       <Talk
         lines={sceneLogOf(firstStep).map((l) => ({ ...l, text: fill(l.text) }))}

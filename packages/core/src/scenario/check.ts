@@ -12,6 +12,7 @@ import { featureRules } from './rules/feature-check.ts';
 import { joinRules } from './rules/join-check.ts';
 import { LEADS } from './natures.ts';
 import { natureRules } from './rules/nature-check.ts';
+import { talkRules } from './rules/talk-check.ts';
 import { storyRules } from './rules/story-check.ts';
 import type { Lead, Outcome, SceneCard, Scenario } from './types.ts';
 
@@ -323,6 +324,7 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
   ...joinRules,
   ...featureRules,
   ...natureRules,
+  ...talkRules,
 ];
 
 export const bookRules: Rule<CharacterBook>[] = [

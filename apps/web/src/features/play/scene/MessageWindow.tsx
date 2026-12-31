@@ -1,4 +1,5 @@
 import type { Message } from '@cartagraph/core/game/footprint/messages.ts';
+import { MessageText } from '../../../components/talk/MessageText.tsx';
 import '../play.css';
 
 interface Props {
@@ -20,7 +21,7 @@ export function MessageWindow({ messages, show, onDone, at, onAt }: Props) {
   return (
     <div className="message-dock">
       <button type="button" className={`message is-${m.kind}`} onClick={next}>
-        <span className="message-text">{show(m)}</span>
+        <MessageText kind={m.kind} text={show(m)} />
         <span className="message-next" aria-hidden="true">
           {at + 1 < messages.length ? '▼' : '■'}
         </span>

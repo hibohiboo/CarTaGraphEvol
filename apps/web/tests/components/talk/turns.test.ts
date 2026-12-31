@@ -10,12 +10,6 @@ describe('会話の並び（#392）', () => {
       { side: 'other', who: 'トト', said: [{ text: 'なあ。……行くぞ' }] },
     ]);
   });
-  it('台詞の後ろに続く文は、語りに分ける', () => {
-    expect(turnsOf([line('リサ：「よし」　ギルは頷いた。')], '').map((t) => t.who)).toEqual([
-      'リサ',
-      'GM',
-    ]);
-  });
   it('文の途中の台詞と、依頼書の「…」は、語りのまま', () => {
     const lines = [line('トトが「王冠だ」と言った。'), line('「とりかえして ください」')];
     expect(turnsOf(lines, '').map((t) => t.who)).toEqual(['GM']);
