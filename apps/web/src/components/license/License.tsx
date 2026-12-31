@@ -19,7 +19,7 @@ import { abilityGlyph } from '../glyph/glyphs.ts';
 import { BirthView } from '../card/BirthView.tsx';
 import { CardView } from '../card/CardView.tsx';
 import { Credits } from '../credit/Credits.tsx';
-import { FACES } from '../face/faces.ts';
+import { faceArtOf, faceArtsOf } from '../face/faces.ts';
 import { PLAIN_FACES } from '../face/looks.ts';
 import { CompanionLicense } from './CompanionLicense.tsx';
 import { LicenseHead } from './LicenseHead.tsx';
@@ -49,7 +49,7 @@ const vitals = (now: Props['now'], max: { hp: number; mp: number }) =>
   `HP ${gauge(now?.hp, max.hp)}${max.mp > 0 ? `　MP ${gauge(now?.mp, max.mp)}` : ''}`;
 
 const creditsOf = (ch: Character, met: Met[] = []) => [
-  ...(ch.face ? [FACES[ch.face].credit] : []),
+  ...[faceArtOf(ch)].flatMap((art) => (art ? [art.credit] : [])),
   ...met.flatMap(({ companion: { face } }) => (face ? PLAIN_FACES[face].credit : [])),
 ];
 
@@ -83,6 +83,7 @@ export function License({
         meta={metaOf(book, ch)}
         epithet={epithet}
         face={ch.face}
+        arts={faceArtsOf(ch)}
         onFace={onFace}
       />
       <p className="license-abilities">

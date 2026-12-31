@@ -3,6 +3,7 @@ import type { Card, CharacterBook, Face, Finds } from '@cartagraph/core/card/typ
 import { epithetOf } from '@cartagraph/core/scenario/natures.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import type { EndCard } from '@cartagraph/schema/game/memory.ts';
+import { faceArtOf } from '../../components/face/faces.ts';
 import { License } from '../../components/license/License.tsx';
 import { LicenseSwitch } from '../../components/license/LicenseSwitch.tsx';
 import { Pick } from '../../components/pick/Pick.tsx';
@@ -47,7 +48,7 @@ export function LicensePage({
       <LicenseSwitch
         people={people.flatMap(({ i, top }) => {
           const p = roster.list[i];
-          return p ? [{ top, name: p.name, face: p.face }] : [];
+          return p ? [{ top, name: p.name, art: faceArtOf(p) }] : [];
         })}
         at={people.findIndex((p) => p.i === rosterIndex)}
         onPick={(at) => {

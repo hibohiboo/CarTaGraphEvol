@@ -1,6 +1,7 @@
 import { trialOf } from '@cartagraph/core/game/play.ts';
 import { fateOf, nextPendingFate } from '@cartagraph/core/game/party/fate.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
+import { faceArtOf } from '../../../components/face/faces.ts';
 import { Portrait } from '../../../components/face/Portrait.tsx';
 import './fate.css';
 
@@ -14,7 +15,7 @@ export function FateScene({ play }: { play: Play }) {
   return (
     <section className="fate">
       <h1>生死判定</h1>
-      <Portrait face={who.character.face} />
+      <Portrait art={faceArtOf(who.character)} />
       <p className="fate-who">{who.character.name}</p>
       <p className="fate-needs">
         <span>{dice} で</span> <b>{needs}</b> <span>以上なら助かる</span>

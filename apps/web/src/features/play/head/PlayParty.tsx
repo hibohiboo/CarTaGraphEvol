@@ -1,6 +1,7 @@
 import { pcsOf } from '@cartagraph/core/game/battle/battle.ts';
 import { maxVitalsOf, type Member } from '@cartagraph/core/game/party/members.ts';
 import { usesHp } from '@cartagraph/core/scenario/facts.ts';
+import { faceArtOf } from '../../../components/face/faces.ts';
 import { PartyBar } from '../../../components/party/PartyBar.tsx';
 import type { usePlay } from '../usePlay.ts';
 
@@ -33,7 +34,7 @@ export function PlayParty({
     <PartyBar
       people={play.party.map((m, i) => ({
         name: m.character.name,
-        face: m.character.face,
+        art: faceArtOf(m.character),
         vitals: shown ? vitalsOf(m, hps?.[i] ?? m.hp) : [],
       }))}
       onWho={listening ? undefined : onWho}

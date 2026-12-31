@@ -1,6 +1,7 @@
 import type { CharacterBook, Face } from '@cartagraph/core/card/types.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { clearsIn } from '@cartagraph/core/scenario/ending.ts';
+import { faceArtOf } from '../../../components/face/faces.ts';
 import { LicenseSwitch } from '../../../components/license/LicenseSwitch.tsx';
 import { childrenIn, type Roster } from '@cartagraph/core/roster/roster.ts';
 import { GUILD, type GuildPlace } from '../inn/art.ts';
@@ -64,7 +65,7 @@ export function Guild({
           <LicenseSwitch
             people={children.flatMap((i) => {
               const ch = roster.list[i];
-              return ch ? [{ name: ch.name, face: ch.face }] : [];
+              return ch ? [{ name: ch.name, art: faceArtOf(ch) }] : [];
             })}
             at={children.indexOf(at)}
             onPick={(n) => {

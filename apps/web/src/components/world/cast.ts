@@ -21,35 +21,64 @@ import totoShy from './icons/toto/shy.webp';
 import totoSmile from './icons/toto/smile.webp';
 import totoSurprise from './icons/toto/surprise.webp';
 import totoThinking from './icons/toto/thinking.webp';
+import motherAnger from './icons/nel-mother/anger.webp';
+import motherPlain from './icons/nel-mother/plain.webp';
+import motherSad from './icons/nel-mother/sad.webp';
+import motherShy from './icons/nel-mother/shy.webp';
+import motherSmile from './icons/nel-mother/smile.webp';
+import motherSurprise from './icons/nel-mother/surprise.webp';
+import fatherAnger from './icons/toto-father/anger.webp';
+import fatherPlain from './icons/toto-father/plain.webp';
+import fatherSad from './icons/toto-father/sad.webp';
+import fatherShy from './icons/toto-father/shy.webp';
+import fatherSmile from './icons/toto-father/smile.webp';
+import fatherSurprise from './icons/toto-father/surprise.webp';
 
-const nel = (label: string, icon: string): Art => look('ネル', label, icon);
+const plain = (who: string, icon: string): Art => ({ ...look(who, 'ふつう', icon), label: who });
 
-const toto = (label: string, icon: string): Art => look('トト', label, icon);
+const looks = (who: string, icons: Record<string, string>): Looks =>
+  Object.fromEntries(Object.entries(icons).map(([label, icon]) => [label, look(who, label, icon)]));
 
-/** ネルとトトの絵（#403）。顔は描かず、しぐさで見せる */
-export const NEL: Art = { ...nel('ふつう', nelPlain), label: 'ネル' };
-export const NEL_LOOKS: Looks = {
-  笑顔: nel('笑顔', nelSmile),
-  驚き: nel('驚き', nelSurprise),
-  しょんぼり: nel('しょんぼり', nelSad),
-  照れ: nel('照れ', nelShy),
-  怒り: nel('怒り', nelAnger),
-  考え中: nel('考え中', nelThinking),
-  焦り: nel('焦り', nelPanic),
-  寝ぼけ: nel('寝ぼけ', nelSleepy),
+/** ネルとトト（#403）と、その親たち（#405）の絵。顔は描かず、しぐさで見せる */
+export const NEL = plain('ネル', nelPlain);
+export const NEL_LOOKS = looks('ネル', {
+  笑顔: nelSmile,
+  驚き: nelSurprise,
+  しょんぼり: nelSad,
+  照れ: nelShy,
+  怒り: nelAnger,
+  考え中: nelThinking,
+  焦り: nelPanic,
+  寝ぼけ: nelSleepy,
   // 1話目で、落としたリボンが返ってくるまで
-  リボンなし: nel('リボンなし', nelBarePlain),
-  リボンなしの笑顔: nel('リボンなしの笑顔', nelBareSmile),
-  リボンなしの驚き: nel('リボンなしの驚き', nelBareSurprise),
-  リボンなしのしょんぼり: nel('リボンなしのしょんぼり', nelBareSad),
-};
-export const TOTO: Art = { ...toto('ふつう', totoPlain), label: 'トト' };
-export const TOTO_LOOKS: Looks = {
-  笑顔: toto('笑顔', totoSmile),
-  驚き: toto('驚き', totoSurprise),
-  しょんぼり: toto('しょんぼり', totoSad),
-  照れ: toto('照れ', totoShy),
-  怒り: toto('怒り', totoAnger),
-  考え中: toto('考え中', totoThinking),
-  焦り: toto('焦り', totoPanic),
-};
+  リボンなし: nelBarePlain,
+  リボンなしの笑顔: nelBareSmile,
+  リボンなしの驚き: nelBareSurprise,
+  リボンなしのしょんぼり: nelBareSad,
+});
+export const TOTO = plain('トト', totoPlain);
+export const TOTO_LOOKS = looks('トト', {
+  笑顔: totoSmile,
+  驚き: totoSurprise,
+  しょんぼり: totoSad,
+  照れ: totoShy,
+  怒り: totoAnger,
+  考え中: totoThinking,
+  焦り: totoPanic,
+});
+export const MOTHER = plain('ネルの母さん', motherPlain);
+export const MOTHER_LOOKS = looks('ネルの母さん', {
+  笑顔: motherSmile,
+  驚き: motherSurprise,
+  しょんぼり: motherSad,
+  照れ: motherShy,
+  怒り: motherAnger,
+});
+export const FATHER = plain('トトの父さん', fatherPlain);
+export const FATHER_LOOKS = looks('トトの父さん', {
+  笑顔: fatherSmile,
+  驚き: fatherSurprise,
+  しょんぼり: fatherSad,
+  照れ: fatherShy,
+  怒り: fatherAnger,
+});

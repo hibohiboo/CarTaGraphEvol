@@ -1,5 +1,5 @@
-import type { Face } from '@cartagraph/core/card/types.ts';
 import { ChoiceCard } from '../card/ChoiceCard.tsx';
+import type { Art } from '../credit/credit.ts';
 import { Portrait } from '../face/Portrait.tsx';
 import './license.css';
 
@@ -8,7 +8,7 @@ export function LicenseSwitch({
   at,
   onPick,
 }: {
-  people: { top?: string; name: string; face?: Face | undefined }[];
+  people: { top?: string; name: string; art?: Art | undefined }[];
   at: number;
   onPick: (at: number) => void;
 }) {
@@ -20,7 +20,7 @@ export function LicenseSwitch({
           // 名前は同じでもよいので、並びの位置も添えて見分ける
           key={`${String(i)}-${p.name}`}
           {...(p.top ? { top: p.top } : {})}
-          picture={<Portrait face={p.face} />}
+          picture={<Portrait art={p.art} />}
           name={p.name}
           chosen={i === at}
           onChoose={() => {

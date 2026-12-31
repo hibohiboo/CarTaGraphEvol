@@ -8,14 +8,16 @@ const WORLD = 'apps/web/src/components/world';
 
 const EXAMPLE = `import nelProud from './icons/nel/proud.webp';
 
-export const NEL_LOOKS: Looks = {
-  笑顔: nel('笑顔', nelSmile),
-  得意げ: nel('得意げ', nelProud),
+export const NEL_LOOKS = looks('ネル', {
+  笑顔: nelSmile,
+  得意げ: nelProud,
   …
-};`;
+});`;
 
-const BORROWED =
-  "得意げ: { ...nel('得意げ', nelProud), credit: { name, author, license, source } }";
+const BORROWED = `export const NEL_LOOKS = {
+  ...looks('ネル', { 笑顔: nelSmile }),
+  得意げ: { label: '得意げ', icon: nelProud, credit: { name, author, license, source } },
+};`;
 
 export function FaceGuide() {
   return (
@@ -29,7 +31,7 @@ export function FaceGuide() {
         </li>
         <li>
           <b>台詞に表情を付けたい</b>
-          ：遊んでいる画面で、メニューの「文を直す」。「ネル：「…」」を「ネル（笑顔）：「…」」に書き換える。（）は全角。その台詞だけ絵が変わり、書かなければ、いつもの絵になる。ネルとトトの絵には顔が無いので、感情マークといっしょに使うと伝わりやすい。書き方の決まりは、このページの「シナリオのつくり」。
+          ：遊んでいる画面で、メニューの「文を直す」。「ネル：「…」」を「ネル（笑顔）：「…」」に書き換える。（）は全角。その台詞だけ絵が変わり、書かなければ、いつもの絵になる。ネルとトトと、その親たちの絵には顔が無いので、感情マークといっしょに使うと伝わりやすい。書き方の決まりは、このページの「シナリオのつくり」。
         </li>
         <li>
           <b>台詞に、汗や「！」のような感情マークを付けたい</b>
@@ -59,7 +61,7 @@ export function FaceGuide() {
               の中の、人ごとのフォルダに置く。正方形で、頭から胸までが入るように切り取る。漫画の記号は絵に描かず、感情マークで付ける。
             </li>
             <li>
-              ネルとトトの絵は、
+              ネルとトトと、その親たちの絵は、
               <a href={sourceUrl(`${WORLD}/cast.ts`)} target="_blank" rel="noreferrer">
                 cast.ts
               </a>
@@ -81,7 +83,8 @@ export function FaceGuide() {
               ）。世界観カードの無い人は、先に「世界観」でカードを足す。カードの名前は、台詞に書く名前と同じにする。
             </li>
             <li>
-              借りた絵なら、<code>{BORROWED}</code> のように、作者・利用規約・配布ページを書く。
+              借りた絵なら、<code>credit</code> に、作者・利用規約・配布ページを書く。
+              <pre className="rules-code">{BORROWED}</pre>
             </li>
           </ol>
         </li>

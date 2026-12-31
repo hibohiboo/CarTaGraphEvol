@@ -1,5 +1,6 @@
 import type { Met } from '@cartagraph/core/game/party/companions.ts';
 import { CardView } from '../card/CardView.tsx';
+import { PLAIN_FACES } from '../face/looks.ts';
 import { LicenseHead } from './LicenseHead.tsx';
 import './license.css';
 
@@ -11,7 +12,7 @@ export function CompanionLicense({ met }: { met: Met }) {
         name={met.companion.name}
         meta={met.companion.text}
         face={met.companion.face}
-        npc
+        arts={PLAIN_FACES}
       />
       <div className="hand">
         {met.cards.map((c) => (

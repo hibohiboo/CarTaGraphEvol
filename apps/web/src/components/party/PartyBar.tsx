@@ -1,10 +1,10 @@
-import type { Face } from '@cartagraph/core/card/types.ts';
+import type { Art } from '../credit/credit.ts';
 import { Portrait } from '../face/Portrait.tsx';
 import './party-bar.css';
 
 export interface BarPerson {
   name: string;
-  face?: Face | undefined;
+  art?: Art | undefined;
   /** HP・MP。使わないシナリオでは空 */
   vitals: string[];
 }
@@ -21,7 +21,7 @@ export function PartyBar({
 }) {
   return (
     <div className="party-bar">
-      {people.map(({ name, face, vitals }, at) => (
+      {people.map(({ name, art, vitals }, at) => (
         <button
           // 名前は同じでもよいので、並びの位置も添えて見分ける
           key={`${String(at)}-${name}`}
@@ -31,7 +31,7 @@ export function PartyBar({
             onWho?.(at);
           }}
         >
-          <Portrait face={face} />
+          <Portrait art={art} />
           <span className="party-bar-text">
             <b>{name}</b>
             {vitals.map((v) => (
