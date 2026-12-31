@@ -21,8 +21,8 @@ import { type Route, nextPendingFate, routeTo } from '../party/fate.ts';
 export function enter(play: Play, beatId: string): Play {
   const deal = play.scenario.beats[beatId]?.deal ?? [];
   const fresh = deal.filter((d) => !play.held.some((h) => h.card.id === d.card.id));
-  const moved = { ...unfocus(play), beatId, tried: [], held: [...play.held, ...fresh] };
-  const next = { ...moved, ...holding(moved, fresh) };
+  const moved = { ...unfocus(play), beatId, tried: [] };
+  const next = { ...moved, held: [...play.held, ...fresh], ...holding(moved, fresh) };
   const dealt = fresh.map((d) => d.card);
   const words = wordsOf(next);
   const place = placeOf(next);

@@ -118,6 +118,9 @@ describe('出来合いのパーティー（#412）', () => {
     expect(rulesOf([city], [group({ field: [{ id: 'f', name: 'アの盾', text: '' }] })])).toEqual(
       rule,
     );
+    const flip = [{ id: 'f', name: '樽', text: 'アがいる' }];
+    const turned = { 観察: { text: [], flip, from: 'seed' as const } };
+    expect(rulesOf([city], [group({ byKind: turned })])).toEqual(rule);
     const hand = group({ byCard: { [book.jobs[0]?.cards[0] ?? '']: told } });
     expect(rulesOf([city], [hand])).toEqual(rule);
     const [a] = city.party;

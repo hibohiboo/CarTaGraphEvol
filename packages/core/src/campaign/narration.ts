@@ -11,7 +11,11 @@ interface Told {
   here: string[];
 }
 
-const textsOf = (o: Outcome): string[] => [...o.text, ...(o.roll?.failure.text ?? [])];
+const textsOf = ({ roll, ...o }: Outcome): string[] =>
+  [o, ...(roll ? [roll.failure] : [])].flatMap(({ text, flip = [] }) => [
+    ...text,
+    ...flip.flatMap((f) => [f.name, f.text]),
+  ]);
 
 /** そのカードを、生まれか職業で持っている人。だれでも持つカードは、だれが出すか決まらない */
 const ownersOf = (id: string, party: Party, { origins, jobs }: CharacterBook): string[] =>

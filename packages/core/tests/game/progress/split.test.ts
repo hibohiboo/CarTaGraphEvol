@@ -20,7 +20,7 @@ import { canEquip } from '../../../src/game/progress/equip.ts';
 import { playSplit } from '../../../src/game/progress/split.ts';
 import { beginParty } from '../../../src/game/progress/start.ts';
 import { replay, reportState } from '../../../src/report/report.ts';
-import type { Outcome, Scenario, SplitSpec } from '../../../src/scenario/types.ts';
+import type { Beat, Outcome, Scenario, SplitSpec } from '../../../src/scenario/types.ts';
 import { beat, book, card, character, ending } from '@cartagraph/schema/tests/fixtures.ts';
 
 const item = (id: string) => ({
@@ -181,6 +181,14 @@ describe('二手に分かれる（#419）', () => {
     const stay = playSplit(start, [0, 1]);
     const { split } = { ...stay, ...holding(stay, [item('lamp'), item('rope')]) };
     expect(split?.holds).toMatchObject({ lamp: 'go', rope: 'stay' });
+  });
+
+  it('組のシーンで配ったカードは、その組だけが持つ', () => {
+    const stay: Beat = { ...beat({ title: '屋敷' }), ...story.beats.stay, deal: [item('rope')] };
+    const beats = { ...story.beats, stay };
+    const at = playSplit({ ...start, scenario: { ...story, beats } }, [0, 1]);
+    expect(ids(at)).toEqual(['medicine', 'rope']);
+    expect(ids(talk(at))).toEqual(['lamp']);
   });
 
   it('装備は、リーダーがその場にいるときだけ、付け外しできる', () => {
