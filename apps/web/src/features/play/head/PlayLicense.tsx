@@ -1,6 +1,6 @@
-import { faceArtOf } from '../../../components/face/faces.ts';
 import { battleOf } from '@cartagraph/core/game/play.ts';
 import { leaderOf } from '@cartagraph/core/game/party/members.ts';
+import { faceArtOf } from '../../../components/face/faces.ts';
 import { License } from '../../../components/license/License.tsx';
 import { LicenseSwitch } from '../../../components/license/LicenseSwitch.tsx';
 import type { CharacterBook } from '@cartagraph/core/card/types.ts';

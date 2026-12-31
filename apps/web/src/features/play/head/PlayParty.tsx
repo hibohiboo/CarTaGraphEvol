@@ -1,7 +1,7 @@
-import { faceArtOf } from '../../../components/face/faces.ts';
 import { pcsOf } from '@cartagraph/core/game/battle/battle.ts';
 import { maxVitalsOf, type Member } from '@cartagraph/core/game/party/members.ts';
 import { usesHp } from '@cartagraph/core/scenario/facts.ts';
+import { faceArtOf } from '../../../components/face/faces.ts';
 import { PartyBar } from '../../../components/party/PartyBar.tsx';
 import type { usePlay } from '../usePlay.ts';
 

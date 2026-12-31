@@ -1,9 +1,9 @@
-import { faceArtOf } from '../../components/face/faces.ts';
 import { useState } from 'react';
 import type { Card, CharacterBook, Face, Finds } from '@cartagraph/core/card/types.ts';
 import { epithetOf } from '@cartagraph/core/scenario/natures.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import type { EndCard } from '@cartagraph/schema/game/memory.ts';
+import { faceArtOf } from '../../components/face/faces.ts';
 import { License } from '../../components/license/License.tsx';
 import { LicenseSwitch } from '../../components/license/LicenseSwitch.tsx';
 import { Pick } from '../../components/pick/Pick.tsx';

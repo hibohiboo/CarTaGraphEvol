@@ -49,7 +49,7 @@ const vitals = (now: Props['now'], max: { hp: number; mp: number }) =>
   `HP ${gauge(now?.hp, max.hp)}${max.mp > 0 ? `　MP ${gauge(now?.mp, max.mp)}` : ''}`;
 
 const creditsOf = (ch: Character, met: Met[] = []) => [
-  ...[faceArtOf(ch)?.credit ?? []].flat(),
+  ...[faceArtOf(ch)].flatMap((art) => (art ? [art.credit] : [])),
   ...met.flatMap(({ companion: { face } }) => (face ? PLAIN_FACES[face].credit : [])),
 ];
 

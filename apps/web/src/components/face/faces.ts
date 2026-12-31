@@ -1,4 +1,5 @@
-import type { Face } from '@cartagraph/core/card/types.ts';
+import { isJoined } from '@cartagraph/core/card/character.ts';
+import type { Character, Face } from '@cartagraph/core/card/types.ts';
 import { type Art, own } from '../credit/credit.ts';
 import boy from './icons/boy.webp';
 import girl from './icons/girl.webp';
@@ -14,12 +15,11 @@ export const FACES: Record<Face, Art> = {
   woman: { label: '女', icon: girl, credit: own('少女の影絵') },
 };
 
-/** 途中で加わった仲間（adventurer がある）は大人なので、少年や少女にしない（#405） */
-export const faceArtsOf = (who: object): Record<Face, Art> =>
-  'adventurer' in who ? PLAIN_FACES : FACES;
+/** 途中で加わった仲間は大人なので、少年や少女にしない（#405） */
+export const faceArtsOf = (who: Character): Record<Face, Art> =>
+  isJoined(who) ? PLAIN_FACES : FACES;
 
-export const faceArtOf = (who: { face?: Face | undefined }): Art | undefined =>
-  who.face && faceArtsOf(who)[who.face];
+export const faceArtOf = (who: Character): Art | undefined => who.face && faceArtsOf(who)[who.face];
 
 const isFace = (k: string): k is Face => k in FACES;
 

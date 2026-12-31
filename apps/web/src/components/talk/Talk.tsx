@@ -12,7 +12,7 @@ export function Talk({
 }: {
   lines: LogLine[];
   /** 先頭がリーダー */
-  party: Pick<Character, 'name' | 'face'>[];
+  party: Character[];
 }) {
   return (
     <div className="talk">
