@@ -56,13 +56,16 @@ export const natureRules: Rule<ScenarioWithBook>[] = [
   },
   {
     id: 'epithet-word-pairs',
-    description: `二つ名（epithets）と、文の中の ${EPITHET_WORD}・${REASONS_WORD} は、同じシーンにそろえて書く`,
+    description: `二つ名（epithets）と、文の中の ${EPITHET_WORD}・${REASONS_WORD} は、同じシーンにそろえて書く。読みあげる人（reader）は、${REASONS_WORD} のあるシーンにだけ書く`,
     origin: 378,
     check: ({ scenario: s }) =>
-      Object.entries(s.beats).flatMap(([id, b]) =>
-        [EPITHET_WORD, REASONS_WORD]
+      Object.entries(s.beats).flatMap(([id, b]) => [
+        ...[EPITHET_WORD, REASONS_WORD]
           .filter((word) => b.text.some((t) => t.includes(word)) !== Boolean(b.epithets))
           .map((word) => `シーン "${id}" に、epithets と ${word} の片方しかありません`),
-      ),
+        ...(b.reader && !b.text.some((t) => t.includes(REASONS_WORD))
+          ? [`シーン "${id}" に reader がありますが、${REASONS_WORD} がありません`]
+          : []),
+      ]),
   },
 ];

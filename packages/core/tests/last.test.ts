@@ -27,6 +27,8 @@ const begin = (keepsakes: Keepsake[] = [], features: string[] = []) =>
     [{ name: 'リオ', keepsakes, features: features.flatMap((f) => book.features?.[f] ?? []) }],
     all,
   );
+const spoken = (text: string) =>
+  text.replaceAll('ネル', 'わたし').replaceAll('「', '『').replaceAll('」', '』');
 const walk = (play: Play, ...ids: string[]) => ids.reduce((p, id) => put(p, id, [6, 6]), play);
 function useFeature(id: string): Play {
   const card = book.features?.[id];
@@ -91,16 +93,21 @@ describe('5話目「納屋裏ギルド、最後の依頼」（#378）', () => {
   });
   it('理由になった思い出を、組ごとに1つずつ、行を分けて、見つけた順に読みあげる', () => {
     const play = walk(begin(lived('bold', 'head', 'dreamer')), ...ROUTE);
-    const read = endOf(play).find((t) => t.startsWith('——'));
-    const said = keepsakesOf(play).map((k) => `——${k.text.replaceAll('ネル', 'わたし')}`);
+    const read = endOf(play).find((t) => t.startsWith('ネル：「——'));
+    const said = keepsakesOf(play).map((k) => `——${spoken(k.text)}`);
     const lines = said.filter((t) => read?.includes(t));
     expect(lines).toHaveLength(3);
-    expect(read).toBe(lines.join('\n'));
+    expect(read).toBe(`ネル：「${lines.join('\n')}」`);
   });
   it('読みあげるネルは、自分のことを「わたし」と言う', () => {
-    const read = endOf(walk(begin(), ...ROUTE)).find((t) => t.startsWith('——'));
+    const read = endOf(walk(begin(), ...ROUTE)).find((t) => t.startsWith('ネル：「——'));
     expect(read).toContain('——書けないわたしのとなりに、');
-    expect(read).not.toContain('ネル');
+    expect(read?.slice(3)).not.toMatch(/ネル|「.*「/);
+  });
+  it('読みあげる思い出の無いシーンの reader は、検査に掛かる', () => {
+    const page = { ...last.beats['page'], reader: { name: 'ネル', self: 'わたし' } };
+    const bad = parseScenario({ ...lastJson, beats: { ...lastJson.beats, page } });
+    expect(checkScenario(bad, book).map((p) => p.rule)).toContain('epithet-word-pairs');
   });
   it('手札だけで進み、付いたタグが少なくても、二つ名が付く', () => {
     const play = walk(begin(), 'wood-license', 'run', 'write-forever');
