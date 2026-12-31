@@ -1,8 +1,8 @@
 import { lastOf } from '@cartagraph/core/game/footprint/footprint.ts';
-import { battleOf } from '@cartagraph/core/game/play.ts';
+import { battleOf, playedBeat } from '@cartagraph/core/game/play.ts';
+import { placeOf } from '@cartagraph/core/game/party/split.ts';
 import type { Message } from '@cartagraph/core/game/footprint/messages.ts';
 import { flipsOf } from '@cartagraph/core/game/footprint/trail.ts';
-import type { Play } from '@cartagraph/core/game/play.ts';
 import { BattleScene } from '../battle/BattleScene.tsx';
 import type { TextEdits } from '../edit/useTextEdits.ts';
 import type { usePlay } from '../usePlay.ts';
@@ -10,11 +10,8 @@ import { FateScene } from '../fate/FateScene.tsx';
 import { EditScene } from './EditScene.tsx';
 import { FlipCutIn } from '../flip/FlipCutIn.tsx';
 import { ListenScene } from './ListenScene.tsx';
+import { SceneTitle } from './SceneTitle.tsx';
 import { StoryScene } from './StoryScene.tsx';
-
-/** 応えを読み終えるまでは、移った先の題を見せない（#215） */
-const playedAt = (play: Play): string | undefined =>
-  play.scenario.beats[play.footprints.at(-1)?.beatId ?? play.beatId]?.title;
 
 export function PlayStage({
   p,
@@ -28,6 +25,7 @@ export function PlayStage({
   fill: (t: string) => string;
 }) {
   const { play } = p;
+  const played = playedBeat(play);
   if (ed.editing) return <EditScene play={play} fill={fill} ed={ed} />;
   const listen = listening ? (
     <ListenScene
@@ -52,14 +50,15 @@ export function PlayStage({
   if (p.entering) {
     return (
       <>
-        <h1>{p.beat.title}</h1>
+        <SceneTitle title={p.beat.title} place={placeOf(play)} />
         {listen}
       </>
     );
   }
   return (
     <>
-      <h1>{playedAt(play)}</h1>
+      {/* 応えを読み終えるまでは、移った先の題を見せない（#215） */}
+      <SceneTitle title={played.title} place={placeOf(play, played)} />
       <FlipCutIn flips={flipsOf(play)} />
       {listen}
     </>

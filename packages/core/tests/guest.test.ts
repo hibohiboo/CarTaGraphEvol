@@ -56,7 +56,7 @@ describe('4話目「本物の冒険者」（#372）', () => {
     const cards = guest.beats['gift']?.sceneCards ?? [];
     for (const lead of LEADS) {
       const names = cards
-        .filter((c) => isOpen(c, [], { ids: [], lead, kept: [] }))
+        .filter((c) => isOpen(c, [], { ids: [], lead, kept: [], here: [] }))
         .map((c) => c.card.name);
       expect(PAIRS).toContainEqual(names);
     }

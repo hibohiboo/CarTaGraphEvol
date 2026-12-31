@@ -14,6 +14,8 @@ export const stepSchema = z.strictObject({
   target: z.string().optional(),
   /** ランダムにダメージを受けた人の、パーティーの中の位置 */
   who: z.int().min(0).optional(),
+  /** 二手に分かれたとき、はじめの組へ行った人の、パーティーの中の位置 */
+  split: z.array(z.int().min(0)).optional(),
 });
 export type Step = z.output<typeof stepSchema>;
 

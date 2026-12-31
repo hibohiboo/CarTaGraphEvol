@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import {
   ACCEPT,
   card,
@@ -17,6 +17,7 @@ import {
   stripOf,
 } from './steps.ts';
 
+const awayOf = (page: Page) => page.locator('.party-bar .is-away');
 const CELLAR = '鐘の下亭の地下室';
 
 test('ベルハイムの四人で、試しの話を遊ぶ（#412）', async ({ page }) => {
@@ -40,6 +41,22 @@ test('ベルハイムの四人で、試しの話を遊ぶ（#412）', async ({ p
   const turn = page.locator('.talk-turn').filter({ hasText: '運ぶ話じゃない' });
   await expect(turn.locator('img').first()).toHaveAttribute('src', face ?? '');
   await put(page, '地下へ降りる');
+  // 二手に分かれる（#419）
+  await card(page, 'セナ').click();
+  await card(page, 'ニコ').click();
+  await shotView(page, 'city-split.png');
+  await page.getByRole('button', { name: 'この組で分かれる' }).click();
+  await readThrough(page);
+  await expect(page.locator('.talk')).not.toContainText('重いだけなら、持てる');
+  await expect(card(page, 'ふたごと持ち上げる')).toHaveCount(0);
+  await expect(card(page, '主人のランプ')).toHaveCount(0);
+  await expect(awayOf(page)).toHaveText(['ガレス階段', 'イリス階段']);
+  await shotView(page, 'city-yard.png');
+  await put(page, '錠前を外す');
+  await expect(awayOf(page)).toHaveText(['セナ裏庭', 'ニコ裏庭']);
+  await put(page, '主人のランプ');
+  await put(page, 'ふたの開く音を待つ');
+  await expect(awayOf(page)).toHaveCount(0);
   await shotView(page, 'city-cellar.png');
   await put(page, '正面から行く');
   await shotView(page, 'city-battle.png');

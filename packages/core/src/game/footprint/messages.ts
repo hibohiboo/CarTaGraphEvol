@@ -1,6 +1,8 @@
 import type { TextPath } from '../../scenario/edit.ts';
 import type { Beat } from '../../scenario/types.ts';
 import { canPace } from '../../scenario/pace.ts';
+import { SPEECH } from '../../scenario/rules/talk-check.ts';
+import { absentOf } from '../party/split.ts';
 import type { BattleState } from '../battle/battle.ts';
 import { noticeOf, noticesOf, type Last, type Result } from './footprint.ts';
 import { BIRTH_BONUS } from '../progress/card.ts';
@@ -50,11 +52,14 @@ export const showsSituation = (play: Play): boolean =>
 /** テンポを落とさないように、送ると決めたシーンのほかは、描写を画面へまとめて出す（#50・#316） */
 function entranceOf(play: Play): Message[] {
   if (!isPaced(currentBeat(play)) || !hasEnteredScene(play)) return [];
-  return currentBeat(play).text.map((text, i) => ({
-    kind: 'line',
-    text,
-    path: ['beats', play.beatId, 'text', i],
-  }));
+  const absent = absentOf(play);
+  return currentBeat(play)
+    .text.map((text, i): Message => ({
+      kind: 'line',
+      text,
+      path: ['beats', play.beatId, 'text', i],
+    }))
+    .filter((m) => isHeard(m.text, absent));
 }
 
 export interface Reading {
@@ -76,14 +81,20 @@ export function readingAt(play: Play, at: number): Reading {
   return { messages: results, from: 0, entering: false, next: results.length };
 }
 
+/** 台詞は、その場にいる人のものだけを出す（#419） */
+export const isHeard = (text: string, absent: string[]): boolean =>
+  !absent.includes(SPEECH.exec(text)?.[1] ?? '');
+
 function cardMessages(last: Last): Message[] {
-  const { at, outcome } = last;
+  const { at, outcome, absent } = last;
   return [
-    ...outcome.text.map((text, i): Message => ({
-      kind: 'line',
-      text,
-      ...(at ? { path: [...at, 'text', i] } : {}),
-    })),
+    ...outcome.text
+      .map((text, i): Message => ({
+        kind: 'line',
+        text,
+        ...(at ? { path: [...at, 'text', i] } : {}),
+      }))
+      .filter((m) => isHeard(m.text, absent)),
     ...outcomeNotes(last).map((text): Message => ({ kind: 'note', text })),
   ];
 }

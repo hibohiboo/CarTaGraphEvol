@@ -17,5 +17,6 @@ export type {
   ScenarioKind,
   SceneCard,
   Source,
+  SplitSpec,
   When,
 } from '@cartagraph/schema/game/scenario.ts';

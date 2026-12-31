@@ -38,6 +38,8 @@ export type TrailField = z.output<typeof trailFieldSchema>;
 const trailSceneSchema = z.strictObject({
   beatId: z.string(),
   title: z.string(),
+  /** 二手に分かれているときの場所 */
+  place: z.string().optional(),
   dealt: z.array(cardSchema),
   cards: z.array(trailCardSchema),
   field: z.array(trailFieldSchema).optional(),
@@ -49,6 +51,8 @@ const trailSceneSchema = z.strictObject({
       features: z.array(cardSchema).optional(),
     })
     .optional(),
+  /** 二手に分かれたときの、だれがどこへ行ったか */
+  split: z.array(z.string()).optional(),
   fates: z.array(z.string()).optional(),
   end: z.boolean().optional(),
 });

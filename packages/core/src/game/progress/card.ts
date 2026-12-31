@@ -7,12 +7,14 @@ import {
   hurtTargets,
   pickAtRandom,
   actorOf,
+  standingIndexes,
   withLeader,
 } from '../party/members.ts';
 import type { PlayedCard } from '../../card/types.ts';
 import { type Dice, rollDice } from '../dice.ts';
 import { bonusFor } from '../../card/character.ts';
-import { type Play, currentBeat, isHeld } from '../play.ts';
+import { absentOf, hereOf, holding, isHeld } from '../party/split.ts';
+import { type Play, currentBeat } from '../play.ts';
 import { unfocus, declare } from './declare.ts';
 import { havingOf, responder, focusAfter } from './answer.ts';
 import type { Route } from '../party/fate.ts';
@@ -72,10 +74,11 @@ interface Wounded {
 function wound(play: Play, outcome: Outcome, actor: number, pick: PickOne): Wounded {
   const taken = outcome.hurt ?? 0;
   const before = play.party;
-  const hit = hurtTargets(before, outcome, actor, pick);
+  const here = hereOf(play);
+  const hit = hurtTargets(before, outcome, actor, pick, here);
   const members = before.map((m, i) => (hit.includes(i) ? { ...m, hp: m.hp - taken } : m));
   const limit = play.scenario.limit;
-  const fell = limit !== undefined && taken > 0 && members.every((m) => m.hp <= 0);
+  const fell = limit !== undefined && taken > 0 && standingIndexes(members, here).length === 0;
   return { members, hit, fell, route: fell ? limit : { to: outcome.to } };
 }
 
@@ -90,6 +93,7 @@ function resultOf(play: Play, card: PlayedCard, judged: Judged, w: Wounded, acto
   const last: Last = {
     card,
     outcome,
+    absent: absentOf(play),
     ...(at ? { at } : {}),
     ...(roll ? { roll } : {}),
     ...(outcome.lose ? { lost: lostNames(play.scenario, outcome.lose) } : {}),
@@ -132,7 +136,7 @@ export function playCard(
 ): Play {
   if (play.now.in !== 'scene') return play;
   const members = play.party;
-  const actor = actorOf(members, card);
+  const actor = actorOf(members, card, hereOf(play));
   const who = actor === undefined ? undefined : members[actor];
   if (actor === undefined || !who) return play;
   const judged = respondTo(play, card, who, dice);
@@ -143,6 +147,7 @@ export function playCard(
       gear: obtain(gear, judged.outcome.equip ?? []),
     })),
     held: exchange(play.held, judged.outcome),
+    ...holding(play, judged.outcome.gain ?? []),
     ...findFeatures(play.found, judged.outcome.feature, actor),
     ...granting(play, judged.outcome, actor),
     ...findKeepsakes(play.keepsakes, judged.outcome.keepsake, actor),

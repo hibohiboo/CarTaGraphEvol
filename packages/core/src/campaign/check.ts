@@ -3,12 +3,16 @@ import { fitsParty } from '../game/party/party.ts';
 import type { Problem, Rule } from '../scenario/check.ts';
 import type { Scenario } from '../scenario/types.ts';
 import type { Campaign } from './campaign.ts';
+import { strayNames } from './narration.ts';
 
 interface CampaignsWithBook {
   campaigns: Campaign[];
   scenarios: Scenario[];
   book: CharacterBook;
 }
+
+const partyOf = (s: Scenario, campaigns: Campaign[]): Campaign['party'] =>
+  campaigns.find((c) => c.id === s.campaign)?.party ?? [];
 
 export const campaignRules: Rule<CampaignsWithBook>[] = [
   {
@@ -72,6 +76,41 @@ export const campaignRules: Rule<CampaignsWithBook>[] = [
             : [`「${c.name}」の${name}の職業 "${job}" に、育ち方（growth）がありません`],
         ),
       ),
+  },
+  {
+    id: 'here-in-cast',
+    description:
+      '行動カードの when の here には、そのキャンペーンの、出来合いのパーティーの名前を書く。ほかの話には書かない',
+    origin: 419,
+    check: ({ campaigns, scenarios }) =>
+      scenarios.flatMap((s) => {
+        const cast = partyOf(s, campaigns).map((m) => m.name);
+        return Object.values(s.beats).flatMap((b) =>
+          b.sceneCards
+            .flatMap((c) => c.when?.here ?? [])
+            .filter((name) => !cast.includes(name))
+            .map(
+              (name) =>
+                `「${s.title}」の「${b.title}」の here の「${name}」は、パーティーにいません`,
+            ),
+        );
+      }),
+  },
+  {
+    id: 'group-narration-no-names',
+    description:
+      '組のシーンの語りには、パーティーの人の名前を書かない。だれが来るかは、遊ぶ人が選ぶので、いない人が動いてしまう。台詞と、その人がいるときだけ出る文（here・その人だけが持つ手札）には書ける',
+    origin: 419,
+    check: ({ campaigns, scenarios, book }) =>
+      scenarios.flatMap((s) => {
+        const party = partyOf(s, campaigns);
+        return Object.values(s.beats).flatMap((b) =>
+          strayNames(b, party, book).map(
+            (t) =>
+              `「${s.title}」の「${b.title}」の語りに、いないかもしれない人の名前があります：${t}`,
+          ),
+        );
+      }),
   },
 ];
 

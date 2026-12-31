@@ -91,6 +91,11 @@ export function BeatForm({
       {beat.join ? (
         <p className="part-note">酒場に登録する仲間は、このフォームでは直せない（そのまま残す）</p>
       ) : null}
+      {beat.split || beat.group ? (
+        <p className="part-note">
+          二手に分かれる決まり（split・group・place）は、このフォームでは直せない（そのまま残す）
+        </p>
+      ) : null}
       <DealtForm
         title="配るカード"
         dealt={beat.deal ?? []}
