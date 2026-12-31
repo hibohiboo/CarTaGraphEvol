@@ -128,6 +128,14 @@ function granting(play: Play, { grant }: Outcome, actor: number): Pick<Play, 'gr
   return granted ? { granted } : {};
 }
 
+/** その人がいるときだけ出る行動カード（here）は、その人が出す（#423） */
+function namedFor(play: Play, card: PlayedCard): number[] {
+  const names = currentBeat(play).sceneCards.find((c) => c.card.id === card.id)?.when?.here ?? [];
+  return standingIndexes(play.party, hereOf(play)).filter((i) =>
+    names.includes(play.party[i]?.character.name ?? ''),
+  );
+}
+
 export function playCard(
   play: Play,
   card: PlayedCard,
@@ -136,7 +144,8 @@ export function playCard(
 ): Play {
   if (play.now.in !== 'scene') return play;
   const members = play.party;
-  const actor = actorOf(members, card, hereOf(play));
+  const actor =
+    actorOf(members, card, namedFor(play, card)) ?? actorOf(members, card, hereOf(play));
   const who = actor === undefined ? undefined : members[actor];
   if (actor === undefined || !who) return play;
   const judged = respondTo(play, card, who, dice);

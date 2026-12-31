@@ -143,6 +143,12 @@ describe('二手に分かれる（#419）', () => {
     expect(open([0, 2])).toBe(false);
   });
 
+  it('here の行動カードは、その人が出したことになる（#423）', () => {
+    const at = playCard(playSplit(start, [0, 1]), { id: 'only-mio', name: '', text: '' });
+    const lasts = at.footprints.flatMap((f) => f.results).filter((r) => r.type === 'card');
+    expect(lasts.map((r) => r.last.by)).toEqual(['ミオ']);
+  });
+
   it('全員が受けるダメージは、その場の人だけが受け、その場の全員が倒れたら、倒れたときの行き先へ行く', () => {
     const play = playSplit(start, [0, 2]);
     const low = { ...play, party: play.party.map((m) => ({ ...m, hp: 3 })) };
