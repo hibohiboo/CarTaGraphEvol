@@ -332,7 +332,7 @@
       "id": "quick-thrust",
       "name": "早突き",
       "kind": "身のこなし",
-      "text": "構えなおす間もなく、また突く。",
+      "text": "鋭い一突き。",
       "count": 1,
       "damage": 1,
       "perRound": 2
