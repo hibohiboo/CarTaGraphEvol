@@ -13,6 +13,8 @@ export interface Turn {
   who: string;
   /** 台詞の表情。無ければ、いつもの絵 */
   look?: string;
+  /** アイコンの右上に出す、感情マーク */
+  mark?: string;
   said: Said[];
 }
 
@@ -20,9 +22,10 @@ const one = (side: Turn['side'], who: string, said: Said): Turn => ({ side, who,
 
 /** 「名前：「…」」は、その人の台詞。後ろに語りを続けた文は、検査（speech-alone）で止める */
 function spoken(text: string): Turn {
-  const [, who, look, words] = SPEECH.exec(text) ?? [];
+  const [, who, look, mark, words] = SPEECH.exec(text) ?? [];
   if (!who || words === undefined) return one('gm', 'GM', { text });
-  return { ...one('other', who, { text: words }), ...(look ? { look } : {}) };
+  const turn = one('other', who, { text: words });
+  return { ...turn, ...(look ? { look } : {}), ...(mark ? { mark } : {}) };
 }
 
 export function turnIn({ kind, text, more = '', by }: LogLine, leader = ''): Turn {
@@ -30,13 +33,15 @@ export function turnIn({ kind, text, more = '', by }: LogLine, leader = ''): Tur
   return kind === 'note' ? one('note', '', { text }) : spoken(text);
 }
 
-/** 同じ人が同じ表情で続けて話すときは、1つにまとめる */
+const isSame = (a: Turn, b: Turn): boolean =>
+  a.side === b.side && a.who === b.who && a.look === b.look && a.mark === b.mark;
+
+/** 同じ人が同じ表情とマークで続けて話すときは、1つにまとめる */
 export function turnsOf(lines: LogLine[], leader: string): Turn[] {
   const turns: Turn[] = [];
   for (const t of lines.map((l) => turnIn(l, leader))) {
     const last = turns.at(-1);
-    if (last?.side === t.side && last.who === t.who && last.look === t.look)
-      last.said.push(...t.said);
+    if (last && isSame(last, t)) last.said.push(...t.said);
     else turns.push(t);
   }
   return turns;

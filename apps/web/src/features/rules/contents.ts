@@ -59,7 +59,7 @@ export const gmContents: Section = {
     { id: 'g-try', title: '話を遊んで確かめたい' },
     { id: 'g-fix', title: '話を直したい・足したい' },
     { id: 'g-world', title: '村や人の設定を見たい・直したい' },
-    { id: 'g-face', title: 'NPC の表情を付けたい・増やしたい' },
+    { id: 'g-face', title: 'NPC の表情と感情マークを付けたい・増やしたい' },
     { id: 'g-look', title: '裏側を見たい' },
   ],
 };

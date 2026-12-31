@@ -20,6 +20,13 @@ describe('会話の並び（#392）', () => {
       ['ネル', '笑顔'],
     ]);
   });
+  it('［］の感情マークは、表情の絵とは別に付けられる（#401）', () => {
+    const lines = ['ネル（驚き）［びっくり］：「え」', '旅の人［♪］：「…」'].map(line);
+    expect(turnsOf(lines, 'リオ').map(({ who, look, mark }) => [who, look, mark])).toEqual([
+      ['ネル', '驚き', 'びっくり'],
+      ['旅の人', undefined, '♪'],
+    ]);
+  });
   it('文の途中の台詞と、依頼書の「…」は、語りのまま', () => {
     const lines = [line('トトが「王冠だ」と言った。'), line('「とりかえして ください」')];
     expect(turnsOf(lines, '').map((t) => t.who)).toEqual(['GM']);

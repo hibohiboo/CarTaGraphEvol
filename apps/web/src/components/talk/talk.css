@@ -40,10 +40,13 @@
 }
 /* どの明るさの画面でも、影絵が見えるように、明るい丸にする */
 .talk-face {
-  display: grid;
+  position: relative;
   flex: none;
-  place-items: center;
   width: 2.5rem;
+}
+.talk-pic {
+  display: grid;
+  place-items: center;
   aspect-ratio: 1;
   border-radius: 50%;
   background: color-mix(in srgb, var(--tone) 35%, #fff);
@@ -51,19 +54,19 @@
   font-weight: bold;
   overflow: hidden;
 }
-.talk-face img {
+.talk-pic img {
   width: 82%;
 }
 /* 小さい丸でも表情が分かるように、顔に寄せる（#396） */
-.talk-face.is-person {
+.is-person .talk-pic {
   border: 2px solid var(--tone);
 }
-.talk-face.is-person img {
+.is-person .talk-pic img {
   width: 100%;
   transform: scale(1.35);
   transform-origin: 50% 0;
 }
-.is-gm .talk-face img {
+.is-gm .talk-pic img {
   width: 65%;
 }
 .talk-said {

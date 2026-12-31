@@ -57,6 +57,7 @@ import { End } from '../../features/play/end/End.tsx';
 import { exitOf } from '../../features/play/end/exit.ts';
 import { Outcome } from '../../features/play/scene/Outcome.tsx';
 import { FACE_LOOKS, PLAIN_FACES } from '../../components/face/looks.ts';
+import { MarkList } from '../../components/mark/MarkList.tsx';
 import { MessageText } from '../../components/talk/MessageText.tsx';
 import { Talk } from '../../components/talk/Talk.tsx';
 import { sceneLogOf } from '@cartagraph/core/game/footprint/log.ts';
@@ -306,6 +307,14 @@ export function Catalog() {
       <p>
         <MessageText kind="line" text="雨があがった朝。" />
       </p>
+      <p>
+        <MessageText kind="line" text="ネル（驚き）［びっくり］：「それ、わたしの……」" />
+      </p>
+      <p>
+        <MessageText kind="line" text="旅の人［♪］：「絵の無い人にも、マークは付く」" />
+      </p>
+      <p className="lead">感情マーク（components/mark/Mark.tsx）：</p>
+      <MarkList />
       {/* アイコンは components/talk/Speaker.tsx */}
       <Talk
         lines={sceneLogOf(firstStep).map((l) => ({ ...l, text: fill(l.text) }))}
