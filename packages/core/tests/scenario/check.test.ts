@@ -47,9 +47,9 @@ describe('シナリオの検査', () => {
     if (!s.beats.a) throw new Error('a');
     s.beats.a.text = ['リサ：「よし」', '「よし」と、リサが言った。'];
     expect(rulesOf(s)).toEqual([]);
-    s.beats.a.text = ['リサ：「よし」　ギルは頷いた。'];
+    s.beats.a.text = ['リサ：「よし」　ギルは頷いた。', 'リサ(笑顔)：「うん」'];
     s.beats.a.byCard.talk = { text: ['リサ:「うん」'], from: 'seed' };
-    expect(rulesOf(s)).toEqual(['speech-alone', 'speech-alone']);
+    expect(rulesOf(s)).toEqual(['speech-alone', 'speech-alone', 'speech-alone']);
   });
   it('結末にカードがある', () => {
     const s = scenario();

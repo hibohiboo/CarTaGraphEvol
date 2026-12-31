@@ -1,26 +1,22 @@
 import { expect, test } from 'vitest';
-import { SPEECH } from '@cartagraph/core/scenario/rules/talk-check.ts';
 import { scenarios } from '../../src/app/data.ts';
 import { talkFaces } from '../../src/app/talk-faces.ts';
-import type { TalkFace } from '../../src/components/talk/faces.ts';
-
-const textsIn = (v: unknown): string[] => {
-  if (typeof v === 'string') return [v];
-  return v && typeof v === 'object' ? Object.values(v).flatMap(textsIn) : [];
-};
-
-/** その人に無い表情を書いた台詞 */
-const unknownLooks = (texts: string[], faces: Partial<Record<string, TalkFace>>): string[] =>
-  texts.filter((t) => {
-    const [, who = '', look] = SPEECH.exec(t) ?? [];
-    return look && !faces[who]?.looks?.[look];
-  });
+import { lookProblems } from '../../src/components/talk/look-check.ts';
 
 test('台詞に書いた表情の絵が、その人にある（#396）', () => {
-  expect(unknownLooks(textsIn(scenarios), talkFaces)).toEqual([]);
+  expect(scenarios.flatMap((s) => lookProblems(s, talkFaces))).toEqual([]);
 });
 
 test('その人に無い表情は見つかる（#396）', () => {
-  const bad = ['ネル（ねむい）：「…」', 'だれか（笑顔）：「…」'];
-  expect(unknownLooks(['ネル（笑顔）：「…」', 'ネル：「…」', ...bad], talkFaces)).toEqual(bad);
+  const text = [
+    'ネル（笑顔）：「…」',
+    'ネル：「…」',
+    'ネル（ねむい）：「…」',
+    'だれか（笑顔）：「…」',
+  ];
+  const a = { title: '', text, sceneCards: [], byCard: {}, byKind: {} };
+  expect(lookProblems({ beats: { a } }, talkFaces)).toEqual([
+    'ネルに、表情「ねむい」の絵がありません（使える表情：笑顔・驚き・しょんぼり・照れ）：ネル（ねむい）：「…」',
+    'だれかに、表情「笑顔」の絵がありません（使える表情：なし）：だれか（笑顔）：「…」',
+  ]);
 });

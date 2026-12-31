@@ -1,7 +1,10 @@
+import { useContext } from 'react';
 import type { CharacterBook } from '@cartagraph/core/card/types.ts';
 import { changesOf } from '@cartagraph/core/scenario/changes.ts';
 import { checkScenario } from '@cartagraph/core/scenario/check.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
+import { TalkFaces } from '../../../components/talk/faces.ts';
+import { lookProblems } from '../../../components/talk/look-check.ts';
 import { WriteBar } from '../WriteBar.tsx';
 
 export function DraftBar({
@@ -22,7 +25,10 @@ export function DraftBar({
   sent?: () => Scenario[];
   onSent?: (scenario: Scenario) => void;
 }) {
-  const problems = checkScenario(draft, book);
+  const problems = [
+    ...checkScenario(draft, book).map((p) => p.message),
+    ...lookProblems(draft, useContext(TalkFaces)),
+  ];
   return (
     <>
       <h2>検査</h2>
@@ -31,7 +37,7 @@ export function DraftBar({
       ) : (
         <ul className="problems">
           {problems.map((p, i) => (
-            <li key={`${String(i)}:${p.rule}`}>{p.message}</li>
+            <li key={`${String(i)}:${p}`}>{p}</li>
           ))}
         </ul>
       )}
