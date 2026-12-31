@@ -165,11 +165,11 @@ export function pcTurn(
   dice: () => Dice,
   target?: string,
 ): PcTurn {
+  const targets = targetsOf(b, act, target);
   if (act.damage === 0) {
-    const helped = support(pay(b, pc.key, act), pc.key, act);
+    const helped = support(pay(b, pc.key, act), pc.key, act, targets);
     return { b: helped.b, lines: [actLine(b, pc, act), ...helped.lines] };
   }
-  const targets = targetsOf(b, act, target);
   const d = act.sure ? undefined : dice();
   const power = pc.power ?? 0;
   let next = pay(b, pc.key, act);

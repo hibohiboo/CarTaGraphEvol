@@ -1,5 +1,5 @@
 import type { Act } from '../../card/types.ts';
-import { alive, foesOf, pcsOf, update, type BattleState, type Fighter } from './battle.ts';
+import { alive, foesOf, update, type BattleState, type Fighter } from './battle.ts';
 
 /** ダメージのほかに、技が起こすこと（#416） */
 
@@ -49,43 +49,26 @@ export function hinder(b: BattleState, key: string, act: Act): Turn {
   return {
     b: next,
     lines: [
-      ...(slow > 0 ? [`${f.name}の足が止まった`] : []),
+      ...(slow > 0 ? [`${f.name}の${act.all ? '動きがにぶった' : '足が止まった'}`] : []),
       ...(loose ? [`${f.name}の守りが下がった`] : []),
     ],
   };
 }
 
-const wounded = (b: BattleState): Fighter[] =>
-  pcsOf(b)
-    .filter((f) => f.hp < f.maxHp)
-    .toSorted((x, y) => y.maxHp - y.hp - (x.maxHp - x.hp));
-
-/** 起き上がった人は、倒れる前の構えを解き、次のラウンドから動く */
-const risenWith = (f: Fighter, hp: number): Fighter => ({
-  ...f,
-  hp,
-  count: 0,
-  guarding: false,
-  ward: 0,
-});
-
-function heal(b: BattleState, n: number): Turn {
-  const [f] = wounded(b);
-  if (!f) return { b, lines: [] };
-  const hp = Math.min(f.hp + n, f.maxHp);
-  const up = f.hp <= 0 && hp > 0;
-  return {
-    b: update(b, f.key, (x) => (up ? risenWith(x, hp) : { ...x, hp })),
-    lines: [
-      `${f.name}のHPが${String(hp - f.hp)}回復した`,
-      ...(up ? [`${f.name}は起き上がった`] : []),
-    ],
-  };
+/** ダメージの無い技で、敵の動きを遅らせる */
+function daze(b: BattleState, targets: Fighter[], act: Act): Turn {
+  return targets.reduce<Turn>(
+    (t, f) => {
+      const next = hinder(t.b, f.key, act);
+      return { b: next.b, lines: [...t.lines, ...next.lines] };
+    },
+    { b, lines: [] },
+  );
 }
 
-/** 敵をねらわない技 */
-export function support(b: BattleState, key: string, act: Act): Turn {
-  if (act.heal) return heal(b, act.heal);
+/** ダメージの無い技 */
+export function support(b: BattleState, key: string, act: Act, targets: Fighter[]): Turn {
+  if (act.slow) return daze(b, targets, act);
   if (act.light) return { b: { ...b, light: act.light }, lines: ['敵の姿が、よく見える'] };
   const { ward } = act;
   if (!ward) return { b, lines: [] };
@@ -98,7 +81,6 @@ export function support(b: BattleState, key: string, act: Act): Turn {
 
 /** 使っても何も起きない技は、出させない */
 export function isUseful(b: BattleState, act: Act): boolean {
-  if (act.heal) return wounded(b).length > 0;
   if (act.light) return b.light === undefined;
   return foesOf(b).length > 0;
 }

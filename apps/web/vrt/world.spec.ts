@@ -125,7 +125,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await page.goto('./#/world');
   const cards = page.locator('.world-pool .card');
   await page.getByRole('button', { name: 'カード', exact: true }).click();
-  await expect(cards).toHaveCount(39);
+  await expect(cards).toHaveCount(41);
   await shot(page, 'world-4-pool.png');
   await page.getByRole('button', { name: 'NPC', exact: true }).click();
   await expect(cards).toHaveCount(10);
@@ -183,7 +183,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await modal.getByLabel('見た目').fill('');
   await modal.getByLabel('癖').fill('');
   await modal.getByLabel('種類').selectOption('情報');
-  await expect(page.locator('.world-pool .card.info')).toHaveCount(3);
+  await expect(page.locator('.world-pool .card.info')).toHaveCount(5);
   // 窓の高さは画面に合わせて変わるので、見えているところだけを撮る
   await shotView(page, 'world-6-modal.png');
   await modal.getByRole('button', { name: '直し終える' }).click();

@@ -47,7 +47,7 @@ function report(beatId: string, name: string, party: Character[]): string {
   for (const f of all) for (const a of f.used) used.set(a, (used.get(a) ?? 0) + 1);
   return [
     `${beatId}　${name}`,
-    `  勝ち ${(won * 100).toFixed(1)}%・ラウンド ${mean(all, (f) => f.rounds)}・倒れた人 ${mean(all, (f) => f.down)}・減ったHP（差し引き） ${mean(all, (f) => f.lost)}`,
+    `  勝ち ${(won * 100).toFixed(1)}%・ラウンド ${mean(all, (f) => f.rounds)}・倒れた人 ${mean(all, (f) => f.down)}・減ったHP ${mean(all, (f) => f.lost)}`,
     `  1戦あたりの回数：${[...used].map(([a, n]) => `${a} ${(n / times).toFixed(1)}`).join('・')}`,
   ].join('\n');
 }

@@ -100,8 +100,6 @@ export const actSchema = z.strictObject({
   strip: z.int().min(1).optional(),
   /** 敵を引きつけ、次に受けるダメージを減らす */
   ward: z.int().min(1).optional(),
-  /** いちばん傷の深い仲間の HP を回復する */
-  heal: z.int().min(1).optional(),
   /** その戦闘のあいだ、全員の当てる判定に足す */
   light: z.int().min(1).optional(),
 });

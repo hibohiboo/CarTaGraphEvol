@@ -20,7 +20,7 @@ export interface Fought {
   won: boolean;
   rounds: number;
   down: number;
-  /** はじめと終わりの HP の差。手当てで戻った分は引かれ、技で払った分は入る */
+  /** はじめと終わりの HP の差。技で払った分も入る */
   lost: number;
   /** 出した技の名前。出した順 */
   used: string[];
@@ -34,11 +34,14 @@ function blow(b: BattleState, act: Act, pc: Fighter, foe: Fighter): number {
   return (n * (act.all ? foesOf(b).length : 1)) / act.count;
 }
 
-function worthOfHelp(b: BattleState, { heal = 0, light, ward }: Act, pc: Fighter): number {
-  const hurt = b.fighters.some((f) => f.side === 'pc' && f.maxHp - f.hp >= heal);
-  if (heal > 0) return hurt ? 3 : 0;
-  if (light) return b.round === 1 ? 2 : 0;
-  return ward && pc.hp >= 3 && b.round % 2 === 1 ? 1.6 : 0;
+/** 遅らせて減らせるダメージの見込み。敵の行動は、3カウントで2ダメージくらいとみる */
+const worthOfDaze = (b: BattleState, slow: number, count: number): number =>
+  (foesOf(b).filter((f) => f.count > 0 || (f.late ?? 0) < slow).length * slow * 2) / 3 / count;
+
+function worthOfHelp(b: BattleState, act: Act, pc: Fighter): number {
+  if (act.slow) return worthOfDaze(b, act.slow, act.count);
+  if (act.light) return b.round === 1 ? 2 : 0;
+  return act.ward && pc.hp >= 3 && b.round % 2 === 1 ? 1.6 : 0;
 }
 
 /** 遊ぶ人がしそうなこと。技の中身だけを見て決め、強さの計算はしつくさない */

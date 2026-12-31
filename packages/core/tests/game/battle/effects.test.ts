@@ -55,7 +55,7 @@ describe('ダメージのほかに、技が起こすこと（#416）', () => {
   });
 
   it('引きつけは敵を引きつけ、次の1回だけダメージを減らす', () => {
-    const b = support(stateOf(fighter('セナ', 'pc')), 'セナ', act({ ward: 3 })).b;
+    const b = support(stateOf(fighter('セナ', 'pc')), 'セナ', act({ ward: 3 }), []).b;
     expect(of(b, 'セナ')).toMatchObject({ guarding: true, ward: 3 });
     const first = damage(b, 'セナ', 2);
     expect(first.lines).toEqual(['セナは、攻撃を受け流した']);
@@ -63,23 +63,18 @@ describe('ダメージのほかに、技が起こすこと（#416）', () => {
     expect(of(damage(first.b, 'セナ', 2).b, 'セナ')?.hp).toBe(4);
   });
 
-  it('癒やしの術は、いちばん傷の深い仲間を治す。だれも傷ついていなければ、出せない', () => {
-    const heal = act({ heal: 3 });
-    const b = stateOf(fighter('ガ', 'pc', { hp: 5 }), fighter('ニ', 'pc', { hp: -1 }));
-    const { b: next, lines } = support(b, 'ガ', heal);
-    expect(of(next, 'ニ')?.hp).toBe(2);
-    expect(of(next, 'ニ')?.count).toBe(0);
-    expect(lines).toContain('ニは起き上がった');
-    const light = support(stateOf(fighter('ガ', 'pc', { hp: 5 })), 'ガ', heal).b;
-    expect(of(light, 'ガ')).toMatchObject({ hp: 6, count: 5 });
-    expect(isUseful(b, heal)).toBe(true);
-    expect(isUseful(stateOf(fighter('ガ', 'pc')), heal)).toBe(false);
+  it('ダメージの無い足止めは、ねらった敵すべてを遅らせる', () => {
+    const b = stateOf(fighter('鼠', 'foe'), fighter('鍋', 'foe', { count: 0 }));
+    const mist = act({ slow: 2, all: true });
+    const { b: next, lines } = support(b, 'イ', mist, b.fighters);
+    expect([of(next, '鼠')?.count, of(next, '鍋')?.late]).toEqual([3, 2]);
+    expect(lines).toEqual(['鼠の動きがにぶった', '鍋の動きがにぶった']);
   });
 
   it('灯りは、1つの戦闘で1度だけ使える', () => {
     const light = act({ light: 1 });
     const b = stateOf(fighter('イ', 'pc'));
     expect(isUseful(b, light)).toBe(true);
-    expect(isUseful(support(b, 'イ', light).b, light)).toBe(false);
+    expect(isUseful(support(b, 'イ', light, []).b, light)).toBe(false);
   });
 });

@@ -133,11 +133,6 @@
             "minimum": 1,
             "maximum": 9007199254740991
           },
-          "heal": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 9007199254740991
-          },
           "light": {
             "type": "integer",
             "minimum": 1,

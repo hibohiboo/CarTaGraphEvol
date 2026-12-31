@@ -12,7 +12,6 @@ const effectsOf = (a: Act): string[] => [
   ...part(a.slow, (n) => `敵のカウント−${n}`),
   ...part(a.strip, (n) => `このラウンド、敵の守り−${n}`),
   ...part(a.ward, (n) => `敵に狙われ、次のダメージ−${n}`),
-  ...part(a.heal, (n) => `HP ${n} 回復`),
   ...part(a.light, (n) => `戦闘のあいだ、全員の命中＋${n}`),
 ];
 
