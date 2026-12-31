@@ -55,7 +55,7 @@ import { Pick } from '../../components/pick/Pick.tsx';
 import { End } from '../../features/play/end/End.tsx';
 import { exitOf } from '../../features/play/end/exit.ts';
 import { Outcome } from '../../features/play/scene/Outcome.tsx';
-import { FACE_LOOKS } from '../../components/face/looks.ts';
+import { FACE_LOOKS, PLAIN_FACES } from '../../components/face/looks.ts';
 import { MessageText } from '../../components/talk/MessageText.tsx';
 import { Talk } from '../../components/talk/Talk.tsx';
 import { sceneLogOf } from '@cartagraph/core/game/footprint/log.ts';
@@ -181,9 +181,11 @@ export function Catalog() {
       <FacePicker onPick={noop} />
       <Credits credits={FACE_IDS.map((f) => FACES[f].credit)} />
 
-      <p className="lead">台詞の「ネル（笑顔）：「…」」で選ぶ、仮の表情：</p>
+      <p className="lead">
+        台詞の「ネル（笑顔）：「…」」で選ぶ、仮の表情（先頭の2つは、書かないとき）：
+      </p>
       <div className="catalog-kinds">
-        {Object.values(FACE_LOOKS)
+        {[PLAIN_FACES, ...Object.values(FACE_LOOKS)]
           .flatMap((looks) => Object.values(looks))
           .map((a) => a && <img key={a.credit.name} src={a.icon} alt={a.credit.name} width={64} />)}
       </div>

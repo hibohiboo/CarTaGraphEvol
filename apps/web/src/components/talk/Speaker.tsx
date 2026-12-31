@@ -23,7 +23,7 @@ export function Speaker({
     other: iconOf(known, look),
     note: undefined,
   }[side];
-  const person = side === 'me' || (side === 'other' && known.looks);
+  const person = side === 'other' && known.looks;
   return (
     <span className={person ? 'talk-face is-person' : 'talk-face'} aria-hidden>
       {icon ? <img src={icon} alt="" /> : Array.from(who)[0]}
