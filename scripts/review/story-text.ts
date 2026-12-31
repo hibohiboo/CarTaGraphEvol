@@ -105,16 +105,21 @@ function withNature(text: string, beat: Beat): string[] {
   );
 }
 
+function whenNotes({ lead, kept, here, has, lacks }: NonNullable<SceneCard['when']>): string[] {
+  const notes: [unknown, string][] = [
+    [lead, '（この枠の行動は、それまでに選んだ行動によって、2枚だけ出る）'],
+    [kept, '（前の話で選んだ行動によって出る）'],
+    [here, `（${here?.join('と') ?? ''}がいるときだけ出る）`],
+    [has ?? lacks, '（持っているカードや、はじめに選んだ特徴によって出る）'],
+  ];
+  return notes.flatMap(([on, text]) => (on ? [text] : []));
+}
+
 function conditionOf(card: SceneCard, beat: Beat): string {
   const first = beat.sceneCards.find((c) => c.card.id === card.after);
   return [
     ...(first ? [`（「${first.card.name}」のあとに出る）`] : []),
-    ...(card.when?.lead ? ['（この枠の行動は、それまでに選んだ行動によって、2枚だけ出る）'] : []),
-    ...(card.when?.kept ? ['（前の話で選んだ行動によって出る）'] : []),
-    ...(card.when?.here ? [`（${card.when.here.join('と')}がいるときだけ出る）`] : []),
-    ...(card.when?.has || card.when?.lacks
-      ? ['（持っているカードや、はじめに選んだ特徴によって出る）']
-      : []),
+    ...whenNotes(card.when ?? {}),
   ].join('');
 }
 
