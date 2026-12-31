@@ -43,7 +43,8 @@ export function WriterGuide() {
         {Object.keys(NEL_LOOKS).join('・')}、トトは{Object.keys(TOTO_LOOKS).join('・')}
         、ネルの母さんとトトの父さんは
         {Object.keys(MOTHER_LOOKS).join('・')}、ほかの人は
-        {Object.keys(FACE_LOOKS.woman).join('・')}。
+        {Object.keys(FACE_LOOKS.woman).join('・')}
+        。いつもの絵だけで、表情の絵がまだ無い人もいる。
       </p>
       <p>
         「ネル［びっくり］：「…」」のように［］を付けると、アイコンの右上に、感情マークが出る。だれの台詞にも付けられ、表情の絵とは別に選ぶ。両方付けるときは、「ネル（驚き）［びっくり］：「…」」の順に書く。使えるマークは、

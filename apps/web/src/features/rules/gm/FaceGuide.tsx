@@ -65,7 +65,7 @@ export function FaceGuide() {
               <a href={sourceUrl(`${WORLD}/cast.ts`)} target="_blank" rel="noreferrer">
                 cast.ts
               </a>
-              に、ベルハイムの四人の絵は、
+              に、ベルハイムの人とモンスターの絵は、
               <a href={sourceUrl(`${WORLD}/bell-cast.ts`)} target="_blank" rel="noreferrer">
                 bell-cast.ts
               </a>
@@ -74,12 +74,17 @@ export function FaceGuide() {
               <pre className="rules-code">{EXAMPLE}</pre>
             </li>
             <li>
-              ほかの人に絵を足すときは、cast.ts に、ネルと同じ形でその人の分を書き、
+              ほかの人に絵を足すとき、村の人なら、cast.ts に、ネルと同じ形でその人の分を書き、
               <a href={sourceUrl(`${WORLD}/arts.ts`)} target="_blank" rel="noreferrer">
                 arts.ts
               </a>
               の <code>CARD_ARTS</code>（いつもの絵）と <code>CARD_LOOKS</code>
-              （表情）につなぐ。鍵は、
+              （表情）につなぐ。ベルハイムの人なら、bell-cast.ts の <code>BELL_ARTS</code>
+              （いつもの絵）と <code>BELL_LOOKS</code>
+              （表情）に1行ずつ足すだけでよい。表情の絵がまだ無い人は、表情を <code>
+                {'{}'}
+              </code>{' '}
+              と書く。鍵は、
               <a href={sourceUrl('data/world.json')} target="_blank" rel="noreferrer">
                 world.json
               </a>
