@@ -135,7 +135,7 @@ export function Catalog() {
         <QuestCard quest={sampleScenario} onChoose={noop} />
         <ChoiceCard
           top="冒険者"
-          picture={<Portrait face="woman" />}
+          picture={<Portrait art={FACES.woman} />}
           name={sampleCharacter.name}
           text="選んでいるカード"
           note="リーダー"
@@ -246,9 +246,9 @@ export function Catalog() {
       </p>
       <PartyBar
         people={[
-          { name: 'リオ', face: 'man', vitals: ['HP 10／12'] },
-          { name: 'アレクサンドリーナ', face: 'woman', vitals: ['HP 6／8', 'MP 10／12'] },
-          { name: 'ミオ', face: 'woman', vitals: ['HP 0／9'] },
+          { name: 'リオ', art: FACES.man, vitals: ['HP 10／12'] },
+          { name: 'アレクサンドリーナ', art: FACES.woman, vitals: ['HP 6／8', 'MP 10／12'] },
+          { name: 'ミオ', art: FACES.woman, vitals: ['HP 0／9'] },
           { name: 'カイ', vitals: ['HP 9／9'] },
         ]}
         onWho={noop}
@@ -262,12 +262,19 @@ export function Catalog() {
 
       <h2>冒険者証</h2>
       <p className="lead">上の段（納屋裏では、顔を変えられる）：</p>
-      <LicenseHead top="冒険者証" name="見本" meta="生まれと職業" face="man" onFace={noop} />
+      <LicenseHead
+        top="冒険者証"
+        name="見本"
+        meta="生まれと職業"
+        face="man"
+        arts={FACES}
+        onFace={noop}
+      />
       <p className="lead">だれのものかを切り替える顔のカード：</p>
       <LicenseSwitch
         people={[
-          { top: 'リーダー', name: 'リオ', face: 'man' },
-          { top: 'パーティー', name: 'ミオ', face: 'woman' },
+          { top: 'リーダー', name: 'リオ', art: FACES.man },
+          { top: 'パーティー', name: 'ミオ', art: FACES.woman },
           { top: '控え', name: 'カイ' },
         ]}
         at={0}

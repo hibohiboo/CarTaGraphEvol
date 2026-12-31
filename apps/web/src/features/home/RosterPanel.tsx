@@ -1,5 +1,6 @@
 import { profileOf } from '@cartagraph/core/card/character.ts';
 import type { CharacterBook } from '@cartagraph/core/card/types.ts';
+import { faceArtOf } from '../../components/face/faces.ts';
 import { Portrait } from '../../components/face/Portrait.tsx';
 import { ChoiceCard } from '../../components/card/ChoiceCard.tsx';
 import { canJoin, roleOf, type Roster } from '@cartagraph/core/roster/roster.ts';
@@ -22,7 +23,7 @@ export function RosterPanel({
             // 名前は同じでもよいので、名簿の中の位置も添えて見分ける
             key={`${String(i)}-${ch.name}`}
             top={roleOf(roster, i)}
-            picture={<Portrait face={ch.face} />}
+            picture={<Portrait art={faceArtOf(ch)} />}
             name={ch.name}
             text={profileOf(book, ch)}
             chosen={member}

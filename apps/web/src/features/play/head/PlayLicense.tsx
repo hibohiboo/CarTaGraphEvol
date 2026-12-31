@@ -1,3 +1,4 @@
+import { faceArtOf } from '../../../components/face/faces.ts';
 import { battleOf } from '@cartagraph/core/game/play.ts';
 import { leaderOf } from '@cartagraph/core/game/party/members.ts';
 import { License } from '../../../components/license/License.tsx';
@@ -39,7 +40,7 @@ export function PlayLicense({
         people={members.map((m, i) => ({
           top: i === 0 ? 'リーダー' : 'パーティー',
           name: m.character.name,
-          face: m.character.face,
+          art: faceArtOf(m.character),
         }))}
         at={at}
         onPick={onWho}

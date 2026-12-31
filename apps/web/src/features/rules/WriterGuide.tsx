@@ -1,6 +1,6 @@
 import { FACE_LOOKS } from '../../components/face/looks.ts';
 import { MARK_NAMES } from '../../components/mark/marks.ts';
-import { NEL_LOOKS, TOTO_LOOKS } from '../../components/world/cast.ts';
+import { MOTHER_LOOKS, NEL_LOOKS, TOTO_LOOKS } from '../../components/world/cast.ts';
 import { AimGuide } from '../../components/guide/AimGuide.tsx';
 import { StoryGuide } from '../../components/guide/StoryGuide.tsx';
 import { Heading } from './Heading.tsx';
@@ -37,7 +37,9 @@ export function WriterGuide() {
       </p>
       <p>
         台詞に表情を付けるときは、「ネル（笑顔）：「では、決まりです」」のように、名前の後ろに書く。その台詞だけ、絵が変わる。画面の名前に、表情は出ない。書かなければ、いつもの絵になる。ネルやトトのように、顔の絵がある人にだけ使える。使える表情は人によって違い、ネルは
-        {Object.keys(NEL_LOOKS).join('・')}、トトは{Object.keys(TOTO_LOOKS).join('・')}、ほかの人は
+        {Object.keys(NEL_LOOKS).join('・')}、トトは{Object.keys(TOTO_LOOKS).join('・')}
+        、ネルの母さんとトトの父さんは
+        {Object.keys(MOTHER_LOOKS).join('・')}、ほかの人は
         {Object.keys(FACE_LOOKS.woman).join('・')}。
       </p>
       <p>

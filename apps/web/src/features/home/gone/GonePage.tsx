@@ -1,3 +1,4 @@
+import { faceArtOf } from '../../../components/face/faces.ts';
 import { useState } from 'react';
 import type { CharacterBook } from '@cartagraph/core/card/types.ts';
 import { epithetOf } from '@cartagraph/core/scenario/natures.ts';
@@ -29,7 +30,7 @@ export function GonePage({
         people={gone.map((x) => ({
           top: dayOf(x.at),
           name: x.character.name,
-          face: x.character.face,
+          art: faceArtOf(x.character),
         }))}
         at={at}
         onPick={setAt}

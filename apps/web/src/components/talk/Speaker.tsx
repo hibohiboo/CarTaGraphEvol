@@ -1,6 +1,5 @@
 import { useContext } from 'react';
-import type { Face } from '@cartagraph/core/card/types.ts';
-import { FACES } from '../face/faces.ts';
+import type { Art } from '../credit/credit.ts';
 import { Mark } from '../mark/Mark.tsx';
 import { type TalkFace, TalkFaces } from './faces.ts';
 import gm from './icons/gm.svg';
@@ -13,19 +12,20 @@ const iconOf = ({ icon, looks }: TalkFace, look = ''): string | undefined =>
 /** 名前はとなりに出るので、絵は読み上げない */
 export function Speaker({
   turn: { side, who, look, mark },
-  face,
+  me,
 }: {
   turn: Turn;
-  face?: Face | undefined;
+  /** 遊ぶ人の顔 */
+  me?: Art | undefined;
 }) {
   const known = useContext(TalkFaces)[who] ?? {};
   const icon = {
     gm,
-    me: face && FACES[face].icon,
+    me: me?.icon,
     other: iconOf(known, look),
     note: undefined,
   }[side];
-  const person = side === 'other' && known.looks;
+  const person = side === 'me' ? me : side === 'other' && known.looks;
   return (
     <span className={person ? 'talk-face is-person' : 'talk-face'} aria-hidden>
       <span className="talk-pic">{icon ? <img src={icon} alt="" /> : Array.from(who)[0]}</span>

@@ -1,3 +1,4 @@
+import { faceArtOf } from '../../components/face/faces.ts';
 import { useState } from 'react';
 import type { Card, CharacterBook, Face, Finds } from '@cartagraph/core/card/types.ts';
 import { epithetOf } from '@cartagraph/core/scenario/natures.ts';
@@ -47,7 +48,7 @@ export function LicensePage({
       <LicenseSwitch
         people={people.flatMap(({ i, top }) => {
           const p = roster.list[i];
-          return p ? [{ top, name: p.name, face: p.face }] : [];
+          return p ? [{ top, name: p.name, art: faceArtOf(p) }] : [];
         })}
         at={people.findIndex((p) => p.i === rosterIndex)}
         onPick={(at) => {
