@@ -1,24 +1,28 @@
 import type { Rule, ScenarioWithBook } from '../check.ts';
 import { outcomesOf } from '../dealt.ts';
 
-const TRAILING = /^[^「」。、：]+：「[^」]*」\s*[^\s]/;
+/** 画面も、この形の文だけを、その人の台詞として見せる */
+export const SPEECH = /^([^「」。、：]{1,12})：「([^」]*)」$/;
+
+/** 台詞のつもりで書いたのに、語りとして出てしまう文 */
+const isBroken = (t: string): boolean => /^[^「『。]+[：:]\s*[「『]/.test(t) && !SPEECH.test(t);
 
 export const talkRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'speech-alone',
     description:
-      '台詞（名前：「…」）の後ろに、語りを続けない。語りまで、その人が話しているように見えるので、2つの文に分ける',
+      '台詞は「名前：「…」」の形で、1つの文に書く（名前は12文字まで、中にかぎ括弧を重ねない）。後ろに語りを続けず、別の文に分ける。形が違うと、GM の語りとして出る',
     origin: 394,
     check: ({ scenario: s }) => [
       ...Object.entries(s.beats).flatMap(([id, b]) =>
         [...b.text, ...(b.situation ?? [])]
-          .filter((t) => TRAILING.test(t))
-          .map((t) => `シーン "${id}" の台詞の後ろに、語りが続いています：${t}`),
+          .filter((t) => isBroken(t))
+          .map((t) => `シーン "${id}" に、台詞の形に合わない文があります：${t}`),
       ),
       ...outcomesOf(s).flatMap((f) =>
         f.outcome.text
-          .filter((t) => TRAILING.test(t))
-          .map((t) => `シーン "${f.beat}" の${f.label}で、台詞の後ろに語りが続いています：${t}`),
+          .filter((t) => isBroken(t))
+          .map((t) => `シーン "${f.beat}" の${f.label}に、台詞の形に合わない文があります：${t}`),
       ),
     ],
   },

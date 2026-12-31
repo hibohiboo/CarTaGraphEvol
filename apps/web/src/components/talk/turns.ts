@@ -1,3 +1,4 @@
+import { SPEECH } from '@cartagraph/core/scenario/rules/talk-check.ts';
 import type { LogLine } from '@cartagraph/core/game/footprint/log.ts';
 
 export interface Said {
@@ -12,8 +13,6 @@ export interface Turn {
   who: string;
   said: Said[];
 }
-
-const SPEECH = /^([^「」。、：]{1,12})：「([^」]*)」$/;
 
 const one = (side: Turn['side'], who: string, said: Said): Turn => ({ side, who, said: [said] });
 
