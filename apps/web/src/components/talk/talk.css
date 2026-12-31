@@ -57,12 +57,14 @@
 .talk-pic img {
   width: 82%;
 }
-/* 小さい丸でも表情が分かるように、顔に寄せる（#396） */
 .is-person .talk-pic {
   border: 2px solid var(--tone);
 }
 .is-person .talk-pic img {
   width: 100%;
+}
+/* 仮の顔（SVG）は胸まで描いてあるので、小さい丸でも表情が分かるように、顔に寄せる（#396）。写真の形式の絵は、先に寄せて切ってある（#403） */
+.is-person .talk-pic img[src*='svg'] {
   transform: scale(1.35);
   transform-origin: 50% 0;
 }

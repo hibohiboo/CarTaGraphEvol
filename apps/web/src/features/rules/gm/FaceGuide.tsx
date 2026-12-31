@@ -6,16 +6,13 @@ import { Heading } from '../Heading.tsx';
 const MARK = 'apps/web/src/components/mark';
 const WORLD = 'apps/web/src/components/world';
 
-const EXAMPLE = `import nelSmile from './icons/nel/smile.png';
+const EXAMPLE = `import nelProud from './icons/nel/proud.webp';
 
-nel: {
-  ...FACE_LOOKS.woman,
-  笑顔: {
-    label: '笑顔',
-    icon: nelSmile,
-    credit: own('ネルの笑顔'),
-  },
-},`;
+export const NEL_LOOKS: Looks = {
+  笑顔: nel('笑顔', nelSmile),
+  得意げ: nel('得意げ', nelProud),
+  …
+};`;
 
 export function FaceGuide() {
   return (
@@ -24,7 +21,7 @@ export function FaceGuide() {
       <ul className="list">
         <li>
           <b>どの NPC に、どの表情があるかを見たい</b>
-          ：「世界観」の「カード」で、その人のカードを押す。世界観カードの無い仲間は、ここでは見られないが、同じ仮の表情（
+          ：「世界観」の「カード」で、その人のカードを押す。世界観カードの無い仲間は、ここでは見られないが、仮の表情（
           {Object.keys(FACE_LOOKS.woman).join('・')}）を使える。
         </li>
         <li>
@@ -55,27 +52,30 @@ export function FaceGuide() {
           ：アプリの画面からはできない。リポジトリのファイルを直して、PR にする。
           <ol>
             <li>
-              絵のファイル（SVG か PNG。正方形で、顔を上のほうに）を、<code>{WORLD}/icons/</code>
-              の中に、人ごとのフォルダを作って置く。
+              絵のファイル（PNG か WebP）を、<code>{WORLD}/icons/</code>
+              の中の、人ごとのフォルダに置く。正方形で、頭から胸までが入るように切り取る。漫画の記号は絵に描かず、感情マークで付ける。
             </li>
             <li>
-              <a href={sourceUrl(`${WORLD}/arts.ts`)} target="_blank" rel="noreferrer">
-                arts.ts
+              ネルとトトの絵は、
+              <a href={sourceUrl(`${WORLD}/cast.ts`)} target="_blank" rel="noreferrer">
+                cast.ts
               </a>
-              の <code>CARD_LOOKS</code>
-              で、その人の行を書き換える。行の名前は、
-              <a href={sourceUrl('data/world.json')} target="_blank" rel="noreferrer">
-                world.json
-              </a>
-              にある世界観カードの id（ネルは <code>nel</code>
-              ）。「笑顔」の所が、台詞の（）に書く名前になる。同じ名前なら差し替わり、新しい名前なら増える。import
+              に、1行ずつ書いてある。行の名前が、台詞の（）に書く名前になる。同じ名前の行を書き換えれば差し替わり、新しい名前の行を足せば増える。import
               は、ファイルの上のほうに書く。
               <pre className="rules-code">{EXAMPLE}</pre>
             </li>
             <li>
-              いつもの絵を変えるときや、絵の無い人に足すときは、同じファイルの{' '}
-              <code>CARD_ARTS</code>{' '}
-              にも書く。世界観カードの無い人は、先に「世界観」でカードを足す。カードの名前は、台詞に書く名前と同じにする。
+              ほかの人に絵を足すときは、cast.ts に、ネルと同じ形でその人の分を書き、
+              <a href={sourceUrl(`${WORLD}/arts.ts`)} target="_blank" rel="noreferrer">
+                arts.ts
+              </a>
+              の <code>CARD_ARTS</code>（いつもの絵）と <code>CARD_LOOKS</code>
+              （表情）につなぐ。鍵は、
+              <a href={sourceUrl('data/world.json')} target="_blank" rel="noreferrer">
+                world.json
+              </a>
+              にある世界観カードの id（ネルは <code>nel</code>
+              ）。世界観カードの無い人は、先に「世界観」でカードを足す。カードの名前は、台詞に書く名前と同じにする。
             </li>
             <li>
               借りた絵なら、<code>credit</code> に、作者・利用規約・配布ページを書く。

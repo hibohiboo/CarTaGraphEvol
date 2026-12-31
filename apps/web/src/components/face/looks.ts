@@ -14,7 +14,7 @@ import womanSurprise from './icons/woman/surprise.svg';
 /** 表情の名前から絵を引く。名前は、台詞の「ネル（笑顔）」に書くもの */
 export type Looks = Partial<Record<string, Art>>;
 
-const look = (who: string, label: string, icon: string): Art => ({
+export const look = (who: string, label: string, icon: string): Art => ({
   label,
   icon,
   credit: own(`${who}の影絵（${label}）`),
