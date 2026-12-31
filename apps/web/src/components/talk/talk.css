@@ -36,6 +36,9 @@
 }
 .talk-turn.is-me {
   --tone: #3d7fb0;
+}
+/* 右がきみたち、左が GM と話の中の人（#421） */
+.talk-turn:is(.is-me, .is-ours) {
   flex-direction: row-reverse;
 }
 /* どの明るさの画面でも、影絵が見えるように、明るい丸にする */
@@ -79,7 +82,7 @@
   min-width: 0;
   max-width: calc(100% - 5rem);
 }
-.is-me .talk-said {
+:is(.is-me, .is-ours) .talk-said {
   align-items: flex-end;
 }
 .is-gm .talk-said {
@@ -98,7 +101,7 @@
   background: color-mix(in srgb, var(--tone) 14%, var(--card));
   line-height: 1.65;
 }
-.talk .is-me .talk-said p {
+.talk :is(.is-me, .is-ours) .talk-said p {
   border-radius: 0.9rem 0.3rem 0.9rem 0.9rem;
 }
 .talk-said b {

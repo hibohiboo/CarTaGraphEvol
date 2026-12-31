@@ -38,7 +38,7 @@ test('ベルハイムの四人で、試しの話を遊ぶ（#412）', async ({ p
   await setGm(page, false);
   await readThrough(page);
   // 冒険者証で変えた顔が、台詞にも出る
-  const turn = page.locator('.talk-turn').filter({ hasText: '運ぶ話じゃない' });
+  const turn = page.locator('.talk-turn.is-ours').filter({ hasText: '運ぶ話じゃない' });
   await expect(turn.locator('img').first()).toHaveAttribute('src', face ?? '');
   await put(page, '地下へ降りる');
   // 二手に分かれる（#419）

@@ -19,13 +19,15 @@ export function Speaker({
   me?: Art | undefined;
 }) {
   const known = useContext(TalkFaces)[who] ?? {};
+  const drawn = iconOf(known, look);
   const icon = {
     gm,
     me: me?.icon,
-    other: iconOf(known, look),
+    ours: drawn,
+    other: drawn,
     note: undefined,
   }[side];
-  const person = side === 'me' ? me : side === 'other' && known.looks;
+  const person = side === 'me' ? me : side !== 'gm' && known.looks;
   return (
     <span className={person ? 'talk-face is-person' : 'talk-face'} aria-hidden>
       <span className="talk-pic">{icon ? <img src={icon} alt="" /> : Array.from(who)[0]}</span>
