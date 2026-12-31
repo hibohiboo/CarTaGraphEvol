@@ -13,6 +13,8 @@ export interface Spot {
 }
 
 const STEPS = 300;
+/** カードが増えると、300回では押し離しきれない（#412） */
+const PUSHES = 1000;
 
 /** スマホで見るので、縦長に広げる */
 const TALL = 1.6;
@@ -37,7 +39,7 @@ const TIP_SIZE = 0.8;
  */
 function pushApart(spots: Spot[], linked: Set<string>): Spot[] {
   const at = spots.map((p) => ({ ...p }));
-  for (let step = 0; step < STEPS; step += 1) {
+  for (let step = 0; step < PUSHES; step += 1) {
     for (const [i, a] of at.entries()) {
       for (const [j, b] of at.entries()) {
         if (j <= i) continue;

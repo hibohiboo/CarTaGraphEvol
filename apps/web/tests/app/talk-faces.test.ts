@@ -1,12 +1,20 @@
 import { expect, test } from 'vitest';
 import { scenarios } from '../../src/app/data.ts';
-import { talkFaces } from '../../src/app/talk-faces.ts';
+import { talkFaces, talkFacesWith } from '../../src/app/talk-faces.ts';
 import { FACE_LOOKS } from '../../src/components/face/looks.ts';
 import { lookProblems } from '../../src/components/talk/look-check.ts';
 import { greetingLog } from '../../src/features/create/greeting.ts';
 
 test('台詞に書いた表情の絵と、感情マークがある（#396・#401）', () => {
   expect(scenarios.flatMap((s) => lookProblems(s, talkFaces))).toEqual([]);
+});
+
+test('冒険者証で変えた顔が、台詞の絵にも出る（#412）', () => {
+  const before = talkFaces['ガレス'];
+  const after = talkFacesWith([{ name: 'ガレス', face: 'woman' }]);
+  expect(before?.looks).toBe(FACE_LOOKS.man);
+  expect(after['ガレス']?.looks).toBe(FACE_LOOKS.woman);
+  expect(after['セナ']).toEqual(talkFaces['セナ']);
 });
 
 test('始まりの画面の台詞にも、その絵がある（#403）', () => {

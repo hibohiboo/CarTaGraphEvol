@@ -31,12 +31,21 @@ export function factsOf(s: Scenario, counted = false): Fact[] {
   ];
 }
 
+/** 同じキャンペーンの話だけ。id を書かなければ、納屋裏の話と、前の依頼（hidden） */
+export const storiesOf = (all: Scenario[], campaign?: string): Scenario[] =>
+  all.filter((s) => s.campaign === campaign);
+
 /** 前の話から順に並べる */
-export function campaignIn(all: Scenario[]): Scenario[] {
+export function campaignIn(all: Scenario[], campaign?: string): Scenario[] {
+  const mine = storiesOf(all, campaign);
   const after = (id: string | undefined): Scenario[] =>
-    all.filter((s) => !s.hidden && s.follows === id).flatMap((s) => [s, ...after(s.id)]);
+    mine.filter((s) => !s.hidden && s.follows === id).flatMap((s) => [s, ...after(s.id)]);
   return after(undefined);
 }
+
+/** 1つだけ遊べる話。納屋裏のあとに、ほかのキャンペーンを並べる */
+export const tryableIn = (all: Scenario[]): Scenario[] =>
+  [...new Set([undefined, ...all.map((s) => s.campaign)])].flatMap((id) => campaignIn(all, id));
 
 /** その話だけを遊ぶページ。アプリと、プレビューのコメントが使う（#368） */
 export const tryHash = (id: string): string => `#/try/${id}`;

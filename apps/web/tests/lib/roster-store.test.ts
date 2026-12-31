@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { book } from '../../src/app/data.ts';
-import { loadRoster, saveRoster } from '../../src/lib/roster-store.ts';
+import { loadCast, loadRoster, saveCast, saveRoster } from '../../src/lib/roster-store.ts';
 import { addTo } from '@cartagraph/core/roster/roster.ts';
 import { fakeStorage } from './fake-storage.ts';
 
@@ -120,5 +120,12 @@ describe('名簿の保存（#132）', () => {
     saveRoster(loadRoster(without));
     expect(loadRoster(without)).toMatchObject({ list: [other], party: [0] });
     expect(loadRoster(book)).toEqual({ ...r, list: [other, grown] });
+  });
+  test('出来合いのパーティーの名簿は、納屋裏の名簿と混ざらない（#412）', () => {
+    saveRoster({ list: [a], party: [0] });
+    expect(loadCast(book, 'city')).toEqual({ list: [], party: [] });
+    saveCast('city', { list: [b], party: [0] });
+    expect(loadCast(book, 'city')).toEqual({ list: [b], party: [0] });
+    expect(loadRoster(book)).toEqual({ list: [a], party: [0] });
   });
 });

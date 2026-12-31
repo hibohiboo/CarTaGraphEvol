@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { campaignListSchema } from './game/campaign.ts';
 import { characterBookSchema } from './game/card.ts';
 import { comingListSchema, scenarioSchema } from './game/scenario.ts';
 import { worldSchema } from './game/world.ts';
@@ -8,6 +9,7 @@ export const jsonSchemas = (): Record<string, unknown> => ({
   'scenario.schema.json': z.toJSONSchema(scenarioSchema),
   'character.schema.json': z.toJSONSchema(characterBookSchema),
   'world.schema.json': z.toJSONSchema(worldSchema),
+  'campaigns.schema.json': z.toJSONSchema(campaignListSchema),
   'coming.schema.json': z.toJSONSchema(comingListSchema),
 });
 

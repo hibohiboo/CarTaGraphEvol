@@ -12,10 +12,10 @@ import { GonePage } from './gone/GonePage.tsx';
 import { LicensePage, type Decide } from './LicensePage.tsx';
 import { PartyStrip } from '../../components/party/PartyStrip.tsx';
 import { RosterPanel } from './RosterPanel.tsx';
-import { goInn, type GuildPage, type InnPage } from './useInnPage.ts';
+import { goInn, type CityPage, type GuildPage, type InnPage } from './useInnPage.ts';
 import './home.css';
 
-type Inside = Exclude<InnPage, 'door' | 'join' | GuildPage>;
+type Inside = Exclude<InnPage, 'door' | 'join' | GuildPage | CityPage>;
 
 const HEADS = {
   top: INN.inn,

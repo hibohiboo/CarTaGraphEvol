@@ -257,6 +257,8 @@ export const scenarioSchema = z.strictObject({
   moods: moodsSchema,
   /** キャンペーンの話でないもの。GM モードで入る酒場にだけ出る */
   hidden: z.boolean().optional(),
+  /** 出来合いのパーティーで遊ぶキャンペーン（data/campaigns.json）の id。書かなければ、納屋裏の話 */
+  campaign: z.string().optional(),
   start: z.string(),
   beats: z.record(z.string(), beatSchema),
   /** 全員の HP が0以下になったときの行き先 */

@@ -1,0 +1,14 @@
+{
+  "campaigns": [
+    {
+      "id": "bell",
+      "name": "ベルハイム",
+      "party": [
+        { "name": "ガレス", "origin": "market", "job": "warrior", "face": "man" },
+        { "name": "セナ", "origin": "manor", "job": "swordsman", "face": "woman" },
+        { "name": "ニコ", "origin": "downtown", "job": "scout", "face": "man" },
+        { "name": "イリス", "origin": "tower", "job": "mage", "face": "woman" }
+      ]
+    }
+  ]
+}

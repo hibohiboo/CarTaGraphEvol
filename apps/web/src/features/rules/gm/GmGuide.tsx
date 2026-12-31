@@ -3,7 +3,7 @@ import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { FaceGuide } from './FaceGuide.tsx';
 import { Heading } from '../Heading.tsx';
 
-export function GmGuide({ campaign }: { campaign: Scenario[] }) {
+export function GmGuide({ stories }: { stories: Scenario[] }) {
   return (
     <section className="rulebook">
       <Heading id="gm" level={2} />
@@ -12,9 +12,9 @@ export function GmGuide({ campaign }: { campaign: Scenario[] }) {
       <ul className="list">
         <li>
           <b>1つの話だけを、すぐ遊びたい</b>
-          ：下のリンクを押し、特徴のカードを1枚選ぶ。前の話を終えていなくても始まり、名簿にも冒険の記憶にも残らない。
+          ：下のリンクを押す。納屋裏の話は、特徴のカードを1枚選ぶと始まる。前の話を終えていなくても始まり、名簿にも冒険の記憶にも残らない。
           <ul>
-            {campaign.map((s) => (
+            {stories.map((s) => (
               <li key={s.id}>
                 <a href={tryHash(s.id)}>{s.title}</a>
               </li>
@@ -28,11 +28,15 @@ export function GmGuide({ campaign }: { campaign: Scenario[] }) {
         </li>
         <li>
           <b>別の特徴で遊び直したい</b>
-          ：上のリンクで遊んでいるなら、メニューの「やめる」か、結末の「特徴選びへ」を押すと、特徴を選ぶところへ戻る。
+          ：上のリンクで遊んでいるなら、メニューの「やめる」か、結末の「最初の画面へ」を押すと、特徴を選ぶところへ戻る。
         </li>
         <li>
           <b>いつもの子供で、好きな話を遊びたい</b>
           ：「遊ぶ」の納屋裏に、前の話を終えていなくても、すべての話が並ぶ。済んだ依頼も、何度でも受けられる。思い出のカードと冒険の記憶は残り、結末カードは残らない。
+        </li>
+        <li>
+          <b>出来合いの四人で遊びたい</b>
+          ：「遊ぶ」の「ベルハイム」に入る。「はじめから」を押すと、四人の冒険の記憶を消してやり直せる。
         </li>
         <li>
           <b>大人の冒険者の、前の依頼を試したい</b>

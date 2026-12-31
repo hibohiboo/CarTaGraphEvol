@@ -35,6 +35,9 @@
     "hidden": {
       "type": "boolean"
     },
+    "campaign": {
+      "type": "string"
+    },
     "start": {
       "type": "string"
     },

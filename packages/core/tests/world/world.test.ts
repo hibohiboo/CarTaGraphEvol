@@ -73,8 +73,8 @@ describe('世界観カード（#221）', () => {
     for (const id of ['farm', 'yard', 'goose', 'nel', 'poyo']) expect(homes).not.toContain(id);
   });
   it('入っている先が無いか、輪になっていたら見つける', () => {
-    expect(rulesOf(put('town', 'nowhere'))).toEqual(['world-in-exists']);
-    expect(rulesOf(put('town', 'town'))).toEqual(['world-in-exists']);
+    expect(rulesOf(put('cave', 'nowhere'))).toEqual(['world-in-exists']);
+    expect(rulesOf(put('cave', 'cave'))).toEqual(['world-in-exists']);
     expect(new Set(rulesOf(put('village', 'farm')))).toEqual(new Set(['world-in-exists']));
   });
   it('同じことを2回書いたり、ことばの無いつながりがあったりしたら見つける', () => {

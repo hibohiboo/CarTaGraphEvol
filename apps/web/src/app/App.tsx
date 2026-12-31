@@ -1,11 +1,11 @@
-import { campaignIn, tryHash } from '@cartagraph/core/scenario/facts.ts';
+import { tryableIn, tryHash } from '@cartagraph/core/scenario/facts.ts';
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Proposals } from '../features/proposals/Proposals.tsx';
 import { Rules } from '../features/rules/Rules.tsx';
 import { Settings } from '../features/settings/Settings.tsx';
 import { World } from '../features/world/World.tsx';
 import { Write } from '../features/write/Write.tsx';
-import { Adventure } from './Adventure.tsx';
+import { Adventure } from './adventure/Adventure.tsx';
 import { Catalog } from './catalog/Catalog.tsx';
 import { TalkFaces } from '../components/talk/faces.ts';
 import { book, scenarios, world } from './data.ts';
@@ -14,7 +14,7 @@ import { Try } from './Try.tsx';
 import { gmMode, subscribeModes } from '../lib/mode-store.ts';
 import './app.css';
 
-const campaign = campaignIn(scenarios);
+const stories = tryableIn(scenarios);
 
 /** label の無い画面は、URL でだけ開く。gm の画面は、GM モードのときだけナビに出す */
 const routes: Record<string, { label?: string; gm?: boolean; page: () => ReactNode }> = {
@@ -30,10 +30,10 @@ const routes: Record<string, { label?: string; gm?: boolean; page: () => ReactNo
     gm: true,
     page: () => <World world={world} scenarios={scenarios} />,
   },
-  '#/rules': { label: 'ルール', page: () => <Rules book={book} campaign={campaign} /> },
+  '#/rules': { label: 'ルール', page: () => <Rules book={book} stories={stories} /> },
   '#/settings': { label: '設定', page: () => <Settings /> },
   '#/catalog': { page: () => <Catalog /> },
-  ...Object.fromEntries(campaign.map((s) => [tryHash(s.id), { page: () => <Try scenario={s} /> }])),
+  ...Object.fromEntries(stories.map((s) => [tryHash(s.id), { page: () => <Try scenario={s} /> }])),
 };
 
 const current = () => (location.hash in routes ? location.hash : '#/');

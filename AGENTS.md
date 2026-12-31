@@ -25,6 +25,7 @@
 | GM のしたいことごとの手順          | `apps/web/src/features/rules/gm/GmGuide.tsx`                                            | アプリの「ルール」（GM モードだけ） |
 | ルールの見出しと目次               | `apps/web/src/features/rules/contents.ts`                                               | アプリの「ルール」                  |
 | 世界観カード（場所・人）とつながり | `data/world.json`                                                                       | GM モードの「世界観」               |
+| 出来合いのパーティー               | `data/campaigns.json`                                                                   | アプリの「ベルハイム」（GM モード） |
 | 準備中のシナリオ                   | `data/scenarios.json`                                                                   | アプリの「遊ぶ」                    |
 | 提案・やりたいこと・注文           | GitHub Issues                                                                           | アプリの「提案」、GitHub            |
 | 守るルールと、そのきっかけ         | `packages/lint/`・`packages/core/src/scenario/check.ts`・`.jscpd.json`・`.textlintrc.*` | 検査の一覧のページ（`checks/`）     |

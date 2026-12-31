@@ -1,4 +1,4 @@
-import { isJoined } from '@cartagraph/core/card/character.ts';
+import { isChild } from '@cartagraph/core/card/character.ts';
 import type { Character, Face } from '@cartagraph/core/card/types.ts';
 import { type Art, own } from '../credit/credit.ts';
 import boy from './icons/boy.webp';
@@ -15,9 +15,9 @@ export const FACES: Record<Face, Art> = {
   woman: { label: '女', icon: girl, credit: own('少女の影絵') },
 };
 
-/** 途中で加わった仲間は大人なので、少年や少女にしない（#405） */
+/** 少年と少女の影絵は、子供だけに使う（#405・#412） */
 export const faceArtsOf = (who: Character): Record<Face, Art> =>
-  isJoined(who) ? PLAIN_FACES : FACES;
+  isChild(who) ? FACES : PLAIN_FACES;
 
 export const faceArtOf = (who: Character): Art | undefined => who.face && faceArtsOf(who)[who.face];
 

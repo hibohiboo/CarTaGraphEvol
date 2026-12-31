@@ -1,8 +1,10 @@
 import bookJson from '../../../../data/character.json';
+import campaignsJson from '../../../../data/campaigns.json';
 import comingJson from '../../../../data/scenarios.json';
 import worldJson from '../../../../data/world.json';
 import { parseCharacterBook } from '@cartagraph/schema/game/card.ts';
 import type { CharacterBook } from '@cartagraph/core/card/types.ts';
+import { parseCampaigns, type Campaign } from '@cartagraph/schema/game/campaign.ts';
 import { parseComing, parseScenario } from '@cartagraph/schema/game/scenario.ts';
 import { parseWorld, type World } from '@cartagraph/schema/game/world.ts';
 import type { ComingScenario, Scenario } from '@cartagraph/core/scenario/types.ts';
@@ -42,5 +44,11 @@ if (!first) throw new Error(`1話目のシナリオ "${OPENING}" がありませ
 export const opening: Scenario = first;
 
 export const coming: ComingScenario[] = parseComing(comingJson, 'data/scenarios.json');
+
+export const campaigns: Campaign[] = parseCampaigns(campaignsJson, 'data/campaigns.json');
+const CITY = 'bell';
+const bell = campaigns.find((c) => c.id === CITY);
+if (!bell) throw new Error(`キャンペーン "${CITY}" がありません`);
+export const city: Campaign = bell;
 
 export const world: World = parseWorld(worldJson, 'data/world.json');

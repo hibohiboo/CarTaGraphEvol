@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { memoriesOf, type Ending } from '@cartagraph/core/roster/memories.ts';
-import { isNearFull, NEAR_NOTE } from '../lib/storage-use.ts';
-import { saveMemories, storageUse } from '../lib/memory-store.ts';
+import { isNearFull, NEAR_NOTE } from '../../lib/storage-use.ts';
+import { saveMemories, storageUse } from '../../lib/memory-store.ts';
 
 const lostNote = (e: unknown): string =>
   e instanceof DOMException && e.name === 'QuotaExceededError'
