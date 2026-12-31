@@ -444,6 +444,19 @@
       "seed": true
     },
     {
+      "id": "innkeeper",
+      "kind": "person",
+      "name": "酒場の主人",
+      "in": "bell-inn",
+      "text": "鐘の下亭の主人。冒険者への依頼の、窓口もしている。",
+      "look": "短い髪に、濃いひげ。がっしりした体に前かけをして、肩に布巾をかけている。",
+      "tags": [
+        "街",
+        "冒険者ギルド"
+      ],
+      "seed": true
+    },
+    {
       "id": "gareth",
       "kind": "person",
       "name": "ガレス",

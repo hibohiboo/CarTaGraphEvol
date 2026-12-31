@@ -1,7 +1,9 @@
 import type { CastFace } from '@cartagraph/core/card/types.ts';
-import type { Art } from '../credit/credit.ts';
+import { type Art, own } from '../credit/credit.ts';
 import type { Looks } from '../face/looks.ts';
 import { looks, plain } from './cast.ts';
+import giantRat from './icons/giant-rat.webp';
+import innkeeperPlain from './icons/innkeeper/plain.webp';
 import garethAnger from './icons/gareth/anger.webp';
 import garethPlain from './icons/gareth/plain.webp';
 import garethSad from './icons/gareth/sad.webp';
@@ -27,6 +29,15 @@ import irisShy from './icons/iris/shy.webp';
 import irisSmile from './icons/iris/smile.webp';
 import irisSurprise from './icons/iris/surprise.webp';
 import irisThinking from './icons/iris/thinking.webp';
+
+/** 街の人と、モンスター（#429） */
+export const BELL_ARTS: Partial<Record<string, Art>> = {
+  innkeeper: plain('酒場の主人', innkeeperPlain),
+  'giant-rat': { label: '大ねずみ', icon: giantRat, credit: own('大ねずみ') },
+};
+
+/** 人は、表情の絵がまだ無くても書く。無いと、台詞の横の丸に、物の絵のように小さく出る */
+export const BELL_LOOKS: Partial<Record<string, Looks>> = { innkeeper: {} };
 
 /** ベルハイムの四人（#414）。冒険者証の「顔を変える」でも、この絵を選べる。名前は、その人の名前にそろえる */
 export const CAST_FACES: Record<CastFace, Art> = {

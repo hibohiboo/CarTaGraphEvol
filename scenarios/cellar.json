@@ -86,6 +86,7 @@
       "byKind": {},
       "world": [
         "bell-inn",
+        "innkeeper",
         "gareth",
         "sena",
         "nico",
@@ -137,6 +138,7 @@
       "byKind": {},
       "world": [
         "bell-inn",
+        "innkeeper",
         "gareth",
         "sena",
         "nico",
@@ -578,6 +580,7 @@
       "end": true,
       "world": [
         "bell-inn",
+        "innkeeper",
         "gareth",
         "sena",
         "nico",
@@ -599,6 +602,7 @@
       "end": true,
       "world": [
         "bell-inn",
+        "innkeeper",
         "gareth",
         "sena",
         "nico",

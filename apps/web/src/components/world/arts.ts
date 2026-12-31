@@ -2,7 +2,7 @@ import type { WorldCard } from '@cartagraph/core/world/world.ts';
 import { WORLD_KINDS } from '@cartagraph/core/world/world.ts';
 import { type Art, own } from '../credit/credit.ts';
 import type { Looks } from '../face/looks.ts';
-import { CAST_FACES, CAST_LOOKS } from './bell-cast.ts';
+import { BELL_ARTS, BELL_LOOKS, CAST_FACES, CAST_LOOKS } from './bell-cast.ts';
 import {
   FATHER,
   FATHER_LOOKS,
@@ -41,6 +41,7 @@ export const CARD_ARTS: Partial<Record<string, Art>> = {
   toto: TOTO,
   'toto-father': FATHER,
   ...CAST_FACES,
+  ...BELL_ARTS,
   poyo: { label: 'ポヨ', icon: poyo, credit: own('ポヨ') },
 };
 
@@ -54,6 +55,7 @@ export const CARD_LOOKS: Partial<Record<string, Looks>> = {
   toto: TOTO_LOOKS,
   'toto-father': FATHER_LOOKS,
   ...CAST_LOOKS,
+  ...BELL_LOOKS,
 };
 
 export const artOf = (card: Pick<WorldCard, 'id' | 'kind'>, arts = CARD_ARTS): Art =>
