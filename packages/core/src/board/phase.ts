@@ -1,5 +1,6 @@
 import { limitTargets } from '../scenario/rules/deadly-check.ts';
 import { battleTargets } from '../scenario/rules/battle-check.ts';
+import { splitTargets } from '../scenario/rules/split-check.ts';
 import { outcomesOf } from '../scenario/dealt.ts';
 import type { Beat, Scenario } from '../scenario/types.ts';
 
@@ -44,7 +45,7 @@ export function pathsOf(s: Scenario): Steps {
     ...outcomesOf(s).flatMap(({ beat, outcome: { to } }) =>
       to === undefined ? [] : [{ from: beat, to }],
     ),
-    ...battleTargets(s).map(({ beat, to }) => ({ from: beat, to })),
+    ...[...battleTargets(s), ...splitTargets(s)].map(({ beat, to }) => ({ from: beat, to })),
   ]);
 }
 

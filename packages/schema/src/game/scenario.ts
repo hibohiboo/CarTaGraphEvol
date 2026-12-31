@@ -105,6 +105,8 @@ export const whenSchema = z.strictObject({
   lead: z.array(leadSchema).min(1).optional(),
   /** 前の話で見つけた、思い出のカードの id。すべて持つときだけ（#378） */
   kept: z.array(z.string()).min(1).optional(),
+  /** 出来合いのパーティーの名前。全員が、その場にいるときだけ（#419） */
+  here: z.array(z.string()).min(1).optional(),
 });
 export type When = z.output<typeof whenSchema>;
 
@@ -173,6 +175,29 @@ export const battleSchema = z.strictObject({
 });
 export type Battle = z.output<typeof battleSchema>;
 
+/** 下の並びに、「旧市街」のように出す長さ */
+export const PLACE_MAX = 5;
+const placeSchema = z.string().regex(/\S/, '空にはできません').max(PLACE_MAX);
+
+const splitGroupSchema = z.strictObject({
+  /** シーンの group に書く */
+  id: z.string(),
+  /** 「旧市街へ」のように、選ぶカードと知らせに出す */
+  label: z.string(),
+  place: placeSchema,
+  /** この組が持っていく、仲間・持ち物のカードの id。書かないカードは、はじめの組が持つ */
+  holds: z.array(z.string()).optional(),
+});
+
+/** はじめの組へ行く pick 人を、遊ぶ人が選ぶ。残りは、もう一方へ行く */
+export const splitSchema = z.strictObject({
+  ask: z.string(),
+  pick: positiveInt,
+  groups: z.tuple([splitGroupSchema, splitGroupSchema]),
+  to: z.string(),
+});
+export type SplitSpec = z.output<typeof splitSchema>;
+
 export const phaseSchema = z.enum(['opening', 'middle', 'climax', 'ending']);
 
 /** 戦闘と結末は、シーンの中身から自動で付くので、ここには無い */
@@ -214,6 +239,12 @@ export const beatSchema = z.strictObject({
   /** 世界観カードの id。遊ぶ画面には出さない */
   world: z.array(z.string()).optional(),
   battle: battleSchema.optional(),
+  /** 二手に分かれるシーン。カードの代わりに、組を選ぶ（#419） */
+  split: splitSchema.optional(),
+  /** その場にいる組。書かなければ、全員がいる */
+  group: z.string().optional(),
+  /** 組が場所を移ったとき。書かなければ、分かれたときの場所のまま */
+  place: placeSchema.optional(),
   /** 酒場に登録する仲間の id。着いたとき、いっしょにいる仲間だけ */
   join: z.array(z.string()).optional(),
 });

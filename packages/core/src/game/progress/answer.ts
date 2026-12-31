@@ -1,4 +1,5 @@
-import { type Play, currentBeat, birthsOf } from '../play.ts';
+import { birthsOf, heldHere, membersHere } from '../party/split.ts';
+import { type Play, currentBeat } from '../play.ts';
 import { keepsakesOf, leadIn } from '../../scenario/natures.ts';
 import type { CharacterBook, PlayedCard } from '../../card/types.ts';
 import type { Beat, Lead, Outcome, SceneCard, When } from '../../scenario/types.ts';
@@ -24,21 +25,28 @@ export interface Having {
   lead: Lead;
   /** 思い出のカード */
   kept: string[];
+  /** その場にいる人の名前 */
+  here: string[];
 }
 
 export const havingOf = (play: Play): Having => ({
-  ids: [...play.held.map((h) => h.card.id), ...birthsOf(play).map((b) => b.id)],
+  ids: [...heldHere(play).map((h) => h.card.id), ...birthsOf(play).map((b) => b.id)],
   lead: leadIn(play),
   kept: keepsakesOf(play).map((k) => k.id),
+  here: membersHere(play).map((m) => m.character.name),
 });
 
-const NOTHING: Having = { ids: [], lead: 'none', kept: [] };
+const NOTHING: Having = { ids: [], lead: 'none', kept: [], here: [] };
 
-const fits = ({ has = [], lacks = [], lead, kept = [] }: When, having: Having): boolean =>
+const fits = (
+  { has = [], lacks = [], lead, kept = [], here = [] }: When,
+  having: Having,
+): boolean =>
   (!lead || lead.includes(having.lead)) &&
   has.every((id) => having.ids.includes(id)) &&
   !lacks.some((id) => having.ids.includes(id)) &&
-  kept.every((id) => having.kept.includes(id));
+  kept.every((id) => having.kept.includes(id)) &&
+  here.every((name) => having.here.includes(name));
 
 export const isOpen = (scene: SceneCard, tried: string[], having = NOTHING): boolean =>
   (scene.after === undefined || tried.includes(scene.after)) && fits(scene.when ?? {}, having);

@@ -1,13 +1,34 @@
 import type { CharacterBook } from '../card/types.ts';
 import { fitsParty } from '../game/party/party.ts';
 import type { Problem, Rule } from '../scenario/check.ts';
-import type { Scenario } from '../scenario/types.ts';
+import { SPEECH } from '../scenario/rules/talk-check.ts';
+import type { Beat, Scenario } from '../scenario/types.ts';
 import type { Campaign } from './campaign.ts';
 
 interface CampaignsWithBook {
   campaigns: Campaign[];
   scenarios: Scenario[];
   book: CharacterBook;
+}
+
+const castOf = (s: Scenario, campaigns: Campaign[]): string[] =>
+  campaigns.find((c) => c.id === s.campaign)?.party.map((m) => m.name) ?? [];
+
+const isSpeech = (text: string): boolean => SPEECH.test(text);
+
+/** 組のシーンの、だれがいても出る語り。冒険者のカードの結果は、その人がいるときだけ出る */
+function narrationIn(
+  { group, text, situation = [], sceneCards, byCard, byKind }: Beat,
+  book: CharacterBook,
+): string[] {
+  if (group === undefined) return [];
+  const open = sceneCards.filter((c) => !c.when?.here).map((c) => c.outcome);
+  const carried = Object.entries(byCard).flatMap(([id, o]) => (book.cards[id] ? [] : [o]));
+  const told = [...open, ...carried, ...Object.values(byKind)].flatMap((o) => [
+    ...o.text,
+    ...(o.roll?.failure.text ?? []),
+  ]);
+  return [...text, ...situation, ...told].filter((t) => !isSpeech(t));
 }
 
 export const campaignRules: Rule<CampaignsWithBook>[] = [
@@ -72,6 +93,42 @@ export const campaignRules: Rule<CampaignsWithBook>[] = [
             : [`「${c.name}」の${name}の職業 "${job}" に、育ち方（growth）がありません`],
         ),
       ),
+  },
+  {
+    id: 'here-in-cast',
+    description:
+      '行動カードの when の here には、そのキャンペーンの、出来合いのパーティーの名前を書く。ほかの話には書かない',
+    origin: 419,
+    check: ({ campaigns, scenarios }) =>
+      scenarios.flatMap((s) => {
+        const cast = castOf(s, campaigns);
+        return Object.values(s.beats).flatMap((b) =>
+          b.sceneCards
+            .flatMap((c) => c.when?.here ?? [])
+            .filter((name) => !cast.includes(name))
+            .map(
+              (name) =>
+                `「${s.title}」の「${b.title}」の here の「${name}」は、パーティーにいません`,
+            ),
+        );
+      }),
+  },
+  {
+    id: 'group-narration-no-names',
+    description:
+      '組のシーンの語りには、パーティーの人の名前を書かない。だれが来るかは、遊ぶ人が選ぶので、いない人が動いてしまう。台詞と、その人がいるときだけ出るカード（here・その人の手札）の結果には書ける',
+    origin: 419,
+    check: ({ campaigns, scenarios, book }) =>
+      scenarios.flatMap((s) => {
+        const cast = castOf(s, campaigns);
+        return Object.values(s.beats).flatMap((b) =>
+          narrationIn(b, book)
+            .filter((t) => cast.some((name) => t.includes(name)))
+            .map(
+              (t) => `「${s.title}」の「${b.title}」の語りに、パーティーの人の名前があります：${t}`,
+            ),
+        );
+      }),
   },
 ];
 

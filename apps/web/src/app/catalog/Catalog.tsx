@@ -254,8 +254,24 @@ export function Catalog() {
         ]}
         onWho={noop}
       />
+      <p className="lead">二手に分かれているあいだは、いない人を薄くして、居場所を出す：</p>
+      <PartyBar
+        people={[
+          { name: 'リオ', art: FACES.man, vitals: ['HP 10／12'] },
+          { name: 'ミオ', art: FACES.woman, vitals: ['HP 9／9'], away: '旧市街' },
+        ]}
+        onWho={noop}
+      />
       <p className="lead">酒場で「パーティー」のカードを押すと、顔ぶれが開く：</p>
       <PartyStrip book={book} party={[sampleCharacter]} onWho={noop} />
+      <p className="lead">二手に分かれるときは、同じカードで組を選ぶ：</p>
+      <PartyStrip
+        book={book}
+        party={[sampleCharacter, sampleCharacter]}
+        chosen={[0]}
+        topOf={(at) => (at === 0 ? '裏庭へ' : '階段へ')}
+        onWho={noop}
+      />
       <div className="tall places is-low">
         <PlaceCard art={PARTY} open onPut={noop} />
         <PlaceCard art={TO_HAND} onPut={noop} />

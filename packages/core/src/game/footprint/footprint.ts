@@ -16,7 +16,9 @@ export type Declaration =
   /** by は、指示した仲間の id */
   | { do: 'move'; by: string; name: string; target?: string }
   | { do: 'equip'; id: string; on: boolean }
-  | { do: 'fate'; dice: Dice };
+  | { do: 'fate'; dice: Dice }
+  /** who は、はじめの組へ行った人の、パーティーの中の位置 */
+  | { do: 'split'; who: number[] };
 
 /** 出したカードの結果 */
 export interface Last {
@@ -32,6 +34,8 @@ export interface Last {
   /** パーティーで遊ぶときだけ付ける */
   by?: string;
   hurtWho?: string[];
+  /** その場にいなかった人の名前（#419） */
+  absent: string[];
 }
 
 export type Result =
@@ -43,7 +47,11 @@ export type Result =
       dealt: Card[];
       /** 入ったときの {ひとこと} など。あとの行動で性格が変わっても、過去は変わらない（#372） */
       words: Words;
+      absent: string[];
+      /** 二手に分かれているときの場所 */
+      place?: string;
     }
+  | { type: 'split'; who: string[]; label: string }
   | { type: 'card'; last: Last }
   | { type: 'equip'; gear: Pick<Equip, 'id' | 'name' | 'text'>; on: boolean }
   | { type: 'battle' }
@@ -82,6 +90,8 @@ export function noticeOf(r: Result): string | undefined {
       return '戦闘が始まった';
     case 'end':
       return END_TEXT[r.end];
+    case 'split':
+      return `${r.who.join('と')}は、${r.label}`;
     case 'equip':
       return r.on ? `「${r.gear.name}」を装備した` : `「${r.gear.name}」を袋にしまった`;
     default:

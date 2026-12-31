@@ -43,6 +43,7 @@ export const contents: Section[] = [
       { id: 'w-field', title: '場のカード（field・flip）' },
       { id: 'w-world', title: '世界観カード（world）' },
       { id: 'w-when', title: '持っているカードで変わるシーン' },
+      { id: 'w-split', title: '二手に分かれる（split）' },
       { id: 'w-roll', title: '判定とダメージ' },
       { id: 'w-battle', title: '戦闘' },
       { id: 'w-end', title: '結末' },

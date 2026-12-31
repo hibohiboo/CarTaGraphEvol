@@ -2,10 +2,10 @@
 import { lastOf } from '@cartagraph/core/game/footprint/footprint.ts';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { handOf } from '@cartagraph/core/card/character.ts';
 import { parseCharacterBook } from '@cartagraph/schema/game/card.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
-import { leaderOf } from '@cartagraph/core/game/party/members.ts';
+import { partyHand } from '@cartagraph/core/game/party/members.ts';
+import { heldHere, membersHere } from '@cartagraph/core/game/party/split.ts';
 import { hasEnteredScene, showsSituation } from '@cartagraph/core/game/footprint/messages.ts';
 import { canAnswer, isOpen, havingOf } from '@cartagraph/core/game/progress/answer.ts';
 import { currentBeat } from '@cartagraph/core/game/play.ts';
@@ -56,8 +56,8 @@ const out = [
     ),
   ...(play.focus === undefined
     ? [
-        ...play.held.map((h) => mark(h.card, h.group, true)),
-        ...handOf(book, leaderOf(play.party).character).map((c) => mark(c, '手札', false)),
+        ...heldHere(play).map((h) => mark(h.card, h.group, true)),
+        ...partyHand(book, membersHere(play)).map(({ card: c }) => mark(c, '手札', false)),
       ]
     : []),
   '  白紙のカード',

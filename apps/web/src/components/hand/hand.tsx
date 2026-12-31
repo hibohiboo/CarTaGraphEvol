@@ -58,7 +58,7 @@ export const handItems = (
   focus?: string,
   owners: Record<string, string[]> = {},
   births: Birth[] = [],
-  { lead, kept }: Omit<Having, 'ids'> = { lead: 'none', kept: [] },
+  having: Omit<Having, 'ids'> = { lead: 'none', kept: [], here: [] },
   features: string[] = [],
   known: CharacterBook['features'] = {},
 ): HandItem[] => {
@@ -68,7 +68,7 @@ export const handItems = (
     !tried.includes(card.id) && canAnswer(beat, card, isHeld);
   // 一度出してとどまった行動カードは、もう出せないので並べない（#54）
   const scene = beat.sceneCards
-    .filter((c) => isOpen(c, tried, { ids, lead, kept }) && !tried.includes(c.card.id))
+    .filter((c) => isOpen(c, tried, { ...having, ids }) && !tried.includes(c.card.id))
     .map((c): HandItem => ({
       type: 'card',
       card: actionCard(c, known),

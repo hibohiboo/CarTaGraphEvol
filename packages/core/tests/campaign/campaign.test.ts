@@ -1,7 +1,7 @@
 import { isGrower } from '../../src/card/growth.ts';
 import { castRoster, newCast, type Campaign } from '../../src/campaign/campaign.ts';
 import { checkCampaigns } from '../../src/campaign/check.ts';
-import type { Scenario } from '../../src/scenario/types.ts';
+import type { Beat, Scenario } from '../../src/scenario/types.ts';
 import { beat, book as plain } from '@cartagraph/schema/tests/fixtures.ts';
 
 const book = {
@@ -29,6 +29,17 @@ const story: Scenario = {
   campaign: 'city',
   party: { min: 2, max: 2 },
 };
+
+const told = { text: ['アが笑った。'], from: 'seed' as const };
+const onlyWith = (here: string[]) => ({
+  card: { id: 'c', name: '', text: '' },
+  when: { here },
+  outcome: told,
+});
+const group = (b: Partial<Beat>) => ({
+  ...story,
+  beats: { a: beat({ title: 'a', group: 'x', ...b }) },
+});
 
 const rulesOf = (campaigns: Campaign[], scenarios: Scenario[]) =>
   checkCampaigns({ campaigns, scenarios, book }).map((p) => p.rule);
@@ -86,5 +97,18 @@ describe('出来合いのパーティー（#412）', () => {
     expect(rulesOf([city], [{ ...barn, beats: { a: { ...end, xp: 3 } } }])).toEqual([
       'campaign-end-has-xp',
     ]);
+  });
+
+  it('組のシーンの語りにパーティーの名前を書く・いない人を here に書くのは、見つける（#419）', () => {
+    expect(
+      rulesOf([city], [group({ text: ['ア：「イ」'], sceneCards: [onlyWith(['ア'])] })]),
+    ).toEqual([]);
+    expect(rulesOf([city], [group({ sceneCards: [onlyWith(['ウ'])] })])).toEqual(['here-in-cast']);
+    for (const b of [
+      { text: ['アがいる。'] },
+      { byCard: { lamp: told } },
+      { byKind: { 観察: told } },
+    ])
+      expect(rulesOf([city], [group(b)])).toEqual(['group-narration-no-names']);
   });
 });

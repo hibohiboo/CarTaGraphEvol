@@ -14,6 +14,7 @@ import { LEADS } from './natures.ts';
 import { natureRules } from './rules/nature-check.ts';
 import { talkRules } from './rules/talk-check.ts';
 import { storyRules } from './rules/story-check.ts';
+import { edgesOf, splitRules, splitTargets } from './rules/split-check.ts';
 import type { Lead, Outcome, SceneCard, Scenario } from './types.ts';
 
 export interface Problem {
@@ -34,17 +35,6 @@ export interface ScenarioWithBook {
   book: CharacterBook;
 }
 
-function edgesOf(s: Scenario): Map<string, string[]> {
-  const next = new Map<string, string[]>();
-  const add = (from: string, to: string) => next.set(from, [...(next.get(from) ?? []), to]);
-  for (const o of outcomesOf(s)) {
-    if (o.outcome.to !== undefined) add(o.beat, o.outcome.to);
-    if ((o.outcome.hurt ?? 0) > 0) for (const to of limitTargets(s)) add(o.beat, to);
-  }
-  for (const { beat, to } of battleTargets(s)) add(beat, to);
-  return next;
-}
-
 const advances = (o: Outcome, here: string): boolean => {
   const moves = (x: Outcome) => x.to !== undefined && x.to !== here;
   return moves(o) && (!o.roll || moves(o.roll.failure) || (o.roll.failure.hurt ?? 0) > 0);
@@ -54,9 +44,10 @@ const stays = (o: Outcome | undefined, here: string): boolean =>
   o !== undefined && (o.to === undefined || o.to === here);
 
 /** ほかの条件が何も無くても、この性格なら出てくる */
-const opensFor = ({ after, when }: SceneCard, lead: Lead): boolean => {
-  if (after !== undefined || when?.has || when?.lacks || when?.kept) return false;
-  return !when?.lead || when.lead.includes(lead);
+const opensFor = ({ after, when = {} }: SceneCard, lead: Lead): boolean => {
+  const { lead: leads, ...others } = when;
+  const unsure = after !== undefined || Object.keys(others).length > 0;
+  return !unsure && (!leads || leads.includes(lead));
 };
 
 export const scenarioRules: Rule<ScenarioWithBook>[] = [
@@ -95,6 +86,9 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
       ...battleTargets(s)
         .filter(({ to }) => !s.beats[to])
         .map(({ beat, end, to }) => `シーン "${beat}" の戦闘の${end}の行き先 "${to}" がありません`),
+      ...splitTargets(s)
+        .filter(({ to }) => !s.beats[to])
+        .map(({ beat, to }) => `シーン "${beat}" で分かれたあとの行き先 "${to}" がありません`),
     ],
   },
   {
@@ -118,7 +112,7 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
   {
     id: 'can-advance',
     description:
-      '結末でないシーンには、だれでも出せて先へ進める行動カードがある（行き詰まらない）。after や when の付いたカードは数えない。ただし、when が性格（lead）だけで、どの性格にも1枚はあればよい。戦闘のシーンは、勝敗で先へ進む',
+      '結末でないシーンには、だれでも出せて先へ進める行動カードがある（行き詰まらない）。after や when の付いたカードは数えない。ただし、when が性格（lead）だけで、どの性格にも1枚はあればよい。戦闘のシーンは勝敗で、二手に分かれるシーンは組を選んで、先へ進む',
     origin: 7,
     check: ({ scenario: s }) =>
       Object.entries(s.beats)
@@ -126,6 +120,7 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
           ([id, b]) =>
             !b.end &&
             !b.battle &&
+            !b.split &&
             !LEADS.every((lead) =>
               b.sceneCards.some((c) => opensFor(c, lead) && advances(c.outcome, id)),
             ),
@@ -325,6 +320,7 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
   ...featureRules,
   ...natureRules,
   ...talkRules,
+  ...splitRules,
 ];
 
 function growthProblems({ growth, acts }: CharacterBook): string[] {

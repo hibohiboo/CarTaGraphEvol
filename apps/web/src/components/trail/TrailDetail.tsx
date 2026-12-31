@@ -21,10 +21,11 @@ const featureText = ({ features: f }: TrailCard): string =>
   f ? `${names(f.cards)}（${f.by}）` : '';
 
 export function TrailDetail({ scene: s, debug }: { scene: TrailScene; debug?: boolean }) {
-  const empty = s.dealt.length === 0 && s.cards.length === 0 && !s.battle && !s.field;
+  const empty = ![s.dealt.length, s.cards.length, s.battle, s.field, s.split].some(Boolean);
   return (
     <>
       <p className="trail-title">{s.title}</p>
+      {s.place === undefined ? null : <p className="trail-dealt">場所：{s.place}</p>}
       {s.field ? (
         <ul className="trail-played">
           {s.field.map((f) => (
@@ -63,6 +64,7 @@ export function TrailDetail({ scene: s, debug }: { scene: TrailScene; debug?: bo
       {s.battle ? (
         <BattleRounds rounds={s.battle.rounds} features={debug ? names(s.battle.features) : ''} />
       ) : null}
+      <FateLines lines={s.split} />
       <FateLines lines={s.fates} />
       {empty ? <p className="trail-none">カードは出していない</p> : null}
     </>

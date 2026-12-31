@@ -4,9 +4,9 @@ import type { Dice } from './dice.ts';
 import type { Scenario, Dealt, Beat } from '../scenario/types.ts';
 import type { Member } from './party/members.ts';
 import type { Footprint } from './footprint/footprint.ts';
+import type { Split } from './party/split.ts';
 import type { Found } from '../card/features.ts';
 import type { FoundKeepsake } from '../card/keepsakes.ts';
-import type { Birth, PlayedCard } from '../card/types.ts';
 import type { NatureMap } from '../scenario/natures.ts';
 
 /** いま、シーン・戦闘・生死判定のどこにいるか（#339） */
@@ -43,17 +43,18 @@ export interface Play {
   keepsakes?: FoundKeepsake[];
   /** 前の話のぶんも数えるので、すべての話のタグを持つ */
   natures: NatureMap;
+  /** 合流しても残し、だれがいるかは、シーンの group で決める（#419） */
+  split?: Split;
   /** いちばん新しい足跡の知らせを、読んだところまでのボード */
   frames: Frame[];
 }
 
-export const isHeld = (play: Play, card: PlayedCard): boolean =>
-  play.held.some((h) => h.card.id === card.id);
+/** いちばん新しい行動宣言をしたシーン。応えを読んでいるあいだは、まだここにいる */
+export const playedBeat = (play: Play): Beat =>
+  play.scenario.beats[play.footprints.at(-1)?.beatId ?? play.beatId] ?? currentBeat(play);
 
 export function currentBeat(play: Play): Beat {
   const beat = play.scenario.beats[play.beatId];
   if (!beat) throw new Error(`シーン "${play.beatId}" がありません`);
   return beat;
 }
-
-export const birthsOf = (play: Play): Birth[] => play.party.flatMap((m) => m.stats.birth ?? []);

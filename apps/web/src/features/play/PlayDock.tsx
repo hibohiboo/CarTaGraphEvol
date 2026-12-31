@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import { xpNote } from '../../components/skill/act-note.ts';
-import type { Card } from '@cartagraph/core/card/types.ts';
+import type { Card, CharacterBook } from '@cartagraph/core/card/types.ts';
 import { canFlee } from '@cartagraph/core/game/progress/act.ts';
 import { canReplay } from '@cartagraph/core/scenario/ending.ts';
 import { AllyDock } from './battle/AllyDock.tsx';
 import { BattleDock } from './battle/BattleDock.tsx';
 import { HandDock } from './hand/HandDock.tsx';
+import { SplitDock } from './hand/SplitDock.tsx';
 import { FateDock } from './fate/FateDock.tsx';
 import { End } from './end/End.tsx';
 import { exitOf } from './end/exit.ts';
@@ -26,6 +27,7 @@ function leftBy({ play, beat, lost, again }: ReturnType<typeof usePlay>, unfiled
 }
 
 export interface DockProps {
+  book: CharacterBook;
   p: ReturnType<typeof usePlay>;
   writing: boolean;
   hideEnd: boolean;
@@ -42,6 +44,7 @@ export interface DockProps {
 }
 
 export function PlayDock({
+  book,
   p,
   writing,
   hideEnd,
@@ -97,6 +100,15 @@ export function PlayDock({
   }
   if (play.now.in === 'battle')
     return <BattleDock acts={p.acts} canFlee={canFlee(play)} onAct={p.act} />;
+  if (beat.split)
+    return (
+      <SplitDock
+        book={book}
+        party={play.party.map((m) => m.character)}
+        split={beat.split}
+        onSplit={p.split}
+      />
+    );
   return (
     <HandDock
       play={play}

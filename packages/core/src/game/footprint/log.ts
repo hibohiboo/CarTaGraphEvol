@@ -1,6 +1,7 @@
 import { fillWords } from '../../scenario/natures.ts';
 import type { Beat } from '../../scenario/types.ts';
-import { isSituationShown, messagesIn, showsSituation, type Message } from './messages.ts';
+import { absentOf } from '../party/split.ts';
+import { isHeard, isSituationShown, messagesIn, showsSituation, type Message } from './messages.ts';
 import { currentBeat, type Play } from '../play.ts';
 import type { Footprint, Last, Result } from './footprint.ts';
 
@@ -15,13 +16,20 @@ export interface LogLine extends Omit<Message, 'kind'> {
 
 export interface LogScene {
   title: string;
+  place?: string;
   lines: LogLine[];
 }
 
 type Entered = Extract<Result, { type: 'enter' }>;
 
-const proseOf = (beatId: string, beat: Beat, key: 'text' | 'situation'): LogLine[] =>
-  (beat[key] ?? []).map((text, i) => ({ kind: 'line', text, path: ['beats', beatId, key, i] }));
+const proseOf = (
+  { beatId, absent }: Pick<Entered, 'beatId' | 'absent'>,
+  beat: Beat,
+  key: 'text' | 'situation',
+): LogLine[] =>
+  (beat[key] ?? [])
+    .map((text, i): LogLine => ({ kind: 'line', text, path: ['beats', beatId, key, i] }))
+    .filter((l) => isHeard(l.text, absent));
 
 /** 戦闘の行動・生死判定・装備の付け外しは、だれが何をしたかが、知らせの文に出る */
 function putOf({ card, by, roll }: Last): LogLine[] {
@@ -50,7 +58,8 @@ interface Visit extends LogScene {
 const visit = (at: Entered): Visit => ({
   at,
   title: at.beat.title,
-  lines: proseOf(at.beatId, at.beat, 'text').map((l) => ({
+  ...(at.place === undefined ? {} : { place: at.place }),
+  lines: proseOf(at, at.beat, 'text').map((l) => ({
     ...l,
     text: fillWords(l.text, at.words),
   })),
@@ -58,7 +67,7 @@ const visit = (at: Entered): Visit => ({
 
 function tellSituation(v: Visit, beat: Beat, entered: boolean): void {
   if (v.told || !isSituationShown(beat, entered)) return;
-  v.lines.push(...proseOf(v.at.beatId, beat, 'situation'));
+  v.lines.push(...proseOf(v.at, beat, 'situation'));
   v.told = true;
 }
 
@@ -82,18 +91,22 @@ export function logOf(play: Play): LogScene[] {
   // GM が、いまいるシーンの題を直したら、すぐに合わせる（#340）
   const last = visits.at(-1);
   if (last) last.title = currentBeat(play).title;
-  return visits.map(({ title, lines }) => ({ title, lines }));
+  return visits.map(({ title, place, lines }) => ({
+    title,
+    ...(place === undefined ? {} : { place }),
+    lines,
+  }));
 }
 
 /** いまいるシーンのやりとり。いまの状況は、手札のすぐ上に来るように、いつも最後に置く（#392） */
 export function sceneLogOf(play: Play): LogLine[] {
-  const { beatId } = play;
+  const at = { beatId: play.beatId, absent: absentOf(play) };
   const beat = currentBeat(play);
   const results = play.footprints.flatMap((f) => f.results);
   const entered = results.findLastIndex((r) => r.type === 'enter');
   return [
-    ...proseOf(beatId, beat, 'text'),
+    ...proseOf(at, beat, 'text'),
     ...results.slice(entered + 1).flatMap(linesOf),
-    ...(showsSituation(play) ? proseOf(beatId, beat, 'situation') : []),
+    ...(showsSituation(play) ? proseOf(at, beat, 'situation') : []),
   ];
 }

@@ -22,8 +22,9 @@ export function LogScene({
   const party = play.party.map((m) => m.character);
   return (
     <div className="log">
-      {scenes.map(({ title, lines }, at) => (
+      {scenes.map(({ title, place, lines }, at) => (
         <section key={`${String(at)}:${title}`}>
+          {place === undefined ? null : <p className="place-now">{place}</p>}
           <h2>{title}</h2>
           <Talk lines={linesWith(lines, fill, ed)} party={party} />
         </section>

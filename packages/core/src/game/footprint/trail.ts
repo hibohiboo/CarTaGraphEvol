@@ -31,9 +31,15 @@ export function flipsOf(play: Play): TrailField[] {
   return beat ? withFlips(fieldOf(beat), lastOf(play)).filter((f) => f.back) : [];
 }
 
-const sceneOf = ({ beatId, beat, dealt }: Extract<Result, { type: 'enter' }>): TrailScene => ({
+const sceneOf = ({
+  beatId,
+  beat,
+  dealt,
+  place,
+}: Extract<Result, { type: 'enter' }>): TrailScene => ({
   beatId,
   title: beat.title,
+  ...(place === undefined ? {} : { place }),
   dealt,
   cards: [],
   ...(beat.end ? { end: true } : {}),
@@ -90,6 +96,8 @@ function addCard(scene: TrailScene, card: TrailCard, last?: Last): void {
 function addTo(scene: TrailScene, r: Result, party: Party, book: CharacterBook): void {
   const { battle } = scene;
   if (r.type === 'fate') scene.fates = [...(scene.fates ?? []), r.text];
+  else if (r.type === 'split')
+    scene.split = [...(scene.split ?? []), ...[noticeOf(r)].flatMap((t) => t ?? [])];
   else if (r.type === 'card') addCard(scene, cardOf(r.last, party, book), r.last);
   else if (r.type === 'equip' && (!battle || battle.end)) addCard(scene, equipCard(r));
   else if (battle) addToBattle(battle, r, book);
@@ -127,6 +135,7 @@ const END_WORD: Record<BattleEnd, string> = { win: '勝ち', lose: '負け', fle
 export const endWord = (end: BattleEnd | undefined): string => (end ? END_WORD[end] : '途中');
 
 function sceneText(s: TrailScene): string {
+  if (s.split) return `${s.title}（${s.split.join('。')}）`;
   if (s.battle) {
     return `${s.title}（${String(s.battle.rounds.length)}ラウンド・${endWord(s.battle.end)}）`;
   }

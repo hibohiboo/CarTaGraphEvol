@@ -4,12 +4,25 @@ import { faceArtOf } from '../../../components/face/faces.ts';
 import { License } from '../../../components/license/License.tsx';
 import { LicenseSwitch } from '../../../components/license/LicenseSwitch.tsx';
 import type { CharacterBook } from '@cartagraph/core/card/types.ts';
+import { carriedBy } from '@cartagraph/core/game/party/split.ts';
 import { metOf } from '@cartagraph/core/game/party/companions.ts';
 import { pcKey, turnOf } from '@cartagraph/core/game/battle/battle.ts';
 import { EQUIP_COUNT } from '@cartagraph/core/game/party/gear.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
 import { epithetOf } from '@cartagraph/core/scenario/natures.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
+
+/** 二手に分かれているあいだは、組ごとに、持っている物を見せる（#419） */
+function duringOf(play: Play, at: number) {
+  const carried = carriedBy(play, at);
+  if (!carried) return {};
+  return {
+    during: {
+      met: metOf(play.scenario, carried),
+      items: carried.filter((d) => d.group === '持ち物').map((d) => d.card),
+    },
+  };
+}
 
 export function PlayLicense({
   book,
@@ -34,6 +47,7 @@ export function PlayLicense({
   const members = play.party;
   const lead = leaderOf(members);
   const other = at > 0 ? members[at] : undefined;
+  const during = duringOf(play, at);
   return (
     <div className="license-panel">
       <LicenseSwitch
@@ -52,6 +66,7 @@ export function PlayLicense({
           book={book}
           character={other.character}
           epithet={epithetOf(scenarios, other.character.keepsakes)}
+          {...during}
           now={{ hp: other.hp, mp: other.mp }}
           gear={{ items: other.gear }}
         />
@@ -60,10 +75,7 @@ export function PlayLicense({
           book={book}
           character={lead.character}
           epithet={epithetOf(scenarios, lead.character.keepsakes)}
-          during={{
-            met: metOf(play.scenario, play.held),
-            items: play.held.filter((d) => d.group === '持ち物').map((d) => d.card),
-          }}
+          {...during}
           now={{ hp: lead.hp, mp: lead.mp }}
           gear={{
             items: lead.gear,

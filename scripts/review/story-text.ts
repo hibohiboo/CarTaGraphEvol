@@ -58,6 +58,9 @@ function namesOf(scenario: Scenario, book: CharacterBook): Names {
 function beatLines(beat: Beat, names: Names): string[] {
   return [
     `## シーン「${beat.title}」`,
+    ...(beat.group === undefined
+      ? []
+      : ['（二手に分かれている。台詞は、4人のうち、この組にいる人の分だけが出る）']),
     ...(beat.field ?? []).map((f) => `（場のカード：${f.name}　${f.text}）`),
     ...beat.text.flatMap((t) => withNature(t, beat)),
     ...(beat.deal ?? []).map(
@@ -65,6 +68,7 @@ function beatLines(beat: Beat, names: Names): string[] {
     ),
     ...(beat.situation ?? []).map((t) => `  ［カードを選ぶ間、見えている文］${t}`),
     ...battleLines(beat, names),
+    ...splitLines(beat, names),
     ...beat.sceneCards.flatMap((c) => [
       `  ◆選べる行動「${c.card.name}」${c.card.text}${conditionOf(c, beat)}`,
       ...rolledLines(c.outcome, names),
@@ -107,10 +111,23 @@ function conditionOf(card: SceneCard, beat: Beat): string {
     ...(first ? [`（「${first.card.name}」のあとに出る）`] : []),
     ...(card.when?.lead ? ['（この枠の行動は、それまでに選んだ行動によって、2枚だけ出る）'] : []),
     ...(card.when?.kept ? ['（前の話で選んだ行動によって出る）'] : []),
+    ...(card.when?.here ? [`（${card.when.here.join('と')}がいるときだけ出る）`] : []),
     ...(card.when?.has || card.when?.lacks
       ? ['（持っているカードや、はじめに選んだ特徴によって出る）']
       : []),
   ].join('');
+}
+
+function splitLines({ split }: Beat, { scenes, cards }: Names): string[] {
+  if (!split) return [];
+  return [
+    `  ◆${split.ask}（残りの人は、もう1つの組になる）`,
+    ...split.groups.map(({ label, place, holds = [] }) => {
+      const held = holds.map((id) => `「${cards.get(id) ?? id}」`).join('');
+      return `    ［組］${label}（場所：${place}${held ? `　持っていく物：${held}` : ''}）`;
+    }),
+    `    → 「${scenes.get(split.to) ?? split.to}」へ`,
+  ];
 }
 
 function battleLines({ battle }: Beat, { scenes }: Names): string[] {

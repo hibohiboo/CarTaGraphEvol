@@ -35,6 +35,18 @@
 .party-bar button:disabled {
   opacity: 1;
 }
+/* その場にいない人は、右へ寄せて薄くする。文字は読めるようにする */
+.party-bar button.is-away {
+  color: var(--muted);
+  background: none;
+  border-style: dashed;
+}
+.party-bar button:not(.is-away) + .is-away {
+  margin-left: auto;
+}
+.party-bar .is-away .portrait {
+  opacity: 0.45;
+}
 .party-bar .portrait {
   flex: none;
   width: 1.9rem;

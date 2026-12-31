@@ -23,28 +23,35 @@ export function leaderOf(party: Member[]): Member {
 export const withLeader = (party: Member[], change: (m: Member) => Partial<Member>): Member[] =>
   party.map((m, i) => (i === 0 ? { ...m, ...change(m) } : m));
 
-export const standingIndexes = (members: Member[]): number[] =>
-  members.flatMap((m, i) => (m.hp > 0 ? [i] : []));
+const everyone = (members: Member[]): number[] => members.map((_, i) => i);
 
-/** 行動カードや配られたカードなど、だれの手札でもないカードは、全員で持っているとみる */
-export function holdersOf(members: Member[], card: PlayedCard): number[] {
+export const standingIndexes = (members: Member[], here = everyone(members)): number[] =>
+  here.filter((i) => (members[i]?.hp ?? 0) > 0);
+
+/** 行動カードや配られたカードなど、だれの手札でもないカードは、その場の全員で持っているとみる */
+export function holdersOf(members: Member[], card: PlayedCard, here = everyone(members)): number[] {
   const own = members.flatMap((m, i) => (m.cards.includes(card.id) ? [i] : []));
-  return own.length > 0 ? own : members.map((_, i) => i);
+  return own.length > 0 ? own.filter((i) => here.includes(i)) : here;
 }
 
 /** 倒れても続くシナリオを1人で遊ぶときなど、全員が倒れていれば、倒れた人でも出せる */
-export function actorsOf(members: Member[], card: PlayedCard): number[] {
-  const holders = holdersOf(members, card);
-  if (standingIndexes(members).length === 0) return holders.filter((i) => !members[i]?.fate?.dead);
+export function actorsOf(members: Member[], card: PlayedCard, here = everyone(members)): number[] {
+  const holders = holdersOf(members, card, here);
+  if (standingIndexes(members, here).length === 0)
+    return holders.filter((i) => !members[i]?.fate?.dead);
   return holders.filter((i) => (members[i]?.hp ?? 0) > 0);
 }
 
-export function actorOf(members: Member[], card: PlayedCard): number | undefined {
+export function actorOf(
+  members: Member[],
+  card: PlayedCard,
+  here = everyone(members),
+): number | undefined {
   const bonus = (i: number) => {
     const m = members[i];
     return m && card.kind ? bonusFor(m.stats, card.kind) : 0;
   };
-  return actorsOf(members, card).reduce<number | undefined>(
+  return actorsOf(members, card, here).reduce<number | undefined>(
     (best, i) => (best === undefined || bonus(i) > bonus(best) ? i : best),
     undefined,
   );
@@ -59,9 +66,10 @@ export function hurtTargets(
   outcome: Outcome,
   actor: number,
   pick: PickOne,
+  here = everyone(members),
 ): number[] {
   if (!outcome.hurt) return [];
-  const up = standingIndexes(members);
+  const up = standingIndexes(members, here);
   if (outcome.hurtWho === 'all') return up;
   if (outcome.hurtWho === 'random') return up.length > 0 ? [pick(up)] : [];
   return [actor];

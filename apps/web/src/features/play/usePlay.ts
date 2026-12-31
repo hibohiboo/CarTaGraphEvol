@@ -12,11 +12,13 @@ import type {
   CharacterBook,
   PlayedCard,
 } from '@cartagraph/core/card/types.ts';
-import { battleOf, birthsOf, currentBeat, type Play } from '@cartagraph/core/game/play.ts';
+import { birthsOf, heldHere, membersHere } from '@cartagraph/core/game/party/split.ts';
+import { battleOf, currentBeat, type Play } from '@cartagraph/core/game/play.ts';
 import { unfocus } from '@cartagraph/core/game/progress/declare.ts';
 import { playFate } from '@cartagraph/core/game/progress/fate.ts';
 import { playAct, playMove } from '@cartagraph/core/game/progress/act.ts';
 import { playCard } from '@cartagraph/core/game/progress/card.ts';
+import { playSplit } from '@cartagraph/core/game/progress/split.ts';
 import { playEquip } from '@cartagraph/core/game/progress/equip.ts';
 import { havingOf } from '@cartagraph/core/game/progress/answer.ts';
 import { beginParty } from '@cartagraph/core/game/progress/start.ts';
@@ -49,7 +51,7 @@ export function usePlay(
   };
   const beat = currentBeat(play);
   const battle = battleOf(play);
-  const cards = partyHand(book, play.party);
+  const cards = partyHand(book, membersHere(play));
   const hand = cards.map((c) => c.card);
   const owners =
     party.length > 1 ? Object.fromEntries(cards.map((c) => [c.card.id, c.owners])) : {};
@@ -78,7 +80,7 @@ export function usePlay(
       beat,
       hand,
       play.tried,
-      play.held,
+      heldHere(play),
       play.focus,
       owners,
       birthsOf(play),
@@ -119,6 +121,10 @@ export function usePlay(
     },
     put: (card: PlayedCard) => {
       setPlay((p) => playCard(p, card));
+      read();
+    },
+    split: (who: number[]) => {
+      setPlay((p) => playSplit(p, who));
       read();
     },
     lost: play.party.filter(isDead).map((m) => m.character.name),

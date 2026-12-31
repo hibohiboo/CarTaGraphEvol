@@ -1,5 +1,4 @@
 import type { ComponentType } from 'react';
-import type { CharacterBook } from '@cartagraph/core/card/types.ts';
 import type { LogScene as LoggedScene } from '@cartagraph/core/game/footprint/log.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { PlaceCard } from '../../components/party/PlaceCard.tsx';
@@ -52,7 +51,6 @@ export function PlayBody({
 }: Omit<DockProps, 'hideEnd'> & {
   view: ReturnType<typeof usePlayView>;
   ed: TextEdits;
-  book: CharacterBook;
   scenario: Scenario;
   scenarios: Scenario[];
   told: LoggedScene[] | undefined;
@@ -106,6 +104,7 @@ export function PlayBody({
       {view.view === 'story' ? <PlayStage p={p} ed={ed} listening={listening} fill={fill} /> : null}
       {listening ? null : (
         <PlayDock
+          book={book}
           p={p}
           writing={writing}
           hideEnd={view.view === 'log'}

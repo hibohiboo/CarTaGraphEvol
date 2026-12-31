@@ -1,6 +1,7 @@
 import { type Play, currentBeat, SCENE } from '../play.ts';
 import { unfocus, happen } from './declare.ts';
 import { metOf } from '../party/companions.ts';
+import { absentOf, holding, placeOf } from '../party/split.ts';
 import { battleStatsOf } from '../party/members.ts';
 import {
   openBattle,
@@ -20,11 +21,21 @@ import { type Route, nextPendingFate, routeTo } from '../party/fate.ts';
 export function enter(play: Play, beatId: string): Play {
   const deal = play.scenario.beats[beatId]?.deal ?? [];
   const fresh = deal.filter((d) => !play.held.some((h) => h.card.id === d.card.id));
-  const next = { ...unfocus(play), beatId, tried: [], held: [...play.held, ...fresh] };
+  const moved = { ...unfocus(play), beatId, tried: [], held: [...play.held, ...fresh] };
+  const next = { ...moved, ...holding(moved, fresh) };
   const dealt = fresh.map((d) => d.card);
   const words = wordsOf(next);
+  const place = placeOf(next);
   return startBattleIfAny(
-    happen(next, { type: 'enter', beatId, beat: currentBeat(next), dealt, words }),
+    happen(next, {
+      type: 'enter',
+      beatId,
+      beat: currentBeat(next),
+      dealt,
+      words,
+      absent: absentOf(next),
+      ...(place === undefined ? {} : { place }),
+    }),
   );
 }
 

@@ -10,6 +10,7 @@ import { FLEE, playAct, playMove } from '../game/progress/act.ts';
 import { actionCard } from '../game/progress/answer.ts';
 import { playCard } from '../game/progress/card.ts';
 import { playEquip } from '../game/progress/equip.ts';
+import { playSplit } from '../game/progress/split.ts';
 import { beginParty } from '../game/progress/start.ts';
 import { trailText, type TrailScene } from '../game/footprint/trail.ts';
 import { headline, type IssueDraft } from '../proposal/draft.ts';
@@ -31,6 +32,7 @@ function stepOf(d: Declaration): Step {
   if (d.do === 'flee') return { card: FLEE.id };
   if (d.do === 'fate') return { card: FATE.id, dice: d.dice };
   if (d.do === 'equip') return { card: d.id, equip: d.on ? 'on' : 'off' };
+  if (d.do === 'split') return { card: 'split', split: d.who };
   if (d.do === 'move') {
     const { do: _, name: card, ...rest } = d;
     return { card, ...rest };
@@ -61,6 +63,7 @@ function replayStep(p: Play, book: CharacterBook, step: Step): Play {
   const { card, dice, target, by, equip } = step;
   const fixed = dice && (() => dice);
   if (p.now.in === 'trial') return playFate(p, fixed);
+  if (step.split) return playSplit(p, step.split);
   if (equip) return playEquip(p, card, equip === 'on');
   if (p.now.in === 'scene') return playCard(p, cardIn(p, book, card), fixed, () => step.who ?? 0);
   if (by !== undefined) return playMove(p, by, card, target);
