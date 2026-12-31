@@ -55,6 +55,7 @@ import { Pick } from '../../components/pick/Pick.tsx';
 import { End } from '../../features/play/end/End.tsx';
 import { exitOf } from '../../features/play/end/exit.ts';
 import { Outcome } from '../../features/play/scene/Outcome.tsx';
+import { FACE_LOOKS } from '../../components/face/looks.ts';
 import { MessageText } from '../../components/talk/MessageText.tsx';
 import { Talk } from '../../components/talk/Talk.tsx';
 import { sceneLogOf } from '@cartagraph/core/game/footprint/log.ts';
@@ -179,6 +180,13 @@ export function Catalog() {
       </p>
       <FacePicker onPick={noop} />
       <Credits credits={FACE_IDS.map((f) => FACES[f].credit)} />
+
+      <p className="lead">台詞の「ネル（笑顔）：「…」」で選ぶ、仮の表情：</p>
+      <div className="catalog-kinds">
+        {Object.values(FACE_LOOKS)
+          .flatMap((looks) => Object.values(looks))
+          .map((a) => a && <img key={a.credit.name} src={a.icon} alt={a.credit.name} width={64} />)}
+      </div>
 
       <h2>世界観カードの絵</h2>
       <p className="lead">カードの種類ごとに1つ。カードごとの絵が無いときに出す：</p>

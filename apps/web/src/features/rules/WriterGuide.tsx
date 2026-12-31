@@ -1,3 +1,4 @@
+import { FACE_LOOKS } from '../../components/face/looks.ts';
 import { AimGuide } from '../../components/guide/AimGuide.tsx';
 import { StoryGuide } from '../../components/guide/StoryGuide.tsx';
 import { Heading } from './Heading.tsx';
@@ -31,6 +32,10 @@ export function WriterGuide() {
       <p>
         文は、会話の形で並ぶ。「ネル：「いらっしゃいませ」」のように「名前：「…」」と書いた文は、その人の吹き出しになり、ほかの文は、GM
         の語りになる。語りは、遊ぶ人を「きみ」と呼んで話しかけるつもりで書く。「さあ、どうする？」のような呼びかけは、ここぞという所だけにする。
+      </p>
+      <p>
+        台詞に表情を付けるときは、「ネル（笑顔）：「では、決まりです」」のように、名前の後ろに書く。その台詞だけ、絵が変わる。画面の名前に、表情は出ない。書かなければ、いつもの絵になる。いま使える表情は、
+        {Object.keys(FACE_LOOKS.woman).join('・')}。
       </p>
 
       <Heading id="w-story" level={3} />

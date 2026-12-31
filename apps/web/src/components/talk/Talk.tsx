@@ -15,7 +15,7 @@ export function Talk({
 }) {
   return (
     <div className="talk">
-      {turnsOf(lines, party[0]?.name ?? '').map(({ side, who, said }, i) => {
+      {turnsOf(lines, party[0]?.name ?? '').map(({ side, who, look, said }, i) => {
         const face = party.find((c) => c.name === who)?.face;
         const bubbles = said.map(({ put, text }, j) => (
           <p key={`${String(j)}:${text}`}>
@@ -33,7 +33,12 @@ export function Talk({
         }
         return (
           <div key={key} className={`talk-turn is-${side} tone-${String(toneOf(who))}`}>
-            <Speaker side={side} who={who} {...(face ? { face } : {})} />
+            <Speaker
+              side={side}
+              who={who}
+              {...(look ? { look } : {})}
+              {...(face ? { face } : {})}
+            />
             <div className="talk-said">
               <span className="talk-who">{who}</span>
               {bubbles}
