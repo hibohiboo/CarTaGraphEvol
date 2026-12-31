@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { read } from '../read.ts';
 import { faceSchema } from './card.ts';
 
-/** 出来合いの冒険者。登録も、顔や職業を選ぶこともしない */
+/** 出来合いの冒険者。登録も、職業を選ぶこともしない。顔は、はじめの顔で、冒険者証で変えられる */
 export const castSchema = z.strictObject({
   name: z.string(),
   origin: z.string(),

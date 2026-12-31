@@ -28,11 +28,17 @@ test('ベルハイムの四人で、試しの話を遊ぶ（#412）', async ({ p
   await card(page, 'ニコ').click();
   await expect(licenseHead(page)).toContainText('斥候');
   await shot(page, 'city-license.png');
+  await page.getByText('顔を変える').click();
+  await page.locator('.face-picker').getByText('女').click();
+  const face = await page.locator('.license-head .portrait img').getAttribute('src');
   await putPlace(page, '街に戻る');
   await card(page, CELLAR).click();
   await page.getByRole('button', { name: ACCEPT }).click();
   await setGm(page, false);
   await readThrough(page);
+  // 冒険者証で変えた顔が、台詞にも出る
+  const turn = page.locator('.talk-turn').filter({ hasText: '運ぶ話じゃない' });
+  await expect(turn.locator('img').first()).toHaveAttribute('src', face ?? '');
   await put(page, '地下へ降りる');
   await shotView(page, 'city-cellar.png');
   await put(page, '正面から行く');
