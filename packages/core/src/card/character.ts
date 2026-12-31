@@ -1,4 +1,5 @@
 import type { Abilities, Ability } from '@cartagraph/schema/game/card.ts';
+import { grownJob, isGrower } from './growth.ts';
 import { signed } from '../signed.ts';
 import type { Birth, Card, Character, CharacterBook, Job, Joined, Kind, Trait } from './types.ts';
 
@@ -33,6 +34,7 @@ export function originOf(book: CharacterBook, ch: Character): Trait {
 }
 
 export function jobOf(book: CharacterBook, ch: Character): Job {
+  if (isGrower(ch)) return grownJob(book, traitOf(book.jobs, ch.job), ch.grown);
   if (!isJoined(ch)) return ch.job === undefined ? book.child.job : traitOf(book.jobs, ch.job);
   const { origin: _, ...values } = ch.adventurer;
   return { id: '', name: '仲間', text: ch.text, ...values };

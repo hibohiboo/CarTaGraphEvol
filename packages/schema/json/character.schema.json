@@ -109,6 +109,34 @@
           },
           "sure": {
             "type": "boolean"
+          },
+          "says": {
+            "type": "string"
+          },
+          "hit": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "slow": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "strip": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "ward": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "light": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
           }
         },
         "required": [
@@ -506,6 +534,75 @@
         ],
         "additionalProperties": false
       }
+    },
+    "growth": {
+      "type": "object",
+      "properties": {
+        "xp": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "jobs": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "learn": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "auto",
+                  "one",
+                  "swap"
+                ]
+              },
+              "fight": {
+                "type": "string"
+              },
+              "levels": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "acts": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "hp": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "learn",
+              "fight",
+              "levels"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "xp",
+        "jobs"
+      ],
+      "additionalProperties": false
     },
     "common": {
       "type": "array",

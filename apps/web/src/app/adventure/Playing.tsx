@@ -13,6 +13,7 @@ import { Play, type Newcomers } from '../../features/play/Play.tsx';
 import { debugMode, gmMode } from '../../lib/mode-store.ts';
 import { book, scenarios } from '../data.ts';
 import { GmSceneEditor } from '../GmSceneEditor.tsx';
+import { useGrowth } from './useGrowth.tsx';
 import { useRemember } from './useRemember.ts';
 
 /** 仲間が名簿に加わっても、遊んでいるあいだのパーティーは替えない */
@@ -49,19 +50,25 @@ export function Playing({
   const [party, setParty] = useState(now.party);
   const [newcomers, setNewcomers] = useState<Newcomers>();
   const { note, remember } = useRemember();
+  const { growth, noteGrowth, party: grown } = useGrowth(party, roster, onKeep);
+  // ベルハイムは GM モードで入るので、GM モードでも結末カードと経験点を残す（#416）
+  const isUnfiled = () => gmMode.load() && now.from !== 'city';
   return (
     <Play
       book={book}
-      party={party}
+      party={grown}
       scenario={scenario}
       scenarios={scenarios}
       told={told}
       onEnd={remember}
       onFinish={(ending) => {
         const at = new Date().toISOString();
-        const next = finishAdventure(roster, ending, at, gmMode.load());
+        const next = finishAdventure(roster, ending, at, isUnfiled(), book);
+        noteGrowth(ending);
         if (next !== roster) onKeep(next);
       }}
+      unfiled={isUnfiled()}
+      growth={growth}
       note={note}
       debug={debugMode.load()}
       SceneEditor={gm ? GmSceneEditor : undefined}

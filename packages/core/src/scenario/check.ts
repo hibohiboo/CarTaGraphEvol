@@ -327,6 +327,23 @@ export const scenarioRules: Rule<ScenarioWithBook>[] = [
   ...talkRules,
 ];
 
+function growthProblems({ growth, acts }: CharacterBook): string[] {
+  if (!growth) return [];
+  const { xp, jobs } = growth;
+  const rises = xp[0] === 0 && xp.every((n, i) => i === 0 || n > (xp[i - 1] ?? 0));
+  return [
+    ...(rises ? [] : ['育ち方の経験点（xp）が、0から順に増えていません']),
+    ...Object.entries(jobs).flatMap(([id, { fight, levels }]) => [
+      ...(levels.length === xp.length
+        ? []
+        : [`育ち方 "${id}" のレベルの数が、経験点（xp）の数と違います`]),
+      ...[fight, ...levels.flatMap((l) => l.acts ?? [])]
+        .filter((a) => !acts[a])
+        .map((a) => `育ち方 "${id}" の技 "${a}" が、技の一覧にありません`),
+    ]),
+  ];
+}
+
 export const bookRules: Rule<CharacterBook>[] = [
   {
     id: 'card-id-matches',
@@ -365,6 +382,13 @@ export const bookRules: Rule<CharacterBook>[] = [
           .filter((a) => !book.acts[a])
           .map((a) => `職業「${j.name}」の技 "${a}" が、技の一覧にありません`),
       ),
+  },
+  {
+    id: 'growth-fits',
+    description:
+      '育ち方（growth）の技は、技の一覧（acts）にある。レベルの数は、経験点（xp）の数と同じ。経験点は、0から順に増える',
+    origin: 416,
+    check: (book) => growthProblems(book),
   },
   {
     id: 'trait-cards-exist',

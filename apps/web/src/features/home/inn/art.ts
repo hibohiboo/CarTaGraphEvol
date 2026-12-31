@@ -34,10 +34,12 @@ export const GUILD = {
   door: { ...INN.door, label: '納屋裏を出る' },
 } satisfies Record<string, Art>;
 
+const gate = own('鐘のある門');
+
 export const CITY = {
-  city: { label: '街', icon: bell, credit: own('鐘のある門') },
+  city: { label: '街', icon: bell, credit: gate },
   license: INN.license,
-  back: { label: '街に戻る', icon: bell, credit: own('鐘のある門') },
+  back: { label: '街に戻る', icon: bell, credit: gate },
   reset: { ...INN.join, label: 'はじめから' },
   door: { ...INN.door, label: '街を出る' },
 } satisfies Record<string, Art>;

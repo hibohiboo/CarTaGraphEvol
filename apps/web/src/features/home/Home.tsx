@@ -9,7 +9,7 @@ import { Board } from './Board.tsx';
 import { INN, type Place } from './inn/art.ts';
 import { InnHand } from './inn/InnHand.tsx';
 import { GonePage } from './gone/GonePage.tsx';
-import { LicensePage, type Decide } from './LicensePage.tsx';
+import { LicensePage, type Decide } from './license/LicensePage.tsx';
 import { PartyStrip } from '../../components/party/PartyStrip.tsx';
 import { RosterPanel } from './RosterPanel.tsx';
 import { goInn, type CityPage, type GuildPage, type InnPage } from './useInnPage.ts';

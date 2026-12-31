@@ -8,6 +8,7 @@ import garethSad from './icons/gareth/sad.webp';
 import garethShy from './icons/gareth/shy.webp';
 import garethSmile from './icons/gareth/smile.webp';
 import garethSurprise from './icons/gareth/surprise.webp';
+import senaAnger from './icons/sena/anger.webp';
 import senaPlain from './icons/sena/plain.webp';
 import senaSad from './icons/sena/sad.webp';
 import senaShy from './icons/sena/shy.webp';
@@ -48,6 +49,7 @@ export const CAST_LOOKS: Record<CastFace, Looks> = {
     驚き: senaSurprise,
     しょんぼり: senaSad,
     照れ: senaShy,
+    怒り: senaAnger,
   }),
   nico: looks(CAST_FACES.nico.label, {
     笑顔: nicoSmile,

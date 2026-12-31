@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { castRoster, newCast, type Campaign } from '@cartagraph/core/campaign/campaign.ts';
+import { atLevel } from '@cartagraph/core/card/growth.ts';
 import { partyOf, withIds, type Roster } from '@cartagraph/core/roster/roster.ts';
 import { storiesOf } from '@cartagraph/core/scenario/facts.ts';
 import { TalkFaces } from '../../components/talk/faces.ts';
@@ -57,6 +58,13 @@ export function City({
         for (const { id } of roster.list) if (id) void forget(id).catch(() => undefined);
         keep(newCast(campaign));
       }}
+      onLevel={
+        gm
+          ? (level) => {
+              keep({ ...roster, list: roster.list.map((ch) => atLevel(book, ch, level)) });
+            }
+          : undefined
+      }
       {...peopleOf(roster, keep)}
     />
   );

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Offer } from '@cartagraph/core/card/features.ts';
 import type { Keeping } from '@cartagraph/core/card/keepsakes.ts';
@@ -9,6 +10,7 @@ import { Trail } from '../../../components/trail/Trail.tsx';
 
 export function End({
   card,
+  growth,
   hidden,
   trail,
   joined,
@@ -25,7 +27,9 @@ export function End({
   onBack,
 }: {
   /** 酒場に残さないときは渡さない */
-  card: { end: string; title: string } | undefined;
+  card: { end: string; title: string; note?: string } | undefined;
+  /** 経験点と、上がったレベル。育つパーティーだけ */
+  growth?: ReactNode;
   trail: TrailScene[];
   /** もう登録している仲間や、旅を終えた仲間は入れない */
   joined: string[];
@@ -54,6 +58,7 @@ export function End({
           <EndCardView {...card} />
         </div>
       ) : null}
+      {growth}
       {joined.length > 0 ? (
         <p className="joined">
           {joined.join('と')}

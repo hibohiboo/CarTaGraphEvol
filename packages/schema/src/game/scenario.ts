@@ -146,6 +146,8 @@ export const foeSchema = fighterSchema.extend({
   id: z.string(),
   name: z.string(),
   evade: z.int().min(2).max(13),
+  /** 受けるダメージを減らす（最低1は受ける） */
+  guard: z.int().min(1).optional(),
 });
 export type Foe = z.output<typeof foeSchema>;
 
@@ -203,6 +205,8 @@ export const beatSchema = z.strictObject({
   byCard: z.record(z.string(), outcomeSchema),
   byKind: z.partialRecord(kindSchema, outcomeSchema),
   end: z.boolean().optional(),
+  /** 結末カードの経験点。キャンペーン（campaign）の話の結末に書く（#416） */
+  xp: z.int().min(1).optional(),
   /** この結末に着いても、また受けられる。「終えた依頼」にも出ない */
   open: z.boolean().optional(),
   deal: z.array(dealtSchema).optional(),

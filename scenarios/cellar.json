@@ -220,7 +220,8 @@
     "fight-few": {
       "title": "樽のかげの大ねずみ",
       "text": [
-        "残った2匹が、樽の上に飛びあがって、歯を鳴らした。"
+        "残った2匹が、樽の上に飛びあがって、歯を鳴らした。1匹は、頭に鍋をかぶっている。",
+        "イリス（考え中）：「台所の鍋だと思う。……かたそう」"
       ],
       "sceneCards": [],
       "byCard": {},
@@ -233,28 +234,29 @@
           {
             "id": "rat-1",
             "name": "大ねずみA",
-            "hp": 8,
+            "hp": 10,
             "speed": 5,
             "evade": 7,
             "moves": [
               {
                 "name": "かじる",
                 "count": 3,
-                "damage": 1
+                "damage": 2
               }
             ]
           },
           {
-            "id": "rat-2",
-            "name": "大ねずみB",
-            "hp": 8,
+            "id": "rat-pot",
+            "name": "鍋かぶり",
+            "hp": 14,
             "speed": 5,
             "evade": 7,
+            "guard": 2,
             "moves": [
               {
-                "name": "かじる",
-                "count": 3,
-                "damage": 1
+                "name": "体当たり",
+                "count": 4,
+                "damage": 3
               }
             ]
           }
@@ -273,7 +275,8 @@
     "fight-many": {
       "title": "樽のかげの大ねずみ",
       "text": [
-        "3匹が、樽の上に飛びあがって、歯を鳴らした。"
+        "3匹が、樽の上に飛びあがって、歯を鳴らした。1匹は、頭に鍋をかぶっている。",
+        "イリス（考え中）：「台所の鍋だと思う。……かたそう」"
       ],
       "sceneCards": [],
       "byCard": {},
@@ -286,42 +289,43 @@
           {
             "id": "rat-1",
             "name": "大ねずみA",
-            "hp": 8,
+            "hp": 10,
             "speed": 5,
             "evade": 7,
             "moves": [
               {
                 "name": "かじる",
                 "count": 3,
-                "damage": 1
+                "damage": 2
               }
             ]
           },
           {
             "id": "rat-2",
             "name": "大ねずみB",
-            "hp": 8,
+            "hp": 10,
             "speed": 5,
             "evade": 7,
             "moves": [
               {
                 "name": "かじる",
                 "count": 3,
-                "damage": 1
+                "damage": 2
               }
             ]
           },
           {
-            "id": "rat-3",
-            "name": "大ねずみC",
-            "hp": 8,
+            "id": "rat-pot",
+            "name": "鍋かぶり",
+            "hp": 14,
             "speed": 5,
             "evade": 7,
+            "guard": 2,
             "moves": [
               {
-                "name": "かじる",
-                "count": 3,
-                "damage": 1
+                "name": "体当たり",
+                "count": 4,
+                "damage": 3
               }
             ]
           }
@@ -356,7 +360,8 @@
         "sena",
         "nico",
         "iris"
-      ]
+      ],
+      "xp": 3
     },
     "broom": {
       "title": "主人のほうき",
@@ -378,7 +383,9 @@
         "sena",
         "nico",
         "iris"
-      ]
+      ],
+      "xp": 2
     }
-  }
+  },
+  "repeat": true
 }

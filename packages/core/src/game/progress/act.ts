@@ -9,6 +9,7 @@ import {
   noticed,
   allyTurn,
 } from '../battle/turn.ts';
+import { isUseful } from '../battle/effects.ts';
 import { finish, settle, discover } from './arrive.ts';
 import type { Card, Act } from '../../card/types.ts';
 import { type Dice, rollDice } from '../dice.ts';
@@ -50,7 +51,7 @@ export function playAct(
   if (!t) return play;
   const { b, pc, at, member } = t;
   if (act === 'flee') return flee(play, b, pc.key);
-  if (!canUse(act, member.mp, pc.hp)) return play;
+  if (!canUse(act, member.mp, pc.hp) || !isUseful(b, act)) return play;
   const turn = pcTurn(b, pc, act, bonusFor(member.stats, act.kind), dice, target);
   const after = advanceToPlayerTurn(turn.b);
   const next: Play = {

@@ -16,31 +16,17 @@ import {
 import type { Move } from '../../scenario/types.ts';
 import type { Act } from '../../card/types.ts';
 import type { Dice } from '../dice.ts';
+import { damage, freshened, hinder, support, type Turn } from './effects.ts';
 import { abilityOf } from '../../card/character.ts';
 import { signed } from '../../signed.ts';
 
 /** 仮の値 */
 export const FLEE_COUNT = 4;
 
-const damageAfterGuard = (f: Fighter | undefined, n: number): number =>
-  f?.armor ? Math.max(n - f.armor, 1) : n;
-
-/** HP はマイナスのまま持つ。深く倒れた人ほど、生死判定が難しく、大きな回復が要る（#209） */
-function damage(b: BattleState, key: string, raw: number): { b: BattleState; lines: string[] } {
-  const n = damageAfterGuard(
-    b.fighters.find((f) => f.key === key),
-    raw,
-  );
-  const next = update(b, key, (f) => ({ ...f, hp: f.hp - n }));
-  const t = next.fighters.find((f) => f.key === key);
-  const lines = [`${t?.name ?? key}に${String(n)}のダメージ`];
-  return { b: next, lines: t && !alive(t) ? [...lines, `${t.name}は倒れた`] : lines };
-}
-
 function newRound(b: BattleState): BattleState {
   return {
     round: b.round + 1,
-    fighters: b.fighters.map((f) => (alive(f) ? { ...f, count: f.speed } : f)),
+    fighters: b.fighters.map((f) => (alive(f) ? freshened(f) : f)),
   };
 }
 
@@ -58,8 +44,6 @@ function targetOf(b: BattleState, f: Fighter): Fighter | undefined {
   }
   return pick(foesOf(b), (a, c) => a.hp < c.hp);
 }
-
-type Turn = { b: BattleState; lines: string[] };
 
 function doMove(b: BattleState, f: Fighter, move: Move, target: Fighter | undefined): Turn {
   const paid = update(spendCount(b, f.key, move.count), f.key, (x) => ({
@@ -155,11 +139,22 @@ function targetsOf(b: BattleState, act: Act, target: string | undefined): Fighte
   return chosen ? [chosen] : [];
 }
 
+/** 構え（引きつけ）は、次の自分の手番まで */
 const pay = (b: BattleState, key: string, act: Act): BattleState =>
-  update(spendCount(b, key, act.count), key, (p) => ({ ...p, hp: p.hp - (act.hp ?? 0) }));
+  update(spendCount(b, key, act.count), key, (p) => ({
+    ...p,
+    ward: 0,
+    hp: p.hp - (act.hp ?? 0),
+    guarding: false,
+  }));
 
-const actLine = (b: BattleState, pc: Fighter, act: Act): string =>
-  pcsOf(b).length > 1 ? `${pc.name}の${act.name}！` : `${act.name}！`;
+function actLine(b: BattleState, pc: Fighter, act: Act): string {
+  if (act.says) return `${pc.name}は、${act.says}！`;
+  return pcsOf(b).length > 1 ? `${pc.name}の${act.name}！` : `${act.name}！`;
+}
+
+const aimOf = (b: BattleState, act: Act, bonus: number): number =>
+  bonus + (act.hit ?? 0) + (b.light ?? 0);
 
 /** MP はここでは減らさず、遊びの状態（Play）で減らす */
 export function pcTurn(
@@ -171,17 +166,22 @@ export function pcTurn(
   target?: string,
 ): PcTurn {
   const targets = targetsOf(b, act, target);
+  if (act.damage === 0) {
+    const helped = support(pay(b, pc.key, act), pc.key, act, targets);
+    return { b: helped.b, lines: [actLine(b, pc, act), ...helped.lines] };
+  }
   const d = act.sure ? undefined : dice();
   const power = pc.power ?? 0;
   let next = pay(b, pc.key, act);
   const lines = [actLine(b, pc, act)];
   for (const t of targets) {
-    const roll = rollHit(act, bonus, d, t.evade ?? 0);
+    const roll = rollHit(act, aimOf(b, act, bonus), d, t.evade ?? 0);
     if (roll.text) lines.push(`${t.name}へ ${roll.text}`);
     if (!roll.ok) continue;
     const hit = damage(next, t.key, act.damage + power);
-    next = hit.b;
-    lines.push(...hit.lines);
+    const slowed = hinder(hit.b, t.key, act);
+    next = slowed.b;
+    lines.push(...hit.lines, ...slowed.lines);
   }
   return { b: next, lines, ...(d ? { dice: d } : {}) };
 }

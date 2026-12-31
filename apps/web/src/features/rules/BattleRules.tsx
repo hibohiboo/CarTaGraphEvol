@@ -1,16 +1,8 @@
 import type { Act, CharacterBook } from '@cartagraph/core/card/types.ts';
+import { actLabel, actNotes } from '../../components/skill/act-note.ts';
 import { Heading } from './Heading.tsx';
 
-const actLine = (a: Act): string =>
-  [
-    `${a.kind}・${String(a.count)}カウント・ダメージ ${String(a.damage)}`,
-    a.all ? '敵の全員に' : '',
-    a.sure ? '必ず当たる' : '',
-    a.mp ? `MP ${String(a.mp)} を払う` : '',
-    a.hp ? `HP ${String(a.hp)} を払う` : '',
-  ]
-    .filter(Boolean)
-    .join('・');
+const actLine = (a: Act): string => [actLabel(a), ...actNotes(a)].join('・');
 
 /** 職業の技は data/character.json が正なので、写さずに読んで並べる。決まりの理由は docs/decisions/0032 */
 export function BattleRules({ book }: { book: CharacterBook }) {
@@ -37,8 +29,9 @@ export function BattleRules({ book }: { book: CharacterBook }) {
       </p>
       <p>
         自分の手番には、職業の技のカードを出す。敵を押すと、狙う相手を選べる。当てるには、2d6
-        に技の種類に対応する能力値のボーナスを足し、敵の回避以上を出す。敵と仲間の攻撃は、振らずに当たる。敵はいちばん
-        HP の多い相手を、仲間はいちばん HP の少ない敵を狙う。
+        に技の種類に対応する能力値のボーナスを足し、敵の回避以上を出す。敵と仲間の攻撃は、振らずに当たる。「守り」のある敵は、その数だけ受けるダメージが減る（最低1は受ける）。敵はいちばん
+        HP の多い相手を、仲間はいちばん HP
+        の少ない敵を狙う。「引きつけ」を使った人がいれば、敵はその人を狙う。
       </p>
       <p>
         パーティーで遊ぶときは、冒険者はみな戦い、だれの手番でも、遊ぶ人がその人の技と狙いを選ぶ。MP

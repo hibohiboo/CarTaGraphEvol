@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { handItems } from '../../components/hand/hand.tsx';
 import { jobOf } from '@cartagraph/core/card/character.ts';
 import { partyHand } from '@cartagraph/core/game/party/members.ts';
+import { isUseful } from '@cartagraph/core/game/battle/effects.ts';
 import { canUse } from '@cartagraph/core/game/battle/turn.ts';
 import { memberIndexOf, turnOf } from '@cartagraph/core/game/battle/battle.ts';
 import type {
@@ -161,5 +162,5 @@ function usableActs(book: CharacterBook, play: Play): Act[] {
   if (!turn || !m) return [];
   return jobOf(book, m.character)
     .acts.flatMap((id) => book.acts[id] ?? [])
-    .filter((a) => canUse(a, m.mp, turn.hp));
+    .filter((a) => canUse(a, m.mp, turn.hp) && isUseful(b, a));
 }

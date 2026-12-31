@@ -21,6 +21,8 @@ import { CardView } from '../card/CardView.tsx';
 import { Credits } from '../credit/Credits.tsx';
 import { faceArtOf, faceArtsOf } from '../face/faces.ts';
 import { PLAIN_FACES } from '../face/looks.ts';
+import { skillsOf } from '@cartagraph/core/card/growth.ts';
+import { SkillList } from '../skill/SkillList.tsx';
 import { CompanionLicense } from './CompanionLicense.tsx';
 import { LicenseHead } from './LicenseHead.tsx';
 import { GearList, type GearControl } from './GearList.tsx';
@@ -39,6 +41,8 @@ interface Props {
   gear?: { items: Equip[]; control?: GearControl };
   /** 無ければ、顔を変えられない */
   onFace?: (face: Face) => void;
+  /** 無ければ、技を入れ替えられない */
+  onToggle?: ((id: string) => void) | undefined;
   children?: ReactNode;
 }
 
@@ -68,6 +72,7 @@ export function License({
   now,
   gear,
   onFace,
+  onToggle,
   children,
 }: Props) {
   const job = jobOf(book, ch);
@@ -94,6 +99,7 @@ export function License({
         ))}
       </p>
       <p className="license-vitals">{vitals(now, max)}</p>
+      <SkillList skills={skillsOf(book, ch)} onToggle={onToggle} />
       <p className="lbl">冒険者デッキ</p>
       <div className="hand">
         {birth ? <BirthView birth={birth} /> : null}

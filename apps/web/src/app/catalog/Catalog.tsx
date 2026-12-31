@@ -5,6 +5,7 @@ import { Help } from '../../components/guide/Help.tsx';
 import { StoryGuide } from '../../components/guide/StoryGuide.tsx';
 import { SCENE_ARTS } from '../../components/scene/arts.ts';
 import { SceneCard } from '../../components/scene/SceneCard.tsx';
+import { SkillDemo } from './SkillDemo.tsx';
 import { ModalDemo } from './ModalDemo.tsx';
 import { WorldLooks } from '../../components/world/WorldLooks.tsx';
 import { WorldArt } from '../../components/world/WorldArt.tsx';
@@ -300,6 +301,8 @@ export function Catalog() {
 
       <p className="lead">仲間の冒険者証だけ：</p>
       {duringSample.met[0] ? <CompanionLicense met={duringSample.met[0]} /> : null}
+
+      <SkillDemo />
 
       <h2>シーンの描写と、カードを出した結果</h2>
       {firstLast ? (

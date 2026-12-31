@@ -1,9 +1,10 @@
 import { PARTY_MAX } from '../game/party/party.ts';
 import { isChild, isJoined } from '../card/character.ts';
+import { gainXp } from '../card/growth.ts';
 import { adopt } from '../card/features.ts';
 import { addKeepsakes } from '../card/keepsakes.ts';
 import type { EndCard, Gone } from '@cartagraph/schema/game/memory.ts';
-import type { Card, Character, Face, Joined } from '../card/types.ts';
+import type { Card, Character, CharacterBook, Face, Joined } from '../card/types.ts';
 import { leftOf, memoryId, type Ending } from './memories.ts';
 
 /** party は名簿の中の位置の並びで、先頭がリーダー */
@@ -113,7 +114,7 @@ export function fileEnding(r: Roster, card: EndCard): Roster {
   return { ...r, endings: cards.map((c) => (c === old ? { ...c, who } : c)) };
 }
 
-function changeById(r: Roster, id: string, f: (ch: Character) => Character): Roster {
+export function changeById(r: Roster, id: string, f: (ch: Character) => Character): Roster {
   const list = r.list.map((ch) => (ch.id === id ? f(ch) : ch));
   return list.every((ch, i) => ch === r.list[i]) ? r : { ...r, list };
 }
@@ -163,21 +164,46 @@ export const decideFinds = (r: Roster, who: string, shown: Card[], picked: Card[
     return left.length > 0 ? { ...rest, finds: left } : rest;
   });
 
-export const withFace = (r: Roster, i: number, face: Face): Roster => ({
+export const changeAt = (r: Roster, i: number, f: (ch: Character) => Character): Roster => ({
   ...r,
-  list: r.list.map((c, j) => (j === i ? { ...c, face } : c)),
+  list: r.list.map((c, j) => (j === i ? f(c) : c)),
 });
+
+export const withFace = (r: Roster, i: number, face: Face): Roster =>
+  changeAt(r, i, (c) => ({ ...c, face }));
 
 export const withBirth = (r: Roster, i: number, birth: string): Roster => ({
   ...r,
   list: r.list.map((c, j) => (j === i && !isJoined(c) ? { ...c, birth } : c)),
 });
 
-/** trial は、GM モードで試したときや、シーンを直して着いたとき。依頼を済ませず（#211）、亡くなっても名簿に残す（#259） */
-export function finishAdventure(r: Roster, e: Ending, at: string, trial: boolean): Roster {
+/** 同じ結末カードからは、1度しか入らない（#416） */
+export const hasEnding = (r: Roster, { scenario, beat }: Pick<EndCard, 'scenario' | 'beat'>) =>
+  (r.endings ?? []).some((c) => c.scenario === scenario && c.beat === beat);
+
+function gainFrom(filed: Roster, before: Roster, e: Ending, book: CharacterBook): Roster {
+  const { xp } = e;
+  if (xp === undefined || hasEnding(before, e)) return filed;
+  return e.members.reduce(
+    (acc, { id }) => (id ? changeById(acc, id, (ch) => gainXp(book, ch, xp)) : acc),
+    filed,
+  );
+}
+
+/** trial は、GM モードで試したとき（ベルハイムを除く。決定 0080）。依頼を済ませず（#211）、亡くなっても名簿に残す（#259） */
+export function finishAdventure(
+  r: Roster,
+  e: Ending,
+  at: string,
+  trial: boolean,
+  book: CharacterBook,
+): Roster {
   const last = { title: e.title, end: e.end, at };
   const who = e.members.flatMap((m) => m.id ?? []);
-  const filed = trial ? r : fileEnding(r, { scenario: e.scenario, beat: e.beat, who, ...last });
+  const filed = trial
+    ? r
+    : fileEnding(r, { scenario: e.scenario, beat: e.beat, who, ...last, xp: e.xp });
+  const taught = trial ? r : gainFrom(filed, r, e, book);
   // 亡くなった人にも思い出のカードが残るように、「旅の終わり」に移す前に渡す（#222）
-  return holdFinds(bury(keepGrants(keepKeepsakes(filed, e), e), trial ? [] : e.deadIds, last), e);
+  return holdFinds(bury(keepGrants(keepKeepsakes(taught, e), e), trial ? [] : e.deadIds, last), e);
 }

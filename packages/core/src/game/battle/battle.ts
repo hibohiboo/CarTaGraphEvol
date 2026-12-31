@@ -21,10 +21,18 @@ export interface Fighter {
   guarding?: boolean;
   armor?: number;
   power?: number;
+  /** このラウンドのあいだ、下がっている守り */
+  stripped?: number;
+  /** 次に受けるダメージを減らす */
+  ward?: number;
+  /** 次のラウンドのカウントから引く */
+  late?: number;
 }
 
 export interface BattleState {
   round: number;
+  /** 灯りがともっているあいだ、冒険者の当てる判定に足す */
+  light?: number;
   fighters: Fighter[];
 }
 
@@ -94,7 +102,10 @@ export function openBattle(spec: Battle, heroes: Hero[], allies: Ally[]): Battle
         ...fighter(`ally:${a.id}`, 'ally', a.name, a.battle),
         ...(a.command ? { command: true } : {}),
       })),
-      ...spec.foes.map((f, i) => fighter(`foe:${String(i)}`, 'foe', f.name, f, f.evade)),
+      ...spec.foes.map((f, i) => ({
+        ...fighter(`foe:${String(i)}`, 'foe', f.name, f, f.evade),
+        ...(f.guard ? { armor: f.guard } : {}),
+      })),
     ],
   };
 }

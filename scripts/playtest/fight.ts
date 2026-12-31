@@ -1,0 +1,92 @@
+import { jobOf } from '@cartagraph/core/card/character.ts';
+import type { Act, Character, CharacterBook } from '@cartagraph/core/card/types.ts';
+import {
+  foesOf,
+  memberIndexOf,
+  turnOf,
+  type BattleState,
+  type Fighter,
+} from '@cartagraph/core/game/battle/battle.ts';
+import { guardOf, isUseful } from '@cartagraph/core/game/battle/effects.ts';
+import { canUse } from '@cartagraph/core/game/battle/turn.ts';
+import type { Member } from '@cartagraph/core/game/party/members.ts';
+import { battleOf, type Play } from '@cartagraph/core/game/play.ts';
+import { playAct } from '@cartagraph/core/game/progress/act.ts';
+import { enter } from '@cartagraph/core/game/progress/arrive.ts';
+import { beginParty } from '@cartagraph/core/game/progress/start.ts';
+import type { Scenario } from '@cartagraph/core/scenario/types.ts';
+
+export interface Fought {
+  won: boolean;
+  rounds: number;
+  down: number;
+  /** はじめと終わりの HP の差。技で払った分も入る */
+  lost: number;
+  /** 出した技の名前。出した順 */
+  used: string[];
+}
+
+/** 1カウントあたりのダメージの見込み。確率までは数えない */
+function blow(b: BattleState, act: Act, pc: Fighter, foe: Fighter): number {
+  const raw = act.damage + (pc.power ?? 0);
+  const guard = guardOf(foe);
+  const n = Math.min(guard > 0 ? Math.max(raw - guard, 1) : raw, foe.hp);
+  return (n * (act.all ? foesOf(b).length : 1)) / act.count;
+}
+
+/** 遅らせて減らせるダメージの見込み。敵の行動は、3カウントで2ダメージくらいとみる */
+const worthOfDaze = (b: BattleState, slow: number, count: number): number =>
+  (foesOf(b).filter((f) => f.count > 0 || (f.late ?? 0) < slow).length * slow * 2) / 3 / count;
+
+function worthOfHelp(b: BattleState, act: Act, pc: Fighter): number {
+  if (act.slow) return worthOfDaze(b, act.slow, act.count);
+  if (act.light) return b.round === 1 ? 2 : 0;
+  return act.ward && pc.hp >= 3 && b.round % 2 === 1 ? 1.6 : 0;
+}
+
+/** 遊ぶ人がしそうなこと。技の中身だけを見て決め、強さの計算はしつくさない */
+function worth(b: BattleState, act: Act, pc: Fighter, foe: Fighter): number {
+  if (act.damage === 0) return worthOfHelp(b, act, pc);
+  if (act.strip && guardOf(foe) > 0 && !foe.stripped) return 2;
+  if (act.slow && foe.count > 0 && foe.count <= act.slow) return 1.5;
+  const tired = act.hp && pc.hp <= 2 ? 0 : 1;
+  return blow(b, act, pc, foe) * tired;
+}
+
+function choose(b: BattleState, pc: Fighter, m: Member, book: CharacterBook) {
+  const acts = jobOf(book, m.character)
+    .acts.flatMap((id) => book.acts[id] ?? [])
+    .filter((a) => canUse(a, m.mp, pc.hp) && isUseful(b, a));
+  return acts
+    .flatMap((act) => foesOf(b).map((foe) => ({ act, foe, worth: worth(b, act, pc, foe) })))
+    .reduce((best, x) => (x.worth > best.worth ? x : best));
+}
+
+export function fight(
+  scenario: Scenario,
+  beatId: string,
+  book: CharacterBook,
+  party: Character[],
+): Fought {
+  let play: Play = enter(beginParty(scenario, book, party), beatId);
+  const used: string[] = [];
+  let rounds = 1;
+  const full = play.party.reduce((n, m) => n + m.hp, 0);
+  for (let b = battleOf(play); b && rounds < 50; b = battleOf(play)) {
+    rounds = b.round;
+    const pc = turnOf(b);
+    const m = pc && play.party[memberIndexOf(pc.key) ?? -1];
+    if (!pc || !m) throw new Error('冒険者の手番ではありません');
+    const { act, foe } = choose(b, pc, m, book);
+    used.push(`${m.character.name}の${act.name}`);
+    play = playAct(play, act, foe.key);
+  }
+  const won = play.beatId === scenario.beats[beatId]?.battle?.win;
+  return {
+    won,
+    rounds,
+    down: play.party.filter((m) => m.hp <= 0).length,
+    lost: full - play.party.reduce((n, m) => n + m.hp, 0),
+    used,
+  };
+}

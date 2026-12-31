@@ -10,11 +10,13 @@ export const castOf = ({ name, origin, job, face }: Cast): Character => ({
   origin,
   job,
   face,
+  grown: { xp: 0 },
 });
 
 const isSame = (cast: Cast, ch: Character | undefined): boolean =>
   ch !== undefined &&
   !isJoined(ch) &&
+  ch.grown !== undefined &&
   ch.name === cast.name &&
   ch.origin === cast.origin &&
   ch.job === cast.job;

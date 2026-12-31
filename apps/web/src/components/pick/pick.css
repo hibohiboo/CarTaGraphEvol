@@ -29,7 +29,7 @@
   font-size: 0.8rem;
   color: var(--accent);
 }
-.picks > button.card:not(.chosen) {
+.picks > button.card[aria-pressed='false'] {
   border-style: dashed;
   opacity: 0.65;
 }

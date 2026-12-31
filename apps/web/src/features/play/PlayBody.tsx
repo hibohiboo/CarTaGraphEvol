@@ -46,6 +46,8 @@ export function PlayBody({
   note,
   debug,
   trial,
+  unfiled,
+  growth,
   Editor,
 }: Omit<DockProps, 'hideEnd'> & {
   view: ReturnType<typeof usePlayView>;
@@ -113,6 +115,8 @@ export function PlayBody({
           newcomers={newcomers}
           note={note}
           trial={trial}
+          unfiled={unfiled}
+          growth={growth}
           debug={debug}
         />
       )}

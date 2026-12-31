@@ -1,4 +1,5 @@
 import type { Fighter } from '@cartagraph/core/game/battle/battle.ts';
+import { guardOf } from '@cartagraph/core/game/battle/effects.ts';
 import { iconOf } from './CountIcon.tsx';
 
 /** 数字は見せず、色と言葉で伝える（#115） */
@@ -9,6 +10,13 @@ function foeState(f: Fighter): { label: string; tone: string } {
   if (rate <= 0.5) return { label: '傷が深い', tone: 'mid' };
   if (rate < 1) return { label: '傷を負った', tone: 'high' };
   return { label: '無傷', tone: 'full' };
+}
+
+/** 敵の守りは、技を選ぶのに要るので、数で見せる（#416） */
+function markOf(f: Fighter): string | undefined {
+  if (f.ward) return '引きつけ';
+  if (f.guarding) return f.key.startsWith('pc') ? '引きつけ' : 'かばう';
+  return f.side === 'foe' && f.armor ? `守り${String(guardOf(f))}` : undefined;
 }
 
 export function FighterCard({ f }: { f: Fighter }) {
@@ -26,7 +34,7 @@ export function FighterCard({ f }: { f: Fighter }) {
           HP {Math.max(f.hp, 0)}／{f.maxHp}
         </span>
       )}
-      {f.guarding ? <span className="guarding">かばう</span> : null}
+      {markOf(f) ? <span className="guarding">{markOf(f)}</span> : null}
     </>
   );
 }

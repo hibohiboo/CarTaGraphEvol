@@ -6,9 +6,10 @@ import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { PartyStrip } from '../../../components/party/PartyStrip.tsx';
 import { CITY, type CityPlace } from '../inn/art.ts';
 import { InnHand } from '../inn/InnHand.tsx';
-import { LicensePage, type Decide } from '../LicensePage.tsx';
+import { LicensePage, type Decide } from '../license/LicensePage.tsx';
 import { readyFor } from '../open.ts';
 import { Postings } from '../Postings.tsx';
+import { LevelSwitch } from './LevelSwitch.tsx';
 import { goInn, type CityPage } from '../useInnPage.ts';
 import '../home.css';
 
@@ -21,8 +22,8 @@ export function CityHome({
   scenarios,
   onPlay,
   onReset,
-  onFace,
-  onDecide,
+  onLevel,
+  ...people
 }: {
   page: CityPage;
   name: string;
@@ -32,8 +33,12 @@ export function CityHome({
   scenarios: Scenario[];
   onPlay: (s: Scenario) => void;
   onReset: () => void;
+  /** GM モードのときだけ渡す */
+  onLevel?: ((level: number) => void) | undefined;
   onFace: (i: number, face: Face) => void;
   onDecide: Decide;
+  onPick: (i: number, id: string) => void;
+  onSwap: (i: number, id: string) => void;
 }) {
   const [at, setAt] = useState(0);
   const top = page === 'city';
@@ -55,6 +60,7 @@ export function CityHome({
               goInn('city-license');
             }}
           />
+          {onLevel ? <LevelSwitch book={book} party={partyOf(roster)} onLevel={onLevel} /> : null}
           <Postings
             scenarios={readyFor(scenarios, who, roster.endings)}
             who={who}
@@ -74,8 +80,7 @@ export function CityHome({
             i,
             top: i === 0 ? 'リーダー' : `${String(i + 1)}人目`,
           }))}
-          onFace={onFace}
-          onDecide={onDecide}
+          {...people}
         />
       )}
       <InnHand

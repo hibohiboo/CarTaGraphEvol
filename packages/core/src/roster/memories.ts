@@ -10,6 +10,8 @@ export interface Ending {
   beat: string;
   title: string;
   end: string;
+  /** 結末カードの経験点 */
+  xp?: number;
   trail: TrailScene[];
   members: Character[];
   deadIds: string[];

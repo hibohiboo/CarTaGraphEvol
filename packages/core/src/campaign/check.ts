@@ -42,6 +42,37 @@ export const campaignRules: Rule<CampaignsWithBook>[] = [
           : [`「${s.title}」の人数が、「${c.name}」の${String(c.party.length)}人に合いません`];
       }),
   },
+  {
+    id: 'campaign-end-has-xp',
+    description:
+      'キャンペーン（campaign）の話の結末には、経験点（xp）を書く。ほかの話と、結末でないシーンには書かない',
+    origin: 416,
+    check: ({ scenarios }) =>
+      scenarios.flatMap((s) =>
+        Object.values(s.beats).flatMap((b) => {
+          const need = s.campaign !== undefined && b.end === true;
+          if (need === (b.xp !== undefined)) return [];
+          return [
+            need
+              ? `「${s.title}」の結末「${b.title}」に、経験点（xp）がありません`
+              : `「${s.title}」の「${b.title}」には、経験点（xp）を書けません`,
+          ];
+        }),
+      ),
+  },
+  {
+    id: 'campaign-cast-grows',
+    description: '出来合いのパーティーの職業には、育ち方（growth）がある',
+    origin: 416,
+    check: ({ campaigns, book }) =>
+      campaigns.flatMap((c) =>
+        c.party.flatMap(({ name, job }) =>
+          book.growth?.jobs[job]
+            ? []
+            : [`「${c.name}」の${name}の職業 "${job}" に、育ち方（growth）がありません`],
+        ),
+      ),
+  },
 ];
 
 export const checkCampaigns = (target: CampaignsWithBook): Problem[] =>

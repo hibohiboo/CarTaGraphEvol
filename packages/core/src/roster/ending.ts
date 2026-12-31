@@ -32,7 +32,7 @@ export function endingOf(
   play: Play,
   rest: Pick<Ending, 'run' | 'trail' | 'offers' | 'grants' | 'keepings' | 'kept'>,
 ): Ending | undefined {
-  const { title: end, end: isEnd } = currentBeat(play);
+  const { title: end, end: isEnd, xp } = currentBeat(play);
   if (!isEnd) return undefined;
   const { id: scenario, title } = play.scenario;
   return {
@@ -41,6 +41,7 @@ export function endingOf(
     beat: play.beatId,
     title,
     end,
+    ...(xp === undefined ? {} : { xp }),
     members: play.party.map((m) => m.character),
     deadIds: play.party.flatMap((m) => (isDead(m) && m.character.id ? [m.character.id] : [])),
   };

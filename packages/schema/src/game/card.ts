@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { read } from '../read.ts';
 import { equipSchema } from './equip.ts';
+import { grownSchema, growthSchema } from './growth.ts';
 
 export const KINDS = ['力わざ', '身のこなし', '知恵', '話術', '観察'] as const;
 
@@ -77,7 +78,7 @@ export const birthSchema = z.strictObject({
 });
 export type Birth = z.output<typeof birthSchema>;
 
-/** 当てるのは 2d6＋種類（kind）に対応する能力値のボーナス ≥ 敵の回避。sure なら振らずに当たる。mp・hp は、出すときに払う */
+/** 当てるのは 2d6＋種類（kind）に対応する能力値のボーナス ≥ 敵の回避。sure なら振らずに当たる。mp・hp は、出すときに払う。damage が0なら、敵をねらわない */
 export const actSchema = z.strictObject({
   id: z.string(),
   name: z.string(),
@@ -89,6 +90,18 @@ export const actSchema = z.strictObject({
   hp: z.int().min(1).optional(),
   all: z.boolean().optional(),
   sure: z.boolean().optional(),
+  /** 「たたかう」のような名前の技で、知らせに出すことば（「斧を振りおろした」） */
+  says: z.string().optional(),
+  /** 当てる判定に足す */
+  hit: z.int().optional(),
+  /** 当たった敵のカウントを減らす */
+  slow: z.int().min(1).optional(),
+  /** 当たった敵の守りを、そのラウンドのあいだ下げる */
+  strip: z.int().min(1).optional(),
+  /** 敵を引きつけ、次に受けるダメージを減らす */
+  ward: z.int().min(1).optional(),
+  /** その戦闘のあいだ、全員の当てる判定に足す */
+  light: z.int().min(1).optional(),
 });
 export type Act = z.output<typeof actSchema>;
 
@@ -118,6 +131,8 @@ export const characterBookSchema = z.strictObject({
   /** job は、職業の代わりの値 */
   child: z.strictObject({ origin: traitSchema, job: jobSchema }),
   births: z.array(birthSchema),
+  /** grown を持つ冒険者の、技と HP の増え方（#416） */
+  growth: growthSchema.optional(),
   /** だれでも持つカード */
   common: z.array(z.string()),
   /** 「おまかせ」で選ぶ名前の候補 */
@@ -175,6 +190,7 @@ export const madeSchema = z.strictObject({
   job: z.string().optional(),
   /** 子供だけが持つ。元データに無ければ、また選んでもらう */
   birth: z.string().optional(),
+  grown: grownSchema.optional(),
   ...faceField,
   ...featuresField,
   ...findsField,

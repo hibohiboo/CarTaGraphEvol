@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { checkBook, checkScenario } from '../../src/scenario/check.ts';
+import type { CharacterBook } from '../../src/card/types.ts';
 import { LEADS } from '../../src/scenario/natures.ts';
 import type { Scenario } from '../../src/scenario/types.ts';
 import { book, scenario } from '@cartagraph/schema/tests/fixtures.ts';
 
 const rulesOf = (s: Scenario) => checkScenario(s, book).map((p) => p.rule);
+const growthRules = (growth: CharacterBook['growth']) =>
+  checkBook({ ...book, growth }).map((p) => p.rule);
 
 describe('シナリオの検査', () => {
   it('整ったシナリオは問題なし', () => {
@@ -81,5 +84,15 @@ describe('キャラクターの元データの検査', () => {
     const b = structuredClone(book);
     if (b.cards.push) b.cards.push.id = 'pull';
     expect(checkBook(b).map((p) => p.rule)).toContain('card-id-matches');
+  });
+
+  it('育ち方の、無い技・合わないレベルの数・増えない経験点を見つける（#416）', () => {
+    const f = { learn: 'auto' as const, fight: 'hit', levels: [{}, { acts: ['fire'] }] };
+    expect(growthRules({ xp: [0, 2], jobs: { f } })).toEqual([]);
+    expect(growthRules({ xp: [0, 2], jobs: { f: { ...f, fight: 'none' } } })).toEqual([
+      'growth-fits',
+    ]);
+    expect(growthRules({ xp: [0, 2, 5], jobs: { f } })).toEqual(['growth-fits']);
+    expect(growthRules({ xp: [0, 0], jobs: { f } })).toEqual(['growth-fits']);
   });
 });
