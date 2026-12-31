@@ -1,7 +1,7 @@
 import type { Act } from '@cartagraph/core/card/types.ts';
 import { SkillCard } from './SkillCard.tsx';
 
-/** 覚えたが、スロットに入れていない術 */
+/** 覚えたが、スロットに入れていない技 */
 export function SpareSkills({
   rest,
   full,
@@ -13,11 +13,11 @@ export function SpareSkills({
 }) {
   const put = full ? undefined : onPut;
   const help = full
-    ? 'スロットの術を押すと外れ、ほかの術を入れられる。'
-    : '術を押すと、空いたスロットに入る。';
+    ? 'スロットの技を押すと外れ、ほかの技を入れられる。'
+    : '技を押すと、空いたスロットに入る。';
   return (
     <>
-      <p className="lbl">スロットに入れていない術</p>
+      <p className="lbl">スロットに入れていない技</p>
       <div className="picks skills">
         {rest.map((a) => (
           <SkillCard

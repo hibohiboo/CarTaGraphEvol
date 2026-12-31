@@ -14,7 +14,10 @@ export interface Fighter {
   speed: number;
   count: number;
   moves: Move[];
+  /** 1つの戦闘で1回だけの行動の名前と、技の id */
   usedMoves: string[];
+  /** このラウンドに出した、回数の決まっている技の id */
+  usedNow?: string[];
   evade?: number;
   command?: boolean;
   /** 次の自分の手番まで、敵はこの者を狙う */
@@ -25,6 +28,12 @@ export interface Fighter {
   stripped?: number;
   /** 次に受けるダメージを減らす */
   ward?: number;
+  /** 次に受ける攻撃をかわす */
+  dodging?: boolean;
+  /** 次の攻撃が外れる */
+  blinded?: boolean;
+  /** このラウンドに、もう動きをじゃまされた。続けては効かない */
+  hindered?: boolean;
   /** 次のラウンドのカウントから引く */
   late?: number;
 }
@@ -33,6 +42,10 @@ export interface BattleState {
   round: number;
   /** 灯りがともっているあいだ、冒険者の当てる判定に足す */
   light?: number;
+  /** 刃の印があるあいだ、冒険者のダメージに足す */
+  edge?: number;
+  /** 合図を出した人。次に攻撃する、ほかの冒険者が必ず当てる */
+  cue?: string;
   fighters: Fighter[];
 }
 

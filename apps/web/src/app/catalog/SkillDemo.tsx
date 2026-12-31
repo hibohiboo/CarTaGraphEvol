@@ -19,7 +19,9 @@ const risen = party.flatMap((was, i) => {
   const rise = now && riseOf(book, was, now);
   return rise ? [{ rise, choices: skillsOf(book, now)?.choices ?? [] }] : [];
 });
-const swapper = grown.map((ch) => skillsOf(book, ch)).find((s) => s?.swaps);
+const swapper = grown
+  .map((ch) => skillsOf(book, { ...ch, grown: { xp: 0, gifts: ['light'] } }))
+  .find((s) => s?.swaps);
 const chooser = risen.find((r) => r.choices.length > 0);
 
 /** 経験点とレベル・技能カードの部品（#416） */

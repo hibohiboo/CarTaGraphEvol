@@ -25,6 +25,7 @@ export const FLEE_COUNT = 4;
 
 function newRound(b: BattleState): BattleState {
   return {
+    ...b,
     round: b.round + 1,
     fighters: b.fighters.map((f) => (alive(f) ? freshened(f) : f)),
   };
@@ -54,6 +55,10 @@ function doMove(b: BattleState, f: Fighter, move: Move, target: Fighter | undefi
   const lines = [`${f.name}の${move.name}！`];
   if (move.guard) lines.push(`${f.name}は仲間をかばっている`);
   if (!target || move.damage === 0) return { b: paid, lines };
+  if (f.blinded) {
+    const seen = update(paid, f.key, (x) => ({ ...x, blinded: false }));
+    return { b: seen, lines: [...lines, `${f.name}の攻撃は、外れた`] };
+  }
   const hit = damage(paid, target.key, move.damage);
   return { b: hit.b, lines: [...lines, ...hit.lines] };
 }
@@ -143,7 +148,10 @@ function targetsOf(b: BattleState, act: Act, target: string | undefined): Fighte
 const pay = (b: BattleState, key: string, act: Act): BattleState =>
   update(spendCount(b, key, act.count), key, (p) => ({
     ...p,
+    usedMoves: act.once ? [...p.usedMoves, act.id] : p.usedMoves,
+    ...(act.perRound ? { usedNow: [...(p.usedNow ?? []), act.id] } : {}),
     ward: 0,
+    dodging: false,
     hp: p.hp - (act.hp ?? 0),
     guarding: false,
   }));
@@ -155,6 +163,15 @@ function actLine(b: BattleState, pc: Fighter, act: Act): string {
 
 const aimOf = (b: BattleState, act: Act, bonus: number): number =>
   bonus + (act.hit ?? 0) + (b.light ?? 0);
+
+/** 必ず当たる技では、合図を使わずに残す */
+const isCued = (b: BattleState, pc: Fighter, act: Act): boolean =>
+  !act.sure && b.cue !== undefined && b.cue !== pc.key;
+
+const rawOf = (b: BattleState, pc: Fighter, act: Act): number =>
+  act.damage + (pc.power ?? 0) + (b.edge ?? 0);
+
+const withoutCue = ({ cue: _cue, ...b }: BattleState): BattleState => b;
 
 /** MP はここでは減らさず、遊びの状態（Play）で減らす */
 export function pcTurn(
@@ -170,15 +187,16 @@ export function pcTurn(
     const helped = support(pay(b, pc.key, act), pc.key, act, targets);
     return { b: helped.b, lines: [actLine(b, pc, act), ...helped.lines] };
   }
-  const d = act.sure ? undefined : dice();
-  const power = pc.power ?? 0;
-  let next = pay(b, pc.key, act);
+  const cued = isCued(b, pc, act);
+  const d = act.sure || cued ? undefined : dice();
+  const raw = rawOf(b, pc, act);
+  let next = pay(cued ? withoutCue(b) : b, pc.key, act);
   const lines = [actLine(b, pc, act)];
   for (const t of targets) {
     const roll = rollHit(act, aimOf(b, act, bonus), d, t.evade ?? 0);
     if (roll.text) lines.push(`${t.name}へ ${roll.text}`);
     if (!roll.ok) continue;
-    const hit = damage(next, t.key, act.damage + power);
+    const hit = damage(next, t.key, raw, act.pierce);
     const slowed = hinder(hit.b, t.key, act);
     next = slowed.b;
     lines.push(...hit.lines, ...slowed.lines);

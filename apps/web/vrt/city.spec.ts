@@ -50,8 +50,11 @@ test('ベルハイムの四人で、試しの話を遊ぶ（#412）', async ({ p
   await expect(page.locator('.growth')).toHaveCount(4);
   await shot(page, 'city-growth.png');
   await card(page, '渾身の一撃').click();
-  await page.getByRole('button', { name: 'この技を覚える' }).click();
-  await expect(page.getByRole('button', { name: 'この技を覚える' })).toHaveCount(0);
+  const learn = page.getByRole('button', { name: 'この技を覚える' });
+  await learn.first().click();
+  await card(page, '灯り').click();
+  await learn.click();
+  await expect(learn).toHaveCount(0);
   await page.getByRole('button', { name: 'シナリオ選びへ' }).click();
   await card(page, 'セナ').click();
   await expect(page.locator('.license')).toContainText('渾身の一撃');

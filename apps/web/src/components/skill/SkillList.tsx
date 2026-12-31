@@ -3,7 +3,7 @@ import { SkillCard } from './SkillCard.tsx';
 import { SpareSkills } from './SpareSkills.tsx';
 import './skill.css';
 
-/** 冒険者証の、レベルと技能カード。onToggle を渡した魔法使いだけ、スロットの中身を入れ替えられる */
+/** 冒険者証の、レベルと技能カード。覚えた技がスロットより多ければ、onToggle で入れ替えられる */
 export function SkillList({
   skills,
   onToggle,

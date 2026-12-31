@@ -137,6 +137,31 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 9007199254740991
+          },
+          "edge": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "once": {
+            "type": "boolean"
+          },
+          "perRound": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "pierce": {
+            "type": "boolean"
+          },
+          "dodge": {
+            "type": "boolean"
+          },
+          "blind": {
+            "type": "boolean"
+          },
+          "cue": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -561,7 +586,7 @@
                   "none",
                   "auto",
                   "one",
-                  "swap"
+                  "any"
                 ]
               },
               "fight": {
@@ -583,6 +608,9 @@
                       "type": "integer",
                       "minimum": 1,
                       "maximum": 9007199254740991
+                    },
+                    "fight": {
+                      "type": "string"
                     }
                   },
                   "additionalProperties": false

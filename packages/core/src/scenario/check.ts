@@ -337,7 +337,7 @@ function growthProblems({ growth, acts }: CharacterBook): string[] {
       ...(levels.length === xp.length
         ? []
         : [`育ち方 "${id}" のレベルの数が、経験点（xp）の数と違います`]),
-      ...[fight, ...levels.flatMap((l) => l.acts ?? [])]
+      ...[fight, ...levels.flatMap((l) => [...(l.fight ? [l.fight] : []), ...(l.acts ?? [])])]
         .filter((a) => !acts[a])
         .map((a) => `育ち方 "${id}" の技 "${a}" が、技の一覧にありません`),
     ]),

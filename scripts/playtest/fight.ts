@@ -28,29 +28,51 @@ export interface Fought {
 
 /** 1カウントあたりのダメージの見込み。確率までは数えない */
 function blow(b: BattleState, act: Act, pc: Fighter, foe: Fighter): number {
-  const raw = act.damage + (pc.power ?? 0);
-  const guard = guardOf(foe);
+  const raw = act.damage + (pc.power ?? 0) + (b.edge ?? 0);
+  const guard = act.pierce ? 0 : guardOf(foe);
   const n = Math.min(guard > 0 ? Math.max(raw - guard, 1) : raw, foe.hp);
   return (n * (act.all ? foesOf(b).length : 1)) / act.count;
 }
 
-/** 遅らせて減らせるダメージの見込み。敵の行動は、3カウントで2ダメージくらいとみる */
-const worthOfDaze = (b: BattleState, slow: number, count: number): number =>
-  (foesOf(b).filter((f) => f.count > 0 || (f.late ?? 0) < slow).length * slow * 2) / 3 / count;
+/** 敵が1カウントあたりに与えるダメージ */
+const threatOf = ({ moves: [m] }: Fighter): number => (m ? m.damage / m.count : 0);
 
-function worthOfHelp(b: BattleState, act: Act, pc: Fighter): number {
-  if (act.slow) return worthOfDaze(b, act.slow, act.count);
-  if (act.light) return b.round === 1 ? 2 : 0;
-  return act.ward && pc.hp >= 3 && b.round % 2 === 1 ? 1.6 : 0;
+/** 遅らせて減らせるダメージの見込み */
+const worthOfDaze = (b: BattleState, foe: Fighter, { slow = 0, count, all }: Act): number =>
+  (all ? foesOf(b) : [foe])
+    .filter((f) => !f.hindered)
+    .reduce((n, f) => n + (slow * threatOf(f)) / count, 0);
+
+/** ダメージの無い技の見込み。1つの技に、効き目は1つだけ書く */
+function worthOfHelp(b: BattleState, act: Act, pc: Fighter, foe: Fighter): number {
+  const early = b.round === 1 ? 1 : 0;
+  const worths: [unknown, number][] = [
+    [act.slow, worthOfDaze(b, foe, act)],
+    [act.light, 2 * early],
+    [act.edge, 2.5 * early],
+    [act.cue, 1],
+    [act.dodge, pc.hp >= 2 ? 1.8 : 0],
+    [act.ward, pc.hp >= 3 && b.round % 2 === 1 ? 1.6 : 0],
+  ];
+  return worths.find(([has]) => has)?.[1] ?? 0;
+}
+
+/** 当てた敵の動きをじゃまする技の見込み */
+function worthOfHinder(act: Act, foe: Fighter): number {
+  const free = foe.count > 0 && !foe.hindered;
+  const worths: [unknown, number][] = [
+    [act.strip && guardOf(foe) > 0 && !foe.stripped, 2],
+    [free && foe.count <= (act.slow ?? 0), 1.5],
+    [act.blind && free && !foe.blinded, 1.6],
+  ];
+  return worths.find(([on]) => on)?.[1] ?? 0;
 }
 
 /** 遊ぶ人がしそうなこと。技の中身だけを見て決め、強さの計算はしつくさない */
 function worth(b: BattleState, act: Act, pc: Fighter, foe: Fighter): number {
-  if (act.damage === 0) return worthOfHelp(b, act, pc);
-  if (act.strip && guardOf(foe) > 0 && !foe.stripped) return 2;
-  if (act.slow && foe.count > 0 && foe.count <= act.slow) return 1.5;
+  if (act.damage === 0) return worthOfHelp(b, act, pc, foe);
   const tired = act.hp && pc.hp <= 2 ? 0 : 1;
-  return blow(b, act, pc, foe) * tired;
+  return Math.max(worthOfHinder(act, foe), blow(b, act, pc, foe) * tired);
 }
 
 function choose(b: BattleState, pc: Fighter, m: Member, book: CharacterBook) {

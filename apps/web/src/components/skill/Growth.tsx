@@ -28,21 +28,19 @@ export function Growth({
           : '前にもらった結末カードなので、経験点は増えない。'}
       </p>
       {risen.length > 0 ? <h2>レベルが上がった</h2> : null}
-      {risen.map(({ rise: { who, name, level, hp, learned, swaps }, choices }) => (
+      {risen.map(({ rise: { who, name, level, hp, power, learned }, choices }) => (
         <section key={who} className="growth" aria-label={`${name}のレベル`}>
           <p className="rise-name">
             {name}　レベル {level}
           </p>
           {hp > 0 ? <p className="end-note">HPが{hp}増えた。</p> : null}
+          {power > 0 ? <p className="end-note">「たたかう」のダメージが{power}増えた。</p> : null}
           {learned.length > 0 ? (
             <div className="picks skills">
               {learned.map((a) => (
                 <SkillCard key={a.id} act={a} />
               ))}
             </div>
-          ) : null}
-          {swaps ? (
-            <p className="end-note">どの術を持っていくかは、冒険者証で入れ替えられる。</p>
           ) : null}
           {choices.length > 0 ? (
             <SkillPick

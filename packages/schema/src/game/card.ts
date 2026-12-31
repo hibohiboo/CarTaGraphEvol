@@ -102,6 +102,20 @@ export const actSchema = z.strictObject({
   ward: z.int().min(1).optional(),
   /** その戦闘のあいだ、全員の当てる判定に足す */
   light: z.int().min(1).optional(),
+  /** その戦闘のあいだ、全員のダメージに足す */
+  edge: z.int().min(1).optional(),
+  /** 1つの戦闘で1回だけ出せる */
+  once: z.boolean().optional(),
+  /** 1ラウンドに出せる回数。書かなければ、何回でも */
+  perRound: z.int().min(1).optional(),
+  /** 敵の守りを無視する */
+  pierce: z.boolean().optional(),
+  /** 敵を引きつけ、次の攻撃をかわす */
+  dodge: z.boolean().optional(),
+  /** 当たった敵の、次の攻撃を外させる */
+  blind: z.boolean().optional(),
+  /** 次に攻撃する仲間が、必ず当てる */
+  cue: z.boolean().optional(),
 });
 export type Act = z.output<typeof actSchema>;
 

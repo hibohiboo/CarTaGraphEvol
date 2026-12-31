@@ -1,13 +1,16 @@
 import { z } from 'zod';
 
-/** 技の覚え方。none は覚えない、auto はすべて覚える、one は1つ選ぶ、swap は覚えた中から、冒険の前に入れ替える（#416） */
-export const learnSchema = z.enum(['none', 'auto', 'one', 'swap']);
+/** 技の覚え方。none は覚えない、auto はすべて覚える、one はそのレベルの中から1つ選ぶ、
+ * any はそのレベルまでの、まだ覚えていない技から1つ選ぶ（#416） */
+export const learnSchema = z.enum(['none', 'auto', 'one', 'any']);
 
 const levelSchema = z.strictObject({
   /** このレベルで覚える技。one で2つ以上あれば、1つを選ぶ */
   acts: z.array(z.string()).optional(),
   /** 前のレベルから増える HP */
   hp: z.int().min(1).optional(),
+  /** このレベルから替わる「たたかう」 */
+  fight: z.string().optional(),
 });
 
 export const jobGrowthSchema = z.strictObject({
@@ -30,9 +33,11 @@ export type Growth = z.output<typeof growthSchema>;
 /** 冒険者が持つ、育ったぶん */
 export const grownSchema = z.strictObject({
   xp: z.int().min(0),
-  /** one で選んだ技 */
+  /** 選んだ技。選んだ順 */
   picks: z.array(z.string()).optional(),
-  /** swap でスロットに入れた技 */
+  /** 冒険の報酬などでもらった技 */
+  gifts: z.array(z.string()).optional(),
+  /** スロットに入れた技。覚えた技がスロットに収まるうちは、見ない */
   set: z.array(z.string()).optional(),
 });
 export type Grown = z.output<typeof grownSchema>;
