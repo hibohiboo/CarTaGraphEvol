@@ -1,6 +1,7 @@
 import type { WorldCard } from '@cartagraph/core/world/world.ts';
 import { WORLD_KINDS } from '@cartagraph/core/world/world.ts';
 import { type Art, own } from '../credit/credit.ts';
+import { FACES } from '../face/faces.ts';
 import goose from './icons/goose.svg';
 import info from './icons/info.svg';
 import monster from './icons/monster.svg';
@@ -24,6 +25,10 @@ export const WORLD_ARTS: Record<WorldCard['kind'], Art> = {
  */
 export const CARD_ARTS: Partial<Record<string, Art>> = {
   goose: { label: 'ガチョウの母さん', icon: goose, credit: own('ガチョウ') },
+  nel: { ...FACES.woman, label: 'ネル' },
+  'nel-mother': { ...FACES.woman, label: 'ネルの母さん' },
+  toto: { ...FACES.man, label: 'トト' },
+  'toto-father': { ...FACES.man, label: 'トトの父さん' },
   poyo: { label: 'ポヨ', icon: poyo, credit: own('ポヨ') },
 };
 

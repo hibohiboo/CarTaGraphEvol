@@ -66,12 +66,12 @@ test('2話目の山場は、描写を1文ずつ送り、読み終えると状況
   await paced.uncheck();
   await openMenu(page, STOP_EDIT);
   await readThrough(page);
-  await expect(page.locator('.play .text')).toContainText('これで終わり');
+  await expect(page.locator('.play .talk')).toContainText('これで終わり');
   await expect(dockOf(page)).toBeVisible();
   await openMenu(page, EDIT_SCENE);
   await paced.check();
   await openMenu(page, STOP_EDIT);
-  await expect(page.locator('.play .situation')).toContainText('王さまがふるえるたびに');
+  await expect(page.locator('.play .talk p').last()).toContainText('王さまがふるえるたびに');
   await expect(dockOf(page)).toBeVisible();
   await shot(page, 'rain-2-situation.png');
   await openMenu(page, '読み返す');
@@ -112,7 +112,7 @@ test('1話目を通しで遊び、納屋裏に戻ると、済んだ依頼にな�
   await expect(page.locator(KEEPSAKES)).toHaveText([/回りこみ/, /おだて上手/, /王冠のお返し/]);
   await expect(page.locator('.trail .field-card')).toHaveText([/怒ったガチョウ/, /藁の山/]);
   await expect(page.locator('.end-gain')).toContainText('依頼達成');
-  await expect(page.locator('.play')).toContainText('リオの冒険者証を裏返して');
+  await expect(page.locator('.play')).toContainText('きみの冒険者証を裏返して');
   await expect(page.getByRole('button', { name: AGAIN })).toHaveCount(0);
   await shot(page, 'barn-3-end.png');
   await page.getByRole('button', { name: 'シナリオ選びへ' }).click();

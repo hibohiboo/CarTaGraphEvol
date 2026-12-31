@@ -46,7 +46,6 @@ import { SentStatus } from '../../components/SentStatus.tsx';
 import { GrowField } from '../../components/form/GrowField.tsx';
 import { LinesField } from '../../components/form/LinesField.tsx';
 import { NumberField } from '../../components/form/NumberField.tsx';
-import { currentBeat } from '@cartagraph/core/game/play.ts';
 import { fillText } from '@cartagraph/core/card/character.ts';
 import { BlankCard } from '../../features/play/hand/BlankCard.tsx';
 import { PrBar } from '../../components/form/PrBar.tsx';
@@ -56,6 +55,8 @@ import { Pick } from '../../components/pick/Pick.tsx';
 import { End } from '../../features/play/end/End.tsx';
 import { exitOf } from '../../features/play/end/exit.ts';
 import { Outcome } from '../../features/play/scene/Outcome.tsx';
+import { Talk } from '../../components/talk/Talk.tsx';
+import { sceneLogOf } from '@cartagraph/core/game/footprint/log.ts';
 import { Prose } from '../../features/play/scene/Prose.tsx';
 import { book, coming, world } from '../data.ts';
 import { HandDemo } from './HandDemo.tsx';
@@ -284,9 +285,11 @@ export function Catalog() {
           <Prose lines={firstLast.outcome.text} fill={fill} />
         </Outcome>
       ) : null}
-      <div className="text">
-        <Prose lines={currentBeat(firstStep).text} fill={fill} />
-      </div>
+      {/* アイコンは components/talk/Speaker.tsx */}
+      <Talk
+        lines={sceneLogOf(firstStep).map((l) => ({ ...l, text: fill(l.text) }))}
+        party={[sampleCharacter]}
+      />
 
       <h2>直したものを PR にする</h2>
       <PrBar

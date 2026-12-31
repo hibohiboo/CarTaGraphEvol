@@ -1,13 +1,16 @@
 import { fillWords } from '../../scenario/natures.ts';
-import type { PlayedCard } from '../../card/types.ts';
 import type { Beat } from '../../scenario/types.ts';
-import { isSituationShown, messagesIn, type Message } from './messages.ts';
+import { isSituationShown, messagesIn, showsSituation, type Message } from './messages.ts';
 import { currentBeat, type Play } from '../play.ts';
 import type { Footprint, Last, Result } from './footprint.ts';
 
 export interface LogLine extends Omit<Message, 'kind'> {
   /** put は、出したカード */
   kind: Message['kind'] | 'put';
+  /** 出したカードの文 */
+  more?: string;
+  /** パーティーで遊ぶとき、カードを出した人 */
+  by?: string;
 }
 
 export interface LogScene {
@@ -20,12 +23,14 @@ type Entered = Extract<Result, { type: 'enter' }>;
 const proseOf = (beatId: string, beat: Beat, key: 'text' | 'situation'): LogLine[] =>
   (beat[key] ?? []).map((text, i) => ({ kind: 'line', text, path: ['beats', beatId, key, i] }));
 
-const nameWith = ({ name }: PlayedCard, by: string | undefined): string =>
-  by ? `${name}（${by}）` : name;
-
 /** 戦闘の行動・生死判定・装備の付け外しは、だれが何をしたかが、知らせの文に出る */
 function putOf({ card, by, roll }: Last): LogLine[] {
-  const put: LogLine = { kind: 'put', text: nameWith(card, by) };
+  const put: LogLine = {
+    kind: 'put',
+    text: card.name,
+    more: card.text,
+    ...(by ? { by } : {}),
+  };
   if (!roll) return [put];
   const text = `判定：出目 ${roll.dice.map(String).join('＋')}、${roll.ok ? '成功' : '失敗'}`;
   return [put, { kind: 'note', text }];
@@ -78,4 +83,17 @@ export function logOf(play: Play): LogScene[] {
   const last = visits.at(-1);
   if (last) last.title = currentBeat(play).title;
   return visits.map(({ title, lines }) => ({ title, lines }));
+}
+
+/** いまいるシーンのやりとり。いまの状況は、手札のすぐ上に来るように、いつも最後に置く（#392） */
+export function sceneLogOf(play: Play): LogLine[] {
+  const { beatId } = play;
+  const beat = currentBeat(play);
+  const results = play.footprints.flatMap((f) => f.results);
+  const entered = results.findLastIndex((r) => r.type === 'enter');
+  return [
+    ...proseOf(beatId, beat, 'text'),
+    ...results.slice(entered + 1).flatMap(linesOf),
+    ...(showsSituation(play) ? proseOf(beatId, beat, 'situation') : []),
+  ];
 }

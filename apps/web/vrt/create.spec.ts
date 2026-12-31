@@ -97,7 +97,7 @@ test('キャラクター作り', async ({ page }) => {
   await page.getByRole('button', { name: LOG }).click();
   const log = page.locator('.log');
   await expect(log).toContainText('受付嬢の役はネル');
-  await expect(log).toContainText('「リオさん、ですね。おうちは、どこですか？」');
+  await expect(log).toContainText('リオさん、ですね。おうちは、どこですか？');
   await expect(log.getByRole('heading')).toHaveText([
     '冒険者ごっこ',
     '納屋裏の冒険者ギルド',

@@ -1,0 +1,34 @@
+import { toneOf, turnsOf } from '../../../src/components/talk/turns.ts';
+
+const line = (text: string) => ({ kind: 'line' as const, text });
+
+describe('会話の並び（#392）', () => {
+  it('台詞は話した人、ほかの文は GM が話す。続けて話せば、1つにまとまる', () => {
+    const turns = turnsOf([line('夜。'), line('風。'), line('トト：「なあ。……行くぞ」')], 'リオ');
+    expect(turns).toEqual([
+      { side: 'gm', who: 'GM', said: [{ text: '夜。' }, { text: '風。' }] },
+      { side: 'other', who: 'トト', said: [{ text: 'なあ。……行くぞ' }] },
+    ]);
+  });
+  it('台詞の後ろに続く文は、語りに分ける', () => {
+    expect(turnsOf([line('リサ：「よし」　ギルは頷いた。')], '').map((t) => t.who)).toEqual([
+      'リサ',
+      'GM',
+    ]);
+  });
+  it('文の途中の台詞と、依頼書の「…」は、語りのまま', () => {
+    const lines = [line('トトが「王冠だ」と言った。'), line('「とりかえして ください」')];
+    expect(turnsOf(lines, '').map((t) => t.who)).toEqual(['GM']);
+  });
+  it('出したカードは、出した人のもの。分からなければリーダー', () => {
+    const put = { kind: 'put' as const, text: '頼む', more: '頭を下げる。' };
+    expect(turnsOf([put, { ...put, by: 'カイ' }], 'リオ')).toEqual([
+      { side: 'me', who: 'リオ', said: [{ put: '頼む', text: '頭を下げる。' }] },
+      { side: 'me', who: 'カイ', said: [{ put: '頼む', text: '頭を下げる。' }] },
+    ]);
+  });
+  it('ごっこ遊び時代に出てくる人は、色で見分けられる', () => {
+    const names = ['ネル', 'トト', 'ネルの母さん', 'トトの父さん', '旅の人', '猟師'];
+    expect(new Set(names.map(toneOf)).size).toBe(names.length);
+  });
+});
