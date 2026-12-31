@@ -51,7 +51,7 @@ export function Playing({
   const [newcomers, setNewcomers] = useState<Newcomers>();
   const { note, remember } = useRemember();
   const { growth, noteGrowth, party: grown } = useGrowth(party, roster, onKeep);
-  // ベルハイムは GM モードで入るので、GM モードでも結末カードと経験点を残す（#416）
+  // ベルハイムでは、成長を試せるように、GM モードでも結末カードと経験点を残す（#416）
   const isUnfiled = () => gmMode.load() && now.from !== 'city';
   return (
     <Play

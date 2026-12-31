@@ -24,8 +24,15 @@
   grid-template-columns: repeat(2, minmax(0, 12rem));
 }
 .inn-door .card {
+  position: relative;
   justify-content: center;
   text-align: center;
+}
+/* 絵の高さが、となりのカードとそろうように、並びから外す */
+.inn-door .card-top {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.8rem;
 }
 .license-remove {
   align-self: flex-start;
