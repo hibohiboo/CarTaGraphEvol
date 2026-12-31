@@ -183,7 +183,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await modal.getByLabel('見た目').fill('');
   await modal.getByLabel('癖').fill('');
   await modal.getByLabel('種類').selectOption('情報');
-  await expect(page.locator('.world-pool .card.info')).toHaveCount(5);
+  await expect(page.locator('.world-pool .card.info')).toHaveCount(6);
   // 窓の高さは画面に合わせて変わるので、見えているところだけを撮る
   await shotView(page, 'world-6-modal.png');
   await modal.getByRole('button', { name: '直し終える' }).click();
