@@ -2,23 +2,23 @@ import type { WorldCard } from '@cartagraph/core/world/world.ts';
 import { WORLD_KINDS } from '@cartagraph/core/world/world.ts';
 import { type Art, own } from '../credit/credit.ts';
 import { FACE_LOOKS, type Looks, PLAIN_FACES } from '../face/looks.ts';
-import nelAnger from '../face/icons/nel/anger.svg';
-import nelPanic from '../face/icons/nel/panic.svg';
-import nelPlain from '../face/icons/nel/plain.svg';
-import nelSad from '../face/icons/nel/sad.svg';
-import nelShy from '../face/icons/nel/shy.svg';
-import nelSleepy from '../face/icons/nel/sleepy.svg';
-import nelSmile from '../face/icons/nel/smile.svg';
-import nelSurprise from '../face/icons/nel/surprise.svg';
-import nelThinking from '../face/icons/nel/thinking.svg';
-import totoAnger from '../face/icons/toto/anger.svg';
-import totoPanic from '../face/icons/toto/panic.svg';
-import totoPlain from '../face/icons/toto/plain.svg';
-import totoSad from '../face/icons/toto/sad.svg';
-import totoShy from '../face/icons/toto/shy.svg';
-import totoSmile from '../face/icons/toto/smile.svg';
-import totoSurprise from '../face/icons/toto/surprise.svg';
-import totoThinking from '../face/icons/toto/thinking.svg';
+import nelAnger from '../face/icons/nel/anger.webp';
+import nelPanic from '../face/icons/nel/panic.webp';
+import nelPlain from '../face/icons/nel/plain.webp';
+import nelSad from '../face/icons/nel/sad.webp';
+import nelShy from '../face/icons/nel/shy.webp';
+import nelSleepy from '../face/icons/nel/sleepy.webp';
+import nelSmile from '../face/icons/nel/smile.webp';
+import nelSurprise from '../face/icons/nel/surprise.webp';
+import nelThinking from '../face/icons/nel/thinking.webp';
+import totoAnger from '../face/icons/toto/anger.webp';
+import totoPanic from '../face/icons/toto/panic.webp';
+import totoPlain from '../face/icons/toto/plain.webp';
+import totoSad from '../face/icons/toto/sad.webp';
+import totoShy from '../face/icons/toto/shy.webp';
+import totoSmile from '../face/icons/toto/smile.webp';
+import totoSurprise from '../face/icons/toto/surprise.webp';
+import totoThinking from '../face/icons/toto/thinking.webp';
 import goose from './icons/goose.svg';
 import info from './icons/info.svg';
 import monster from './icons/monster.svg';
@@ -49,16 +49,16 @@ export const CARD_ARTS: Partial<Record<string, Art>> = {
   poyo: { label: 'ポヨ', icon: poyo, credit: own('ポヨ') },
 };
 
-/**
- * 台詞の「ネル（笑顔）：「…」」で選ぶ、表情ごとの絵（#396）。鍵は、世界観カードの id と、表情の名前。
- * 差し替えるときは、{ ...FACE_LOOKS.woman, 笑顔: 自分の絵 } のように書く。名前は自由に足せる
- */
 const look = (who: string, label: string, icon: string): Art => ({
   label,
   icon,
   credit: own(`${who}の影絵（${label}）`),
 });
 
+/**
+ * 台詞の「ネル（笑顔）：「…」」で選ぶ、表情ごとの絵（#396）。鍵は、世界観カードの id と、表情の名前。
+ * 差し替えるときは、{ ...FACE_LOOKS.woman, 笑顔: 自分の絵 } のように書く。名前は自由に足せる
+ */
 export const CARD_LOOKS: Partial<Record<string, Looks>> = {
   nel: {
     笑顔: look('ネル', '笑顔', nelSmile),
