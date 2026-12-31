@@ -32,5 +32,5 @@ type Faces = Partial<Record<string, TalkFace>>;
 export const talkFacesWith = (party: Faced[]): Faces =>
   Object.fromEntries([...companions.map(faceOf), ...known, ...[...casts, ...party].map(faceOf)]);
 
-/** 世界観カードの絵と、仲間の顔。両方に載る人は、絵のあるほうを出す（#412） */
+/** 同じ名前なら、あとに並べたほうを出す。シナリオの仲間・世界観カード・ベルハイムの四人の順（#412・#414） */
 export const talkFaces: Faces = talkFacesWith([]);
