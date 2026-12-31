@@ -26,23 +26,22 @@ export function Door({
             onEnter('guild');
           }}
         />
+        <ChoiceCard
+          top="試作中"
+          picture={<img src={CITY.city.icon} alt="" aria-hidden />}
+          name={city}
+          onChoose={() => {
+            onEnter('city');
+          }}
+        />
         {gm ? (
-          <>
-            <ChoiceCard
-              picture={<img src={CITY.city.icon} alt="" aria-hidden />}
-              name={city}
-              onChoose={() => {
-                onEnter('city');
-              }}
-            />
-            <ChoiceCard
-              picture={<img src={INN.inn.icon} alt="" aria-hidden />}
-              name={INN.inn.label}
-              onChoose={() => {
-                onEnter('top');
-              }}
-            />
-          </>
+          <ChoiceCard
+            picture={<img src={INN.inn.icon} alt="" aria-hidden />}
+            name={INN.inn.label}
+            onChoose={() => {
+              onEnter('top');
+            }}
+          />
         ) : null}
       </div>
       <Credits

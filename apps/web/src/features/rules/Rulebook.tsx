@@ -68,6 +68,10 @@ export function Rulebook({ book, gm }: { book: CharacterBook; gm: boolean }) {
       <p>
         冒険者証のいちばん下の「名簿から外す」を押すと、その人の冒険者証は破かれ、冒険の記憶も無くなる。
       </p>
+      <p>
+        「遊ぶ」のベルハイムは試作中で、出来合いの四人のパーティーで遊ぶ。話を終えると<b>経験点</b>
+        が入り、決まった数になるとレベルが上がって、HP や戦闘の技が増える。
+      </p>
       {gm ? <TavernRules /> : null}
       <Heading id="origins" level={4} />
       {traits(book.origins)}
@@ -189,7 +193,7 @@ export function Rulebook({ book, gm }: { book: CharacterBook; gm: boolean }) {
       <Heading id="hurt" level={3} />
       <p>
         失敗すると、ダメージを受けることがある。受けた分だけ HP が減る。いまの HP（と
-        MP）は、遊ぶ画面の上の帯に出る（戦闘も、傷つくことも無いシナリオでは出ない）。HP
+        MP）は、遊ぶ画面のいちばん下に並ぶ、冒険者のカードに出る（戦闘も、傷つくことも無いシナリオでは出ない）。HP
         が0になると倒れ、その先へは進めず、シナリオの決めたシーンへ行く。
       </p>
       <p>

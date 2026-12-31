@@ -4,7 +4,6 @@ import {
   card,
   fightOn,
   GO_DESK,
-  goBarn,
   greet,
   HOME,
   licenseHead,
@@ -21,8 +20,6 @@ const awayOf = (page: Page) => page.locator('.party-bar .is-away');
 const CELLAR = '鐘の下亭の地下室';
 
 test('ベルハイムの四人で、試しの話を遊ぶ（#412）', async ({ page }) => {
-  await goBarn(page);
-  await setGm(page, true);
   await page.goto('./#/bell');
   await expect(stripOf(page).getByRole('button')).toHaveCount(4);
   await shot(page, 'city.png');
@@ -35,7 +32,6 @@ test('ベルハイムの四人で、試しの話を遊ぶ（#412）', async ({ p
   await putPlace(page, '街に戻る');
   await card(page, CELLAR).click();
   await page.getByRole('button', { name: ACCEPT }).click();
-  await setGm(page, false);
   await readThrough(page);
   await put(page, '引き受ける');
   // 冒険者証で変えた顔が、台詞にも出る
@@ -78,17 +74,19 @@ test('ベルハイムの四人で、試しの話を遊ぶ（#412）', async ({ p
   await expect(page.locator('.license')).toContainText('渾身の一撃');
 });
 
-test('ベルハイムには、GM モードのときだけ入れる（#412）', async ({ page }) => {
-  await page.goto('./#/bell');
+test('ベルハイムには、GM モードでなくても入れる。酒場には入れない（#425）', async ({ page }) => {
+  await page.goto('./#/');
+  await expect(card(page, '酒場')).toHaveCount(0);
+  await card(page, '試作中').click();
+  await expect(stripOf(page).getByRole('button')).toHaveCount(4);
+  await expect(card(page, 'はじめから')).toHaveCount(0);
+  await page.goto('./#/inn');
   await expect(card(page, GO_DESK)).toBeVisible();
-  await expect(stripOf(page)).toHaveCount(0);
 });
 
 test('納屋裏で遊んでいるあいだに、ベルハイムまで「戻る」を押しても、遊びは消えない（#412）', async ({
   page,
 }) => {
-  await goBarn(page);
-  await setGm(page, true);
   await page.goto('./#/bell');
   await putPlace(page, '街を出る');
   await card(page, HOME).click();

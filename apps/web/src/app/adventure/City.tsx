@@ -8,6 +8,7 @@ import { CityHome } from '../../features/home/city/CityHome.tsx';
 import type { CityPage } from '../../features/home/useInnPage.ts';
 import { newId } from '../../lib/id.ts';
 import { forget } from '../../lib/memory-store.ts';
+import { debugMode } from '../../lib/mode-store.ts';
 import { loadCast, saveCast } from '../../lib/roster-store.ts';
 import { book, scenarios } from '../data.ts';
 import { talkFacesWith } from '../talk-faces.ts';
@@ -34,6 +35,15 @@ export function City({
   const keep = (r: Roster) => {
     setRoster(save(r));
   };
+  const reset = () => {
+    if (
+      !window.confirm('最初からやり直しますか？ 四人の経験点と覚えた技、冒険の記憶が無くなります。')
+    )
+      return;
+    // 消せなくても、だれの記憶としても出てこないので、知らせない
+    for (const { id } of roster.list) if (id) void forget(id).catch(() => undefined);
+    keep(newCast(campaign));
+  };
   if (playing) {
     return (
       <TalkFaces value={talkFacesWith(roster.list)}>
@@ -52,12 +62,7 @@ export function City({
         onPlay({ scenario, party: partyOf(roster), from: 'city' });
         window.scrollTo(0, 0);
       }}
-      onReset={() => {
-        if (!window.confirm('最初からやり直しますか？ 四人の冒険の記憶も無くなります。')) return;
-        // 消せなくても、だれの記憶としても出てこないので、知らせない
-        for (const { id } of roster.list) if (id) void forget(id).catch(() => undefined);
-        keep(newCast(campaign));
-      }}
+      onReset={debugMode.load() ? reset : undefined}
       onLevel={
         gm
           ? (level) => {

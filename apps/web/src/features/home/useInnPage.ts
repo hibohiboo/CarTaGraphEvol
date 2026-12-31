@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 /** 前の依頼を試すための酒場。GM モードのときだけ入れる（#265） */
 type TavernPage = 'top' | 'ledger' | 'board' | 'license' | 'join' | 'gone';
 export type GuildPage = 'guild' | 'guild-license' | 'guild-join';
-/** 1話目ができるまで、GM モードのときだけ入れる（#412） */
 export type CityPage = 'city' | 'city-license';
 export type InnPage = 'door' | TavernPage | GuildPage | CityPage;
 
@@ -34,9 +33,9 @@ export const isGuildPage = (page: InnPage): page is GuildPage =>
 
 export const isCityPage = (page: InnPage): page is CityPage => CITY_PAGES.some((p) => p === page);
 
-/** 前に開いた酒場の URL に戻ってきても、GM モードでなければ納屋裏を出す */
+/** 酒場の URL を開いても、GM モードでなければ納屋裏を出す */
 export const pageFor = (page: InnPage, gm: boolean): InnPage =>
-  gm || page === 'door' || isGuildPage(page) ? page : 'guild';
+  gm || page === 'door' || isGuildPage(page) || isCityPage(page) ? page : 'guild';
 
 export function useInnPage(): InnPage {
   const [page, setPage] = useState(() => pageOf(location.hash));
