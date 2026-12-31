@@ -1,5 +1,5 @@
 import type { Act } from '../../card/types.ts';
-import { alive, foesOf, update, type BattleState, type Fighter } from './battle.ts';
+import { alive, foesOf, pcsOf, turnOf, update, type BattleState, type Fighter } from './battle.ts';
 
 /** ダメージのほかに、技が起こすこと（#416） */
 
@@ -14,16 +14,22 @@ const find = (b: BattleState, key: string): Fighter | undefined =>
   b.fighters.find((f) => f.key === key);
 
 /** 守りでは最低1が残る。引きつけなら、0にもなる */
-const reduced = (f: Fighter, n: number): number => {
-  const guard = guardOf(f);
+const reduced = (f: Fighter, n: number, pierce: boolean): number => {
+  const guard = pierce ? 0 : guardOf(f);
   return Math.max((guard > 0 ? Math.max(n - guard, 1) : n) - (f.ward ?? 0), 0);
 };
 
 /** HP はマイナスのまま持つ。深く倒れた人ほど、生死判定が難しく、大きな回復が要る（#209） */
-export function damage(b: BattleState, key: string, raw: number): Turn {
+export function damage(b: BattleState, key: string, raw: number, pierce = false): Turn {
   const f = find(b, key);
   if (!f) return { b, lines: [] };
-  const n = reduced(f, raw);
+  if (f.dodging) {
+    return {
+      b: update(b, key, (x) => ({ ...x, dodging: false })),
+      lines: [`${f.name}は、攻撃をかわした`],
+    };
+  }
+  const n = reduced(f, raw, pierce);
   const next = update(b, key, (x) => ({ ...x, ward: 0, hp: x.hp - n }));
   const lines = [
     ...(f.ward ? [`${f.name}は、攻撃を受け流した`] : []),
@@ -33,26 +39,35 @@ export function damage(b: BattleState, key: string, raw: number): Turn {
 }
 
 /** このラウンドにもう動けない敵を足止めしたら、次のラウンドで遅れる */
-const slowed = (f: Fighter, n: number): Fighter =>
-  f.count > 0 ? { ...f, count: f.count - n } : { ...f, late: Math.max(f.late ?? 0, n) };
+const slowed = (f: Fighter, n: number): Partial<Fighter> =>
+  f.count > 0 ? { count: f.count - n } : { late: n };
+
+/** 続けて出せば敵が何もできなくなるので、遅らせるのと目くらましは、1体に1ラウンド1回だけ効く */
+const disturbs = (act: Act): boolean => act.slow !== undefined || act.blind === true;
+
+const disturbed = (f: Fighter, act: Act): Partial<Fighter> => ({
+  hindered: true,
+  ...(act.slow ? slowed(f, act.slow) : {}),
+  ...(act.blind ? { blinded: true } : {}),
+});
+
+function disturb(f: Fighter, act: Act): { f: Fighter; told: string[] } {
+  if (!disturbs(act)) return { f, told: [] };
+  if (f.hindered) return { f, told: [`${f.name}には、もう効かない`] };
+  const slowTold = act.all ? '動きがにぶった' : '足が止まった';
+  return {
+    f: { ...f, ...disturbed(f, act) },
+    told: [`${f.name}の${act.blind ? '目がくらんだ' : slowTold}`],
+  };
+}
 
 export function hinder(b: BattleState, key: string, act: Act): Turn {
-  const f = find(b, key);
-  if (!f || !alive(f)) return { b, lines: [] };
-  const { slow = 0, strip = 0 } = act;
-  const stripped = Math.max(f.stripped ?? 0, strip);
-  const next = update(b, key, (x) => ({
-    ...(slow > 0 ? slowed(x, slow) : x),
-    ...(stripped > 0 ? { stripped } : {}),
-  }));
-  const loose = guardOf({ ...f, stripped }) < guardOf(f);
-  return {
-    b: next,
-    lines: [
-      ...(slow > 0 ? [`${f.name}の${act.all ? '動きがにぶった' : '足が止まった'}`] : []),
-      ...(loose ? [`${f.name}の守りが下がった`] : []),
-    ],
-  };
+  const was = find(b, key);
+  if (!was || !alive(was)) return { b, lines: [] };
+  const { f, told } = disturb(was, act);
+  const next = act.strip ? { ...f, stripped: Math.max(f.stripped ?? 0, act.strip) } : f;
+  const loose = guardOf(next) < guardOf(was) ? [`${was.name}の守りが下がった`] : [];
+  return { b: update(b, key, () => next), lines: [...told, ...loose] };
 }
 
 /** ダメージの無い技で、敵の動きを遅らせる */
@@ -66,30 +81,39 @@ function daze(b: BattleState, targets: Fighter[], act: Act): Turn {
   );
 }
 
+const lure = (b: BattleState, key: string, change: Partial<Fighter>): Turn => ({
+  b: update(b, key, (f) => ({ ...f, guarding: true, ...change })),
+  lines: [`${find(b, key)?.name ?? ''}は前に出て、敵を引きつけている`],
+});
+
 /** ダメージの無い技 */
 export function support(b: BattleState, key: string, act: Act, targets: Fighter[]): Turn {
   if (act.slow) return daze(b, targets, act);
   if (act.light) return { b: { ...b, light: act.light }, lines: ['敵の姿が、よく見える'] };
-  const { ward } = act;
-  if (!ward) return { b, lines: [] };
-  const name = find(b, key)?.name ?? '';
-  return {
-    b: update(b, key, (f) => ({ ...f, guarding: true, ward })),
-    lines: [`${name}は前に出て、敵を引きつけている`],
-  };
+  if (act.edge) return { b: { ...b, edge: act.edge }, lines: ['仲間の武器が、光を帯びた'] };
+  if (act.cue) return { b: { ...b, cue: key }, lines: ['次に攻撃する仲間は、必ず当てる'] };
+  if (act.ward) return lure(b, key, { ward: act.ward });
+  if (act.dodge) return lure(b, key, { dodging: true });
+  return { b, lines: [] };
 }
+
+const canDelay = (b: BattleState): boolean => foesOf(b).some((f) => !f.hindered);
 
 /** 使っても何も起きない技は、出させない */
 export function isUseful(b: BattleState, act: Act): boolean {
+  if (act.once && turnOf(b)?.usedMoves.includes(act.id)) return false;
+  if (act.damage > 0) return foesOf(b).length > 0;
+  if (act.slow) return canDelay(b);
   if (act.light) return b.light === undefined;
-  const { slow = 0, damage: hurts } = act;
-  if (hurts === 0 && slow > 0) return foesOf(b).some((f) => f.count > 0 || (f.late ?? 0) < slow);
-  return foesOf(b).length > 0;
+  if (act.edge) return b.edge === undefined;
+  if (act.cue) return b.cue === undefined && pcsOf(b).filter(alive).length > 1;
+  return true;
 }
 
 export const freshened = (f: Fighter): Fighter => ({
   ...f,
   count: f.speed - (f.late ?? 0),
   stripped: 0,
+  hindered: false,
   late: 0,
 });

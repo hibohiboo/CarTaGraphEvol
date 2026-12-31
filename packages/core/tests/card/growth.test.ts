@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { JobGrowth } from '@cartagraph/schema/game/growth.ts';
 import {
   atLevel,
+  gainXp,
   isGrower,
   pickSkill,
   riseOf,
@@ -17,19 +18,20 @@ import { beat, book as plain } from '@cartagraph/schema/tests/fixtures.ts';
 
 const bookOf = (
   learn: JobGrowth['learn'],
-  levels = [{ acts: ['fire'] }, { acts: ['storm', 'smash'], hp: 2 }],
+  levels: JobGrowth['levels'] = [{ acts: ['fire'] }, { acts: ['storm', 'smash'], hp: 2 }],
 ) =>
   ({
     ...plain,
     growth: { xp: [0, 2], jobs: { f: { learn, fight: 'hit', levels } } },
   }) satisfies CharacterBook;
 
+const TWO = [{ acts: ['fire'] }, { acts: ['storm'], hp: 2 }];
 const who = { id: 'a', name: 'セナ', origin: 'o', job: 'f', grown: { xp: 0 } };
 const ids = (acts: { id: string }[] | undefined) => acts?.map((a) => a.id);
 
 describe('経験点とレベル（#416）', () => {
   it('経験点が足りるとレベルが上がり、スロットと技が増える', () => {
-    const book = bookOf('auto');
+    const book = bookOf('auto', TWO);
     expect(skillsOf(book, who)).toMatchObject({
       level: 1,
       slots: 1,
@@ -38,7 +40,7 @@ describe('経験点とレベル（#416）', () => {
     });
     const up = skillsOf(book, { ...who, grown: { xp: 3 } });
     expect(up).toMatchObject({ level: 2, slots: 2 });
-    expect(ids(up?.set)).toEqual(['fire', 'storm', 'smash']);
+    expect(ids(up?.set)).toEqual(['fire', 'storm']);
     expect(up?.next).toBeUndefined();
   });
 
@@ -58,14 +60,36 @@ describe('経験点とレベル（#416）', () => {
     expect(pickSkill(book, up, 'fire')).toBe(up);
   });
 
-  it('入れ替える職業は、スロットの数まで入れられる', () => {
-    const book = bookOf('swap');
+  it('any の職業は、レベルが上がるたびに、そのレベルまでの残りから1つ選ぶ', () => {
+    const levels = [{ acts: ['fire'] }, { acts: ['storm', 'smash'] }, { acts: ['hit'] }];
+    const one = bookOf('any', levels);
+    const book = { ...one, growth: { ...one.growth, xp: [0, 2, 5] } };
+    const third = atLevel(book, who, 3);
+    expect(ids(skillsOf(book, third)?.choices)).toEqual(['storm', 'smash']);
+    const picked = pickSkill(book, third, 'smash');
+    expect(ids(skillsOf(book, picked)?.choices)).toEqual(['storm', 'hit']);
+    const done = pickSkill(book, picked, 'storm');
+    expect(ids(skillsOf(book, done)?.set)).toEqual(['fire', 'smash', 'storm']);
+    expect(skillsOf(book, done)?.choices).toEqual([]);
+  });
+
+  it('もらった技でスロットが足りなくなると、入れ替えられる。レベルが上がると、空いた所に入る', () => {
+    const book = bookOf('one');
+    const rich = { ...who, grown: { xp: 0, gifts: ['storm'] } };
+    expect(skillsOf(book, who)?.swaps).toBe(false);
+    expect(skillsOf(book, rich)).toMatchObject({ swaps: true, slots: 1 });
+    expect(ids(skillsOf(book, rich)?.set)).toEqual(['fire']);
+    expect(toggleSkill(book, rich, 'storm')).toBe(rich);
+    const swapped = toggleSkill(book, toggleSkill(book, rich, 'fire'), 'storm');
+    expect(ids(skillsOf(book, swapped)?.set)).toEqual(['storm']);
+    expect(ids(skillsOf(book, gainXp(book, swapped, 2))?.set)).toEqual(['fire', 'storm']);
+  });
+
+  it('レベルで「たたかう」が替わる', () => {
+    const book = bookOf('none', [{}, { fight: 'smash' }]);
     const up = atLevel(book, who, 2);
-    expect(ids(skillsOf(book, up)?.set)).toEqual(['fire', 'storm']);
-    expect(ids(skillsOf(book, up)?.rest)).toEqual(['smash']);
-    expect(toggleSkill(book, up, 'smash')).toBe(up);
-    const swapped = toggleSkill(book, toggleSkill(book, up, 'fire'), 'smash');
-    expect(ids(skillsOf(book, swapped)?.set)).toEqual(['storm', 'smash']);
+    expect(skillsOf(book, up)?.fight.id).toBe('smash');
+    expect(riseOf(book, who, up)).toMatchObject({ power: 3, learned: [] });
   });
 
   it('遊びはじめると、増えたHPと技を持っている', () => {
@@ -85,7 +109,7 @@ describe('経験点とレベル（#416）', () => {
 const xpOf = (r: Roster) => r.list.map((c) => (isGrower(c) ? c.grown.xp : undefined));
 
 describe('結末でもらう経験点（#416）', () => {
-  const book = bookOf('auto');
+  const book = bookOf('auto', TWO);
   const roster = { list: [who], party: [0] };
   const won: Ending = {
     run: 'r1',
@@ -125,7 +149,7 @@ describe('結末でもらう経験点（#416）', () => {
   it('レベルが上がった人だけ、増えたものを知らせる', () => {
     const after = { ...who, grown: { xp: 3 } };
     expect(riseOf(book, who, after)).toMatchObject({ level: 2, hp: 2 });
-    expect(ids(riseOf(book, who, after)?.learned)).toEqual(['storm', 'smash']);
+    expect(ids(riseOf(book, who, after)?.learned)).toEqual(['storm']);
     expect(riseOf(book, after, after)).toBeUndefined();
   });
 });

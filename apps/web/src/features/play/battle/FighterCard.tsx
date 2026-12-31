@@ -13,10 +13,16 @@ function foeState(f: Fighter): { label: string; tone: string } {
 }
 
 /** 敵の守りは、技を選ぶのに要るので、数で見せる（#416） */
-function markOf(f: Fighter): string | undefined {
-  if (f.ward) return '引きつけ';
-  if (f.guarding) return f.key.startsWith('pc') ? '引きつけ' : 'かばう';
-  return f.side === 'foe' && f.armor ? `守り${String(guardOf(f))}` : undefined;
+function marksOf(f: Fighter): string[] {
+  if (f.hp <= 0) return [];
+  const marks: [unknown, string][] = [
+    [f.side === 'foe' && f.armor, `守り${String(guardOf(f))}`],
+    [f.blinded, '空振り'],
+    [f.ward, '引きつけ'],
+    [f.dodging, '見切り'],
+    [f.guarding && !f.ward && !f.dodging, f.key.startsWith('pc') ? '引きつけ' : 'かばう'],
+  ];
+  return marks.flatMap(([on, text]) => (on ? [text] : []));
 }
 
 export function FighterCard({ f }: { f: Fighter }) {
@@ -34,7 +40,11 @@ export function FighterCard({ f }: { f: Fighter }) {
           HP {Math.max(f.hp, 0)}／{f.maxHp}
         </span>
       )}
-      {markOf(f) ? <span className="guarding">{markOf(f)}</span> : null}
+      {marksOf(f).map((text) => (
+        <span key={text} className="guarding">
+          {text}
+        </span>
+      ))}
     </>
   );
 }
