@@ -35,6 +35,14 @@ test('世界観カード（#221）', async ({ page }) => {
     '驚き',
     'しょんぼり',
     '照れ',
+    '怒り',
+    '考え中',
+    '焦り',
+    '寝ぼけ',
+    'リボンなし',
+    'リボンなしの笑顔',
+    'リボンなしの驚き',
+    'リボンなしのしょんぼり',
   ]);
   await detail.getByRole('button', { name: TOTO }).click();
   await expect(detail.getByRole('heading')).toHaveText(TOTO);
@@ -152,7 +160,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await expect(modal).toContainText('友だち');
   await expect(modal.locator('.world-art')).toBeVisible();
   await modal.getByText('利用素材').click();
-  await expect(modal).toContainText('男の影絵');
+  await expect(modal).toContainText('トトの影絵');
   await page.getByRole('button', { name: CLOSE }).click();
   await expect(modal).toHaveCount(0);
   expect(await page.evaluate(() => window.scrollY)).toBe(at);

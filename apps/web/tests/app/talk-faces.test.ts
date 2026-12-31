@@ -3,9 +3,17 @@ import { scenarios } from '../../src/app/data.ts';
 import { talkFaces } from '../../src/app/talk-faces.ts';
 import { FACE_LOOKS } from '../../src/components/face/looks.ts';
 import { lookProblems } from '../../src/components/talk/look-check.ts';
+import { greetingLog } from '../../src/features/create/greeting.ts';
 
 test('台詞に書いた表情の絵と、感情マークがある（#396・#401）', () => {
   expect(scenarios.flatMap((s) => lookProblems(s, talkFaces))).toEqual([]);
+});
+
+test('始まりの画面の台詞にも、その絵がある（#403）', () => {
+  const text = greetingLog('リオ', '').flatMap(({ lines }) => lines.map((line) => line.text));
+  const a = { title: '', text, sceneCards: [], byCard: {}, byKind: {} };
+  expect(text.filter((line) => line.startsWith('ネル（リボンなし）'))).toHaveLength(3);
+  expect(lookProblems({ beats: { a } }, talkFaces)).toEqual([]);
 });
 
 test('その人に無い表情は見つかる（#396）', () => {

@@ -2,6 +2,7 @@ import type { WorldCard } from '@cartagraph/core/world/world.ts';
 import { WORLD_KINDS } from '@cartagraph/core/world/world.ts';
 import { type Art, own } from '../credit/credit.ts';
 import { FACE_LOOKS, type Looks, PLAIN_FACES } from '../face/looks.ts';
+import { NEL, NEL_LOOKS, TOTO, TOTO_LOOKS } from './cast.ts';
 import goose from './icons/goose.svg';
 import info from './icons/info.svg';
 import monster from './icons/monster.svg';
@@ -25,21 +26,21 @@ export const WORLD_ARTS: Record<WorldCard['kind'], Art> = {
  */
 export const CARD_ARTS: Partial<Record<string, Art>> = {
   goose: { label: 'ガチョウの母さん', icon: goose, credit: own('ガチョウ') },
-  nel: { ...PLAIN_FACES.woman, label: 'ネル' },
+  nel: NEL,
   'nel-mother': { ...PLAIN_FACES.woman, label: 'ネルの母さん' },
-  toto: { ...PLAIN_FACES.man, label: 'トト' },
+  toto: TOTO,
   'toto-father': { ...PLAIN_FACES.man, label: 'トトの父さん' },
   poyo: { label: 'ポヨ', icon: poyo, credit: own('ポヨ') },
 };
 
 /**
  * 台詞の「ネル（笑顔）：「…」」で選ぶ、表情ごとの絵（#396）。鍵は、世界観カードの id と、表情の名前。
- * 差し替えるときは、{ ...FACE_LOOKS.woman, 笑顔: 自分の絵 } のように書く。名前は自由に足せる
+ * 自分の絵がある人は cast.ts に書く。仮の表情に1つだけ足すなら、{ ...FACE_LOOKS.woman, 笑顔: 自分の絵 } のように書く
  */
 export const CARD_LOOKS: Partial<Record<string, Looks>> = {
-  nel: FACE_LOOKS.woman,
+  nel: NEL_LOOKS,
   'nel-mother': FACE_LOOKS.woman,
-  toto: FACE_LOOKS.man,
+  toto: TOTO_LOOKS,
   'toto-father': FACE_LOOKS.man,
 };
 
