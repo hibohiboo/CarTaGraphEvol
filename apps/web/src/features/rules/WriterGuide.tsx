@@ -1,4 +1,5 @@
 import { FACE_LOOKS } from '../../components/face/looks.ts';
+import { MARK_NAMES } from '../../components/mark/marks.ts';
 import { AimGuide } from '../../components/guide/AimGuide.tsx';
 import { StoryGuide } from '../../components/guide/StoryGuide.tsx';
 import { Heading } from './Heading.tsx';
@@ -36,6 +37,10 @@ export function WriterGuide() {
       <p>
         台詞に表情を付けるときは、「ネル（笑顔）：「では、決まりです」」のように、名前の後ろに書く。その台詞だけ、絵が変わる。画面の名前に、表情は出ない。書かなければ、いつもの絵になる。ネルやトトのように、顔の絵がある人にだけ使える。いま使える表情は、
         {Object.keys(FACE_LOOKS.woman).join('・')}。
+      </p>
+      <p>
+        「ネル［びっくり］：「…」」のように［］を付けると、アイコンの右上に、感情マークが出る。だれの台詞にも付けられ、表情の絵とは別に選ぶ。両方付けるときは、「ネル（驚き）［びっくり］：「…」」の順に書く。使えるマークは、
+        {MARK_NAMES.join('・')}。「♪」や絵文字は、2文字まで、そのまま書けば出る。
       </p>
 
       <Heading id="w-story" level={3} />

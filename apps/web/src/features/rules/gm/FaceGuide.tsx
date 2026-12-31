@@ -1,7 +1,9 @@
 import { FACE_LOOKS } from '../../../components/face/looks.ts';
+import { MarkList } from '../../../components/mark/MarkList.tsx';
 import { sourceUrl } from '../../../lib/github.ts';
 import { Heading } from '../Heading.tsx';
 
+const MARK = 'apps/web/src/components/mark';
 const WORLD = 'apps/web/src/components/world';
 
 const EXAMPLE = `import nelSmile from './icons/nel/smile.png';
@@ -30,8 +32,22 @@ export function FaceGuide() {
           ：遊んでいる画面で、メニューの「文を直す」。「ネル：「…」」を「ネル（笑顔）：「…」」に書き換える。（）は全角。その台詞だけ絵が変わり、書かなければ、いつもの絵になる。書き方の決まりは、このページの「シナリオのつくり」。
         </li>
         <li>
-          <b>書いた表情が合っているかを確かめたい</b>
-          ：「シナリオ編集」か、メニューの「シーンを直す」で書くと、「検査」に、その人に無い表情が、使える表情といっしょに出る。「文を直す」で書いた分は、そこの検査には出ない。無い表情なら、いつもの絵が出て、PR
+          <b>台詞に、汗や「！」のような感情マークを付けたい</b>
+          ：表情と同じように、名前の後ろに［］で書く。「ネル［びっくり］：「…」」とすると、アイコンの右上に出る。［］は全角。表情の絵とは別なので、マークだけでも、「ネル（驚き）［びっくり］：「…」」のように両方でもよい。絵の無い人にも付けられる。使えるマーク：
+          <MarkList />
+        </li>
+        <li>
+          <b>ここに無いマークを付けたい</b>
+          ：「♪」や「💢」のような記号と絵文字は、「ネル［♪］：「…」」のように、2文字まで、そのまま書けば出る。絵文字の形は、端末によって少し違う。自分で描いたマークは、リポジトリの{' '}
+          <code>{MARK}/icons/</code> に絵を置き、
+          <a href={sourceUrl(`${MARK}/marks.ts`)} target="_blank" rel="noreferrer">
+            marks.ts
+          </a>
+          に1行足して、PR にする。
+        </li>
+        <li>
+          <b>書いた表情やマークが合っているかを確かめたい</b>
+          ：「シナリオ編集」か、メニューの「シーンを直す」で書くと、「検査」に、その人に無い表情や、無いマークが、使えるものといっしょに出る。「文を直す」で書いた分は、そこの検査には出ない。無い表情ならいつもの絵が出て、無いマークなら何も出ず、PR
           の検査で止まる。
         </li>
         <li>

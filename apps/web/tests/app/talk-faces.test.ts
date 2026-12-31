@@ -4,7 +4,7 @@ import { talkFaces } from '../../src/app/talk-faces.ts';
 import { FACE_LOOKS } from '../../src/components/face/looks.ts';
 import { lookProblems } from '../../src/components/talk/look-check.ts';
 
-test('台詞に書いた表情の絵が、その人にある（#396）', () => {
+test('台詞に書いた表情の絵と、感情マークがある（#396・#401）', () => {
   expect(scenarios.flatMap((s) => lookProblems(s, talkFaces))).toEqual([]);
 });
 
@@ -20,4 +20,17 @@ test('その人に無い表情は見つかる（#396）', () => {
     'ネルに、表情「ねむい」の絵がありません（使える表情：笑顔・驚き・しょんぼり・照れ）：ネル（ねむい）：「…」',
     'だれかに、表情「笑顔」の絵がありません（使える表情：なし）：だれか（笑顔）：「…」',
   ]);
+});
+
+test('無い感情マークは見つかる。記号と絵文字は、そのまま使える（#401）', () => {
+  const text = [
+    'ネル［びっくり］：「…」',
+    '旅の人［♪］：「…」',
+    '旅の人［❤️］：「…」',
+    'ネル［びっくし］：「…」',
+  ];
+  const a = { title: '', text, sceneCards: [], byCard: {}, byKind: {} };
+  const found = lookProblems({ beats: { a } }, {});
+  expect(found).toHaveLength(1);
+  expect(found[0]).toContain('感情マーク「びっくし」はありません');
 });

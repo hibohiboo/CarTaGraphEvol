@@ -1,0 +1,40 @@
+.mark {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.4rem;
+  width: 1.4rem;
+}
+span.mark {
+  width: auto;
+  color: #c2452f;
+  font-size: 1.3rem;
+  font-weight: bold;
+  line-height: 1;
+  -webkit-text-stroke: 4px #fffdf6;
+  paint-order: stroke;
+}
+/* 2文字でも、顔をおおわない大きさにする */
+span.mark.is-pair {
+  font-size: 0.85rem;
+}
+.mark-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  margin: 0.4rem 0;
+  padding: 0;
+  list-style: none;
+}
+.rules .mark-list li,
+.mark-list li {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 0.8rem;
+  text-align: center;
+}
+.mark-list img {
+  display: block;
+  width: 2rem;
+  margin: 0 auto;
+}
