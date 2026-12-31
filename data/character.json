@@ -101,6 +101,42 @@
       "name": "おしゃべり",
       "kind": "話術",
       "text": "だれとでも、すぐに話しこんでしまう。"
+    },
+    "lift": {
+      "id": "lift",
+      "name": "荷かつぎ",
+      "kind": "力わざ",
+      "text": "重いものは、腰で持つ。急がなければ、たいてい運べる。"
+    },
+    "regular": {
+      "id": "regular",
+      "name": "顔なじみ",
+      "kind": "話術",
+      "text": "荷を届けた先に、知り合いが増えていく。"
+    },
+    "manners": {
+      "id": "manners",
+      "name": "礼儀作法",
+      "kind": "話術",
+      "text": "背すじをのばし、ことばを選ぶ。それだけで、通してもらえる扉がある。"
+    },
+    "crest": {
+      "id": "crest",
+      "name": "紋章読み",
+      "kind": "知恵",
+      "text": "門や馬車の紋章から、どこの家のものかを読む。"
+    },
+    "listen": {
+      "id": "listen",
+      "name": "聞き耳",
+      "kind": "観察",
+      "text": "壁や扉のむこうの音から、数と場所を聞き分ける。"
+    },
+    "unlock": {
+      "id": "unlock",
+      "name": "錠前はずし",
+      "kind": "身のこなし",
+      "text": "細い針金と、指先の感覚で開ける。"
     }
   },
   "acts": {
@@ -165,6 +201,14 @@
       "mp": 2,
       "all": true,
       "sure": true
+    },
+    "knife": {
+      "id": "knife",
+      "name": "投げナイフ",
+      "kind": "身のこなし",
+      "text": "離れたところから、すばやく投げる。",
+      "count": 3,
+      "damage": 2
     }
   },
   "equips": {
@@ -225,63 +269,82 @@
       "name": "大柄",
       "kind": "力わざ",
       "text": "人より頭ひとつ大きい。重いものも、どかしてしまう。",
-      "up": { "筋力": 2, "敏捷": -1 }
+      "up": {
+        "筋力": 2,
+        "敏捷": -1
+      }
     },
     "curious": {
       "id": "curious",
       "name": "好奇心",
       "kind": "観察",
       "text": "気になったものは、のぞきこまずにいられない。",
-      "up": { "知覚": 1 }
+      "up": {
+        "知覚": 1
+      }
     },
     "caring": {
       "id": "caring",
       "name": "世話焼き",
       "kind": "話術",
       "text": "困っている人を見ると、つい声をかけてしまう。",
-      "up": { "魅力": 1 }
+      "up": {
+        "魅力": 1
+      }
     },
     "stubborn": {
       "id": "stubborn",
       "name": "負けずぎらい",
       "kind": "力わざ",
       "text": "負けるのも、あきらめるのも、大きらい。",
-      "up": { "筋力": 1 }
+      "up": {
+        "筋力": 1
+      }
     },
     "dodge": {
       "id": "dodge",
       "name": "逃げまわる",
       "kind": "身のこなし",
       "text": "追われても、つかまらずに走りつづける。",
-      "up": { "敏捷": 1 }
+      "up": {
+        "敏捷": 1
+      }
     },
     "feint": {
       "id": "feint",
       "name": "裏をかく",
       "kind": "身のこなし",
       "text": "右へ行くと見せて、左へ抜ける。",
-      "up": { "敏捷": 1 }
+      "up": {
+        "敏捷": 1
+      }
     },
     "calm": {
       "id": "calm",
       "name": "おっとり",
       "kind": "話術",
       "text": "何があっても、あわてない。そばの人まで、落ち着いてくる。",
-      "up": { "魅力": 1 }
+      "up": {
+        "魅力": 1
+      }
     },
     "sly": {
       "id": "sly",
       "name": "ちゃっかり者",
       "kind": "知恵",
       "text": "いつのまにか、いちばんいい所にいる。",
-      "up": { "知力": 1 }
+      "up": {
+        "知力": 1
+      }
     },
     "timid": {
       "id": "timid",
       "name": "こわがり",
       "kind": "観察",
       "text": "こわいものに、だれよりも早く気づく。",
-      "up": { "知覚": 1 }
+      "up": {
+        "知覚": 1
+      }
     },
     "dreamy": {
       "id": "dreamy",
@@ -326,17 +389,31 @@
       "name": "学びの塔",
       "text": "塔の書庫で、見習いとして本の埃を払ってきた。",
       "cards": ["lore", "stars"]
+    },
+    {
+      "id": "market",
+      "name": "市場通り",
+      "text": "荷車の行きかう通りで、荷を運んで育った。顔を知らない店は無い。",
+      "cards": ["lift", "regular"]
+    },
+    {
+      "id": "manor",
+      "name": "貴族の屋敷",
+      "text": "大きな屋敷で、作法を習って育った。",
+      "cards": ["manners", "crest"]
     }
   ],
   "jobs": [
     {
       "id": "swordsman",
       "name": "剣士",
-      "text": "村の自警団で、剣を握ってきた。いざとなれば、身を削って技を出す。",
+      "text": "剣の稽古を、欠かさず続けてきた。いざとなれば、身を削って技を出す。",
       "hp": 5,
       "mp": 0,
       "speed": 7,
-      "abilities": { "筋力": 6 },
+      "abilities": {
+        "筋力": 6
+      },
       "acts": ["slash", "all-in", "swallow"],
       "cards": ["strike", "parry"],
       "equips": ["long-sword", "leather"]
@@ -344,14 +421,30 @@
     {
       "id": "mage",
       "name": "魔法使い",
-      "text": "薬師のもとで、術と草を学んだ。術は強いが、体は弱い。",
+      "text": "師のもとで、術と草を学んだ。術は強いが、体は弱い。",
       "hp": 3,
       "mp": 4,
       "speed": 6,
-      "abilities": { "知力": 6 },
+      "abilities": {
+        "知力": 6
+      },
       "acts": ["staff", "fire-arrow", "flame"],
       "cards": ["salve", "spark"],
       "equips": ["oak-staff", "robe"]
+    },
+    {
+      "id": "scout",
+      "name": "斥候",
+      "text": "先に行って危険を見つけ、生きて帰って知らせる。身は軽いが、打たれ弱い。",
+      "hp": 4,
+      "mp": 0,
+      "speed": 9,
+      "abilities": {
+        "敏捷": 6
+      },
+      "acts": ["knife"],
+      "cards": ["listen", "unlock"],
+      "equips": ["leather"]
     },
     {
       "id": "warrior",
@@ -360,7 +453,9 @@
       "hp": 6,
       "mp": 0,
       "speed": 6,
-      "abilities": { "筋力": 6 },
+      "abilities": {
+        "筋力": 6
+      },
       "acts": ["bash"],
       "cards": ["mend", "rope"],
       "equips": ["axe", "buckler", "iron-helm"]

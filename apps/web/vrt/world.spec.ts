@@ -125,10 +125,10 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await page.goto('./#/world');
   const cards = page.locator('.world-pool .card');
   await page.getByRole('button', { name: 'カード', exact: true }).click();
-  await expect(cards).toHaveCount(32);
+  await expect(cards).toHaveCount(39);
   await shot(page, 'world-4-pool.png');
   await page.getByRole('button', { name: 'NPC', exact: true }).click();
-  await expect(cards).toHaveCount(6);
+  await expect(cards).toHaveCount(10);
   const story = page.getByLabel('シナリオ');
   await story.selectOption('納屋裏の冒険者ギルド');
   await expect(cards.filter({ hasText: 'ネル' })).toContainText('樽の受付・報告・依頼達成');
@@ -152,7 +152,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await page.getByRole('button', { name: CLOSE }).click();
   await page.getByRole('button', { name: 'モンスター', exact: true }).click();
   // 押すと、窓が重なって詳しく見える。閉じると、見ていた位置のまま
-  await cards.filter({ hasText: 'ギルドのある街' }).scrollIntoViewIfNeeded();
+  await cards.filter({ hasText: 'ベルハイム' }).scrollIntoViewIfNeeded();
   const at = await page.evaluate(() => window.scrollY);
   // click() は押す前に自分で動かすので、押すことだけを送る
   await cards.filter({ hasText: '先輩の冒険者' }).dispatchEvent('click');

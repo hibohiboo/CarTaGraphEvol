@@ -2,12 +2,12 @@ import { birthOf } from '@cartagraph/core/card/character.ts';
 import type { Character } from '@cartagraph/core/card/types.ts';
 import type { LogScene } from '@cartagraph/core/game/footprint/log.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
-import { BirthStep } from '../features/create/BirthStep.tsx';
-import { Greeting } from '../features/create/Greeting.tsx';
-import { Guild, type GuildPeople } from '../features/home/guild/Guild.tsx';
-import { leaveTo, type GuildPage } from '../features/home/useInnPage.ts';
+import { BirthStep } from '../../features/create/BirthStep.tsx';
+import { Greeting } from '../../features/create/Greeting.tsx';
+import { Guild, type GuildPeople } from '../../features/home/guild/Guild.tsx';
+import { leaveTo, type GuildPage } from '../../features/home/useInnPage.ts';
 import { playerIn, type Roster } from '@cartagraph/core/roster/roster.ts';
-import { book, scenarios } from './data.ts';
+import { book, scenarios } from '../data.ts';
 
 export function Barn({
   page,

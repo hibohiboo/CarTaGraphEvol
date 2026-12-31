@@ -16,8 +16,21 @@ const OLD_KEY = 'cartagraph.character';
  * 名簿が無く、前の1人だけの保存があれば、その冒険者を名簿の一人目にする
  */
 export function loadRoster(book: CharacterBook): Roster {
-  const stored = readStored(KEY) ?? { list: [readStored(OLD_KEY)], current: 0 };
-  if (typeof stored !== 'object') return EMPTY_ROSTER;
+  return readRoster(book, readStored(KEY) ?? { list: [readStored(OLD_KEY)], current: 0 });
+}
+
+const keyOf = (campaign: string): string => `${KEY}.${campaign}`;
+
+/** 出来合いのパーティーの名簿は、納屋裏の子供たちと混ざらないように、別に持つ（#412） */
+export const loadCast = (book: CharacterBook, campaign: string): Roster =>
+  readRoster(book, readStored(keyOf(campaign)));
+
+export const saveCast = (campaign: string, r: Roster): void => {
+  localStorage.setItem(keyOf(campaign), JSON.stringify(r));
+};
+
+function readRoster(book: CharacterBook, stored: unknown): Roster {
+  if (typeof stored !== 'object' || stored === null) return EMPTY_ROSTER;
   const { list, current, party, gone, endings, unread } = stored as Stored;
   const before = (unread ?? {}) as Partial<Record<'list' | 'gone', unknown>>;
   const people = sortOut([...arrayOf(list), ...arrayOf(before.list)], (x) => characterOf(book, x));

@@ -1,12 +1,13 @@
 import { useState, useSyncExternalStore } from 'react';
 import { dealFrom } from '@cartagraph/core/card/character.ts';
+import { castOf } from '@cartagraph/core/campaign/campaign.ts';
 import type { Character } from '@cartagraph/core/card/types.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { FACE_IDS } from '../components/face/faces.ts';
 import { BirthStep } from '../features/create/BirthStep.tsx';
 import { Play } from '../features/play/Play.tsx';
 import { debugMode, gmMode, subscribeModes } from '../lib/mode-store.ts';
-import { book, scenarios } from './data.ts';
+import { book, campaigns, scenarios } from './data.ts';
 import { GmSceneEditor } from './GmSceneEditor.tsx';
 
 const forgets = () => undefined;
@@ -14,7 +15,10 @@ const forgets = () => undefined;
 /** 名簿も冒険の記憶も書き換えずに、1つの話だけを遊ぶ（#368） */
 export function Try({ scenario }: { scenario: Scenario }) {
   const gm = useSyncExternalStore(subscribeModes, gmMode.load);
-  const [party, setParty] = useState<Character[]>();
+  const cast: Character[] | undefined = campaigns
+    .find((c) => c.id === scenario.campaign)
+    ?.party.map(castOf);
+  const [party, setParty] = useState(cast);
   if (!party) {
     return (
       <BirthStep
@@ -44,7 +48,9 @@ export function Try({ scenario }: { scenario: Scenario }) {
       debug={debugMode.load()}
       SceneEditor={gm ? GmSceneEditor : undefined}
       onBack={() => {
-        setParty(undefined);
+        // 出来合いのパーティーには、はじめに選ぶことが無い
+        if (cast) location.hash = '#/';
+        else setParty(undefined);
         window.scrollTo(0, 0);
       }}
     />

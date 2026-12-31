@@ -1,6 +1,7 @@
 import { type Art, own } from '../../../components/credit/credit.ts';
 import { PARTY } from '../../../components/party/places.ts';
 import barrel from './icons/barrel.svg';
+import bell from './icons/bell.svg';
 import board from './icons/board.svg';
 import candle from './icons/candle.svg';
 import door from './icons/door.svg';
@@ -33,5 +34,14 @@ export const GUILD = {
   door: { ...INN.door, label: '納屋裏を出る' },
 } satisfies Record<string, Art>;
 
+export const CITY = {
+  city: { label: 'ベルハイム', icon: bell, credit: own('鐘のある門') },
+  license: INN.license,
+  back: { label: '街に戻る', icon: bell, credit: own('鐘のある門') },
+  reset: { ...INN.join, label: 'はじめから' },
+  door: { ...INN.door, label: '街を出る' },
+} satisfies Record<string, Art>;
+
 export type Place = keyof typeof INN;
 export type GuildPlace = keyof typeof GUILD;
+export type CityPlace = keyof typeof CITY;

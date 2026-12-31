@@ -1,11 +1,11 @@
-import { campaignIn, tryHash } from '@cartagraph/core/scenario/facts.ts';
+import { campaignIn, tryableIn, tryHash } from '@cartagraph/core/scenario/facts.ts';
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Proposals } from '../features/proposals/Proposals.tsx';
 import { Rules } from '../features/rules/Rules.tsx';
 import { Settings } from '../features/settings/Settings.tsx';
 import { World } from '../features/world/World.tsx';
 import { Write } from '../features/write/Write.tsx';
-import { Adventure } from './Adventure.tsx';
+import { Adventure } from './adventure/Adventure.tsx';
 import { Catalog } from './catalog/Catalog.tsx';
 import { TalkFaces } from '../components/talk/faces.ts';
 import { book, scenarios, world } from './data.ts';
@@ -33,7 +33,9 @@ const routes: Record<string, { label?: string; gm?: boolean; page: () => ReactNo
   '#/rules': { label: 'ルール', page: () => <Rules book={book} campaign={campaign} /> },
   '#/settings': { label: '設定', page: () => <Settings /> },
   '#/catalog': { page: () => <Catalog /> },
-  ...Object.fromEntries(campaign.map((s) => [tryHash(s.id), { page: () => <Try scenario={s} /> }])),
+  ...Object.fromEntries(
+    tryableIn(scenarios).map((s) => [tryHash(s.id), { page: () => <Try scenario={s} /> }]),
+  ),
 };
 
 const current = () => (location.hash in routes ? location.hash : '#/');

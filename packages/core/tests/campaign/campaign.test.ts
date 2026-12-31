@@ -1,0 +1,54 @@
+import { castRoster, newCast, type Campaign } from '../../src/campaign/campaign.ts';
+import { checkCampaigns } from '../../src/campaign/check.ts';
+import type { Scenario } from '../../src/scenario/types.ts';
+import { book } from '@cartagraph/schema/tests/fixtures.ts';
+
+const origin = book.origins[0]?.id ?? '';
+const job = book.jobs[0]?.id ?? '';
+const city: Campaign = {
+  id: 'city',
+  name: '街',
+  party: [
+    { name: 'ア', origin, job, face: 'man' },
+    { name: 'イ', origin, job, face: 'woman' },
+  ],
+};
+const story: Scenario = {
+  id: 's',
+  title: '話',
+  summary: '',
+  kind: 'hunt',
+  start: 'a',
+  beats: {},
+  campaign: 'city',
+  party: { min: 2, max: 2 },
+};
+
+const rulesOf = (campaigns: Campaign[], scenarios: Scenario[]) =>
+  checkCampaigns({ campaigns, scenarios, book }).map((p) => p.rule);
+
+describe('出来合いのパーティー（#412）', () => {
+  it('はじめは全員がパーティーに入り、先頭がリーダーになる', () => {
+    const r = newCast(city);
+    expect(r.list.map((c) => c.name)).toEqual(['ア', 'イ']);
+    expect(r.party).toEqual([0, 1]);
+  });
+
+  it('保存した名簿は、顔ぶれが同じなら続きから使い、変わっていたらはじめからにする', () => {
+    const r = newCast(city);
+    const saved = { ...r, list: r.list.map((c, i) => ({ ...c, id: String(i) })) };
+    expect(castRoster(city, saved)).toBe(saved);
+    expect(castRoster(city, { list: [], party: [] })).toEqual(r);
+    const renamed = { ...city, party: city.party.map((c) => ({ ...c, name: `${c.name}ン` })) };
+    expect(castRoster(renamed, saved).list.map((c) => c.name)).toEqual(['アン', 'イン']);
+  });
+
+  it('無い職業・無いキャンペーン・合わない人数を見つける', () => {
+    expect(rulesOf([city], [story])).toEqual([]);
+    const jobless = { ...city, party: city.party.map((c) => ({ ...c, job: 'none' })) };
+    expect(rulesOf([jobless], [])).toEqual(['campaign-cast-exists', 'campaign-cast-exists']);
+    expect(rulesOf([], [story])).toEqual(['campaign-fits-party']);
+    const { party: _, ...alone } = story;
+    expect(rulesOf([city], [alone])).toEqual(['campaign-fits-party']);
+  });
+});

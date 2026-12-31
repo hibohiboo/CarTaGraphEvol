@@ -37,7 +37,8 @@ export function LicensePage({
   onWho?: (i: number) => void;
   onFace: (i: number, face: Face) => void;
   onDecide: Decide;
-  onRemove: (i: number) => void;
+  /** 出来合いのパーティーでは渡さない */
+  onRemove?: (i: number) => void;
 }) {
   // 冒険の記憶に書き足すたびに、読み直す
   const [noted, setNoted] = useState(0);
@@ -84,15 +85,17 @@ export function LicensePage({
         <Natures who={ch} scenarios={scenarios} />
         <Past key={noted} who={ch} clears={clears} />
       </License>
-      <button
-        type="button"
-        className="secondary license-remove"
-        onClick={() => {
-          onRemove(rosterIndex);
-        }}
-      >
-        {ch.name}を名簿から外す
-      </button>
+      {onRemove ? (
+        <button
+          type="button"
+          className="secondary license-remove"
+          onClick={() => {
+            onRemove(rosterIndex);
+          }}
+        >
+          {ch.name}を名簿から外す
+        </button>
+      ) : null}
     </>
   );
 }

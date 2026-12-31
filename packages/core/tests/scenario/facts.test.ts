@@ -1,4 +1,4 @@
-import { campaignIn, factsOf, tryHash, usesHp } from '../../src/scenario/facts.ts';
+import { campaignIn, tryableIn, factsOf, tryHash, usesHp } from '../../src/scenario/facts.ts';
 import type { Beat, Scenario } from '../../src/scenario/types.ts';
 
 const beat: Beat = { title: 'て', text: [], sceneCards: [], byCard: {}, byKind: {} };
@@ -71,5 +71,16 @@ describe('1つだけ遊べる話（#368）', () => {
       named('a'),
     ];
     expect(campaignIn(all).map((s) => tryHash(s.id))).toEqual(['#/try/a', '#/try/b', '#/try/c']);
+  });
+
+  it('ほかのキャンペーンの話は、納屋裏の話に混ぜず、あとに並べる（#412）', () => {
+    const all = [
+      named('y', { campaign: 'city', follows: 'x' }),
+      named('x', { campaign: 'city' }),
+      named('a'),
+    ];
+    expect(campaignIn(all).map((s) => s.id)).toEqual(['a']);
+    expect(campaignIn(all, 'city').map((s) => s.id)).toEqual(['x', 'y']);
+    expect(tryableIn(all).map((s) => s.id)).toEqual(['a', 'x', 'y']);
   });
 });

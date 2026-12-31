@@ -44,7 +44,7 @@ test('シナリオ選びと冒険者証', async ({ page }) => {
   // 利用素材を開くと、下に張り付く手札が1px揺れて撮り比べられないので、開く前に撮る
   await shot(page, 'home-license-face.png');
   await page.locator('.license').getByText('利用素材').click();
-  await expect(page.locator('.license .credit-list')).toContainText('少女の影絵');
+  await expect(page.locator('.license .credit-list')).toContainText('女の影絵');
   await putPlace(page, BACK);
   // 顔ぶれは、冒険者証から戻っても開いたまま。もう一度押すと閉じる
   await shot(page, 'home-party.png');
