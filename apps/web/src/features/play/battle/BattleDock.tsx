@@ -1,6 +1,6 @@
 import { HandScroll } from '../../../components/hand/HandScroll.tsx';
 import type { HandItem } from '../../../components/hand/hand.tsx';
-import { actLabel, actNotes } from '../../../components/skill/act-note.ts';
+import { actNotes, countLabel } from '../../../components/skill/act-note.ts';
 import type { Act } from '@cartagraph/core/card/types.ts';
 import { FLEE_COUNT } from '@cartagraph/core/game/battle/turn.ts';
 import { FLEE } from '@cartagraph/core/game/progress/act.ts';
@@ -8,7 +8,7 @@ import { FLEE } from '@cartagraph/core/game/progress/act.ts';
 const actItem = (a: Act): HandItem => ({
   type: 'card',
   card: { id: a.id, name: a.name, kind: a.kind, text: a.text },
-  label: actLabel(a),
+  label: countLabel(a),
   note: actNotes(a).join('　'),
 });
 

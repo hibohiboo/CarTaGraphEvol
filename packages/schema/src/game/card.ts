@@ -106,6 +106,8 @@ export const actSchema = z.strictObject({
   edge: z.int().min(1).optional(),
   /** 1つの戦闘で1回だけ出せる */
   once: z.boolean().optional(),
+  /** 1ラウンドに出せる回数。書かなければ、何回でも */
+  perRound: z.int().min(1).optional(),
   /** 敵の守りを無視する */
   pierce: z.boolean().optional(),
   /** 敵を引きつけ、次の攻撃をかわす */

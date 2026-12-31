@@ -81,9 +81,9 @@ function daze(b: BattleState, targets: Fighter[], act: Act): Turn {
   );
 }
 
-const lure = (b: BattleState, key: string, change: Partial<Fighter>): Turn => ({
+const lure = (b: BattleState, key: string, change: Partial<Fighter>, told: string): Turn => ({
   b: update(b, key, (f) => ({ ...f, guarding: true, ...change })),
-  lines: [`${find(b, key)?.name ?? ''}は前に出て、敵を引きつけている`],
+  lines: [`${find(b, key)?.name ?? ''}は${told}`],
 });
 
 /** ダメージの無い技 */
@@ -92,16 +92,22 @@ export function support(b: BattleState, key: string, act: Act, targets: Fighter[
   if (act.light) return { b: { ...b, light: act.light }, lines: ['敵の姿が、よく見える'] };
   if (act.edge) return { b: { ...b, edge: act.edge }, lines: ['仲間の武器が、光を帯びた'] };
   if (act.cue) return { b: { ...b, cue: key }, lines: ['次に攻撃する仲間は、必ず当てる'] };
-  if (act.ward) return lure(b, key, { ward: act.ward });
-  if (act.dodge) return lure(b, key, { dodging: true });
+  if (act.ward) return lure(b, key, { ward: act.ward }, '前に出て、敵を引きつけている');
+  if (act.dodge) return lure(b, key, { dodging: true }, '敵の動きを見すえ、さそっている');
   return { b, lines: [] };
 }
 
 const canDelay = (b: BattleState): boolean => foesOf(b).some((f) => !f.hindered);
 
-/** 使っても何も起きない技は、出させない */
+function isSpent(f: Fighter | undefined, act: Act): boolean {
+  if (act.once && f?.usedMoves.includes(act.id)) return true;
+  const now = f?.usedNow?.filter((id) => id === act.id).length ?? 0;
+  return act.perRound !== undefined && now >= act.perRound;
+}
+
+/** 使っても何も起きない技や、もう出せない技は、出させない */
 export function isUseful(b: BattleState, act: Act): boolean {
-  if (act.once && turnOf(b)?.usedMoves.includes(act.id)) return false;
+  if (isSpent(turnOf(b), act)) return false;
   if (act.damage > 0) return foesOf(b).length > 0;
   if (act.slow) return canDelay(b);
   if (act.light) return b.light === undefined;
@@ -115,5 +121,6 @@ export const freshened = (f: Fighter): Fighter => ({
   count: f.speed - (f.late ?? 0),
   stripped: 0,
   hindered: false,
+  usedNow: [],
   late: 0,
 });

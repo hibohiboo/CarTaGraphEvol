@@ -36,6 +36,8 @@ function foeOf(numbers: string): Foe {
   const parts = numbers.split(',').map(Number);
   if (parts.length !== FOE.length || parts.some((n) => !Number.isInteger(n) || n < 0))
     throw new Error('--foe には、6つの数をカンマで並べてください');
+  if (['hp', 'speed', 'count'].some((k) => !parts[FOE.findIndex((x) => x === k)]))
+    throw new Error('--foe の HP・速さ・カウントは、1以上にしてください');
   const at = (key: (typeof FOE)[number]): number => parts[FOE.indexOf(key)] ?? 0;
   return {
     id: 'boss',

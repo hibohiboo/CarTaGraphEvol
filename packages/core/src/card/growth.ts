@@ -41,14 +41,11 @@ function learnedOf(rules: Rules, grown: Grown): { known: string[]; choices: stri
   const picks = [...(grown.picks ?? [])];
   const known: string[] = [];
   for (const at of levels.keys()) {
-    const options = optionsAt(rules, levels, at, known);
-    if (rules.job.learn === 'auto' || options.length < 2) {
-      known.push(...options);
-      continue;
-    }
-    const picked = picks.shift();
-    if (picked === undefined || !options.includes(picked)) return { known, choices: options };
-    known.push(picked);
+    const options = optionsAt(rules, levels, at, [...known, ...(grown.gifts ?? [])]);
+    const [picked] = picks;
+    if (picked !== undefined && options.includes(picked)) known.push(...picks.splice(0, 1));
+    else if (rules.job.learn === 'auto' || options.length < 2) known.push(...options);
+    else return { known, choices: options };
   }
   return { known, choices: [] };
 }

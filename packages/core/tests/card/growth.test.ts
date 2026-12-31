@@ -82,7 +82,20 @@ describe('経験点とレベル（#416）', () => {
     expect(toggleSkill(book, rich, 'storm')).toBe(rich);
     const swapped = toggleSkill(book, toggleSkill(book, rich, 'fire'), 'storm');
     expect(ids(skillsOf(book, swapped)?.set)).toEqual(['storm']);
-    expect(ids(skillsOf(book, gainXp(book, swapped, 2))?.set)).toEqual(['fire', 'storm']);
+    // 残りが1つなので、選ばずに覚える
+    expect(ids(skillsOf(book, gainXp(book, swapped, 2))?.set)).toEqual(['storm', 'smash']);
+  });
+
+  it('もらった技は、選ぶ技に並ばない。あとからもらっても、選んだ技は変わらない', () => {
+    const book = bookOf('any');
+    const up = atLevel(book, who, 2);
+    const three = bookOf('any', [{ acts: ['fire'] }, { acts: ['storm', 'smash', 'hit'] }]);
+    const gifted = { ...up, grown: { ...up.grown, gifts: ['storm'] } };
+    expect(ids(skillsOf(three, gifted)?.choices)).toEqual(['smash', 'hit']);
+    const late = { ...up, grown: { ...up.grown, picks: ['smash'], gifts: ['storm'] } };
+    expect(skillsOf(book, late)?.choices).toEqual([]);
+    expect(ids(skillsOf(book, late)?.set)).toEqual(['fire', 'smash']);
+    expect(ids(skillsOf(book, late)?.rest)).toEqual(['storm']);
   });
 
   it('レベルで「たたかう」が替わる', () => {

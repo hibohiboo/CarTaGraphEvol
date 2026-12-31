@@ -94,6 +94,14 @@ describe('ダメージのほかに、技が起こすこと（#416）', () => {
     expect(of(damage(first.b, 'セナ', 2).b, 'セナ')?.hp).toBe(4);
   });
 
+  it('回数の決まった技は、そのラウンドにはもう出せず、次のラウンドにまた出せる', () => {
+    const dodge = act({ id: 'dodge', dodge: true, perRound: 1 });
+    const pc = fighter('pc', 'pc', { count: 9 });
+    const b = pcTurn(stateOf(pc, fighter('鼠', 'foe')), pc, dodge, 0, bad).b;
+    expect(isUseful(b, dodge)).toBe(false);
+    expect(isUseful({ ...b, fighters: b.fighters.map(freshened) }, dodge)).toBe(true);
+  });
+
   it('一閃は、守りを無視し、1つの戦闘で1回だけ出せる', () => {
     expect(of(damage(stateOf(fighter('鍋', 'foe', { armor: 2 })), '鍋', 3, true).b, '鍋')?.hp).toBe(
       3,
@@ -119,6 +127,7 @@ describe('ダメージのほかに、技が起こすこと（#416）', () => {
     const b = { ...support(start, 'pc', act({ cue: true }), []).b, edge: 1 };
     const hit = act({ damage: 2 });
     expect(of(pcTurn(b, nico, hit, 0, bad).b, '鼠')?.hp).toBe(20);
+    expect(pcTurn(b, sena, { ...hit, sure: true }, 0, bad).b.cue).toBe('pc');
     const next = pcTurn(b, sena, hit, 0, bad).b;
     expect(of(next, '鼠')?.hp).toBe(17);
     expect(next.cue).toBeUndefined();

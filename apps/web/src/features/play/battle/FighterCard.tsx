@@ -17,7 +17,8 @@ function marksOf(f: Fighter): string[] {
   if (f.hp <= 0) return [];
   const marks: [unknown, string][] = [
     [f.side === 'foe' && f.armor, `守り${String(guardOf(f))}`],
-    [f.blinded, '空振り'],
+    [f.blinded, '目くらみ'],
+    [f.side === 'foe' && f.hindered && !f.blinded, '足止め'],
     [f.ward, '引きつけ'],
     [f.dodging, '見切り'],
     [f.guarding && !f.ward && !f.dodging, f.key.startsWith('pc') ? '引きつけ' : 'かばう'],

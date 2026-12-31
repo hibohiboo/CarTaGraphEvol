@@ -16,6 +16,8 @@ export interface Fighter {
   moves: Move[];
   /** 1つの戦闘で1回だけの行動の名前と、技の id */
   usedMoves: string[];
+  /** このラウンドに出した、回数の決まっている技の id */
+  usedNow?: string[];
   evade?: number;
   command?: boolean;
   /** 次の自分の手番まで、敵はこの者を狙う */

@@ -149,6 +149,7 @@ const pay = (b: BattleState, key: string, act: Act): BattleState =>
   update(spendCount(b, key, act.count), key, (p) => ({
     ...p,
     usedMoves: act.once ? [...p.usedMoves, act.id] : p.usedMoves,
+    ...(act.perRound ? { usedNow: [...(p.usedNow ?? []), act.id] } : {}),
     ward: 0,
     dodging: false,
     hp: p.hp - (act.hp ?? 0),
@@ -163,7 +164,9 @@ function actLine(b: BattleState, pc: Fighter, act: Act): string {
 const aimOf = (b: BattleState, act: Act, bonus: number): number =>
   bonus + (act.hit ?? 0) + (b.light ?? 0);
 
-const isCued = (b: BattleState, pc: Fighter): boolean => b.cue !== undefined && b.cue !== pc.key;
+/** 必ず当たる技では、合図を使わずに残す */
+const isCued = (b: BattleState, pc: Fighter, act: Act): boolean =>
+  !act.sure && b.cue !== undefined && b.cue !== pc.key;
 
 const rawOf = (b: BattleState, pc: Fighter, act: Act): number =>
   act.damage + (pc.power ?? 0) + (b.edge ?? 0);
@@ -184,7 +187,7 @@ export function pcTurn(
     const helped = support(pay(b, pc.key, act), pc.key, act, targets);
     return { b: helped.b, lines: [actLine(b, pc, act), ...helped.lines] };
   }
-  const cued = isCued(b, pc);
+  const cued = isCued(b, pc, act);
   const d = act.sure || cued ? undefined : dice();
   const raw = rawOf(b, pc, act);
   let next = pay(cued ? withoutCue(b) : b, pc.key, act);
