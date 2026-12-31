@@ -69,6 +69,9 @@ describe('ダメージのほかに、技が起こすこと（#416）', () => {
     const { b: next, lines } = support(b, 'イ', mist, b.fighters);
     expect([of(next, '鼠')?.count, of(next, '鍋')?.late]).toEqual([3, 2]);
     expect(lines).toEqual(['鼠の動きがにぶった', '鍋の動きがにぶった']);
+    expect(isUseful(next, mist)).toBe(true);
+    const done = stateOf(fighter('鍋', 'foe', { count: 0, late: 2 }));
+    expect(isUseful(done, mist)).toBe(false);
   });
 
   it('灯りは、1つの戦闘で1度だけ使える', () => {

@@ -139,7 +139,7 @@ function targetsOf(b: BattleState, act: Act, target: string | undefined): Fighte
   return chosen ? [chosen] : [];
 }
 
-/** 構え（受け流し）は、次の自分の手番まで */
+/** 構え（引きつけ）は、次の自分の手番まで */
 const pay = (b: BattleState, key: string, act: Act): BattleState =>
   update(spendCount(b, key, act.count), key, (p) => ({
     ...p,

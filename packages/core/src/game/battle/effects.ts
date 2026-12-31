@@ -13,7 +13,7 @@ export const guardOf = (f: Fighter): number => Math.max((f.armor ?? 0) - (f.stri
 const find = (b: BattleState, key: string): Fighter | undefined =>
   b.fighters.find((f) => f.key === key);
 
-/** 守りでは最低1が残る。受け流しなら、0にもなる */
+/** 守りでは最低1が残る。引きつけなら、0にもなる */
 const reduced = (f: Fighter, n: number): number => {
   const guard = guardOf(f);
   return Math.max((guard > 0 ? Math.max(n - guard, 1) : n) - (f.ward ?? 0), 0);
@@ -82,6 +82,8 @@ export function support(b: BattleState, key: string, act: Act, targets: Fighter[
 /** 使っても何も起きない技は、出させない */
 export function isUseful(b: BattleState, act: Act): boolean {
   if (act.light) return b.light === undefined;
+  const { slow = 0, damage: hurts } = act;
+  if (hurts === 0 && slow > 0) return foesOf(b).some((f) => f.count > 0 || (f.late ?? 0) < slow);
   return foesOf(b).length > 0;
 }
 
