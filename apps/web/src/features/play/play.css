@@ -108,7 +108,8 @@
   flex-direction: column;
   justify-content: space-between;
   width: 100%;
-  min-height: 11rem;
+  /* 長い台詞でも、送るたびに高さが変わりにくい高さ（#394） */
+  min-height: 12.5rem;
   padding: 1rem 1.1rem 0.6rem;
   text-align: left;
   font: inherit;

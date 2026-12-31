@@ -42,6 +42,15 @@ describe('シナリオの検査', () => {
     s.beats.a.sceneCards.push({ ...none, when: { lead: ['none'], has: ['talk'] } });
     expect(rulesOf(s)).toContain('can-advance');
   });
+  it('台詞の後ろに、語りが続いている（#394）', () => {
+    const s = scenario();
+    if (!s.beats.a) throw new Error('a');
+    s.beats.a.text = ['リサ：「よし」', '「よし」と、リサが言った。'];
+    expect(rulesOf(s)).toEqual([]);
+    s.beats.a.text = ['リサ：「よし」　ギルは頷いた。'];
+    s.beats.a.byCard.talk = { text: ['リサ：「うん」と言った。'], from: 'seed' };
+    expect(rulesOf(s)).toEqual(['speech-alone', 'speech-alone']);
+  });
   it('結末にカードがある', () => {
     const s = scenario();
     if (s.beats.b) s.beats.b.byKind.力わざ = { text: [''], from: 'seed' };

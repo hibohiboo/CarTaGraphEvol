@@ -13,27 +13,27 @@ export interface Turn {
   said: Said[];
 }
 
-const SPEECH = /^([^「」。、：]{1,12})：「([^」]*)」\s*(.*)$/s;
+const SPEECH = /^([^「」。、：]{1,12})：「([^」]*)」$/;
 
 const one = (side: Turn['side'], who: string, said: Said): Turn => ({ side, who, said: [said] });
 
-/** 「名前：「…」」は、その人の台詞。後ろに続く文は、語りに分ける */
-function spoken(text: string): Turn[] {
-  const [, who, words, rest] = SPEECH.exec(text) ?? [];
-  if (!who || words === undefined) return [one('gm', 'GM', { text })];
-  const said = one('other', who, { text: words });
-  return rest ? [said, one('gm', 'GM', { text: rest })] : [said];
+/** 「名前：「…」」は、その人の台詞。後ろに語りを続けた文は、検査（speech-alone）で止める */
+function spoken(text: string): Turn {
+  const [, who, words] = SPEECH.exec(text) ?? [];
+  return who && words !== undefined
+    ? one('other', who, { text: words })
+    : one('gm', 'GM', { text });
 }
 
-function turnsIn({ kind, text, more = '', by }: LogLine, leader: string): Turn[] {
-  if (kind === 'put') return [one('me', by ?? leader, { put: text, text: more })];
-  return kind === 'note' ? [one('note', '', { text })] : spoken(text);
+export function turnIn({ kind, text, more = '', by }: LogLine, leader = ''): Turn {
+  if (kind === 'put') return one('me', by ?? leader, { put: text, text: more });
+  return kind === 'note' ? one('note', '', { text }) : spoken(text);
 }
 
 /** 同じ人が続けて話すときは、1つにまとめる */
 export function turnsOf(lines: LogLine[], leader: string): Turn[] {
   const turns: Turn[] = [];
-  for (const t of lines.flatMap((l) => turnsIn(l, leader))) {
+  for (const t of lines.map((l) => turnIn(l, leader))) {
     const last = turns.at(-1);
     if (last?.side === t.side && last.who === t.who) last.said.push(...t.said);
     else turns.push(t);

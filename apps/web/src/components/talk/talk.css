@@ -90,9 +90,6 @@
 .talk-said b {
   display: block;
 }
-.message-said {
-  display: block;
-}
 .talk .talk-note p {
   margin: 0;
   font-size: 0.85rem;
