@@ -14,15 +14,18 @@ export const DESK = {
   title: '納屋裏の冒険者ギルド',
   text: [
     '樽の向こうで、ネルがすましている。きょうのネルは、受付嬢だ。',
-    'ネル：「いらっしゃいませ。お名前は？」',
+    'ネル（リボンなし）：「いらっしゃいませ。お名前は？」',
   ],
   put: '名乗る',
 };
 
 export const askHome = (name: string): string =>
-  `ネル：「${name}さん、ですね。おうちは、どこですか？」`;
+  `ネル（リボンなし）：「${name}さん、ですね。おうちは、どこですか？」`;
 
-export const FACE = { text: 'ネル：「では、帳面に、似顔絵をかきます」', put: 'かいてもらう' };
+export const FACE = {
+  text: 'ネル（リボンなし）：「では、帳面に、似顔絵をかきます」',
+  put: 'かいてもらう',
+};
 
 const line = (text: string): LogLine => ({ kind: 'line', text });
 const put = (text: string): LogLine => ({ kind: 'put', text });
