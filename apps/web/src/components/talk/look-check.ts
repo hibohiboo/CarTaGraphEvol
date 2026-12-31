@@ -20,7 +20,7 @@ function lookProblem(who: string, look: string, faces: Faces): string | undefine
 const markProblem = (mark: string): string | undefined =>
   MARK_NAMES.includes(mark) || isSymbol(mark)
     ? undefined
-    : `感情マーク「${mark}」はありません（使えるマーク：${MARK_NAMES.join('・')}）`;
+    : `感情マーク「${mark}」はありません（使えるマーク：${MARK_NAMES.join('・')}。記号と絵文字は2文字まで）`;
 
 /** その人に無い表情（#396）と、無い感情マーク（#401）を書いた台詞を知らせる。絵はアプリにあるので、core の検査とは別に見る */
 export const lookProblems = (scenario: Pick<Scenario, 'beats'>, faces: Faces): string[] =>
