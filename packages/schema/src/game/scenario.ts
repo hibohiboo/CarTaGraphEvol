@@ -195,6 +195,8 @@ export const beatSchema = z.strictObject({
   byNature: z.record(leadSchema, z.string()).optional(),
   /** 二つ名。text の {二つ名} に入る。{思い出} には、その理由になった思い出の文が入る（#378） */
   epithets: z.record(epithetKeySchema, z.string()).optional(),
+  /** {思い出} を読みあげる人。文の中の name を、自分の呼び方 self に変える（#409） */
+  reader: z.strictObject({ name: z.string().min(1), self: z.string() }).optional(),
   /** カードを選ぶ間、ずっと見せる */
   situation: z.array(z.string()).optional(),
   sceneCards: z.array(sceneCardSchema),

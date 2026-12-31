@@ -124,13 +124,14 @@ export const natureWord = (play: Play): string =>
 export type Words = Record<string, string>;
 
 export function wordsOf(play: Play): Words {
-  const epithets = play.scenario.beats[play.beatId]?.epithets;
+  const { epithets, reader } = play.scenario.beats[play.beatId] ?? {};
+  const read = (text: string) => (reader ? text.replaceAll(reader.name, reader.self) : text);
   const have = keepsakesOf(play);
   return {
     [NATURE_WORD]: natureWord(play),
     [EPITHET_WORD]: epithets?.[epithetKey(taggedIn(play.natures, have))] ?? '',
     [REASONS_WORD]: reasonsOf(play.natures, have)
-      .map((k) => `——${k.text}`)
+      .map((k) => `——${read(k.text)}`)
       .join('\n'),
   };
 }

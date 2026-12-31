@@ -92,9 +92,15 @@ describe('5話目「納屋裏ギルド、最後の依頼」（#378）', () => {
   it('理由になった思い出を、組ごとに1つずつ、行を分けて、見つけた順に読みあげる', () => {
     const play = walk(begin(lived('bold', 'head', 'dreamer')), ...ROUTE);
     const read = endOf(play).find((t) => t.startsWith('——'));
-    const texts = keepsakesOf(play).filter((k) => read?.includes(k.text));
-    expect(texts).toHaveLength(3);
-    expect(read).toBe(texts.map((k) => `——${k.text}`).join('\n'));
+    const said = keepsakesOf(play).map((k) => `——${k.text.replaceAll('ネル', 'わたし')}`);
+    const lines = said.filter((t) => read?.includes(t));
+    expect(lines).toHaveLength(3);
+    expect(read).toBe(lines.join('\n'));
+  });
+  it('読みあげるネルは、自分のことを「わたし」と言う', () => {
+    const read = endOf(walk(begin(), ...ROUTE)).find((t) => t.startsWith('——'));
+    expect(read).toContain('——書けないわたしのとなりに、');
+    expect(read).not.toContain('ネル');
   });
   it('手札だけで進み、付いたタグが少なくても、二つ名が付く', () => {
     const play = walk(begin(), 'wood-license', 'run', 'write-forever');
