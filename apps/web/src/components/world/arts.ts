@@ -45,3 +45,7 @@ export const CARD_LOOKS: Partial<Record<string, Looks>> = {
 
 export const artOf = (card: Pick<WorldCard, 'id' | 'kind'>, arts = CARD_ARTS): Art =>
   arts[card.id] ?? WORLD_ARTS[card.kind];
+
+/** 見出しは、台詞に書く表情の名前にそろえる */
+export const looksOf = (card: Pick<WorldCard, 'id'>, looks = CARD_LOOKS): Art[] =>
+  Object.entries(looks[card.id] ?? {}).flatMap(([label, art]) => (art ? [{ ...art, label }] : []));

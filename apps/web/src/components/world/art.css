@@ -19,3 +19,26 @@
 .world-art.person img {
   object-position: top;
 }
+.world-looks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.world-looks li {
+  font-size: 0.8rem;
+  text-align: center;
+}
+.world-looks img {
+  display: block;
+  width: 4rem;
+  aspect-ratio: 1;
+  margin: 0 auto 0.2rem;
+  border: 1px solid #cdbf9f;
+  border-radius: 0.2rem;
+  background: #f6ecd2;
+  object-fit: cover;
+  object-position: top;
+}

@@ -6,6 +6,7 @@ import { StoryGuide } from '../../components/guide/StoryGuide.tsx';
 import { SCENE_ARTS } from '../../components/scene/arts.ts';
 import { SceneCard } from '../../components/scene/SceneCard.tsx';
 import { ModalDemo } from './ModalDemo.tsx';
+import { WorldLooks } from '../../components/world/WorldLooks.tsx';
 import { WorldArt } from '../../components/world/WorldArt.tsx';
 import { BlankFace } from '../../components/card/BlankFace.tsx';
 import { CardView } from '../../components/card/CardView.tsx';
@@ -197,6 +198,8 @@ export function Catalog() {
           <WorldArt key={kind} card={{ id: '', kind }} />
         ))}
       </div>
+      <p className="lead">表情のある NPC では、詳しい窓に並ぶ：</p>
+      <WorldLooks card={{ id: 'nel' }} />
       <CreditList credits={Object.values(WORLD_ARTS).map((a) => a.credit)} />
 
       <h2>シーンカード</h2>
