@@ -22,7 +22,7 @@ export const DESK = {
 export const askHome = (name: string): string =>
   `ネル：「${name}さん、ですね。おうちは、どこですか？」`;
 
-export const FACE = { text: 'ネル：「では、似顔絵をかきます」', put: 'かいてもらう' };
+export const FACE = { text: 'ネル：「では、帳面に、似顔絵をかきます」', put: 'かいてもらう' };
 
 const line = (text: string): LogLine => ({ kind: 'line', text });
 const put = (text: string): LogLine => ({ kind: 'put', text });
