@@ -10,6 +10,7 @@ export function LicenseHead({
   meta,
   epithet,
   face,
+  npc = false,
   onFace,
 }: {
   top: string;
@@ -18,12 +19,13 @@ export function LicenseHead({
   /** 二つ名（決定 0066） */
   epithet?: string | undefined;
   face?: Face | undefined;
+  npc?: boolean;
   onFace?: ((face: Face) => void) | undefined;
 }) {
   return (
     <>
       <div className="license-head">
-        <Portrait face={face} />
+        <Portrait face={face} npc={npc} />
         <div>
           <p className="license-top">{top}</p>
           {epithet ? <p className="license-epithet">{epithet}</p> : null}

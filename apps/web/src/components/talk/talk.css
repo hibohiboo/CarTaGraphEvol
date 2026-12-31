@@ -55,6 +55,9 @@
   width: 82%;
 }
 /* 小さい丸でも表情が分かるように、顔に寄せる（#396） */
+.talk-face.is-person {
+  border: 2px solid var(--tone);
+}
 .talk-face.is-person img {
   width: 100%;
   transform: scale(1.35);
