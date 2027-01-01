@@ -18,6 +18,7 @@ const KINDS = WORLD_KIND_IDS.map((id) => ({ id, name: WORLD_KINDS[id] }));
 export function WorldPool({
   world,
   scenarios,
+  stories,
   filter,
   picked,
   startAt,
@@ -26,6 +27,8 @@ export function WorldPool({
 }: {
   world: World;
   scenarios: Scenario[];
+  /** 選べるシナリオ */
+  stories: Scenario[];
   filter: PoolFilter;
   picked: string | undefined;
   /** 出したときの、ページの位置 */
@@ -64,7 +67,7 @@ export function WorldPool({
         }}
       >
         <option value="">すべてのシナリオ</option>
-        {storiesOf(world, scenarios).map((s) => (
+        {storiesOf(world, stories).map((s) => (
           <option key={s.id} value={s.id}>
             {s.title}
           </option>

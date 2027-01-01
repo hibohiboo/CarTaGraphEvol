@@ -3,6 +3,7 @@
     {
       "id": "bell",
       "name": "ベルハイム",
+      "place": "town",
       "party": [
         { "name": "ガレス", "origin": "market", "job": "warrior", "face": "gareth" },
         { "name": "セナ", "origin": "manor", "job": "swordsman", "face": "sena" },

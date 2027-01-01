@@ -15,6 +15,8 @@ export type Cast = z.output<typeof castSchema>;
 export const campaignSchema = z.strictObject({
   id: z.string(),
   name: z.string(),
+  /** 世界観を読み始める場所の、世界観カードの id（#439） */
+  place: z.string(),
   /** 先頭がリーダー */
   party: z.array(castSchema).min(1),
 });

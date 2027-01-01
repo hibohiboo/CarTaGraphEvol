@@ -1,4 +1,5 @@
 import { tryableIn, tryHash } from '@cartagraph/core/scenario/facts.ts';
+import { worldCampaigns } from '@cartagraph/core/world/campaign.ts';
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Proposals } from '../features/proposals/Proposals.tsx';
 import { Rules } from '../features/rules/Rules.tsx';
@@ -8,7 +9,7 @@ import { Write } from '../features/write/Write.tsx';
 import { Adventure } from './adventure/Adventure.tsx';
 import { Catalog } from './catalog/Catalog.tsx';
 import { TalkFaces } from '../components/talk/faces.ts';
-import { book, scenarios, world } from './data.ts';
+import { book, campaigns, scenarios, world } from './data.ts';
 import { talkFaces } from './talk-faces.ts';
 import { Try } from './Try.tsx';
 import { gmMode, subscribeModes } from '../lib/mode-store.ts';
@@ -28,7 +29,7 @@ const routes: Record<string, { label?: string; gm?: boolean; page: () => ReactNo
   '#/world': {
     label: '世界観',
     gm: true,
-    page: () => <World world={world} scenarios={scenarios} />,
+    page: () => <World world={world} scenarios={scenarios} campaigns={worldCampaigns(campaigns)} />,
   },
   '#/rules': { label: 'ルール', page: () => <Rules book={book} stories={stories} /> },
   '#/settings': { label: '設定', page: () => <Settings /> },

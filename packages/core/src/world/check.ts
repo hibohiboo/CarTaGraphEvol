@@ -1,10 +1,12 @@
 import type { Problem, Rule } from '../scenario/check.ts';
 import type { Scenario } from '../scenario/types.ts';
+import { COMMON, type WorldCampaign } from './campaign.ts';
 import { pathTo, type World, type WorldCard } from './world.ts';
 
 interface WorldWithScenarios {
   world: World;
   scenarios: Scenario[];
+  campaigns: WorldCampaign[];
 }
 
 const nameIn = (cards: WorldCard[], id: string): string =>
@@ -69,6 +71,26 @@ export const worldRules: Rule<WorldWithScenarios>[] = [
     },
   },
   {
+    id: 'world-campaign-exists',
+    description:
+      '世界観カードの campaign は、キャンペーンの一覧にある。キャンペーンの読み始める場所（place）は、世界観カードにある',
+    origin: 439,
+    check: ({ world: { cards }, campaigns }) => {
+      const known = new Set([COMMON, ...campaigns].map((x) => x.id));
+      return [
+        ...cards
+          .filter((c) => c.campaign !== undefined && !known.has(c.campaign))
+          .map((c) => `「${c.name}」の campaign "${String(c.campaign)}" がありません`),
+        ...campaigns
+          .filter((x) => x.place !== undefined && !cards.some((c) => c.id === x.place))
+          .map(
+            (x) =>
+              `「${x.name}」の読み始める場所 "${String(x.place)}" が、世界観カードにありません`,
+          ),
+      ];
+    },
+  },
+  {
     id: 'world-not-empty',
     description: '世界観カードには名前が、つながりには短いことばがある',
     origin: 225,
@@ -109,7 +131,11 @@ export const worldRules: Rule<WorldWithScenarios>[] = [
   },
 ];
 
-export const checkWorld = (world: World, scenarios: Scenario[]): Problem[] =>
+export const checkWorld = (
+  world: World,
+  scenarios: Scenario[],
+  campaigns: WorldCampaign[],
+): Problem[] =>
   worldRules.flatMap((r) =>
-    r.check({ world, scenarios }).map((message) => ({ rule: r.id, message })),
+    r.check({ world, scenarios, campaigns }).map((message) => ({ rule: r.id, message })),
   );

@@ -25,6 +25,7 @@ const inSchemaOrder = (c: WorldCard): WorldCard => ({
   ...written(c, 'habit'),
   ...written(c, 'want'),
   tags: c.tags,
+  ...(c.campaign ? { campaign: c.campaign } : {}),
   ...(c.seed ? { seed: c.seed } : {}),
 });
 
@@ -36,13 +37,14 @@ export const withCard = (w: World, card: WorldCard): World => ({
 });
 
 /** id を番号順にすると、別々に足したカードの id が重なり、片方がもう片方を消してしまう */
-export const newWorldCard = (unique: string, home?: string): WorldCard => ({
+export const newWorldCard = (unique: string, home?: string, campaign?: string): WorldCard => ({
   id: `card-${unique.slice(0, 8)}`,
   kind: 'place',
   name: '新しいカード',
   ...(home === undefined ? {} : { in: home }),
   text: '',
   tags: [],
+  ...(campaign === undefined ? {} : { campaign }),
   seed: true,
 });
 
@@ -79,6 +81,7 @@ function mergeCard(old: WorldCard, next: WorldCard, now: WorldCard): WorldCard {
     habit: pick('habit'),
     want: pick('want'),
     tags: pick('tags'),
+    campaign: pick('campaign'),
     seed: pick('seed'),
   });
 }

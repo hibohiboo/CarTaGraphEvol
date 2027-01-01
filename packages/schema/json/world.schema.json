@@ -50,6 +50,9 @@
               "type": "string"
             }
           },
+          "campaign": {
+            "type": "string"
+          },
           "seed": {
             "type": "boolean"
           }

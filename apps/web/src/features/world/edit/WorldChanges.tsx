@@ -1,4 +1,5 @@
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
+import type { WorldCampaign } from '@cartagraph/core/world/campaign.ts';
 import { checkWorld } from '@cartagraph/core/world/check.ts';
 import { isWorldChanged, worldChangesOf } from '@cartagraph/core/world/edit.ts';
 import type { World } from '@cartagraph/core/world/world.ts';
@@ -9,12 +10,14 @@ export function WorldChanges({
   released,
   world,
   scenarios,
+  campaigns,
   onDiscard,
 }: {
   /** 直す前の世界観カード */
   released: World;
   world: World;
   scenarios: Scenario[];
+  campaigns: WorldCampaign[];
   onDiscard: () => void;
 }) {
   const changes = worldChangesOf(released, world);
@@ -25,7 +28,7 @@ export function WorldChanges({
     ...changes.removed.map((name) => `${name}（消した）`),
     ...changes.links,
   ];
-  const problems = checkWorld(world, scenarios);
+  const problems = checkWorld(world, scenarios, campaigns);
   return (
     <div className="world-changes">
       <h2>直したところ</h2>
