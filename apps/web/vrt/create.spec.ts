@@ -29,7 +29,7 @@ test('キャラクター作り', async ({ page }) => {
   await page.getByText('利用素材').click();
   await expect(page.locator('.credit-list')).toContainText('ジョッキ');
   await expect(page.locator('.tabbar')).toBeVisible();
-  await expect(page.getByText('酒場')).toHaveCount(0);
+  await expect(page.getByText('冒険者の酒場')).toHaveCount(0);
   await card(page, HOME).click();
   await expect(page.locator('.tabbar')).toBeHidden();
   await shot(page, 'create-0-play.png');

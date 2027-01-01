@@ -169,12 +169,12 @@ test('1話目を通しで遊び、納屋裏に戻ると、済んだ依頼にな�
   await shot(page, 'home-license-natures.png');
   await setGm(page, false);
   await page.reload();
-  // GM モードでなければ、酒場の URL を開いても納屋裏が出る。どの画面にも酒場は出ない（#265）
+  // GM モードでなければ、酒場の URL を開いても納屋裏が出る。冒険者の酒場は、どの画面にも出ない（#265）。ベルハイムの酒場の人は出てよい（#429）
   await page.goto('./#/ledger');
   await expect(page.getByRole('heading', { name: HOME })).toBeVisible();
   await page.goto('./#/rules');
   await expect(page.getByRole('heading', { name: 'ルール', exact: true })).toBeVisible();
-  await expect(page.getByText('酒場')).toHaveCount(0);
+  await expect(page.getByText('冒険者の酒場')).toHaveCount(0);
   // 酒場で作った冒険者は名簿に残り、納屋裏には子供だけが並ぶ
   await registerMio(page);
   await expect(page.locator('.roster .card')).toHaveCount(3);

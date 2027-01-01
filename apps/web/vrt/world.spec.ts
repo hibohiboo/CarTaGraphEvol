@@ -125,10 +125,10 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await page.goto('./#/world');
   const cards = page.locator('.world-pool .card');
   await page.getByRole('button', { name: 'カード', exact: true }).click();
-  await expect(cards).toHaveCount(44);
+  await expect(cards).toHaveCount(45);
   await shot(page, 'world-4-pool.png');
   await page.getByRole('button', { name: 'NPC', exact: true }).click();
-  await expect(cards).toHaveCount(10);
+  await expect(cards).toHaveCount(11);
   const story = page.getByLabel('シナリオ');
   await story.selectOption('納屋裏の冒険者ギルド');
   await expect(cards.filter({ hasText: 'ネル' })).toContainText('樽の受付・報告・依頼達成');
