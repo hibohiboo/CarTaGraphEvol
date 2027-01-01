@@ -1,10 +1,11 @@
-import { startTransition, useActionState } from 'react';
+import { startTransition, useActionState, useState } from 'react';
 import { COMMIT, REPORT_LABEL } from '../../../config.ts';
 import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
 import type { TrailScene } from '@cartagraph/core/game/footprint/trail.ts';
 import { draftReport } from '@cartagraph/core/report/report.ts';
-import { SentStatus, sentOf, type Sent } from '../../../components/SentStatus.tsx';
+import { GiveBack } from '../../../components/form/GiveBack.tsx';
+import { HANDED, SentStatus, sentOf, type Sent } from '../../../components/SentStatus.tsx';
 import { newIssueUrl, postProposal } from '../../../lib/github.ts';
 import { loadToken } from '../../../lib/token-store.ts';
 
@@ -25,6 +26,7 @@ export function ReportForm({
   onNote: (note: string) => void;
   onClose: () => void;
 }) {
+  const [handed, setHanded] = useState('');
   const [sent, send, pending] = useActionState(
     async (): Promise<Sent> => {
       if (!note.trim()) return { at: 'error', message: '気づいたことを書いてください' };
@@ -42,11 +44,9 @@ export function ReportForm({
       const token = loadToken();
       if (!token) {
         window.open(newIssueUrl(draft, REPORT_LABEL), '_blank', 'noopener');
-        return {
-          at: 'error',
-          message:
-            'トークンが無いので、GitHub の画面で送ってください（「設定」で入れると、ここから送れます）',
-        };
+        setHanded(note);
+        onNote('');
+        return HANDED;
       }
       const result = await sentOf(postProposal(draft, token, REPORT_LABEL), '送れませんでした');
       if (result.at === 'done') onNote('');
@@ -84,6 +84,7 @@ export function ReportForm({
         </button>
       </div>
       <SentStatus sent={sent} pending={pending} />
+      <GiveBack handed={handed} now={note} onBack={onNote} />
     </section>
   );
 }

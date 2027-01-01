@@ -3,7 +3,8 @@ import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
 import type { TrailScene } from '@cartagraph/core/game/footprint/trail.ts';
 import { draftProposal } from '@cartagraph/core/proposal/draft.ts';
-import { SentStatus, sentOf, type Sent } from '../../../components/SentStatus.tsx';
+import { GiveBack } from '../../../components/form/GiveBack.tsx';
+import { HANDED, SentStatus, sentOf, type Sent } from '../../../components/SentStatus.tsx';
 import { newIssueUrl, postProposal } from '../../../lib/github.ts';
 import { loadToken } from '../../../lib/token-store.ts';
 
@@ -19,6 +20,7 @@ export function BlankCard({
   open?: boolean;
 }) {
   const [wish, setWish] = useState('');
+  const [handed, setHanded] = useState('');
   const [sent, send, pending] = useActionState(
     async (): Promise<Sent> => {
       if (!wish.trim()) return { at: 'error', message: 'したいことを書いてください' };
@@ -26,11 +28,9 @@ export function BlankCard({
       const token = loadToken();
       if (!token) {
         window.open(newIssueUrl(draft), '_blank', 'noopener');
-        return {
-          at: 'error',
-          message:
-            'トークンが無いので、GitHub の画面で送ってください（「設定」で入れると、ここから送れます）',
-        };
+        setHanded(wish);
+        setWish('');
+        return HANDED;
       }
       const result = await sentOf(postProposal(draft, token), '送れませんでした');
       if (result.at === 'done') setWish('');
@@ -69,6 +69,7 @@ export function BlankCard({
         白紙のカードを出す
       </button>
       <SentStatus sent={sent} pending={pending} />
+      <GiveBack handed={handed} now={wish} onBack={setWish} />
     </details>
   );
 }

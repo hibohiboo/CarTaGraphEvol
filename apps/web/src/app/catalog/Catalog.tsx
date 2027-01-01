@@ -44,6 +44,7 @@ import { FateLines } from '../../components/trail/FateLines.tsx';
 import { BattleRounds } from '../../components/trail/BattleRounds.tsx';
 import { PlaceCard } from '../../components/party/PlaceCard.tsx';
 import { PARTY, TO_HAND } from '../../components/party/places.ts';
+import { GiveBack } from '../../components/form/GiveBack.tsx';
 import { SentStatus } from '../../components/SentStatus.tsx';
 import { GrowField } from '../../components/form/GrowField.tsx';
 import { LinesField } from '../../components/form/LinesField.tsx';
@@ -130,6 +131,7 @@ export function Catalog() {
       <SentStatus sent={{ at: 'idle' }} pending />
       <SentStatus sent={{ at: 'error', message: 'したいことを書いてください' }} pending={false} />
       <SentStatus sent={{ at: 'done', number: 42, url: '#/catalog' }} pending={false} />
+      <GiveBack handed="洞窟の入口に、罠をしかける" now="" onBack={() => undefined} />
 
       <h2>選ぶカード（シナリオ・冒険者）</h2>
       <div className="hand">

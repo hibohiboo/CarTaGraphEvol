@@ -4,6 +4,13 @@ import type { ReactNode } from 'react';
 export type Sent =
   { at: 'idle' } | { at: 'done'; number: number; url: string } | { at: 'error'; message: string };
 
+/** トークンが無いとき。送れたかは、ここからは分からない（#437） */
+export const HANDED: Sent = {
+  at: 'error',
+  message:
+    'GitHub の画面を開きました。そこで送ってください（「設定」でトークンを入れると、ここから送れます）',
+};
+
 export async function sentOf(
   made: Promise<{ number: number; html_url: string }>,
   failed: string,

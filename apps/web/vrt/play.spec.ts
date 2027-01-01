@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import {
+  answerHome,
   shot,
   card,
   skip,
@@ -244,4 +245,25 @@ test('街道の護衛をパーティーで遊び、仲間が酒場に加わる',
   await page.locator(PICKS).click();
   await page.getByRole('button', { name: 'どれも加えない' }).click();
   await expect(page.locator(PICKS)).toHaveCount(0);
+});
+
+test('GitHub の画面で送ったあとは、欄が空になり、書いた文を戻せる（#437）', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.open = () => null;
+  });
+  await page.goto('./#/try/barn');
+  await answerHome(page);
+  await readThrough(page);
+  await openMenu(page, '気づき');
+  const note = page.getByRole('textbox', { name: '気づいたこと' });
+  const back = page.getByRole('button', { name: '書いた文を戻す' });
+  await note.fill('1つめの気づき');
+  await expect(back).toHaveCount(0);
+  await page.getByRole('button', { name: '送る', exact: true }).click();
+  await expect(note).toHaveValue('');
+  await back.click();
+  await expect(note).toHaveValue('1つめの気づき');
+  await page.getByRole('button', { name: '送る', exact: true }).click();
+  await note.fill('2つめの気づき');
+  await expect(back).toHaveCount(0);
 });
