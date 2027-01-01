@@ -105,7 +105,7 @@ test('閉門の鐘を、二手に分かれて、結末まで遊ぶ（#432）', a
   await readThrough(page);
   await put(page, '引き受ける');
   await shotView(page, 'city-manor.png');
-  await put(page, '本人に会いたい、と言う');
+  await put(page, '戻るまで待つ、と言う');
   await card(page, 'セナ').click();
   await card(page, 'イリス').click();
   await page.getByRole('button', { name: 'この組で分かれる' }).click();
