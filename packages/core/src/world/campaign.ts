@@ -2,19 +2,19 @@ import type { Campaign } from '@cartagraph/schema/game/campaign.ts';
 import type { Scenario } from '../scenario/types.ts';
 import { pathTo, type World, type WorldCard } from './world.ts';
 
-/** 世界観を絞るときの、キャンペーン。place は、読み始める場所のカード */
-export type WorldCampaign = Pick<Campaign, 'id' | 'name' | 'place'>;
+/** 世界観を絞るときの、キャンペーン。place は、読み始める場所のカード。無ければ世界全体から */
+export type WorldCampaign = Pick<Campaign, 'id' | 'name'> & Partial<Pick<Campaign, 'place'>>;
 
 /** campaign を書かない話（納屋裏の話）の分 */
 const VILLAGE: WorldCampaign = { id: 'village', name: '村', place: 'village' };
 
 /** 話に登場しても、どのキャンペーンでも出す印 */
-export const COMMON = { id: 'common', name: '世界に共通' };
+export const COMMON: WorldCampaign = { id: 'common', name: '世界に共通' };
 
 export const worldCampaigns = (campaigns: Campaign[]): WorldCampaign[] => [VILLAGE, ...campaigns];
 
 export const scenariosOf = (scenarios: Scenario[], campaign: string | undefined): Scenario[] =>
-  campaign === undefined
+  campaign === undefined || campaign === COMMON.id
     ? scenarios
     : scenarios.filter((s) => (s.campaign ?? VILLAGE.id) === campaign);
 

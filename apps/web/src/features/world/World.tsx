@@ -50,7 +50,7 @@ export function World({
   const show = (next: typeof view) => {
     setView({ view: next, at: view === 'pool' ? window.scrollY : at });
   };
-  const [place, setPlace] = useState(() => campaign?.place ?? startOf(world)?.id);
+  const [place, setPlace] = useState(() => (campaign ? campaign.place : startOf(world)?.id));
   const here = world.cards.find((c) => c.id === place);
   const [filter, setFilter] = useState<PoolFilter>({});
   const [focus, setFocus] = useState<Focus>({});
@@ -60,7 +60,8 @@ export function World({
   const center =
     world.cards.find((c) => c.id === lastSeen) ??
     shown.cards.find((c) => c.id === campaign?.place && linksOf(shown, c.id).length > 0) ??
-    shown.cards.find((c) => linksOf(shown, c.id).length > 0);
+    shown.cards.find((c) => linksOf(shown, c.id).length > 0) ??
+    shown.cards[0];
   const look = (next: Focus) => {
     setFocus(next);
     if (next.card !== undefined) setLastSeen(next.card);
@@ -83,7 +84,7 @@ export function World({
         onChange={(next) => {
           setCampaign(next);
           saveWorldCampaign(next);
-          setPlace(next?.place ?? startOf(world)?.id);
+          setPlace(next ? next.place : startOf(world)?.id);
           // 前のキャンペーンの話で絞ったままだと、0枚になる
           setFilter({});
           setFocus({});

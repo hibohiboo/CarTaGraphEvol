@@ -1,4 +1,4 @@
-import type { WorldCampaign } from '@cartagraph/core/world/campaign.ts';
+import { COMMON, type WorldCampaign } from '@cartagraph/core/world/campaign.ts';
 import { Chips } from '../Chips.tsx';
 
 const ALL = '';
@@ -15,10 +15,10 @@ export function CampaignSwitch({
   return (
     <Chips
       label="キャンペーン"
-      items={[{ id: ALL, name: 'すべて' }, ...campaigns]}
+      items={[{ id: ALL, name: 'すべて' }, ...campaigns, COMMON]}
       chosen={[chosen?.id ?? ALL]}
       onChange={(id) => {
-        onChange(campaigns.find((c) => c.id === id));
+        onChange([...campaigns, COMMON].find((c) => c.id === id));
       }}
     />
   );

@@ -267,4 +267,8 @@ test('世界観を、キャンペーンで絞って読む（#439）', async ({ p
   // 村のカードにはつながりが無いので、つながりのあるカードから始める
   await page.getByRole('button', { name: 'つながり', exact: true }).click();
   await expect(page.locator(WORLD_LINK).first()).toBeVisible();
+  await page.getByRole('button', { name: '世界に共通', exact: true }).click();
+  await page.getByRole('button', { name: '場所', exact: true }).click();
+  await expect(place).toHaveText('世界全体');
+  await expect(cards).toHaveCount(3);
 });

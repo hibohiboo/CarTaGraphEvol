@@ -50,6 +50,7 @@ describe('世界観を、キャンペーンで絞る（#439）', () => {
   it('登場した話・中にあるもの・入っている先・印から決め、決まらないものは共通にする', () => {
     expect(idsOf('village')).toEqual(['village', 'smithy', 'nel', 'town', 'magic', 'ways']);
     expect(idsOf('city')).toEqual(['town', 'inn', 'host', 'water', 'magic', 'ways', 'gate']);
+    expect(idsOf('common')).toEqual(['magic', 'ways']);
     expect(idsOf()).toEqual(world.cards.map((c) => c.id));
   });
   it('印は、登場した話より先に見る', () => {

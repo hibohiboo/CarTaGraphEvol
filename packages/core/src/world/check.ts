@@ -82,8 +82,11 @@ export const worldRules: Rule<WorldWithScenarios>[] = [
           .filter((c) => c.campaign !== undefined && !known.has(c.campaign))
           .map((c) => `「${c.name}」の campaign "${String(c.campaign)}" がありません`),
         ...campaigns
-          .filter((x) => !cards.some((c) => c.id === x.place))
-          .map((x) => `「${x.name}」の読み始める場所 "${x.place}" が、世界観カードにありません`),
+          .filter((x) => x.place !== undefined && !cards.some((c) => c.id === x.place))
+          .map(
+            (x) =>
+              `「${x.name}」の読み始める場所 "${String(x.place)}" が、世界観カードにありません`,
+          ),
       ];
     },
   },
