@@ -149,6 +149,11 @@ test('夜の渡し屋を、二手に分かれて、結末まで遊ぶ（#447）'
   await put(page, 'ランプの油を、さす');
   await expect(awayOf(page)).toHaveCount(0);
   await put(page, 'セナが、ぬしの前で名のる');
+  // 体当たりを受けるのはセナだけ。水門の中には、ぬしと1匹しか残らない
+  await expect(stripOf(page)).toContainText('HP 4／6');
+  await expect(stripOf(page)).toContainText('HP 7／7');
+  await expect(page.locator('main')).toContainText('大ねずみA');
+  await expect(page.locator('main')).not.toContainText('大ねずみB');
   const tell = 'いっしょに、衛士に話そう';
   await fightWithArts(page, `text=${tell}`);
   await put(page, tell);
