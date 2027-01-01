@@ -4,6 +4,9 @@ import type { ReactNode } from 'react';
 export type Sent =
   { at: 'idle' } | { at: 'done'; number: number; url: string } | { at: 'error'; message: string };
 
+/** トークンが無いときの、送るボタンの名前 */
+export const TO_GITHUB = 'GitHub の画面で送る';
+
 /** トークンが無いとき。送れたかは、ここからは分からない（#437） */
 export const HANDED: Sent = {
   at: 'error',

@@ -5,7 +5,13 @@ import type { Play } from '@cartagraph/core/game/play.ts';
 import type { TrailScene } from '@cartagraph/core/game/footprint/trail.ts';
 import { draftReport } from '@cartagraph/core/report/report.ts';
 import { GiveBack } from '../../../components/form/GiveBack.tsx';
-import { HANDED, SentStatus, sentOf, type Sent } from '../../../components/SentStatus.tsx';
+import {
+  HANDED,
+  TO_GITHUB,
+  SentStatus,
+  sentOf,
+  type Sent,
+} from '../../../components/SentStatus.tsx';
 import { newIssueUrl, postProposal } from '../../../lib/github.ts';
 import { loadToken } from '../../../lib/token-store.ts';
 
@@ -83,7 +89,7 @@ export function ReportForm({
           }}
           disabled={pending}
         >
-          送る
+          {loadToken() ? '送る' : TO_GITHUB}
         </button>
         <button type="button" className="secondary" onClick={onClose}>
           閉じる

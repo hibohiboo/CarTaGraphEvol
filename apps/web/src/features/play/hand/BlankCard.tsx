@@ -4,7 +4,13 @@ import type { Play } from '@cartagraph/core/game/play.ts';
 import type { TrailScene } from '@cartagraph/core/game/footprint/trail.ts';
 import { draftProposal } from '@cartagraph/core/proposal/draft.ts';
 import { GiveBack } from '../../../components/form/GiveBack.tsx';
-import { HANDED, SentStatus, sentOf, type Sent } from '../../../components/SentStatus.tsx';
+import {
+  HANDED,
+  TO_GITHUB,
+  SentStatus,
+  sentOf,
+  type Sent,
+} from '../../../components/SentStatus.tsx';
 import { newIssueUrl, postProposal } from '../../../lib/github.ts';
 import { loadToken } from '../../../lib/token-store.ts';
 
@@ -69,7 +75,7 @@ export function BlankCard({
         }}
         disabled={pending}
       >
-        白紙のカードを出す
+        {loadToken() ? '白紙のカードを出す' : TO_GITHUB}
       </button>
       <SentStatus sent={sent} pending={pending} />
       <GiveBack handed={handed} now={wish} onBack={setWish} />
