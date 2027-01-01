@@ -28,6 +28,12 @@ describe('編集した所だけを、いまのシナリオに当て直す（#263
       conflicts: none,
     });
   });
+  it('足したキーは、いちばん下ではなく、書いた所に並ぶ（#431）', () => {
+    const { id, title, summary, kind, ...rest } = start;
+    const mine = { id, title, summary, kind, gm: { outline: ['概要'] }, ...rest };
+    const { scenario: merged } = rebaseScenario(fresh, mine, start);
+    expect(Object.keys(merged)).toEqual(Object.keys(mine));
+  });
   it('PR に送ったあとの書き足しは、その PR がマージされても、ぶつからない', () => {
     const sent = withBeat(withBeat(start, 'a', beat('送った')), 'c', beat('足した'));
     const later = withBeat(sent, 'a', beat('書き足した'));

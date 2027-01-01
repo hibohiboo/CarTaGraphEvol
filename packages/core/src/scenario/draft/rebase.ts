@@ -50,7 +50,8 @@ function mergeValue<T>({ base, sent }: Known<T>, mine: T, now: T): Merged<T> {
 }
 
 function mergeKeys<T extends object>(known: Known<T | undefined>, mine: T, now: T): Merged<T> {
-  const value: T = { ...now, ...mine };
+  // 足したキーが JSON のいちばん下へ回らないように、並びは mine に合わせる（#431）
+  const value: T = { ...mine, ...now, ...mine };
   let conflict = false;
   for (const k in value) {
     const merged = mergeValue<T[typeof k] | undefined>(
