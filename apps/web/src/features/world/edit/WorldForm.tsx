@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
-import type { WorldCampaign } from '@cartagraph/core/world/campaign.ts';
+import { COMMON, type WorldCampaign } from '@cartagraph/core/world/campaign.ts';
 import { tagsFrom, withCard, withLink, withoutCard } from '@cartagraph/core/world/edit.ts';
 import {
   appearancesOf,
@@ -97,7 +97,7 @@ export function WorldForm({
       <CardSelect
         label="どのキャンペーンの設定か"
         none="登場した話と、場所から決める"
-        items={campaigns}
+        items={[COMMON, ...campaigns]}
         value={card.campaign}
         onChange={(campaign) => {
           set({ campaign });

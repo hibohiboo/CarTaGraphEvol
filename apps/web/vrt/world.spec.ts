@@ -264,4 +264,7 @@ test('世界観を、キャンペーンで絞って読む（#439）', async ({ p
   await expect(place).toHaveText('ベルハイム');
   await page.getByRole('button', { name: '村', exact: true }).click();
   await expect(place).toHaveText('村');
+  // 村のカードにはつながりが無いので、つながりのあるカードから始める
+  await page.getByRole('button', { name: 'つながり', exact: true }).click();
+  await expect(page.locator(WORLD_LINK).first()).toBeVisible();
 });

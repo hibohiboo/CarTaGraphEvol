@@ -22,6 +22,8 @@ const world: World = {
     card('host', { in: 'inn' }),
     card('water', { campaign: 'city' }),
     card('magic'),
+    card('ways', { campaign: 'common' }),
+    card('gate', { in: 'town' }),
   ],
   links: [
     { from: 'nel', to: 'host', text: '知り合い' },
@@ -39,17 +41,23 @@ const story = (id: string, seen: string[], campaign?: string): Scenario => ({
   },
   ...(campaign === undefined ? {} : { campaign }),
 });
-const stories = [story('barn', ['nel']), story('cellar', ['host'], 'city')];
-const idsOf = (campaign?: string) => worldIn(world, stories, campaign).cards.map((c) => c.id);
+const stories = [story('barn', ['nel', 'ways', 'town']), story('cellar', ['host'], 'city')];
+const campaigns = worldCampaigns([{ id: 'city', name: '街', place: 'town', party: [] }]);
+const idsOf = (campaign?: string) =>
+  worldIn(world, stories, campaigns, campaign).cards.map((c) => c.id);
 
 describe('世界観を、キャンペーンで絞る（#439）', () => {
   it('登場した話・中にあるもの・入っている先・印から決め、決まらないものは共通にする', () => {
-    expect(idsOf('village')).toEqual(['village', 'smithy', 'nel', 'magic']);
-    expect(idsOf('city')).toEqual(['town', 'inn', 'host', 'water', 'magic']);
+    expect(idsOf('village')).toEqual(['village', 'smithy', 'nel', 'town', 'magic', 'ways']);
+    expect(idsOf('city')).toEqual(['town', 'inn', 'host', 'water', 'magic', 'ways', 'gate']);
     expect(idsOf()).toEqual(world.cards.map((c) => c.id));
   });
+  it('印は、登場した話より先に見る', () => {
+    const marked = { ...world, cards: [card('host', { campaign: 'village' })] };
+    expect(worldIn(marked, stories, campaigns, 'city').cards).toEqual([]);
+  });
   it('片方が隠れたつながりは出さない', () => {
-    expect(worldIn(world, stories, 'city').links.map((l) => l.text)).toEqual(['くむ']);
+    expect(worldIn(world, stories, campaigns, 'city').links.map((l) => l.text)).toEqual(['くむ']);
   });
   it('選べる話も絞る', () => {
     expect(scenariosOf(stories, 'village').map((s) => s.id)).toEqual(['barn']);

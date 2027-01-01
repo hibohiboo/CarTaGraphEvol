@@ -1,6 +1,6 @@
 import type { Problem, Rule } from '../scenario/check.ts';
 import type { Scenario } from '../scenario/types.ts';
-import type { WorldCampaign } from './campaign.ts';
+import { COMMON, type WorldCampaign } from './campaign.ts';
 import { pathTo, type World, type WorldCard } from './world.ts';
 
 interface WorldWithScenarios {
@@ -75,14 +75,17 @@ export const worldRules: Rule<WorldWithScenarios>[] = [
     description:
       '世界観カードの campaign は、キャンペーンの一覧にある。キャンペーンの読み始める場所（place）は、世界観カードにある',
     origin: 439,
-    check: ({ world: { cards }, campaigns }) => [
-      ...cards
-        .filter((c) => c.campaign !== undefined && !campaigns.some((x) => x.id === c.campaign))
-        .map((c) => `「${c.name}」の campaign "${String(c.campaign)}" がありません`),
-      ...campaigns
-        .filter((x) => !cards.some((c) => c.id === x.place))
-        .map((x) => `「${x.name}」の読み始める場所 "${x.place}" が、世界観カードにありません`),
-    ],
+    check: ({ world: { cards }, campaigns }) => {
+      const known = new Set([COMMON, ...campaigns].map((x) => x.id));
+      return [
+        ...cards
+          .filter((c) => c.campaign !== undefined && !known.has(c.campaign))
+          .map((c) => `「${c.name}」の campaign "${String(c.campaign)}" がありません`),
+        ...campaigns
+          .filter((x) => !cards.some((c) => c.id === x.place))
+          .map((x) => `「${x.name}」の読み始める場所 "${x.place}" が、世界観カードにありません`),
+      ];
+    },
   },
   {
     id: 'world-not-empty',

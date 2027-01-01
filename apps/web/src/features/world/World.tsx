@@ -39,8 +39,8 @@ export function World({
   const [world, setWorld] = useState(() => loadWorldDraft(released));
   const [campaign, setCampaign] = useState(() => loadWorldCampaign(campaigns));
   const shown = useMemo(
-    () => worldIn(world, scenarios, campaign?.id),
-    [world, scenarios, campaign],
+    () => worldIn(world, scenarios, campaigns, campaign?.id),
+    [world, scenarios, campaigns, campaign],
   );
   // at は、カードの並びを離れたときの位置。戻ったら、そこから見られるようにする
   const [{ view, at }, setView] = useState<{ view: (typeof VIEWS)[number]['id']; at: number }>({
@@ -54,11 +54,12 @@ export function World({
   const here = world.cards.find((c) => c.id === place);
   const [filter, setFilter] = useState<PoolFilter>({});
   const [focus, setFocus] = useState<Focus>({});
-  const [lastSeen, setLastSeen] = useState(campaign?.place);
+  const [lastSeen, setLastSeen] = useState<string>();
   const { card: picked } = focus;
   const card = world.cards.find((c) => c.id === picked);
   const center =
     world.cards.find((c) => c.id === lastSeen) ??
+    shown.cards.find((c) => c.id === campaign?.place && linksOf(shown, c.id).length > 0) ??
     shown.cards.find((c) => linksOf(shown, c.id).length > 0);
   const look = (next: Focus) => {
     setFocus(next);
@@ -86,7 +87,7 @@ export function World({
           // 前のキャンペーンの話で絞ったままだと、0枚になる
           setFilter({});
           setFocus({});
-          setLastSeen(next?.place);
+          setLastSeen(undefined);
           setView({ view, at: 0 });
         }}
       />
@@ -174,7 +175,9 @@ export function World({
         type="button"
         className="secondary world-add"
         onClick={() => {
-          const made = newWorldCard(newId(), view === 'walk' ? here?.id : undefined, campaign?.id);
+          const home = view === 'walk' ? here?.id : undefined;
+          // 入っている先から決まるときは、印を付けない。ほかの場所へ移したら、そこに合わせるため
+          const made = newWorldCard(newId(), home, home === undefined ? campaign?.id : undefined);
           change(withCard(world, made));
           // 絞り込んだままだと、足したカードが隠れる
           setFilter({});
