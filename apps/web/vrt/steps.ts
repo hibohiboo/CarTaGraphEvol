@@ -214,15 +214,28 @@ export const memories = (page: Page) => page.locator('.memory');
 
 export const firstCard = (page: Page) => dockOf(page).locator('.slot button').first();
 
+async function fightUntil(page: Page, until: string, pick: () => Promise<void>) {
+  for (let i = 0; i < 40 && (await page.locator(until).count()) === 0; i++) {
+    await pick();
+    await page.getByRole('button', { name: /を出す$/ }).click();
+    await readThrough(page);
+  }
+}
+
 export async function fightOn(page: Page, luck: number, until: string) {
   await page.evaluate((n) => {
     Math.random = () => n;
   }, luck);
-  for (let i = 0; i < 40 && (await page.locator(until).count()) === 0; i++) {
-    await firstCard(page).click();
-    await page.getByRole('button', { name: /を出す$/ }).click();
-    await readThrough(page);
-  }
+  await fightUntil(page, until, () => firstCard(page).click());
+}
+
+/** 手札の右端の技を使って戦う。「たたかう」だけでは、守りのある敵に勝ちにくい（#447）。さいころの目は、毎回同じ並び */
+export async function fightWithArts(page: Page, until: string) {
+  await page.evaluate(() => {
+    let n = 11;
+    Math.random = () => (n = (n * 48271) % 2147483647) / 2147483647;
+  });
+  await fightUntil(page, until, () => dockOf(page).locator('.slot button').last().click());
 }
 
 export const CLOSE = '閉じる';
