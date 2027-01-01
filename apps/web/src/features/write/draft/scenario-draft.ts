@@ -104,9 +104,10 @@ const sceneNames = (s: Scenario, ids: string[]): string[] =>
 
 /** いまのシナリオと同じに戻した所や、もう一度消したシーンは、知らせない */
 export function conflictNotesOf({ before, after, conflicts }: ScenarioDraft): string[] {
-  const { beats, head } = changesOf(before, after);
+  const { beats, head, gm } = changesOf(before, after);
   const mine = [
     ...(conflicts.head && head ? ['依頼の説明'] : []),
+    ...(conflicts.head && gm ? ['GM向け'] : []),
     ...sceneNames(
       after,
       conflicts.beats.filter((id) => beats.includes(id)),

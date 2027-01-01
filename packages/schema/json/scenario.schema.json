@@ -32,6 +32,24 @@
         "pattern": "\\S"
       }
     },
+    "gm": {
+      "type": "object",
+      "properties": {
+        "outline": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "background": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
     "hidden": {
       "type": "boolean"
     },

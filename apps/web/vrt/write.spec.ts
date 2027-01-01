@@ -122,6 +122,25 @@ test('シナリオ編集の直しは、ほかの画面へ移っても、読み�
   await expect(page.getByText('編集中')).toHaveCount(0);
 });
 
+test('GM向けのタブで、概要と背景を読んで直す。遊ぶ画面には出ない（#431）', async ({ page }) => {
+  await gmOn(page);
+  await page.goto('./#/write');
+  await card(page, '鐘の下亭の地下室').click();
+  await page.getByRole('button', { name: 'GM向け', exact: true }).click();
+  const background = page.getByLabel(/^シナリオ背景/);
+  await expect(page.getByLabel(/^概要/)).toHaveValue(/貼り紙を受けて/);
+  await expect(background).toHaveValue(/大ねずみ/);
+  await shot(page, 'write-6-gm.png');
+  const written = await background.inputValue();
+  await background.fill(`${written}\n猫の名前は決めていない`);
+  await expect(page.getByRole('button', { name: 'GM向けの直しを PR にする' })).toBeEnabled();
+  await background.fill(written);
+  await expect(page.getByRole('button', { name: /の直しを PR にする/ })).toBeDisabled();
+  await page.goto('./#/bell');
+  await card(page, '鐘の下亭の地下室').click();
+  await expect(page.getByText('貼り紙を受けて')).toHaveCount(0);
+});
+
 test('低い画面で、一覧の下のシナリオを選んでも、依頼の説明の上から始まる（#309）', async ({
   page,
 }) => {
