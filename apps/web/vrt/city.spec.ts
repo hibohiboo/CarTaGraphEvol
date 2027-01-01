@@ -96,3 +96,37 @@ test('納屋裏で遊んでいるあいだに、ベルハイムまで「戻る�
   await expect(page).toHaveURL(/#\/bell$/);
   await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible();
 });
+
+test('閉門の鐘を、二手に分かれて、結末まで遊ぶ（#432）', async ({ page }) => {
+  await page.goto('./#/bell');
+  await setGm(page, true);
+  await card(page, '閉門の鐘').click();
+  await page.getByRole('button', { name: ACCEPT }).click();
+  await readThrough(page);
+  await put(page, '引き受ける');
+  await shotView(page, 'city-manor.png');
+  await put(page, '会うまで帰らない、と言う');
+  await card(page, 'セナ').click();
+  await card(page, 'イリス').click();
+  await page.getByRole('button', { name: 'この組で分かれる' }).click();
+  await readThrough(page);
+  // 薬の包みは、屋敷に残った組が持つ
+  await expect(card(page, '薬の包み')).toHaveCount(1);
+  await expect(card(page, '鍵を開ける')).toHaveCount(0);
+  await put(page, '名のって、たずねる');
+  await expect(card(page, '薬の包み')).toHaveCount(0);
+  await put(page, '顔なじみに聞く');
+  await put(page, '井戸の字を読む');
+  await expect(card(page, '名のって、落ち着かせる')).toHaveCount(0);
+  await put(page, '薬を届けに来た、と言う');
+  await expect(awayOf(page)).toHaveCount(0);
+  await shotView(page, 'city-canal.png');
+  await page.evaluate(() => {
+    Math.random = () => 0.99;
+  });
+  await put(page, 'ランプを置く');
+  await fightOn(page, 0.99, 'text=話してみよう、とリタに言う');
+  await put(page, '話してみよう、とリタに言う');
+  await expect(page.locator('.end')).toContainText('全員が、経験点を4もらった');
+  await shot(page, 'city-honest.png');
+});
