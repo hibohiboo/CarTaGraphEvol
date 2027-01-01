@@ -49,8 +49,8 @@ export function Write({
     <section className="write">
       <h1>シナリオ編集</h1>
       <p>
-        シナリオを選ぶと、依頼の説明とシーンを直せる。直したら PR
-        にして、作者がマージすると遊ぶ画面に出る。
+        シナリオを選ぶと、依頼の説明・GM 向けの概要と背景・シーンを直せる。直したら PR
+        にして、作者がマージすると、みんなのアプリに入る。
       </p>
       <div className="write-scenarios">
         {scenarios.map((s) => (

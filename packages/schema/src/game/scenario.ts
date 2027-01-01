@@ -284,12 +284,22 @@ const moodsSchema = z
   .max(MOODS_MAX)
   .optional();
 
+/** GM 向け。遊ぶ画面には出さない（#431） */
+export const gmNoteSchema = z.strictObject({
+  /** 話の流れのまとめ。結末まで書いてよい */
+  outline: z.array(z.string()).optional(),
+  /** 話の始まる前に何があったか、だれが何を隠しているか */
+  background: z.array(z.string()).optional(),
+});
+export type GmNote = z.output<typeof gmNoteSchema>;
+
 export const scenarioSchema = z.strictObject({
   id: z.string(),
   title: z.string(),
   summary: z.string(),
   kind: scenarioKindSchema,
   moods: moodsSchema,
+  gm: gmNoteSchema.optional(),
   /** キャンペーンの話でないもの。GM モードで入る酒場にだけ出る */
   hidden: z.boolean().optional(),
   /** 出来合いのパーティーで遊ぶキャンペーン（data/campaigns.json）の id。書かなければ、納屋裏の話 */

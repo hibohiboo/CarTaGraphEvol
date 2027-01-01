@@ -1,9 +1,10 @@
 import type { Tab } from '../../components/tabs/Tabs.tsx';
 
-export type EditorTab = 'about' | 'flow';
+export type EditorTab = 'about' | 'gm' | 'flow';
 
 export const EDITOR_TABS: Tab<EditorTab>[] = [
   { id: 'about', label: '依頼の説明' },
+  { id: 'gm', label: 'GM向け' },
   { id: 'flow', label: 'シーンの流れ' },
 ];
 

@@ -87,6 +87,12 @@ describe('PR を送ったあとの書き足し（#263）', () => {
     expect(draft && conflictNotesOf(draft)[0]).toMatch(/^依頼の説明は、/);
     expect(draft && conflictNotesOf({ ...draft, after: changed })).toEqual([]);
   });
+  test('GM 向けの欄が重なったときは、依頼の説明とは呼ばない（#431）', () => {
+    saveScenarioDraft(now, { ...now, gm: { outline: ['自分の概要'] } });
+    settleDrafts([{ ...now, gm: { outline: ['main の概要'] } }]);
+    const draft = loadScenarioDraft('s');
+    expect(draft && conflictNotesOf(draft)[0]).toMatch(/^GM向けは、/);
+  });
   test('重なった所を PR にしてマージされたら、もう知らせない', () => {
     saveScenarioDraft(now, after);
     const changed = titled('main で変えた');

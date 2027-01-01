@@ -21,6 +21,7 @@ import { SceneModal } from './board/SceneModal.tsx';
 import { BeatPart } from './BeatPart.tsx';
 import { DraftBar } from './draft/DraftBar.tsx';
 import { IdTitleForm } from './IdTitleForm.tsx';
+import { GmNotes } from './about/GmNotes.tsx';
 import { ScenarioAbout } from './about/ScenarioAbout.tsx';
 import { EDITOR_TABS, loadEditorTab, saveEditorTab } from './editor-tab.ts';
 import {
@@ -101,7 +102,9 @@ export function ScenarioEditor({
             />
           )}
         </ScenarioAbout>
-      ) : (
+      ) : null}
+      {tab === 'gm' ? <GmNotes scenario={draft} onChange={setDraft} /> : null}
+      {tab === 'flow' ? (
         <>
           <Help about="話の組み立て">
             <StoryGuide />
@@ -137,7 +140,7 @@ export function ScenarioEditor({
             }}
           />
         </>
-      )}
+      ) : null}
       <DraftBar
         book={book}
         original={original}

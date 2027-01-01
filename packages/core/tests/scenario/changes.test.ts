@@ -34,6 +34,15 @@ describe('「シナリオ編集」でしたこと（#168）', () => {
     const pr = draftScenarioPr('テスト', { beats: [], removed: [], head: true });
     expect(pr.body).toContain('シナリオ名・ひとこと・依頼の種別・雰囲気のどれかを直した。');
   });
+  it('GM 向けの概要と背景だけの直しも、依頼の説明とは分けて数え、PR の本文に書く（#431）', () => {
+    const s = scenario();
+    const c = changesOf(s, { ...s, gm: { background: ['執事は知っている'] } });
+    expect(c).toEqual({ beats: [], removed: [], head: false, gm: true });
+    expect(hasChanges(c)).toBe(true);
+    const { body } = draftScenarioPr('テスト', c);
+    expect(body).toContain('GM 向けの概要か背景を直した。');
+    expect(body).not.toContain('依頼の種別');
+  });
   it('始まりのシーンは消さない', () => {
     const s = scenario();
     expect(withoutBeat(s, 'a')).toBe(s);
