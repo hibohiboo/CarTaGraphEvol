@@ -4,7 +4,14 @@ import type { Card } from '@cartagraph/core/card/types.ts';
 import type { Play } from '@cartagraph/core/game/play.ts';
 import type { TrailScene } from '@cartagraph/core/game/footprint/trail.ts';
 import { draftReport } from '@cartagraph/core/report/report.ts';
-import { SentStatus, sentOf, type Sent } from '../../../components/SentStatus.tsx';
+import { GiveBack } from '../../../components/form/GiveBack.tsx';
+import {
+  HANDED,
+  TO_GITHUB,
+  SentStatus,
+  sentOf,
+  type Sent,
+} from '../../../components/SentStatus.tsx';
 import { newIssueUrl, postProposal } from '../../../lib/github.ts';
 import { loadToken } from '../../../lib/token-store.ts';
 
@@ -15,6 +22,8 @@ export function ReportForm({
   reading,
   note,
   onNote,
+  handed,
+  onHand,
   onClose,
 }: {
   play: Play;
@@ -23,6 +32,8 @@ export function ReportForm({
   reading: boolean;
   note: string;
   onNote: (note: string) => void;
+  handed: string;
+  onHand: (note: string) => void;
   onClose: () => void;
 }) {
   const [sent, send, pending] = useActionState(
@@ -42,14 +53,15 @@ export function ReportForm({
       const token = loadToken();
       if (!token) {
         window.open(newIssueUrl(draft, REPORT_LABEL), '_blank', 'noopener');
-        return {
-          at: 'error',
-          message:
-            'トークンが無いので、GitHub の画面で送ってください（「設定」で入れると、ここから送れます）',
-        };
+        onHand(note);
+        onNote('');
+        return HANDED;
       }
       const result = await sentOf(postProposal(draft, token, REPORT_LABEL), '送れませんでした');
-      if (result.at === 'done') onNote('');
+      if (result.at === 'done') {
+        onNote('');
+        onHand('');
+      }
       return result;
     },
     { at: 'idle' },
@@ -77,13 +89,14 @@ export function ReportForm({
           }}
           disabled={pending}
         >
-          送る
+          {loadToken() ? '送る' : TO_GITHUB}
         </button>
         <button type="button" className="secondary" onClick={onClose}>
           閉じる
         </button>
       </div>
       <SentStatus sent={sent} pending={pending} />
+      <GiveBack handed={handed} now={note} onBack={onNote} />
     </section>
   );
 }
