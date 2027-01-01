@@ -128,10 +128,10 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await page.goto('./#/world');
   const cards = page.locator(CARDS);
   await page.getByRole('button', { name: POOL, exact: true }).click();
-  await expect(cards).toHaveCount(53);
+  await expect(cards).toHaveCount(55);
   await shot(page, 'world-4-pool.png');
   await page.getByRole('button', { name: 'NPC', exact: true }).click();
-  await expect(cards).toHaveCount(16);
+  await expect(cards).toHaveCount(17);
   const story = page.getByLabel('シナリオ');
   await story.selectOption('納屋裏の冒険者ギルド');
   await expect(cards.filter({ hasText: 'ネル' })).toContainText('樽の受付・報告・依頼達成');
@@ -253,6 +253,7 @@ test('世界観を、キャンペーンで絞って読む（#439）', async ({ p
     'すべてのシナリオ',
     '鐘の下亭の地下室',
     '閉門の鐘',
+    '夜の渡し屋',
     UNUSED,
   ]);
   // 足したカードは、選んでいるキャンペーンのものになる

@@ -3,6 +3,7 @@ import {
   ACCEPT,
   card,
   fightOn,
+  fightWithArts,
   GO_DESK,
   greet,
   HOME,
@@ -126,4 +127,36 @@ test('閉門の鐘を、二手に分かれて、結末まで遊ぶ（#432）', a
   await put(page, TALK);
   await expect(page.locator('.end')).toContainText('全員が、経験点を4もらった');
   await shot(page, 'city-honest.png');
+});
+
+test('夜の渡し屋を、二手に分かれて、結末まで遊ぶ（#447）', async ({ page }) => {
+  await page.goto('./#/bell');
+  await setGm(page, true);
+  await card(page, '夜の渡し屋').click();
+  await page.getByRole('button', { name: ACCEPT }).click();
+  await readThrough(page);
+  await put(page, '引き受ける');
+  await put(page, 'においをかいでみる');
+  await shotView(page, 'city-ferry.png');
+  await put(page, 'この大ねずみは、引き受けると言う');
+  await card(page, 'ガレス').click();
+  await card(page, 'セナ').click();
+  await page.getByRole('button', { name: 'この組で分かれる' }).click();
+  await readThrough(page);
+  await expect(card(page, 'イリスが、火を小さくともす')).toHaveCount(0);
+  await put(page, 'ガレスが、一人で綱を引く');
+  await expect(card(page, 'ガレスが、輪を回す')).toHaveCount(0);
+  await put(page, 'ランプの油を、さす');
+  await expect(awayOf(page)).toHaveCount(0);
+  await put(page, 'セナが、ぬしの前で名のる');
+  // 体当たりを受けるのはセナだけ。水門の中には、ぬしと1匹しか残らない
+  await expect(page.locator('.party-bar')).toContainText('HP 4／6');
+  await expect(page.locator('.party-bar')).toContainText('HP 7／7');
+  await expect(page.locator('main')).toContainText('大ねずみA');
+  await expect(page.locator('main')).not.toContainText('大ねずみB');
+  const tell = 'いっしょに、衛士に話そう';
+  await fightWithArts(page, `text=${tell}`);
+  await put(page, tell);
+  await expect(page.locator('.end')).toContainText('全員が、経験点を4もらった');
+  await shot(page, 'city-gate-morning.png');
 });
