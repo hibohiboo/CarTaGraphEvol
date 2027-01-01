@@ -10,6 +10,6 @@ describe.skip('世界観カードの直しを、main に当て直すところを
   it('main で消えたカードへのつながりを足していたら、つながりも残さない', () => {
     const base: World = { cards: [card('a'), card('b')], links: [] };
     const mine: World = { ...base, links: [{ from: 'a', to: 'b', text: 'となり' }] };
-    expect(checkWorld(rebase(base, mine, withoutCard(base, 'b')), [])).toEqual([]);
+    expect(checkWorld(rebase(base, mine, withoutCard(base, 'b')), [], [])).toEqual([]);
   });
 });

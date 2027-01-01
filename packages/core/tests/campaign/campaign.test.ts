@@ -14,6 +14,7 @@ const job = book.jobs[0]?.id ?? '';
 const city: Campaign = {
   id: 'city',
   name: '街',
+  place: 'town',
   party: [
     { name: 'ア', origin, job, face: 'man' },
     { name: 'イ', origin, job, face: 'woman' },

@@ -1,4 +1,5 @@
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
+import type { WorldCampaign } from '@cartagraph/core/world/campaign.ts';
 import type { World, WorldCard } from '@cartagraph/core/world/world.ts';
 import { Modal } from '../../components/modal/Modal.tsx';
 import { WorldForm } from './edit/WorldForm.tsx';
@@ -17,6 +18,7 @@ export function WorldAbout({
   card,
   world,
   scenarios,
+  campaigns,
   inPool,
   focus,
   onFocus,
@@ -26,6 +28,7 @@ export function WorldAbout({
   card: WorldCard;
   world: World;
   scenarios: Scenario[];
+  campaigns: WorldCampaign[];
   inPool: boolean;
   focus: Focus;
   onFocus: (focus: Focus) => void;
@@ -52,6 +55,7 @@ export function WorldAbout({
       card={card}
       world={world}
       scenarios={scenarios}
+      campaigns={campaigns}
       onChange={onChange}
       onRemove={(next) => {
         onChange(next);

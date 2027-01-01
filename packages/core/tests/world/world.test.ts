@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import barnJson from '../../../../scenarios/barn.json';
+import campaignsJson from '../../../../data/campaigns.json';
 import worldJson from '../../../../data/world.json';
+import { parseCampaigns } from '@cartagraph/schema/game/campaign.ts';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 import { parseWorld } from '@cartagraph/schema/game/world.ts';
+import { worldCampaigns } from '../../src/world/campaign.ts';
 import { checkWorld } from '../../src/world/check.ts';
 import { layoutOf, wordsOf } from '../../src/world/layout.ts';
 import {
@@ -21,16 +24,17 @@ import {
 } from '../../src/world/world.ts';
 
 const world = parseWorld(worldJson);
+const campaigns = worldCampaigns(parseCampaigns(campaignsJson));
 const barn = parseScenario(barnJson);
 const put = (id: string, home: string) => ({
   ...world,
   cards: world.cards.map((c) => (c.id === id ? { ...c, in: home } : c)),
 });
-const rulesOf = (w: typeof world) => checkWorld(w, [barn]).map((p) => p.rule);
+const rulesOf = (w: typeof world) => checkWorld(w, [barn], campaigns).map((p) => p.rule);
 
 describe('世界観カード（#221）', () => {
   it('検査に通る', () => {
-    expect(checkWorld(world, [barn])).toEqual([]);
+    expect(checkWorld(world, [barn], campaigns)).toEqual([]);
   });
   it('id の重なり・相手の無いつながり・シーンの書き間違いを見つける', () => {
     const [first] = world.cards;

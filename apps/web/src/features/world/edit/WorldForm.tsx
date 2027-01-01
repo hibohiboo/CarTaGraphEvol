@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
+import type { WorldCampaign } from '@cartagraph/core/world/campaign.ts';
 import { tagsFrom, withCard, withLink, withoutCard } from '@cartagraph/core/world/edit.ts';
 import {
   appearancesOf,
@@ -13,6 +14,7 @@ import {
 } from '@cartagraph/core/world/world.ts';
 import { GrowField } from '../../../components/form/GrowField.tsx';
 import { Chips } from '../Chips.tsx';
+import { CardSelect } from './CardSelect.tsx';
 import { LinkFields } from './LinkFields.tsx';
 
 const KIND_TEXTS: { key: 'look' | 'habit' | 'want'; label: string; kinds: WorldCard['kind'][] }[] =
@@ -30,6 +32,7 @@ export function WorldForm({
   card,
   world,
   scenarios,
+  campaigns,
   onChange,
   onRemove,
   onClose,
@@ -37,6 +40,7 @@ export function WorldForm({
   card: WorldCard;
   world: World;
   scenarios: Scenario[];
+  campaigns: WorldCampaign[];
   onChange: (world: World) => void;
   onRemove: (world: World) => void;
   onClose: () => void;
@@ -81,22 +85,24 @@ export function WorldForm({
           ))}
         </select>
       </label>
-      <label>
-        どこの中にあるか（NPC なら家）
-        <select
-          value={card.in ?? ''}
-          onChange={(e) => {
-            set({ in: e.target.value || undefined });
-          }}
-        >
-          <option value="">決めない</option>
-          {homesFor(world, card).map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <CardSelect
+        label="どこの中にあるか（NPC なら家）"
+        none="決めない"
+        items={homesFor(world, card)}
+        value={card.in}
+        onChange={(home) => {
+          set({ in: home });
+        }}
+      />
+      <CardSelect
+        label="どのキャンペーンの設定か"
+        none="登場した話と、場所から決める"
+        items={campaigns}
+        value={card.campaign}
+        onChange={(campaign) => {
+          set({ campaign });
+        }}
+      />
       <label>
         ひとこと
         <textarea

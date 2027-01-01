@@ -9,6 +9,9 @@ const WORLD_LINK = '.world-link';
 const worldNode = (page: Page, name: string) =>
   page.locator('.world-node', { hasText: new RegExp(`${name}$`) });
 
+const POOL = 'カード';
+const CARDS = '.world-pool .card';
+const UNUSED = 'まだどのシナリオにも登場しない';
 test('世界観カード（#221）', async ({ page }) => {
   // GM モードでなければ、どこにも出ない
   await page.goto('/#/world');
@@ -123,8 +126,8 @@ test('世界観カードを、図の画面から直す（#225）', async ({ page
 test('世界観カードを、カードプールとして見る（#228）', async ({ page }) => {
   await gmOn(page);
   await page.goto('./#/world');
-  const cards = page.locator('.world-pool .card');
-  await page.getByRole('button', { name: 'カード', exact: true }).click();
+  const cards = page.locator(CARDS);
+  await page.getByRole('button', { name: POOL, exact: true }).click();
   await expect(cards).toHaveCount(50);
   await shot(page, 'world-4-pool.png');
   await page.getByRole('button', { name: 'NPC', exact: true }).click();
@@ -133,7 +136,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await story.selectOption('納屋裏の冒険者ギルド');
   await expect(cards.filter({ hasText: 'ネル' })).toContainText('樽の受付・報告・依頼達成');
   await shot(page, 'world-5-story.png');
-  await story.selectOption('まだどのシナリオにも登場しない');
+  await story.selectOption(UNUSED);
   await expect(cards.filter({ hasText: 'ネル' })).toHaveCount(0);
   await story.selectOption('すべてのシナリオ');
   await page.getByRole('button', { name: 'NPC', exact: true }).click();
@@ -192,7 +195,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
   await expect(worldNode(page, '新しいカード')).toHaveAttribute(PRESSED, 'true');
   await expect(worldNode(page, '新しいカード')).toBeInViewport();
   // カードへ戻ると、窓は開かず、前に見ていた位置から始まる
-  await page.getByRole('button', { name: 'カード', exact: true }).click();
+  await page.getByRole('button', { name: POOL, exact: true }).click();
   await expect(modal).toHaveCount(0);
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });
@@ -200,7 +203,7 @@ test('世界観カードを、カードプールとして見る（#228）', asyn
 test('世界観カードを、村から中へ辿る（#284）', async ({ page }) => {
   await gmOn(page);
   await page.goto('./#/world');
-  const cards = page.locator('.world-pool .card');
+  const cards = page.locator(CARDS);
   const place = page.locator('.world').getByRole('heading', { level: 2 });
   const path = page.getByRole('navigation', { name: 'いまいる所' });
   await expect(place).toHaveText('村');
@@ -230,4 +233,35 @@ test('世界観カードを、村から中へ辿る（#284）', async ({ page })
   await path.getByRole('button', { name: '世界全体' }).click();
   await expect(cards.filter({ hasText: 'ポヨ' })).toBeVisible();
   await shot(page, 'world-8-outside.png');
+});
+
+test('世界観を、キャンペーンで絞って読む（#439）', async ({ page }) => {
+  await gmOn(page);
+  await page.goto('./#/world');
+  const place = page.locator('.world').getByRole('heading', { level: 2 }).first();
+  const cards = page.locator(CARDS);
+  const bell = page.getByRole('button', { name: 'ベルハイム', exact: true });
+  await bell.click();
+  await expect(place).toHaveText('ベルハイム');
+  await expect(cards.filter({ hasText: '建て増しを重ねた家' })).toBeVisible();
+  await shot(page, 'world-9-bell.png');
+  await page.getByRole('button', { name: POOL, exact: true }).click();
+  await expect(cards.filter({ hasText: 'ネル' })).toHaveCount(0);
+  await expect(cards.filter({ hasText: 'ベルハイムの水' })).toBeVisible();
+  await expect(cards.filter({ hasText: '刻印魔術' })).toBeVisible();
+  await expect(page.getByLabel('シナリオ').locator('option')).toHaveText([
+    'すべてのシナリオ',
+    '鐘の下亭の地下室',
+    '閉門の鐘',
+    UNUSED,
+  ]);
+  // 足したカードは、選んでいるキャンペーンのものになる
+  await page.getByRole('button', { name: 'カードを足す' }).click();
+  await expect(page.getByLabel('どのキャンペーンの設定か')).toHaveValue('bell');
+  await page.getByRole('button', { name: CLOSE }).click();
+  // つぎに開いても、同じキャンペーンから
+  await page.reload();
+  await expect(place).toHaveText('ベルハイム');
+  await page.getByRole('button', { name: '村', exact: true }).click();
+  await expect(place).toHaveText('村');
 });

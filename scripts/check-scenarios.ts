@@ -11,6 +11,7 @@ import { parseCampaigns } from '@cartagraph/schema/game/campaign.ts';
 import { parseCharacterBook } from '@cartagraph/schema/game/card.ts';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 import { checkWorld } from '@cartagraph/core/world/check.ts';
+import { worldCampaigns } from '@cartagraph/core/world/campaign.ts';
 import { parseWorld } from '@cartagraph/schema/game/world.ts';
 import { readJson, root } from './repo-files.ts';
 
@@ -36,6 +37,7 @@ const found = [
     checkWorld(
       world,
       parsed.map((p) => p.scenario),
+      worldCampaigns(campaigns),
     ),
   ),
   ...lines(

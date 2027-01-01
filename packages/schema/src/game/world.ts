@@ -21,6 +21,8 @@ export const worldCardSchema = z.strictObject({
   want: z.string().optional(),
   /** 相手のカードが決まっていない関わりは、つながりでなくタグで書く */
   tags: z.array(z.string()),
+  /** どのキャンペーンの設定か。登場した話と、入っている場所から決まらないときだけ書く（#439）。納屋裏の話は village。どれとも決まらなければ、世界に共通の設定になる */
+  campaign: z.string().optional(),
   /** まだ決めきっていない印（未定） */
   seed: z.boolean().optional(),
 });
