@@ -113,7 +113,7 @@ test('閉門の鐘を、二手に分かれて、結末まで遊ぶ（#432）', a
   // 薬の包みは、屋敷に残った組が持つ
   await expect(card(page, '薬の包み')).toHaveCount(1);
   await expect(card(page, '鍵を開ける')).toHaveCount(0);
-  await put(page, '名のって、たずねる');
+  await put(page, '名のって、リタのことをたずねる');
   await expect(card(page, '薬の包み')).toHaveCount(0);
   await put(page, '顔なじみに聞く');
   await put(page, '井戸の字を読む');
