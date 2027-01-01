@@ -261,6 +261,9 @@ test('GitHub の画面で送ったあとは、欄が空になり、書いた文�
   await expect(back).toHaveCount(0);
   await page.getByRole('button', { name: '送る', exact: true }).click();
   await expect(note).toHaveValue('');
+  await page.getByRole('region', { name: '気づきを送る' }).getByText('閉じる').click();
+  await openMenu(page, '気づき');
+  await expect(note).toHaveValue('');
   await back.click();
   await expect(note).toHaveValue('1つめの気づき');
   await page.getByRole('button', { name: '送る', exact: true }).click();

@@ -33,7 +33,10 @@ export function BlankCard({
         return HANDED;
       }
       const result = await sentOf(postProposal(draft, token), '送れませんでした');
-      if (result.at === 'done') setWish('');
+      if (result.at === 'done') {
+        setWish('');
+        setHanded('');
+      }
       return result;
     },
     { at: 'idle' },

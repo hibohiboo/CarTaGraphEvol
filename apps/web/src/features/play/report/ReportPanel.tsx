@@ -4,7 +4,7 @@ import type { Play } from '@cartagraph/core/game/play.ts';
 import type { TrailScene } from '@cartagraph/core/game/footprint/trail.ts';
 import { ReportForm } from './ReportForm.tsx';
 
-/** 書きかけの文は、閉じても残す。送った結果は、開き直すと消える（ReportForm ごと作り直す） */
+/** 書きかけの文と、GitHub の画面に渡した文は、閉じても残す。送った結果は、開き直すと消える（ReportForm ごと作り直す） */
 export function ReportPanel({
   open,
   play,
@@ -21,6 +21,7 @@ export function ReportPanel({
   onClose: () => void;
 }) {
   const [note, setNote] = useState('');
+  const [handed, setHanded] = useState('');
   if (!open) return null;
   return (
     <ReportForm
@@ -30,6 +31,8 @@ export function ReportPanel({
       reading={reading}
       note={note}
       onNote={setNote}
+      handed={handed}
+      onHand={setHanded}
       onClose={onClose}
     />
   );
