@@ -76,6 +76,9 @@ const toFight = (s = arena(), st = stats) => {
 const orderErrors = (moves: Move[]) =>
   checkScenario(arena([goblin({ moves })]), book).filter((p) => p.rule === 'plain-move-last');
 
+const lookErrors = (foe: Parameters<typeof goblin>[0]) =>
+  checkScenario(arena([goblin(foe)]), book).filter((p) => p.rule === 'guarded-foe-look');
+
 /** いちばん HP の多い人・少ない人・攻撃した人のうち、敵に打たれた人 */
 const struck = (aim?: Aim) => {
   const foe = goblin({ hp: 30, speed: 5, ...(aim ? { aim } : {}) });
@@ -264,6 +267,11 @@ describe('戦闘（#102）', () => {
 });
 
 describe('知らせを読んだところまでのボード（#115）', () => {
+  it('受けるダメージが減る敵には、見た目を書く（#462）', () => {
+    expect(lookErrors({ guard: 1 })).toHaveLength(1);
+    expect(lookErrors({ guard: 1, look: '厚い革を着ている。' })).toEqual([]);
+    expect(lookErrors({})).toEqual([]);
+  });
   it('戦闘に入ったときは、「戦闘開始」を読むまでボードを出さない', () => {
     const play = toFight();
     const start = messagesOf(play).length - noticesOf(play).length;

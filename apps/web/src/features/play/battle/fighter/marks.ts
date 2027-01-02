@@ -1,5 +1,4 @@
 import { nextMoveOf, type Fighter } from '@cartagraph/core/game/battle/battle.ts';
-import { guardOf } from '@cartagraph/core/game/battle/effects.ts';
 
 /** 数字は見せず、カードは色だけ、大きいカードは言葉で伝える（#115・#462） */
 export function foeState(f: Fighter): { label: string; tone: string } {
@@ -37,11 +36,3 @@ export function marksOf(f: Fighter): Mark[] {
   ];
   return marks.flatMap(([on, text, means]) => (on ? [{ text, means }] : []));
 }
-
-/** 敵の防御は、数を見せず、くわしく見たときだけ、あることを出す（#462） */
-export const closeMarksOf = (f: Fighter): Mark[] => [
-  ...(f.side === 'foe' && f.hp > 0 && guardOf(f) > 0
-    ? [{ text: '防御', means: '受けるダメージが減る' }]
-    : []),
-  ...marksOf(f),
-];

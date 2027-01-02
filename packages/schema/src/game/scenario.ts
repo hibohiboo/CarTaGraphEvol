@@ -161,6 +161,8 @@ export const foeSchema = fighterSchema.extend({
   aim: aimSchema.optional(),
   /** 世界観カードの id。戦闘のカードに、その絵を出す（#462） */
   world: z.string().optional(),
+  /** 見た目の描写。大きいカードに出す。かたい敵は、ここで分かるように書く（#462） */
+  look: z.string().optional(),
 });
 export type Foe = z.output<typeof foeSchema>;
 

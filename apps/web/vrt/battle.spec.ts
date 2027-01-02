@@ -100,7 +100,7 @@ test('傷や印が変わっても、カードの大きさは変わらない。�
   await lord.click();
   await expect(page.locator('.modal')).toHaveCount(0);
   await lord.click();
-  await expect(page.locator('.modal')).toContainText('防御');
+  await expect(page.locator('.modal')).toContainText('針のように立っている');
   await shot(page, 'battle-detail.png');
 });
 

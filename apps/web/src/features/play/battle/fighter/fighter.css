@@ -194,10 +194,16 @@
   flex-wrap: wrap;
   place-content: start center;
   gap: 0 0.9rem;
-  min-height: 6.4em;
+  min-height: 3.2em;
   font-size: 0.85rem;
   line-height: 1.6;
   text-align: center;
+}
+.detail-marks:empty ~ .detail-means {
+  min-height: 0;
+}
+.with-skills .detail-marks ~ .detail-means {
+  min-height: 6.4em;
 }
 /* 横に倒しても、隣に重ならないように、そのますだけ広げる */
 .skill-row {

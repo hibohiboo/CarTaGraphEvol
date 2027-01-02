@@ -44,7 +44,7 @@ describe('ダメージのほかに、技が起こすこと（#416）', () => {
     expect(of(damage(b, '鍋', 3).b, '鍋')?.hp).toBe(5);
     expect(of(damage(b, '鍋', 1).b, '鍋')?.hp).toBe(5);
     const loose = hinder(b, '鍋', act({ strip: 1 }));
-    expect(loose.lines).toEqual(['鍋の防御が下がった']);
+    expect(loose.lines).toEqual(['鍋に、攻撃が通りやすくなった']);
     const pot = of(loose.b, '鍋');
     expect(pot && [guardOf(pot), guardOf(freshened(pot))]).toEqual([1, 2]);
     expect(of(damage(loose.b, '鍋', 3).b, '鍋')?.hp).toBe(4);

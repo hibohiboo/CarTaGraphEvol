@@ -66,7 +66,7 @@ export function hinder(b: BattleState, key: string, act: Act): Turn {
   if (!was || !alive(was)) return { b, lines: [] };
   const { f, told } = disturb(was, act);
   const next = act.strip ? { ...f, stripped: Math.max(f.stripped ?? 0, act.strip) } : f;
-  const loose = guardOf(next) < guardOf(was) ? [`${was.name}の防御が下がった`] : [];
+  const loose = guardOf(next) < guardOf(was) ? [`${was.name}に、攻撃が通りやすくなった`] : [];
   return { b: update(b, key, () => next), lines: [...told, ...loose] };
 }
 

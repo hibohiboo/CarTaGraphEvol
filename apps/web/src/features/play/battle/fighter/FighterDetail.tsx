@@ -3,8 +3,9 @@ import type { Fighter } from '@cartagraph/core/game/battle/battle.ts';
 import { Modal } from '../../../../components/modal/Modal.tsx';
 import type { Sheet } from '../../usePlay.ts';
 import { FighterArt } from './FighterArt.tsx';
-import { closeMarksOf, comingOf, foeState, type Mark } from './marks.ts';
+import { marksOf, comingOf, type Mark } from './marks.ts';
 import { SkillRow, SPLIT } from './SkillRow.tsx';
+import { Vitals } from './Vitals.tsx';
 
 /** 意味の説明は、印や技を押したときだけ出す（#462） */
 export function FighterDetail({
@@ -19,7 +20,6 @@ export function FighterDetail({
   onClose: () => void;
 }) {
   const [asked, setAsked] = useState<Mark>();
-  const s = f.side === 'foe' ? foeState(f) : undefined;
   const coming = comingOf(f);
   const ask = (m: Mark) => {
     setAsked(m.means === asked?.means ? undefined : m);
@@ -29,17 +29,11 @@ export function FighterDetail({
       <div className={`fighter-detail${sheet ? ' with-skills' : ''}`}>
         <FighterArt f={f} art={art} />
         <h2>{f.name}</h2>
-        {s ? (
-          <p className={`foe-state tone-${s.tone}`}>{s.label}</p>
-        ) : (
-          <p>
-            HP {Math.max(f.hp, 0)}／{f.maxHp}
-            {sheet && sheet.maxMp > 0 ? `　MP ${String(sheet.mp)}／${String(sheet.maxMp)}` : ''}
-          </p>
-        )}
+        <Vitals f={f} sheet={sheet} />
+        {f.look ? <p>{f.look}</p> : null}
         {coming ? <p className="coming">次：{coming}</p> : null}
         <p className="detail-marks">
-          {closeMarksOf(f).map((m) => (
+          {marksOf(f).map((m) => (
             <button
               key={m.text}
               type="button"

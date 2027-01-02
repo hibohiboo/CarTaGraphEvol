@@ -56,6 +56,17 @@ export const battleRules: Rule<ScenarioWithBook>[] = [
       }),
   },
   {
+    id: 'guarded-foe-look',
+    description:
+      '受けるダメージが減る敵（guard）には、かたそうだと分かる見た目（look）を書く。画面には、数も印も出ないため',
+    origin: 462,
+    check: ({ scenario: s }) =>
+      Object.values(s.beats)
+        .flatMap((b) => b.battle?.foes ?? [])
+        .filter((f) => f.guard !== undefined && !f.look)
+        .map((f) => `「${f.name}」は受けるダメージが減るのに、見た目（look）がありません`),
+  },
+  {
     id: 'battle-not-end',
     description: '結末のシーンでは、戦闘をしない',
     origin: 102,

@@ -680,7 +680,8 @@
                 "damage": 2
               }
             ],
-            "world": "giant-rat"
+            "world": "giant-rat",
+            "look": "犬ほどもある大ねずみ。前歯が長い。"
           },
           {
             "id": "rat-lord",
@@ -703,7 +704,8 @@
                 "damage": 3
               }
             ],
-            "world": "giant-rat"
+            "world": "giant-rat",
+            "look": "背中の毛だけが白い。太くかたい毛が、針のように立っている。"
           }
         ],
         "win": "hut",
@@ -746,7 +748,8 @@
                 "damage": 2
               }
             ],
-            "world": "giant-rat"
+            "world": "giant-rat",
+            "look": "犬ほどもある大ねずみ。前歯が長い。"
           },
           {
             "id": "rat-b",
@@ -761,7 +764,8 @@
                 "damage": 2
               }
             ],
-            "world": "giant-rat"
+            "world": "giant-rat",
+            "look": "犬ほどもある大ねずみ。前歯が長い。"
           },
           {
             "id": "rat-lord",
@@ -784,7 +788,8 @@
                 "damage": 3
               }
             ],
-            "world": "giant-rat"
+            "world": "giant-rat",
+            "look": "背中の毛だけが白い。太くかたい毛が、針のように立っている。"
           }
         ],
         "win": "hut",

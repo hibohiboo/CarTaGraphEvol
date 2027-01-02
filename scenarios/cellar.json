@@ -636,7 +636,8 @@
                 "damage": 2
               }
             ],
-            "world": "giant-rat"
+            "world": "giant-rat",
+            "look": "犬ほどもある大ねずみ。前歯が長い。"
           },
           {
             "id": "rat-pot",
@@ -653,7 +654,8 @@
                 "damage": 2
               }
             ],
-            "world": "giant-rat"
+            "world": "giant-rat",
+            "look": "鉄の鍋を、頭からすっぽりかぶっている。見えるのは、鼻先だけ。"
           }
         ],
         "win": "dinner",
@@ -695,7 +697,8 @@
                 "damage": 2
               }
             ],
-            "world": "giant-rat"
+            "world": "giant-rat",
+            "look": "犬ほどもある大ねずみ。前歯が長い。"
           },
           {
             "id": "rat-2",
@@ -710,7 +713,8 @@
                 "damage": 2
               }
             ],
-            "world": "giant-rat"
+            "world": "giant-rat",
+            "look": "犬ほどもある大ねずみ。前歯が長い。"
           },
           {
             "id": "rat-pot",
@@ -727,7 +731,8 @@
                 "damage": 2
               }
             ],
-            "world": "giant-rat"
+            "world": "giant-rat",
+            "look": "鉄の鍋を、頭からすっぽりかぶっている。見えるのは、鼻先だけ。"
           }
         ],
         "win": "dinner",

@@ -32,6 +32,18 @@ export function FoeForm({
           }}
         />
       </label>
+      <label className="field-block">
+        <span className="field-label">
+          見た目（大きいカードに出る。かたい敵は、かたそうに書く）
+        </span>
+        <textarea
+          rows={2}
+          value={foe.look ?? ''}
+          onChange={(e) => {
+            onChange(setOptional(foe, 'look', e.target.value || undefined));
+          }}
+        />
+      </label>
       <div className="field-row">
         <NumberField
           label="HP"
