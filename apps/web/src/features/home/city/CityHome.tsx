@@ -55,7 +55,8 @@ export function CityHome({
     return ch && skillsOf(book, ch)?.ready ? [{ i, name: ch.name }] : [];
   });
   const [first] = ready;
-  const next = ready.find(({ i }) => i > at);
+  // 飛ばした人にも、ひと回りして戻れるように
+  const next = ready.find(({ i }) => i > at) ?? ready.find(({ i }) => i !== at);
   const now = roster.list[at];
   const places: Record<CityPage, CityPlace[]> = {
     city: [

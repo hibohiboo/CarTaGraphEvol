@@ -74,6 +74,7 @@ test('ベルハイムの四人で、試しの話を遊ぶ（#412）', async ({ p
   await putPlace(page, LEVEL_UP);
   const level = page.locator('.level-up');
   await expect(level).toContainText('HPが2増える');
+  await expect(level).toContainText('HP 7');
   await shot(page, 'city-level.png');
   // 上げずに、次の人へ進める
   await putPlace(page, '次はセナ');
@@ -94,6 +95,9 @@ test('ベルハイムの四人で、試しの話を遊ぶ（#412）', async ({ p
   await expect(level).toContainText('ガレス');
   await putPlace(page, '次はニコ');
   await expect(level).toContainText('鎧はずし');
+  await putPlace(page, '次はイリス');
+  // 飛ばしたガレスに、ひと回りして戻れる
+  await putPlace(page, '次はガレス');
   await putPlace(page, '街に戻る');
   await card(page, 'セナ').click();
   await expect(page.locator('.license')).toContainText('渾身の一撃');

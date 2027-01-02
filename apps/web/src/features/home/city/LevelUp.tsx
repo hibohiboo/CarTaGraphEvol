@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { jobOf } from '@cartagraph/core/card/character.ts';
 import { nextLevelOf, skillsOf } from '@cartagraph/core/card/growth.ts';
 import type { Character, CharacterBook } from '@cartagraph/core/card/types.ts';
+import { bonusOf, startingGear } from '@cartagraph/core/game/party/gear.ts';
 import { faceArtOf } from '../../../components/face/faces.ts';
 import { Portrait } from '../../../components/face/Portrait.tsx';
 import { Rising } from '../../../components/skill/Rising.tsx';
@@ -22,6 +24,7 @@ export function LevelUp({
   const [raised, setRaised] = useState(false);
   const next = nextLevelOf(book, who);
   const skills = skillsOf(book, who);
+  const hp = jobOf(book, who).hp + bonusOf(startingGear(book, who)).hp;
   return (
     <section className="level-up" aria-label={`${who.name}のレベル`}>
       <div className="level-who">
@@ -29,7 +32,7 @@ export function LevelUp({
         <h2>
           {who.name}
           <br />
-          レベル {skills?.level}
+          レベル {skills?.level}　HP {hp}
         </h2>
       </div>
       {next && !raised ? (

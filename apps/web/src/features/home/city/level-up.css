@@ -16,6 +16,9 @@
 .level-up .picks {
   margin: 0;
 }
+.level-up p {
+  text-align: center;
+}
 .level-up > .picks {
   width: 100%;
 }
