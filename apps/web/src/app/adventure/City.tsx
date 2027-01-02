@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { castRoster, newCast, type Campaign } from '@cartagraph/core/campaign/campaign.ts';
-import { atLevel } from '@cartagraph/core/card/growth.ts';
-import { partyOf, withIds, type Roster } from '@cartagraph/core/roster/roster.ts';
+import { raiseLevel, withXp } from '@cartagraph/core/card/growth.ts';
+import { changeAt, partyOf, withIds, type Roster } from '@cartagraph/core/roster/roster.ts';
 import { storiesOf } from '@cartagraph/core/scenario/facts.ts';
 import { TalkFaces } from '../../components/talk/faces.ts';
 import { CityHome } from '../../features/home/city/CityHome.tsx';
@@ -63,13 +63,16 @@ export function City({
         window.scrollTo(0, 0);
       }}
       onReset={debugMode.load() ? reset : undefined}
-      onLevel={
+      onXp={
         gm
-          ? (level) => {
-              keep({ ...roster, list: roster.list.map((ch) => atLevel(book, ch, level)) });
+          ? (xp) => {
+              keep({ ...roster, list: roster.list.map((ch) => withXp(ch, xp)) });
             }
           : undefined
       }
+      onRaise={(i, skill) => {
+        keep(changeAt(roster, i, (ch) => raiseLevel(book, ch, skill)));
+      }}
       {...peopleOf(roster, keep)}
     />
   );

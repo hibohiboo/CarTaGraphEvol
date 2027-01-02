@@ -7,10 +7,8 @@ export const learnSchema = z.enum(['none', 'auto', 'one', 'any']);
 const levelSchema = z.strictObject({
   /** このレベルで覚える技。one で2つ以上あれば、1つを選ぶ */
   acts: z.array(z.string()).optional(),
-  /** 前のレベルから増える HP */
-  hp: z.int().min(1).optional(),
-  /** このレベルから替わる「たたかう」 */
-  fight: z.string().optional(),
+  /** このレベルで冒険者デッキに入る、能力値などの上がるカード（#454） */
+  card: z.string().optional(),
 });
 
 export const jobGrowthSchema = z.strictObject({
@@ -23,7 +21,7 @@ export const jobGrowthSchema = z.strictObject({
 export type JobGrowth = z.output<typeof jobGrowthSchema>;
 
 export const growthSchema = z.strictObject({
-  /** そのレベルになる、経験点の合計。先頭がレベル1 */
+  /** そのレベルに上げるのに要る、経験点の合計。先頭がレベル1 */
   xp: z.array(z.int().min(0)).min(1),
   /** 鍵は、職業の id */
   jobs: z.record(z.string(), jobGrowthSchema),
@@ -39,5 +37,7 @@ export const grownSchema = z.strictObject({
   gifts: z.array(z.string()).optional(),
   /** スロットに入れた技。覚えた技がスロットに収まるうちは、見ない */
   set: z.array(z.string()).optional(),
+  /** 遊ぶ人が上げたレベル。無ければ1（#454） */
+  level: z.int().min(1).optional(),
 });
 export type Grown = z.output<typeof grownSchema>;

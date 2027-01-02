@@ -137,6 +137,37 @@
       "name": "錠前はずし",
       "kind": "身のこなし",
       "text": "細い針金と、指先の感覚で開ける。"
+    },
+    "trained-body": {
+      "id": "trained-body",
+      "name": "鍛えた体",
+      "kind": "力わざ",
+      "text": "毎日の力仕事で、体が出来上がってきた。",
+      "up": {
+        "筋力": 1
+      },
+      "hp": 2
+    },
+    "strong-arm": {
+      "id": "strong-arm",
+      "name": "腕っぷし",
+      "kind": "力わざ",
+      "text": "固いものも重いものも、腕ひとつでなんとかする。",
+      "up": {
+        "筋力": 1
+      },
+      "power": 1
+    },
+    "iron-will": {
+      "id": "iron-will",
+      "name": "不屈",
+      "kind": "力わざ",
+      "text": "どれだけ打たれても、ひざをつかない。",
+      "up": {
+        "筋力": 2
+      },
+      "hp": 2,
+      "power": 1
     }
   },
   "acts": {
@@ -300,24 +331,6 @@
       "mp": 1,
       "sure": true,
       "says": "刻印に魔力を流した！　灯り"
-    },
-    "fight-axe-3": {
-      "id": "fight-axe-3",
-      "name": "たたかう",
-      "kind": "力わざ",
-      "text": "両手で、斧を振りおろす。",
-      "count": 3,
-      "damage": 4,
-      "says": "斧を振りおろした"
-    },
-    "fight-axe-4": {
-      "id": "fight-axe-4",
-      "name": "たたかう",
-      "kind": "力わざ",
-      "text": "両手で、斧を振りおろす。",
-      "count": 3,
-      "damage": 5,
-      "says": "斧を振りおろした"
     },
     "sweep": {
       "id": "sweep",
@@ -765,14 +778,13 @@
         "levels": [
           {},
           {
-            "hp": 2
+            "card": "trained-body"
           },
           {
-            "fight": "fight-axe-3"
+            "card": "strong-arm"
           },
           {
-            "hp": 2,
-            "fight": "fight-axe-4"
+            "card": "iron-will"
           }
         ]
       },

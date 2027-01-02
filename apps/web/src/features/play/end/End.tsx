@@ -28,7 +28,7 @@ export function End({
 }: {
   /** 酒場に残さないときは渡さない */
   card: { end: string; title: string; note?: string } | undefined;
-  /** 経験点と、上がったレベル。育つパーティーだけ */
+  /** 経験点と、レベルを上げられる人。育つパーティーだけ */
   growth?: ReactNode;
   trail: TrailScene[];
   /** もう登録している仲間や、旅を終えた仲間は入れない */

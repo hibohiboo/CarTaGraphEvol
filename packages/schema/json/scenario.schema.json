@@ -293,6 +293,16 @@
                                   "minimum": -9007199254740991,
                                   "maximum": 9007199254740991
                                 }
+                              },
+                              "hp": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9007199254740991
+                              },
+                              "power": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9007199254740991
                               }
                             },
                             "required": [
@@ -422,6 +432,16 @@
                                   "minimum": -9007199254740991,
                                   "maximum": 9007199254740991
                                 }
+                              },
+                              "hp": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9007199254740991
+                              },
+                              "power": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9007199254740991
                               }
                             },
                             "required": [
@@ -481,6 +501,16 @@
                                   "minimum": -9007199254740991,
                                   "maximum": 9007199254740991
                                 }
+                              },
+                              "hp": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9007199254740991
+                              },
+                              "power": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9007199254740991
                               }
                             },
                             "required": [
@@ -663,6 +693,16 @@
                                           "minimum": -9007199254740991,
                                           "maximum": 9007199254740991
                                         }
+                                      },
+                                      "hp": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "power": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 9007199254740991
                                       }
                                     },
                                     "required": [
@@ -792,6 +832,16 @@
                                           "minimum": -9007199254740991,
                                           "maximum": 9007199254740991
                                         }
+                                      },
+                                      "hp": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "power": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 9007199254740991
                                       }
                                     },
                                     "required": [
@@ -851,6 +901,16 @@
                                           "minimum": -9007199254740991,
                                           "maximum": 9007199254740991
                                         }
+                                      },
+                                      "hp": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "power": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 9007199254740991
                                       }
                                     },
                                     "required": [
@@ -1093,6 +1153,16 @@
                               "minimum": -9007199254740991,
                               "maximum": 9007199254740991
                             }
+                          },
+                          "hp": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "power": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
@@ -1222,6 +1292,16 @@
                               "minimum": -9007199254740991,
                               "maximum": 9007199254740991
                             }
+                          },
+                          "hp": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "power": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
@@ -1281,6 +1361,16 @@
                               "minimum": -9007199254740991,
                               "maximum": 9007199254740991
                             }
+                          },
+                          "hp": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "power": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
@@ -1463,6 +1553,16 @@
                                       "minimum": -9007199254740991,
                                       "maximum": 9007199254740991
                                     }
+                                  },
+                                  "hp": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "power": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
                                   }
                                 },
                                 "required": [
@@ -1592,6 +1692,16 @@
                                       "minimum": -9007199254740991,
                                       "maximum": 9007199254740991
                                     }
+                                  },
+                                  "hp": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "power": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
                                   }
                                 },
                                 "required": [
@@ -1651,6 +1761,16 @@
                                       "minimum": -9007199254740991,
                                       "maximum": 9007199254740991
                                     }
+                                  },
+                                  "hp": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "power": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
                                   }
                                 },
                                 "required": [
@@ -1831,6 +1951,16 @@
                               "minimum": -9007199254740991,
                               "maximum": 9007199254740991
                             }
+                          },
+                          "hp": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "power": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
@@ -1960,6 +2090,16 @@
                               "minimum": -9007199254740991,
                               "maximum": 9007199254740991
                             }
+                          },
+                          "hp": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "power": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
@@ -2019,6 +2159,16 @@
                               "minimum": -9007199254740991,
                               "maximum": 9007199254740991
                             }
+                          },
+                          "hp": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "power": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
@@ -2201,6 +2351,16 @@
                                       "minimum": -9007199254740991,
                                       "maximum": 9007199254740991
                                     }
+                                  },
+                                  "hp": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "power": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
                                   }
                                 },
                                 "required": [
@@ -2330,6 +2490,16 @@
                                       "minimum": -9007199254740991,
                                       "maximum": 9007199254740991
                                     }
+                                  },
+                                  "hp": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "power": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
                                   }
                                 },
                                 "required": [
@@ -2389,6 +2559,16 @@
                                       "minimum": -9007199254740991,
                                       "maximum": 9007199254740991
                                     }
+                                  },
+                                  "hp": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "power": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
                                   }
                                 },
                                 "required": [
@@ -2533,6 +2713,16 @@
                         "minimum": -9007199254740991,
                         "maximum": 9007199254740991
                       }
+                    },
+                    "hp": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "power": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
                     }
                   },
                   "required": [
@@ -2673,6 +2863,16 @@
                                         "minimum": -9007199254740991,
                                         "maximum": 9007199254740991
                                       }
+                                    },
+                                    "hp": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "power": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 9007199254740991
                                     }
                                   },
                                   "required": [
@@ -2799,6 +2999,16 @@
                                 "minimum": -9007199254740991,
                                 "maximum": 9007199254740991
                               }
+                            },
+                            "hp": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            },
+                            "power": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
                             }
                           },
                           "required": [
@@ -2858,6 +3068,16 @@
                                 "minimum": -9007199254740991,
                                 "maximum": 9007199254740991
                               }
+                            },
+                            "hp": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            },
+                            "power": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
                             }
                           },
                           "required": [
@@ -2917,6 +3137,16 @@
                                 "minimum": -9007199254740991,
                                 "maximum": 9007199254740991
                               }
+                            },
+                            "hp": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            },
+                            "power": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
                             }
                           },
                           "required": [
@@ -3188,6 +3418,16 @@
                                   "minimum": -9007199254740991,
                                   "maximum": 9007199254740991
                                 }
+                              },
+                              "hp": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9007199254740991
+                              },
+                              "power": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9007199254740991
                               }
                             },
                             "required": [

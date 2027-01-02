@@ -50,7 +50,7 @@ export function Playing({
   const [party, setParty] = useState(now.party);
   const [newcomers, setNewcomers] = useState<Newcomers>();
   const { note, remember } = useRemember();
-  const { growth, noteGrowth, party: grown } = useGrowth(party, roster, onKeep);
+  const { growth, noteGrowth, party: grown } = useGrowth(party, roster);
   // ベルハイムでは、成長を試せるように、GM モードでも結末カードと経験点を残す（#416）
   const isUnfiled = () => gmMode.load() && now.from !== 'city';
   return (
@@ -63,7 +63,7 @@ export function Playing({
       onEnd={remember}
       onFinish={(ending) => {
         const at = new Date().toISOString();
-        const next = finishAdventure(roster, ending, at, isUnfiled(), book);
+        const next = finishAdventure(roster, ending, at, isUnfiled());
         noteGrowth(ending);
         if (next !== roster) onKeep(next);
       }}

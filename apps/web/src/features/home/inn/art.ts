@@ -1,5 +1,6 @@
 import { type Art, own } from '../../../components/credit/credit.ts';
 import { PARTY } from '../../../components/party/places.ts';
+import rise from '../../../components/skill/rise.svg';
 import barrel from './icons/barrel.svg';
 import bell from './icons/bell.svg';
 import board from './icons/board.svg';
@@ -39,6 +40,9 @@ const gate = own('鐘のある門');
 export const CITY = {
   city: { label: '街', icon: bell, credit: gate },
   license: INN.license,
+  level: { label: 'レベルアップ', icon: rise, credit: own('上向きの山形') },
+  /** 名前は「次は、だれ」に替えて出す */
+  next: { label: '次の人', icon: rise, credit: own('上向きの山形') },
   back: { label: '街に戻る', icon: bell, credit: gate },
   reset: { ...INN.join, label: 'はじめから' },
   door: { ...INN.door, label: '街を出る' },

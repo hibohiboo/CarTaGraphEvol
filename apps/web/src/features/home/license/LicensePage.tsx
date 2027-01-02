@@ -7,7 +7,6 @@ import { faceArtOf } from '../../../components/face/faces.ts';
 import { License } from '../../../components/license/License.tsx';
 import { LicenseSwitch } from '../../../components/license/LicenseSwitch.tsx';
 import { Pick } from '../../../components/pick/Pick.tsx';
-import { NewSkill } from './NewSkill.tsx';
 import { Natures } from '../memory/Natures.tsx';
 import { Past } from '../memory/Past.tsx';
 import type { Roster } from '@cartagraph/core/roster/roster.ts';
@@ -26,7 +25,6 @@ export function LicensePage({
   onFace,
   onDecide,
   onRemove,
-  onPick,
   onSwap,
 }: {
   book: CharacterBook;
@@ -42,8 +40,7 @@ export function LicensePage({
   onDecide: Decide;
   /** 出来合いのパーティーでは渡さない */
   onRemove?: (i: number) => void;
-  /** 技を選ぶ・入れ替える。育つパーティーだけ */
-  onPick?: (i: number, id: string) => void;
+  /** 技を入れ替える。育つパーティーだけ */
   onSwap?: (i: number, id: string) => void;
 }) {
   // 冒険の記憶に書き足すたびに、読み直す
@@ -79,15 +76,6 @@ export function LicensePage({
           />
         </section>
       ))}
-      {onPick ? (
-        <NewSkill
-          book={book}
-          who={ch}
-          onPick={(id) => {
-            onPick(rosterIndex, id);
-          }}
-        />
-      ) : null}
       <License
         key={ch.id ?? rosterIndex}
         book={book}

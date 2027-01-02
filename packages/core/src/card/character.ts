@@ -130,20 +130,37 @@ export const abilityLines = (abilities: Abilities): { kind: Kind; text: string }
   });
 
 export const upText = (card: Card): string =>
-  ABILITIES.flatMap((a) => (card.up?.[a] ? [`${a}${signed(card.up[a])}`] : [])).join('・');
+  [
+    ...ABILITIES.map((a) => [a, card.up?.[a]] as const),
+    ['HP', card.hp] as const,
+    ['ダメージ', card.power] as const,
+  ]
+    .flatMap(([name, n]) => (n ? [`${name}${signed(n)}`] : []))
+    .join('・');
 
 export interface Stats {
   abilities: Abilities;
   hp: number;
   mp: number;
   speed: number;
+  /** カードで増えるダメージ */
+  power?: number;
   birth?: Birth;
 }
 
 export function statsOf(book: CharacterBook, ch: Character): Stats {
   const { hp, mp, speed } = jobOf(book, ch);
   const birth = birthOf(book, ch);
-  return { abilities: abilitiesOf(book, ch), hp, mp, speed, ...(birth ? { birth } : {}) };
+  const cards = handOf(book, ch);
+  const power = cards.reduce((n, c) => n + (c.power ?? 0), 0);
+  return {
+    abilities: abilitiesOf(book, ch),
+    hp: cards.reduce((n, c) => n + (c.hp ?? 0), hp),
+    mp,
+    speed,
+    ...(power > 0 ? { power } : {}),
+    ...(birth ? { birth } : {}),
+  };
 }
 
 export function fillText(text: string, book: CharacterBook, ch: Character): string {

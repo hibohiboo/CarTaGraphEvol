@@ -1,24 +1,14 @@
-import type { Rise, Skills } from '@cartagraph/core/card/growth.ts';
-import { SkillCard } from './SkillCard.tsx';
-import { SkillPick } from './SkillPick.tsx';
-import './skill.css';
+import { ReadyNames } from './ReadyNames.tsx';
 
-export interface Risen {
-  rise: Rise;
-  /** 1つを選ぶ技。選び終えたら空 */
-  choices: Skills['choices'];
-}
-
-/** 結末で、経験点と、レベルが上がった人の新しい技を見せる（#416） */
+/** 結末で見せるのは、ここまで。レベルは、冒険の合間に一人ずつ上げる（#454） */
 export function Growth({
   xp,
-  risen,
-  onPick,
+  ready,
 }: {
   /** 前にもらった結末カードなら 0 */
   xp: number;
-  risen: Risen[];
-  onPick: (who: string, id: string) => void;
+  /** レベルを上げられる人の名前 */
+  ready: string[];
 }) {
   return (
     <>
@@ -27,32 +17,7 @@ export function Growth({
           ? `全員が、経験点を${String(xp)}もらった。`
           : '前にもらった結末カードなので、経験点は増えない。'}
       </p>
-      {risen.length > 0 ? <h2>レベルが上がった</h2> : null}
-      {risen.map(({ rise: { who, name, level, hp, power, learned }, choices }) => (
-        <section key={who} className="growth" aria-label={`${name}のレベル`}>
-          <p className="rise-name">
-            {name}　レベル {level}
-          </p>
-          {hp > 0 ? <p className="end-note">HPが{hp}増えた。</p> : null}
-          {power > 0 ? <p className="end-note">「たたかう」のダメージが{power}増えた。</p> : null}
-          {learned.length > 0 ? (
-            <div className="picks skills">
-              {learned.map((a) => (
-                <SkillCard key={a.id} act={a} />
-              ))}
-            </div>
-          ) : null}
-          {choices.length > 0 ? (
-            <SkillPick
-              name={name}
-              acts={choices}
-              onPick={(id) => {
-                onPick(who, id);
-              }}
-            />
-          ) : null}
-        </section>
-      ))}
+      <ReadyNames names={ready} />
     </>
   );
 }

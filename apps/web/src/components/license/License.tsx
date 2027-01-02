@@ -8,6 +8,7 @@ import {
   jobOf,
   originOf,
   profileOf,
+  statsOf,
   upText,
 } from '@cartagraph/core/card/character.ts';
 import type { Character, CharacterBook, Face } from '@cartagraph/core/card/types.ts';
@@ -26,7 +27,8 @@ import { SkillList } from '../skill/SkillList.tsx';
 import { CompanionLicense } from './CompanionLicense.tsx';
 import { LicenseHead } from './LicenseHead.tsx';
 import { GearList, type GearControl } from './GearList.tsx';
-import { bonusOf, startingGear, type Equip } from '@cartagraph/core/game/party/gear.ts';
+import { maxVitalsOf } from '@cartagraph/core/game/party/members.ts';
+import { startingGear, type Equip } from '@cartagraph/core/game/party/gear.ts';
 import './license.css';
 
 interface Props {
@@ -75,11 +77,9 @@ export function License({
   onToggle,
   children,
 }: Props) {
-  const job = jobOf(book, ch);
   const birth = birthOf(book, ch);
   const items = gear?.items ?? startingGear(book, ch);
-  const bonus = bonusOf(items);
-  const max = { hp: job.hp + bonus.hp, mp: job.mp + bonus.mp };
+  const max = maxVitalsOf({ stats: statsOf(book, ch), gear: items });
   return (
     <div className="license">
       <LicenseHead
@@ -107,7 +107,7 @@ export function License({
           <CardView
             key={c.id}
             card={c}
-            {...(ch.features?.some((f) => f.id === c.id)
+            {...(upText(c) || ch.features?.some((f) => f.id === c.id)
               ? { feature: 'found', note: upText(c) }
               : {})}
           />
