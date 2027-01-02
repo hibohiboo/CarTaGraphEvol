@@ -61,8 +61,10 @@ export function Arena({
           onPick={(id) => {
             setParty(party.map((x, j) => (j === i ? pickSkill(book, x, id) : x)));
           }}
-          onReset={() => {
-            setParty(party.map((x, j) => (j === i && level ? atLevel(book, x, level) : x)));
+          onKeep={(ids) => {
+            if (!level) return;
+            const again = ids.reduce((x, id) => pickSkill(book, x, id), atLevel(book, ch, level));
+            setParty(party.map((x, j) => (j === i ? again : x)));
           }}
         />
       ))}
