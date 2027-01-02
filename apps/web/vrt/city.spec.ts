@@ -231,3 +231,22 @@ test('門を開ける人を、正しい時刻の鐘で、荷車を探して遊�
   await expect(page.locator('.end')).toContainText(GOOD_END);
   await shot(page, 'city-late-bell.png');
 });
+
+test('戦闘だけを、レベルと技を選んで試し、選ぶ画面に戻る（#460）', async ({ page }) => {
+  await page.goto('./#/battle');
+  await page
+    .getByRole('button', { name: /白い背のぬし/ })
+    .first()
+    .click();
+  await page.getByRole('button', { name: '3', exact: true }).click();
+  await page.getByRole('button', { name: '引きつけ' }).click();
+  await shot(page, 'city-arena.png');
+  await page.getByRole('button', { name: '戦う' }).click();
+  await readThrough(page);
+  await fightWithArts(page, '.end');
+  await page.getByRole('button', { name: '最初の画面へ' }).click();
+  await expect(page.getByRole('button', { name: '引きつけ' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});

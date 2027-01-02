@@ -10,6 +10,7 @@ import { hasEnteredScene, showsSituation } from '@cartagraph/core/game/footprint
 import { canAnswer, isOpen, havingOf } from '@cartagraph/core/game/progress/answer.ts';
 import { currentBeat } from '@cartagraph/core/game/play.ts';
 import { replay, reportJson } from '@cartagraph/core/report/report.ts';
+import { scenarioById } from '@cartagraph/core/scenario/try/battle-only.ts';
 import { parseReportState } from '@cartagraph/schema/game/report.ts';
 import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 import { readJson, root } from './repo-files.ts';
@@ -24,7 +25,7 @@ const book = parseCharacterBook(readJson('data/character.json'));
 const known = readdirSync(join(root, 'scenarios')).map((f) =>
   parseScenario(readJson(`scenarios/${f}`)),
 );
-const scenario = known.find((s) => s.id === state.scenario);
+const scenario = scenarioById(known, state.scenario);
 if (!scenario) throw new Error(`シナリオ "${state.scenario}" がありません`);
 const play = replay(scenario, book, state, known);
 const mark = (card: Card, group: string, held: boolean): string => {
