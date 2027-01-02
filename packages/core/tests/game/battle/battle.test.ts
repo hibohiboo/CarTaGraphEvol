@@ -96,6 +96,11 @@ const struck = (aim?: Aim) => {
 };
 
 describe('戦闘（#102）', () => {
+  it('受けるダメージが減る敵には、見た目を書く（#462）', () => {
+    expect(lookErrors({ guard: 1 })).toHaveLength(1);
+    expect(lookErrors({ guard: 1, look: '厚い革を着ている。' })).toEqual([]);
+    expect(lookErrors({})).toEqual([]);
+  });
   it('戦闘のシーンに入ると戦闘が始まり、速い冒険者の手番から', () => {
     const play = toFight();
     expect(play.beatId).toBe('fight');
@@ -267,11 +272,6 @@ describe('戦闘（#102）', () => {
 });
 
 describe('知らせを読んだところまでのボード（#115）', () => {
-  it('受けるダメージが減る敵には、見た目を書く（#462）', () => {
-    expect(lookErrors({ guard: 1 })).toHaveLength(1);
-    expect(lookErrors({ guard: 1, look: '厚い革を着ている。' })).toEqual([]);
-    expect(lookErrors({})).toEqual([]);
-  });
   it('戦闘に入ったときは、「戦闘開始」を読むまでボードを出さない', () => {
     const play = toFight();
     const start = messagesOf(play).length - noticesOf(play).length;

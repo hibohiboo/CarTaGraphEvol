@@ -63,7 +63,7 @@ export const battleRules: Rule<ScenarioWithBook>[] = [
     check: ({ scenario: s }) =>
       Object.values(s.beats)
         .flatMap((b) => b.battle?.foes ?? [])
-        .filter((f) => f.guard !== undefined && !f.look)
+        .filter((f) => f.guard !== undefined && !f.look?.trim())
         .map((f) => `「${f.name}」は受けるダメージが減るのに、見た目（look）がありません`),
   },
   {

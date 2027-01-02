@@ -34,7 +34,8 @@ export function FoeForm({
       </label>
       <label className="field-block">
         <span className="field-label">
-          見た目（大きいカードに出る。かたい敵は、かたそうに書く）
+          見た目（敵を押すと読める
+          {foe.guard ? '。受けるダメージが減る敵なので、かたそうに書く' : ''}）
         </span>
         <textarea
           rows={2}

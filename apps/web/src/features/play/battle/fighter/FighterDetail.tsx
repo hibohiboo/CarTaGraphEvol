@@ -30,7 +30,7 @@ export function FighterDetail({
         <FighterArt f={f} art={art} />
         <h2>{f.name}</h2>
         <Vitals f={f} sheet={sheet} />
-        {f.look ? <p>{f.look}</p> : null}
+        {f.look && f.hp > 0 ? <p>{f.look}</p> : null}
         {coming ? <p className="coming">次：{coming}</p> : null}
         <p className="detail-marks">
           {marksOf(f).map((m) => (
