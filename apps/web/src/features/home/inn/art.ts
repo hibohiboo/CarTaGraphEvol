@@ -40,6 +40,8 @@ export const CITY = {
   city: { label: '街', icon: bell, credit: gate },
   license: INN.license,
   night: { label: '鐘の下亭の夜', icon: candle, credit: own('ろうそく') },
+  /** 次の人がいるときは、名前を「次は、だれ」に替える */
+  next: { label: '夜を終える', icon: candle, credit: own('ろうそく') },
   back: { label: '街に戻る', icon: bell, credit: gate },
   reset: { ...INN.join, label: 'はじめから' },
   door: { ...INN.door, label: '街を出る' },

@@ -171,7 +171,8 @@ export function riseOf(book: CharacterBook, before: Character, after: Character)
   const was = skillsOf(book, before);
   const now = skillsOf(book, after);
   if (!was || !now || now.level === was.level || !after.id || !isGrower(after)) return undefined;
-  const had = was.set.map((a) => a.id);
+  // スロットに入りきらない技も、覚えた技に数える
+  const had = [...was.set, ...was.rest].map((a) => a.id);
   const { levels } = rulesOf(book, after.job).job;
   return {
     who: after.id,
@@ -179,7 +180,7 @@ export function riseOf(book: CharacterBook, before: Character, after: Character)
     level: now.level,
     hp: levels.slice(was.level, now.level).reduce((n, l) => n + (l.hp ?? 0), 0),
     power: now.fight.damage - was.fight.damage,
-    learned: now.set.filter((a) => !had.includes(a.id)),
+    learned: [...now.set, ...now.rest].filter((a) => !had.includes(a.id)),
   };
 }
 

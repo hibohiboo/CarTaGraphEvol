@@ -18,7 +18,8 @@ const grown = party.map((ch) => atLevel(book, ch, 2));
 const risen = party.flatMap((was, i) => {
   const now = grown[i];
   const rise = now && riseOf(book, was, now);
-  return rise ? [{ rise, choices: skillsOf(book, now)?.choices ?? [] }] : [];
+  const skills = now && skillsOf(book, now);
+  return rise && skills ? [{ rise, fight: skills.fight, choices: skills.choices }] : [];
 });
 const swapper = grown
   .map((ch) => skillsOf(book, { ...ch, grown: { xp: 0, gifts: ['light'] } }))

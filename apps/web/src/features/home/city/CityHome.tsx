@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { unheardOf } from '@cartagraph/core/card/growth.ts';
 import type { CharacterBook, Face } from '@cartagraph/core/card/types.ts';
 import { partyOf, type Roster } from '@cartagraph/core/roster/roster.ts';
 import { clearsIn } from '@cartagraph/core/scenario/ending.ts';
@@ -11,11 +10,18 @@ import { LicensePage, type Decide } from '../license/LicensePage.tsx';
 import { readyFor } from '../open.ts';
 import { Postings } from '../Postings.tsx';
 import { LevelSwitch } from './LevelSwitch.tsx';
-import { Night, type NightActs } from './Night.tsx';
+import { Night } from './Night.tsx';
+import { waitingIn, type Waiting } from './waiting.ts';
 import { goInn, leaveTo, type CityPage } from '../useInnPage.ts';
 import '../home.css';
 
 const TITLES = { city: CITY.city, 'city-license': CITY.license, 'city-night': CITY.night };
+
+/** 技を選び終えるまでは、次の人へ進めない。最後の人では、終えることが街に戻ることになる */
+const nightPlaces = (now?: Waiting, after?: Waiting): CityPlace[] => {
+  if (!now || now.choices.length > 0) return ['back'];
+  return after ? ['next', 'back'] : ['next'];
+};
 
 /** 出来合いのパーティーの拠点（#412）。四人の顔を押すと、その人の冒険者証を見る */
 export function CityHome({
@@ -31,7 +37,7 @@ export function CityHome({
   onPick,
   onHeard,
   ...people
-}: NightActs & {
+}: {
   page: CityPage;
   name: string;
   book: CharacterBook;
@@ -45,6 +51,9 @@ export function CityHome({
   onLevel?: ((level: number) => void) | undefined;
   /** 名前とレベルから、その夜のひとことを引く */
   words: (name: string, level: number) => string | undefined;
+  onPick: (i: number, id: string) => void;
+  /** その人の話を聞き終えた */
+  onHeard: (i: number) => void;
   onFace: (i: number, face: Face) => void;
   onDecide: Decide;
   onSwap: (i: number, id: string) => void;
@@ -52,14 +61,32 @@ export function CityHome({
   const [at, setAt] = useState(0);
   const top = page === 'city';
   const party = partyOf(roster);
-  const risen = party.filter((ch) => unheardOf(book, ch));
-  const places: CityPlace[] = top
-    ? [
-        ...(risen.length > 0 ? (['night'] as const) : []),
-        ...(onReset ? (['reset'] as const) : []),
-        'door',
-      ]
-    : ['back'];
+  const waiting = waitingIn(book, roster);
+  const [now, after] = waiting;
+  const places: Record<CityPage, CityPlace[]> = {
+    city: [...(now ? (['night'] as const) : []), ...(onReset ? (['reset'] as const) : []), 'door'],
+    'city-license': ['back'],
+    'city-night': nightPlaces(now, after),
+  };
+  const put: Record<CityPlace, () => void> = {
+    city: () => undefined,
+    license: () => undefined,
+    night: () => {
+      goInn('city-night');
+    },
+    next: () => {
+      if (now) onHeard(now.i);
+      if (!after) leaveTo('city');
+      window.scrollTo(0, 0);
+    },
+    back: () => {
+      goInn('city');
+    },
+    reset: () => onReset?.(),
+    door: () => {
+      goInn('door');
+    },
+  };
   const who = roster.list.flatMap((c) => c.id ?? []);
   const pages = {
     city: (
@@ -73,9 +100,9 @@ export function CityHome({
           }}
         />
         {onLevel ? <LevelSwitch book={book} party={party} onLevel={onLevel} /> : null}
-        {risen.length > 0 ? (
+        {now ? (
           <p className="city-risen">
-            {risen.map((c) => c.name).join('・')}のレベルが上がった。今夜は、一人ずつ話せる。
+            {waiting.map((w) => w.rise.name).join('・')}のレベルが上がった。
           </p>
         ) : null}
         <Postings
@@ -101,18 +128,7 @@ export function CityHome({
         {...people}
       />
     ),
-    'city-night': (
-      <Night
-        book={book}
-        roster={roster}
-        words={words}
-        onPick={onPick}
-        onHeard={onHeard}
-        onDone={() => {
-          leaveTo('city');
-        }}
-      />
-    ),
+    'city-night': <Night now={now} words={words} onPick={onPick} />,
   };
   return (
     <section className="home full-page">
@@ -122,13 +138,11 @@ export function CityHome({
       </h1>
       {pages[page]}
       <InnHand
-        arts={CITY}
-        places={places}
+        arts={after ? { ...CITY, next: { ...CITY.next, label: `次は、${after.rise.name}` } } : CITY}
+        places={places[page]}
         low={!top}
         onPut={(place) => {
-          if (place === 'reset') onReset?.();
-          else if (place === 'night') goInn('city-night');
-          else goInn(place === 'door' ? 'door' : 'city');
+          put[place]();
         }}
       />
     </section>

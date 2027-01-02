@@ -189,6 +189,13 @@ describe('冒険の合間に、一人ずつ聞く（#454）', () => {
     expect(ids(rise?.learned)).toEqual(['storm', 'smash']);
   });
 
+  it('もらった技を持っていても、新しい技には、選んだ技だけが出る', () => {
+    const one = bookOf('one');
+    const gifted = { ...who, grown: { xp: 0, gifts: ['storm'] } };
+    const picked = pickSkill(one, gainXp(one, gifted, 2), 'smash');
+    expect(ids(unheardOf(one, picked)?.learned)).toEqual(['smash']);
+  });
+
   it('技を選ぶ人は、選ぶまで聞き終えられない', () => {
     const one = bookOf('one');
     const up = gainXp(one, who, 2);
