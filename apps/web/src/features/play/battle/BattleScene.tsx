@@ -9,18 +9,21 @@ import { currentBeat } from '@cartagraph/core/game/play.ts';
 import { faceArtOf } from '../../../components/face/faces.ts';
 import { TalkFaces } from '../../../components/talk/faces.ts';
 import { CARD_ARTS } from '../../../components/world/arts.ts';
+import type { Sheet } from '../usePlay.ts';
 import { BattleBoard } from './BattleBoard.tsx';
 
 /** 文に押し出されて、敵が手札の陰に隠れないように、シーンの描写は出さず、ボードをいちばん上に置く（#115） */
 export function BattleScene({
   play,
   battle,
+  sheetOf,
   target,
   onTarget,
   children,
 }: {
   play: Play;
   battle: BattleState;
+  sheetOf: (key: string) => Sheet | undefined;
   target: string | undefined;
   onTarget: (key: string) => void;
   children?: ReactNode;
@@ -36,7 +39,13 @@ export function BattleScene({
       <div className="battle-scene" inert={Boolean(children)}>
         {/* 題は次のシーンのものなので出さない */}
         {play.now.in === 'battle' ? <h1>{currentBeat(play).title}</h1> : null}
-        <BattleBoard battle={battle} artOf={artOf} target={target} onTarget={onTarget} />
+        <BattleBoard
+          battle={battle}
+          artOf={artOf}
+          sheetOf={sheetOf}
+          target={target}
+          onTarget={onTarget}
+        />
       </div>
       {children ? (
         <dialog open className="battle-modal" aria-label="戦闘の知らせ">

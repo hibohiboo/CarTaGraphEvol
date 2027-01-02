@@ -67,7 +67,7 @@ export function bonusText(g: Equip): string {
   const parts: [string, number | undefined][] = [
     ['HP', g.hp],
     ['MP', g.mp],
-    ['守り', g.guard],
+    ['防御', g.guard],
     ['ダメージ', g.power],
     ['速さ', g.speed],
   ];

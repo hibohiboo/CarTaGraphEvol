@@ -31,7 +31,7 @@ export interface Fighter {
   guarding?: boolean;
   armor?: number;
   power?: number;
-  /** このラウンドのあいだ、下がっている守り */
+  /** このラウンドのあいだ、下がっている防御 */
   stripped?: number;
   /** 次に受けるダメージを減らす */
   ward?: number;

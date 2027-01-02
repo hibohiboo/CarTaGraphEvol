@@ -61,7 +61,7 @@ function startBattleIfAny(play: Play): Play {
   }));
   const opened = openBattle(spec, heroes, allies);
   const { b, lines, frames } = advanceToPlayerTurn(opened);
-  // 「戦闘が始まった」を読んでから、ボードを出す
+  // 「戦闘開始」を読んでから、ボードを出す
   return settle(
     play,
     b,

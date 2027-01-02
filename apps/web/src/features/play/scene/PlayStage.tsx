@@ -40,7 +40,13 @@ export function PlayStage({
   const board = listening ? p.board : battleOf(play);
   if (board) {
     return (
-      <BattleScene play={play} battle={board} target={p.target} onTarget={p.setTarget}>
+      <BattleScene
+        play={play}
+        battle={board}
+        sheetOf={p.sheetOf}
+        target={p.target}
+        onTarget={p.setTarget}
+      >
         {listen}
       </BattleScene>
     );

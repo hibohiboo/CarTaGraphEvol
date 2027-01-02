@@ -17,6 +17,8 @@ import {
   AGAIN,
   shotView,
   fightWithArts,
+  fightOn,
+  CLOSE,
 } from './steps.ts';
 
 test('洞窟の実地試験の戦闘', async ({ page }) => {
@@ -63,7 +65,7 @@ test('森の狼退治で、仲間に指示する', async ({ page }) => {
   // 知らせを読み返しても、選び直せない
   await page.getByText('メニュー').click();
   await page.getByRole('button', { name: '読み返す' }).click();
-  await expect(page.locator('.log')).toContainText('戦闘が始まった');
+  await expect(page.locator('.log')).toContainText('戦闘開始');
   await shotView(page, 'wolves-3-log.png');
   await openStory(page);
   await expect(page.locator(TAKEN)).toContainText('デッキに入った');
@@ -98,6 +100,29 @@ test('傷や印が変わっても、カードの大きさは変わらない。�
   await lord.click();
   await expect(page.locator('.modal')).toHaveCount(0);
   await lord.click();
-  await expect(page.locator('.modal')).toContainText('守り1');
+  await expect(page.locator('.modal')).toContainText('防御');
   await shot(page, 'battle-detail.png');
+});
+
+test('冒険者の大きいカードに、MPと技能カードが出る。このラウンドにもう使えない技は、横に倒れる（#462）', async ({
+  page,
+}) => {
+  await page.goto('./#/battle');
+  await card(page, '大ねずみB・白い背のぬし').click();
+  await page.getByRole('button', { name: '4', exact: true }).click();
+  await page.getByRole('button', { name: '戦う' }).click();
+  await readThrough(page);
+  const cardOf = (name: string) => page.locator('.fighter', { hasText: name });
+  await cardOf('イリス').click();
+  await expect(page.locator('.modal')).toContainText('MP 6／6');
+  await expect(page.locator('.skill-row .spent')).toHaveCount(0);
+  await page.getByRole('button', { name: CLOSE }).click();
+  await fightOn(page, 0.9, '.hand-dock .slot:has-text("見切り")');
+  await page.locator('.hand-dock .slot', { hasText: '見切り' }).getByRole('button').click();
+  await page.getByRole('button', { name: /を出す$/ }).click();
+  await readThrough(page);
+  await cardOf('セナ').click();
+  await page.getByRole('button', { name: '見切り（このラウンドは、もう使えない）' }).click();
+  await expect(page.locator('.detail-means')).toContainText('次の攻撃をかわす');
+  await shot(page, 'battle-skills.png');
 });

@@ -87,7 +87,7 @@ export function noticeOf(r: Result): string | undefined {
     case 'round':
       return `ラウンド${String(r.round)}`;
     case 'battle':
-      return '戦闘が始まった';
+      return '戦闘開始';
     case 'end':
       return END_TEXT[r.end];
     case 'split':

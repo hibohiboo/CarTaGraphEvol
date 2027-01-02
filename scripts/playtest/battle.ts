@@ -12,7 +12,7 @@ import { fight, type Fought } from './fight.ts';
 /**
  * 出来合いのパーティーで、戦闘を何度も試算する（#416）。選べる技は、1戦ごとに、でたらめに選ぶ。
  * 例：npm run battle -- cellar --times 2000
- * 強い敵1体と戦わせる：npm run battle -- cellar --foe HP,速さ,回避,守り,カウント,ダメージ
+ * 強い敵1体と戦わせる：npm run battle -- cellar --foe HP,速さ,回避,防御,カウント,ダメージ
  */
 
 const { values, positionals } = parseArgs({

@@ -97,7 +97,7 @@ describe('戦闘（#102）', () => {
     const play = toFight();
     expect(play.beatId).toBe('fight');
     expect(battleOf(play)?.round).toBe(1);
-    expect(noticesOf(play)[0]).toBe('戦闘が始まった');
+    expect(noticesOf(play)[0]).toBe('戦闘開始');
   });
   it('2d6＋能力値が回避以上なら当たる。カウントの大きい敵が、次に打ち返す', () => {
     const play = playAct(toFight(), act('hit'), undefined, fixed([3, 3]));
@@ -264,7 +264,7 @@ describe('戦闘（#102）', () => {
 });
 
 describe('知らせを読んだところまでのボード（#115）', () => {
-  it('戦闘に入ったときは、「戦闘が始まった」を読むまでボードを出さない', () => {
+  it('戦闘に入ったときは、「戦闘開始」を読むまでボードを出さない', () => {
     const play = toFight();
     const start = messagesOf(play).length - noticesOf(play).length;
     expect(boardAtMessage(play, start - 1)).toBeUndefined();

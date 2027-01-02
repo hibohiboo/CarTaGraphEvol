@@ -229,7 +229,7 @@ export async function fightOn(page: Page, luck: number, until: string) {
   await fightUntil(page, until, () => firstCard(page).click());
 }
 
-/** 手札の右端の技を使って戦う。「たたかう」だけでは、守りのある敵に勝ちにくい（#447）。さいころの目は、毎回同じ並び */
+/** 手札の右端の技を使って戦う。「たたかう」だけでは、防御のある敵に勝ちにくい（#447）。さいころの目は、毎回同じ並び */
 export async function fightWithArts(page: Page, until: string) {
   await page.evaluate(() => {
     let n = 11;

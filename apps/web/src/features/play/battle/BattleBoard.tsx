@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { turnOf, type BattleState, type Fighter } from '@cartagraph/core/game/battle/battle.ts';
+import type { Sheet } from '../usePlay.ts';
 import { CountTrack } from './CountTrack.tsx';
 import { FighterCard } from './fighter/FighterCard.tsx';
 import { FighterDetail } from './fighter/FighterDetail.tsx';
@@ -9,11 +10,13 @@ import './battle.css';
 export function BattleBoard({
   battle,
   artOf,
+  sheetOf,
   target,
   onTarget,
 }: {
   battle: BattleState;
   artOf: (f: Fighter) => string | undefined;
+  sheetOf: (key: string) => Sheet | undefined;
   target: string | undefined;
   onTarget: (key: string) => void;
 }) {
@@ -64,6 +67,7 @@ export function BattleBoard({
         <FighterDetail
           f={shown}
           art={artOf(shown)}
+          sheet={sheetOf(shown.key)}
           onClose={() => {
             setSeen(undefined);
           }}

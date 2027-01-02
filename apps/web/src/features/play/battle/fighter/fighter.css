@@ -152,10 +152,11 @@
   align-self: center;
   font-size: 4rem;
 }
+.with-skills .fighter-art {
+  width: 7.5rem;
+}
 .fighter-detail h2,
-.fighter-detail p,
-.fighter-detail dl,
-.fighter-detail dd {
+.fighter-detail p {
   margin: 0;
 }
 .fighter-detail .foe-state,
@@ -163,15 +164,74 @@
   padding: 0.1rem 0.8rem;
   border-radius: 0.3rem;
 }
-.fighter-detail dl {
-  display: grid;
-  gap: 0.3rem;
+.fighter-detail button {
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
 }
-.fighter-detail dl div {
+.fighter-detail button[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.detail-marks {
   display: flex;
-  gap: 0.6rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
 }
-.fighter-detail dt {
-  flex: none;
+.detail-marks:empty {
+  display: none;
+}
+.detail-marks button {
+  min-height: 2.2rem;
+  padding: 0 0.8rem;
+}
+.detail-means {
+  display: flex;
+  flex-wrap: wrap;
+  place-content: start center;
+  gap: 0 0.9rem;
+  min-height: 4.8em;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  text-align: center;
+}
+/* 横に倒しても、隣に重ならないように、そのますだけ広げる */
+.skill-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.skill-row li {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 5.2rem;
+}
+.skill-row .spent {
+  width: 5.1rem;
+}
+.skill-row button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.2rem;
+  width: 3.6rem;
+  aspect-ratio: 1 / 1.414;
+  padding: 0.1rem;
+  border-top: 3px solid var(--kc, var(--accent));
+  font-size: 0.65rem;
   font-weight: bold;
+  line-height: 1.25;
+}
+.skill-row .spent button {
+  transform: rotate(90deg);
+  opacity: 0.55;
 }

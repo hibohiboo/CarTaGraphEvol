@@ -24,14 +24,11 @@ export interface Mark {
 
 const luring = (f: Fighter): boolean => Boolean(f.guarding && !f.ward && !f.dodging);
 
-/** 敵の守りは、技を選ぶのに要るので、数で見せる（#416） */
+/** かかっている効き目 */
 export function marksOf(f: Fighter): Mark[] {
   if (f.hp <= 0) return [];
   const foe = f.side === 'foe';
-  const guard = guardOf(f);
   const marks: [unknown, string, string][] = [
-    [foe && guard > 0, `守り${String(guard)}`, `受けるダメージが${String(guard)}減る`],
-    [foe && f.armor && guard === 0, '守りなし', 'このラウンドは、ダメージがそのまま通る'],
     [f.blinded, '目くらみ', '次の攻撃が外れる'],
     [foe && f.hindered && !f.blinded, 'くずれ', 'このラウンドは、もう足止めも目くらましも効かない'],
     [f.ward, '引きつけ', `敵に狙われ、次のダメージが${String(f.ward ?? 0)}減る`],
@@ -40,3 +37,11 @@ export function marksOf(f: Fighter): Mark[] {
   ];
   return marks.flatMap(([on, text, means]) => (on ? [{ text, means }] : []));
 }
+
+/** 敵の防御は、数を見せず、くわしく見たときだけ、あることを出す（#462） */
+export const closeMarksOf = (f: Fighter): Mark[] => [
+  ...(f.side === 'foe' && f.hp > 0 && guardOf(f) > 0
+    ? [{ text: '防御', means: '受けるダメージが減る' }]
+    : []),
+  ...marksOf(f),
+];
