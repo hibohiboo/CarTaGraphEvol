@@ -20,6 +20,8 @@ import {
 const awayOf = (page: Page) => page.locator('.party-bar .is-away');
 const bar = (page: Page) => page.locator('.party-bar');
 const GOOD_END = '全員が、経験点を4もらった';
+const LEARN = 'この技を覚える';
+const NIGHT = '鐘の下亭の夜';
 const CELLAR = '鐘の下亭の地下室';
 
 test('ベルハイムの四人で、試しの話を遊ぶ（#412）', async ({ page }) => {
@@ -62,17 +64,36 @@ test('ベルハイムの四人で、試しの話を遊ぶ（#412）', async ({ p
   await shotView(page, 'city-battle.png');
   await setGm(page, true);
   await fightOn(page, 0.99, '.end');
-  // 経験点が入り、レベルが上がる。剣士は、その場で技を選ぶ（#416）
   await expect(page.locator('.end')).toContainText('全員が、経験点を3もらった');
-  await expect(page.locator('.growth')).toHaveCount(4);
+  // 結末では、上がったことだけを見せる（#454）
+  await expect(page.locator('.risen')).toContainText('セナ　レベル 2');
+  await expect(page.locator('.end').getByRole('button', { name: LEARN })).toHaveCount(0);
   await shot(page, 'city-growth.png');
-  await card(page, '渾身の一撃').click();
-  const learn = page.getByRole('button', { name: 'この技を覚える' });
-  await learn.first().click();
-  await card(page, '灯り').click();
-  await learn.click();
-  await expect(learn).toHaveCount(0);
   await page.getByRole('button', { name: 'シナリオ選びへ' }).click();
+  await shot(page, 'city-risen.png');
+  await putPlace(page, NIGHT);
+  const night = page.locator('.night');
+  await expect(night).toContainText('ガレス');
+  await expect(night).toContainText('HPが2増えた');
+  await shot(page, 'city-night.png');
+  await page.getByRole('button', { name: '次は、セナ' }).click();
+  // 選ぶまで、次の人へ進めない
+  await expect(page.getByRole('button', { name: '次は、ニコ' })).toHaveCount(0);
+  await shot(page, 'city-night-pick.png');
+  // 途中で街に戻っても、続きから始められる
+  await putPlace(page, '街に戻る');
+  await page.reload();
+  await putPlace(page, NIGHT);
+  await expect(night).toContainText('セナ');
+  await card(page, '渾身の一撃').click();
+  await page.getByRole('button', { name: LEARN }).click();
+  await page.getByRole('button', { name: '次は、ニコ' }).click();
+  await expect(night).toContainText('鎧はずし');
+  await page.getByRole('button', { name: '次は、イリス' }).click();
+  await card(page, '灯り').click();
+  await page.getByRole('button', { name: LEARN }).click();
+  await page.getByRole('button', { name: '夜を終える' }).click();
+  await expect(card(page, NIGHT)).toHaveCount(0);
   await card(page, 'セナ').click();
   await expect(page.locator('.license')).toContainText('渾身の一撃');
 });

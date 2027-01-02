@@ -8,6 +8,8 @@ export const castSchema = z.strictObject({
   origin: z.string(),
   job: z.string(),
   face: faceSchema,
+  /** レベルが上がった夜の、ひとこと。先頭がレベル2（#454） */
+  nights: z.array(z.string()).optional(),
 });
 export type Cast = z.output<typeof castSchema>;
 

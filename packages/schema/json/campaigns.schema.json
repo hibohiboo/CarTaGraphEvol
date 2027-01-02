@@ -41,6 +41,12 @@
                     "nico",
                     "iris"
                   ]
+                },
+                "nights": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               },
               "required": [

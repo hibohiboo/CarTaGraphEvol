@@ -70,7 +70,8 @@ export function Rulebook({ book, gm }: { book: CharacterBook; gm: boolean }) {
       </p>
       <p>
         「遊ぶ」のベルハイムは試作中で、出来合いの四人のパーティーで遊ぶ。話を終えると<b>経験点</b>
-        が入り、決まった数になるとレベルが上がって、HP や戦闘の技が増える。
+        が入り、決まった数になるとレベルが上がる。次の冒険の前に、街の「鐘の下亭の夜」で一人ずつと話し、増えた
+        HP や技を見る。
       </p>
       {gm ? <TavernRules /> : null}
       <Heading id="origins" level={4} />

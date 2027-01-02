@@ -1,0 +1,27 @@
+.night {
+  display: grid;
+  gap: 0.8rem;
+  justify-items: center;
+}
+.night-who {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.night-who .portrait {
+  width: 6rem;
+}
+.night h2,
+.night .end-note,
+.night .picks {
+  margin: 0;
+}
+.night > .talk,
+.night > .picks {
+  width: 100%;
+}
+.city-risen {
+  margin: 0;
+  text-align: center;
+  font-weight: bold;
+}

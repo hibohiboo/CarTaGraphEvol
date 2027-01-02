@@ -50,7 +50,7 @@ export function Playing({
   const [party, setParty] = useState(now.party);
   const [newcomers, setNewcomers] = useState<Newcomers>();
   const { note, remember } = useRemember();
-  const { growth, noteGrowth, party: grown } = useGrowth(party, roster, onKeep);
+  const { growth, noteGrowth, party: grown } = useGrowth(party, roster);
   // ベルハイムでは、成長を試せるように、GM モードでも結末カードと経験点を残す（#416）
   const isUnfiled = () => gmMode.load() && now.from !== 'city';
   return (

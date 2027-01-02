@@ -182,3 +182,17 @@ export function riseOf(book: CharacterBook, before: Character, after: Character)
     learned: now.set.filter((a) => !had.includes(a.id)),
   };
 }
+
+/** まだ本人から聞いていない、上がったレベル。何回分でも、まとめて1つにする（#454） */
+export function unheardOf(book: CharacterBook, ch: Character): Rise | undefined {
+  if (!isGrower(ch)) return undefined;
+  const xp = book.growth?.xp[(ch.grown.heard ?? 1) - 1] ?? 0;
+  return riseOf(book, { ...ch, grown: { ...ch.grown, xp } }, ch);
+}
+
+/** 技を選び終えるまでは、聞き終えたことにしない */
+export function hearOut<T extends Character>(book: CharacterBook, ch: T): T {
+  const skills = skillsOf(book, ch);
+  if (!skills || skills.choices.length > 0) return ch;
+  return withGrown(ch, (g) => ({ ...g, heard: skills.level }));
+}

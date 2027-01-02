@@ -39,6 +39,7 @@ const gate = own('鐘のある門');
 export const CITY = {
   city: { label: '街', icon: bell, credit: gate },
   license: INN.license,
+  night: { label: '鐘の下亭の夜', icon: candle, credit: own('ろうそく') },
   back: { label: '街に戻る', icon: bell, credit: gate },
   reset: { ...INN.join, label: 'はじめから' },
   door: { ...INN.door, label: '街を出る' },

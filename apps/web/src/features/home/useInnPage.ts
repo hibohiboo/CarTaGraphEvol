@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 /** 前の依頼を試すための酒場。GM モードのときだけ入れる（#265） */
 type TavernPage = 'top' | 'ledger' | 'board' | 'license' | 'join' | 'gone';
 export type GuildPage = 'guild' | 'guild-license' | 'guild-join';
-export type CityPage = 'city' | 'city-license';
+export type CityPage = 'city' | 'city-license' | 'city-night';
 export type InnPage = 'door' | TavernPage | GuildPage | CityPage;
 
 /** スマホの「戻る」で前のページへ戻れるように、#/ の後ろで分ける */
@@ -13,6 +13,7 @@ const HASH: Record<Exclude<InnPage, 'door'>, string> = {
   'guild-join': '#/barn/join',
   city: '#/bell',
   'city-license': '#/bell/license',
+  'city-night': '#/bell/night',
   top: '#/inn',
   ledger: '#/ledger',
   board: '#/board',
@@ -22,7 +23,7 @@ const HASH: Record<Exclude<InnPage, 'door'>, string> = {
 };
 
 const GUILD_PAGES = ['guild', 'guild-license', 'guild-join'] as const;
-const CITY_PAGES = ['city', 'city-license'] as const;
+const CITY_PAGES = ['city', 'city-license', 'city-night'] as const;
 const TAVERN_PAGES = ['top', 'ledger', 'board', 'license', 'join', 'gone'] as const;
 
 const pageOf = (hash: string): InnPage =>

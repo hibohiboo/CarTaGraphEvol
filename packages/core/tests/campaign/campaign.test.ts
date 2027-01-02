@@ -128,4 +128,13 @@ describe('出来合いのパーティー（#412）', () => {
     const alone = { ...city, party: a ? [a, { ...a, name: 'イ', origin: 'x', job: 'y' }] : [] };
     expect(rulesOf([alone], [hand])).not.toContain(rule[0]);
   });
+
+  it('レベルが上がった夜のひとことが、レベルの数に足りない人を見つける（#454）', () => {
+    const grown = { ...book, growth: { ...book.growth, xp: [0, 2] } };
+    const spoken = { ...city, party: city.party.map((c) => ({ ...c, nights: ['やった'] })) };
+    const rules = (c: Campaign) =>
+      checkCampaigns({ campaigns: [c], scenarios: [], book: grown }).map((p) => p.rule);
+    expect(rules(spoken)).toEqual([]);
+    expect(rules(city)).toEqual(['campaign-cast-nights', 'campaign-cast-nights']);
+  });
 });

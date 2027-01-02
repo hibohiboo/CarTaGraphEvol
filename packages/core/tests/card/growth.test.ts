@@ -3,11 +3,13 @@ import type { JobGrowth } from '@cartagraph/schema/game/growth.ts';
 import {
   atLevel,
   gainXp,
+  hearOut,
   isGrower,
   pickSkill,
   riseOf,
   skillsOf,
   toggleSkill,
+  unheardOf,
 } from '../../src/card/growth.ts';
 import type { CharacterBook } from '../../src/card/types.ts';
 import type { Ending } from '../../src/roster/memories.ts';
@@ -164,5 +166,35 @@ describe('結末でもらう経験点（#416）', () => {
     expect(riseOf(book, who, after)).toMatchObject({ level: 2, hp: 2 });
     expect(ids(riseOf(book, who, after)?.learned)).toEqual(['storm']);
     expect(riseOf(book, after, after)).toBeUndefined();
+  });
+});
+
+describe('冒険の合間に、一人ずつ聞く（#454）', () => {
+  const book = { ...bookOf('auto', [...TWO, { acts: ['smash'], hp: 1 }]) };
+  const three = { ...book, growth: { ...book.growth, xp: [0, 2, 5] } };
+
+  it('レベルが上がると、聞くまで残る。聞き終えると無くなり、次に上がるとまた出る', () => {
+    expect(unheardOf(three, who)).toBeUndefined();
+    const up = gainXp(three, who, 2);
+    expect(unheardOf(three, up)).toMatchObject({ level: 2, hp: 2 });
+    const heard = hearOut(three, up);
+    expect(unheardOf(three, heard)).toBeUndefined();
+    expect(unheardOf(three, gainXp(three, heard, 3))).toMatchObject({ level: 3, hp: 1 });
+  });
+
+  it('聞かずに続けて上がったら、まとめて1回になる', () => {
+    const up = gainXp(three, gainXp(three, who, 2), 3);
+    const rise = unheardOf(three, up);
+    expect(rise).toMatchObject({ level: 3, hp: 3 });
+    expect(ids(rise?.learned)).toEqual(['storm', 'smash']);
+  });
+
+  it('技を選ぶ人は、選ぶまで聞き終えられない', () => {
+    const one = bookOf('one');
+    const up = gainXp(one, who, 2);
+    expect(hearOut(one, up)).toBe(up);
+    const picked = pickSkill(one, up, 'smash');
+    expect(ids(unheardOf(one, picked)?.learned)).toEqual(['smash']);
+    expect(unheardOf(one, hearOut(one, picked))).toBeUndefined();
   });
 });

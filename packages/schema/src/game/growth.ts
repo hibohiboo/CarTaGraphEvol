@@ -39,5 +39,7 @@ export const grownSchema = z.strictObject({
   gifts: z.array(z.string()).optional(),
   /** スロットに入れた技。覚えた技がスロットに収まるうちは、見ない */
   set: z.array(z.string()).optional(),
+  /** 冒険の合間に、本人から聞いたレベル。無ければ1（#454） */
+  heard: z.int().min(1).optional(),
 });
 export type Grown = z.output<typeof grownSchema>;
