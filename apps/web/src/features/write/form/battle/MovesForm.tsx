@@ -58,7 +58,24 @@ export function MovesForm({
                 put(i, { ...m, damage });
               }}
             />
+            <NumberField
+              label="何回に1回"
+              value={m.every ?? 1}
+              min={1}
+              onChange={(n) => {
+                put(i, setOptional(m, 'every', n > 1 ? n : undefined));
+              }}
+            />
           </div>
+          <label>
+            予告の文
+            <input
+              value={m.sign ?? ''}
+              onChange={(e) => {
+                put(i, setOptional(m, 'sign', e.target.value || undefined));
+              }}
+            />
+          </label>
           {flag(i, m, 'once', '1戦闘に1回だけ')}
           {flag(i, m, 'guard', 'かばう（次の手番まで、敵の攻撃を引き受ける）')}
           <button

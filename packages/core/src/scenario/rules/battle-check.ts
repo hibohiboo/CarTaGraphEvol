@@ -38,6 +38,24 @@ export const battleRules: Rule<ScenarioWithBook>[] = [
         .map(([id]) => `戦闘のシーン "${id}" に、行動カードか結果があります`),
   },
   {
+    id: 'plain-move-last',
+    description:
+      '敵と仲間の行動は、いつでも出せるもの（once も every も無い）を、いちばん下に1つだけ書く。上から見て出せる最初の1つをするので、その下の行動は出ない',
+    origin: 455,
+    check: ({ scenario: s }) =>
+      [
+        ...Object.values(s.beats).flatMap((b) => b.battle?.foes ?? []),
+        ...Object.values(s.companions ?? {}).flatMap(({ name, battle, command }) =>
+          battle && !command ? [{ name, moves: battle.moves }] : [],
+        ),
+      ].flatMap(({ name, moves }) => {
+        const plain = moves.findIndex((m) => !m.once && m.every === undefined);
+        return plain === moves.length - 1
+          ? []
+          : [`「${name}」の行動は、いつでも出せるものを、いちばん下に1つだけ書いてください`];
+      }),
+  },
+  {
     id: 'battle-not-end',
     description: '結末のシーンでは、戦闘をしない',
     origin: 102,

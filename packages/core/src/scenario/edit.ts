@@ -15,7 +15,7 @@ export interface TextEdit {
 export const pathKey = (path: TextPath): string => path.join('/');
 
 /** ファイル名は id と同じ（tests/scenario-format.test.ts が見張る） */
-export const scenarioFile = (id: string): string => `scenarios/${id}.json`;
+export const scenarioFile = (id: string): string => `scenarios/${id.split('/')[0] ?? id}.json`;
 
 export const formatScenarioJson = (data: unknown): string => `${JSON.stringify(data, null, 2)}\n`;
 

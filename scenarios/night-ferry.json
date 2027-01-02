@@ -669,9 +669,10 @@
           {
             "id": "rat-a",
             "name": "大ねずみA",
-            "hp": 10,
+            "hp": 4,
             "speed": 5,
             "evade": 7,
+            "aim": "weak",
             "moves": [
               {
                 "name": "かじる",
@@ -683,20 +684,22 @@
           {
             "id": "rat-lord",
             "name": "白い背のぬし",
-            "hp": 40,
-            "speed": 5,
+            "hp": 20,
+            "speed": 8,
             "evade": 7,
             "guard": 1,
             "moves": [
               {
-                "name": "体当たり",
-                "count": 4,
-                "damage": 4
-              },
-              {
                 "name": "かみくだく",
                 "count": 3,
-                "damage": 5
+                "damage": 5,
+                "every": 2,
+                "sign": "白い背のぬしが、大きく口を開けた"
+              },
+              {
+                "name": "体当たり",
+                "count": 3,
+                "damage": 3
               }
             ]
           }
@@ -730,9 +733,10 @@
           {
             "id": "rat-a",
             "name": "大ねずみA",
-            "hp": 10,
+            "hp": 4,
             "speed": 5,
             "evade": 7,
+            "aim": "weak",
             "moves": [
               {
                 "name": "かじる",
@@ -744,7 +748,7 @@
           {
             "id": "rat-b",
             "name": "大ねずみB",
-            "hp": 10,
+            "hp": 4,
             "speed": 5,
             "evade": 7,
             "moves": [
@@ -758,20 +762,22 @@
           {
             "id": "rat-lord",
             "name": "白い背のぬし",
-            "hp": 40,
-            "speed": 5,
+            "hp": 18,
+            "speed": 8,
             "evade": 7,
             "guard": 1,
             "moves": [
               {
-                "name": "体当たり",
-                "count": 4,
-                "damage": 4
-              },
-              {
                 "name": "かみくだく",
                 "count": 3,
-                "damage": 5
+                "damage": 5,
+                "every": 2,
+                "sign": "白い背のぬしが、大きく口を開けた"
+              },
+              {
+                "name": "体当たり",
+                "count": 3,
+                "damage": 3
               }
             ]
           }
