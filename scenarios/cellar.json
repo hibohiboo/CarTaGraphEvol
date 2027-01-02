@@ -629,7 +629,6 @@
             "hp": 6,
             "speed": 5,
             "evade": 7,
-            "aim": "weak",
             "moves": [
               {
                 "name": "かじる",
@@ -650,7 +649,7 @@
               {
                 "name": "体当たり",
                 "count": 4,
-                "damage": 3
+                "damage": 2
               }
             ]
           }
@@ -687,7 +686,6 @@
             "hp": 5,
             "speed": 5,
             "evade": 7,
-            "aim": "weak",
             "moves": [
               {
                 "name": "かじる",
@@ -702,7 +700,6 @@
             "hp": 5,
             "speed": 5,
             "evade": 7,
-            "aim": "weak",
             "moves": [
               {
                 "name": "かじる",
@@ -723,7 +720,7 @@
               {
                 "name": "体当たり",
                 "count": 4,
-                "damage": 3
+                "damage": 2
               }
             ]
           }

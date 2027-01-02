@@ -692,7 +692,7 @@
               {
                 "name": "かみくだく",
                 "count": 3,
-                "damage": 6,
+                "damage": 5,
                 "every": 2,
                 "sign": "白い背のぬしが、大きく口を開けた"
               },
@@ -751,7 +751,6 @@
             "hp": 4,
             "speed": 5,
             "evade": 7,
-            "aim": "weak",
             "moves": [
               {
                 "name": "かじる",
@@ -771,7 +770,7 @@
               {
                 "name": "かみくだく",
                 "count": 3,
-                "damage": 6,
+                "damage": 5,
                 "every": 2,
                 "sign": "白い背のぬしが、大きく口を開けた"
               },

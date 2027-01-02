@@ -14,7 +14,7 @@ function foeState(f: Fighter): { label: string; tone: string } {
 
 /** 次に来る大技。予告のある技だけを出す（#455） */
 const comingOf = (f: Fighter): string | undefined => {
-  const next = f.side === 'foe' ? nextMoveOf(f) : undefined;
+  const next = f.side === 'foe' && f.done ? nextMoveOf(f) : undefined;
   return next?.sign && next.name;
 };
 

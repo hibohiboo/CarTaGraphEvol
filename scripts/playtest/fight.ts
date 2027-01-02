@@ -21,7 +21,8 @@ import type { Battle, Scenario } from '@cartagraph/core/scenario/types.ts';
 export interface Fought {
   won: boolean;
   rounds: number;
-  down: number;
+  /** 倒れた人の名前 */
+  down: string[];
   /** はじめと終わりの HP の差。技で払った分も入る */
   lost: number;
   /** 出した技の名前。出した順 */
@@ -123,7 +124,7 @@ export function fight(
   return {
     won,
     rounds,
-    down: play.party.filter((m) => m.hp <= 0).length,
+    down: play.party.filter((m) => m.hp <= 0).map((m) => m.character.name),
     lost: full - play.party.reduce((n, m) => n + m.hp, 0),
     used,
     foeUsed,

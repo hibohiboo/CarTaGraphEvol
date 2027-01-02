@@ -2,7 +2,7 @@ import { noticesOf } from '../../../src/game/footprint/footprint.ts';
 import { describe, expect, it } from 'vitest';
 import { leaderOf } from '../../../src/game/party/members.ts';
 import { startAs } from '../../start.ts';
-import type { Aim, Foe, Scenario } from '@cartagraph/schema/game/scenario.ts';
+import type { Aim, Foe, Move, Scenario } from '@cartagraph/schema/game/scenario.ts';
 import { beat, book, character, ending } from '@cartagraph/schema/tests/fixtures.ts';
 import type { Act } from '@cartagraph/schema/game/card.ts';
 import { foesOf, openBattle, pcOf, pcsOf, turnOf } from '../../../src/game/battle/battle.ts';
@@ -72,6 +72,9 @@ const toFight = (s = arena(), st = stats) => {
   if (!go) throw new Error('go');
   return playCard(start, go);
 };
+
+const orderErrors = (moves: Move[]) =>
+  checkScenario(arena([goblin({ moves })]), book).filter((p) => p.rule === 'plain-move-last');
 
 /** いちばん HP の多い人・少ない人・攻撃した人のうち、敵に打たれた人 */
 const struck = (aim?: Aim) => {
@@ -190,6 +193,13 @@ describe('戦闘（#102）', () => {
   });
   it('狙い方は敵ごとに違い、last は攻撃してきた人、weak は HP の少ない人を狙う（#455）', () => {
     expect([struck(), struck('weak'), struck('last')]).toEqual([['タフ'], ['ヨワ'], ['ハヤ']]);
+  });
+  it('いつでも出せる行動を、いちばん下に1つだけ書いていなければ、検査で見つける（#455）', () => {
+    const plain = { name: '棍棒', count: 3, damage: 1 };
+    const rare = { name: 'かむ', count: 3, damage: 2, every: 2 };
+    expect(orderErrors([rare, plain])).toEqual([]);
+    for (const moves of [[plain, rare], [rare], [plain, plain]])
+      expect(orderErrors(moves)).toHaveLength(1);
   });
   it('指示する仲間は、手番が来たら行動と狙いを選ぶ。かばうと、敵はその仲間を狙う（#109）', () => {
     const s = arena([goblin({ hp: 9, speed: 3 })]);

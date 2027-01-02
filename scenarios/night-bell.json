@@ -741,7 +741,7 @@
               {
                 "name": "かみつく",
                 "count": 4,
-                "damage": 4,
+                "damage": 3,
                 "every": 2
               },
               {
@@ -784,7 +784,6 @@
             "hp": 3,
             "speed": 5,
             "evade": 7,
-            "aim": "weak",
             "moves": [
               {
                 "name": "かじる",
@@ -799,7 +798,6 @@
             "hp": 3,
             "speed": 5,
             "evade": 7,
-            "aim": "weak",
             "moves": [
               {
                 "name": "かじる",
@@ -835,7 +833,7 @@
               {
                 "name": "かみつく",
                 "count": 4,
-                "damage": 4,
+                "damage": 3,
                 "every": 2
               },
               {
