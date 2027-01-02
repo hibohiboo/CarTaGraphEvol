@@ -7,6 +7,7 @@ import { parseScenario } from '@cartagraph/schema/game/scenario.ts';
 import { parseWorld } from '@cartagraph/schema/game/world.ts';
 import { worldCampaigns } from '../../src/world/campaign.ts';
 import { checkWorld } from '../../src/world/check.ts';
+import { withCard } from '../../src/world/edit.ts';
 import { layoutOf, wordsOf } from '../../src/world/layout.ts';
 import {
   appearancesOf,
@@ -188,5 +189,15 @@ describe('シーンに登場するもの（#232）', () => {
   it('世界観カードに無い id は、消さずに残す', () => {
     const odd = { ...desk, world: ['gone', 'nel'] };
     expect(withCast(world, odd, 'toto', true).world).toEqual(['nel', 'toto', 'gone']);
+  });
+});
+
+describe('カードの項目の順（#450）', () => {
+  // 読み解く前の JSON を見る。順が違うと、GM が直して元に戻しても「直した」に残る
+  it('data/world.json のどのカードも、アプリが書き出す順と同じ', () => {
+    const written = world.cards.reduce(withCard, world).cards;
+    expect(worldJson.cards.map((c) => Object.keys(c).join())).toEqual(
+      written.map((c) => Object.keys(c).join()),
+    );
   });
 });

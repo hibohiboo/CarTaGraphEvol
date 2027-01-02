@@ -163,16 +163,19 @@ test('夜の渡し屋を、二手に分かれて、結末まで遊ぶ（#447）'
   await shot(page, 'city-gate-morning.png');
 });
 
-test('門を開ける人を、早い鐘で待ちぶせて、結末まで遊ぶ（#450）', async ({ page }) => {
+async function toGlass(page: Page) {
   await page.goto('./#/bell');
   await setGm(page, true);
   await card(page, '門を開ける人').click();
   await page.getByRole('button', { name: ACCEPT }).click();
   await readThrough(page);
   await put(page, '引き受ける');
-  await shotView(page, 'city-tower.png');
   await put(page, '砂時計を、調べさせてもらう');
   await put(page, '二つ同時に、ひっくり返す');
+}
+
+test('門を開ける人を、早い鐘で待ちぶせて、結末まで遊ぶ（#450）', async ({ page }) => {
+  await toGlass(page);
   await put(page, 'わざと、早く鳴らそう');
   // ぶつかられるのはセナだけ。棒の男は、馬を追っていなくなる
   await put(page, 'セナが、正面で名のる');
@@ -184,4 +187,19 @@ test('門を開ける人を、早い鐘で待ちぶせて、結末まで遊ぶ�
   await put(page, door);
   await expect(page.locator('.end')).toContainText(GOOD_END);
   await shot(page, 'city-small-door.png');
+});
+
+test('門を開ける人を、正しい時刻の鐘で、荷車を探して遊ぶ（#450）', async ({ page }) => {
+  await toGlass(page);
+  await shotView(page, 'city-tower.png');
+  await put(page, '正しい時刻に鳴らそう');
+  await put(page, 'ガレスが、道をふさぐ');
+  await expect(bar(page)).toContainText('HP 5／7');
+  await expect(page.locator('main')).toContainText('大男');
+  await expect(page.locator('main')).not.toContainText('棒の男');
+  const late = '門を閉めるのを、おそくしてほしい';
+  await fightWithArts(page, `text=${late}`);
+  await put(page, late);
+  await expect(page.locator('.end')).toContainText(GOOD_END);
+  await shot(page, 'city-late-bell.png');
 });
