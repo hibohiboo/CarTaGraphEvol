@@ -18,6 +18,8 @@ import {
 } from './steps.ts';
 
 const awayOf = (page: Page) => page.locator('.party-bar .is-away');
+const bar = (page: Page) => page.locator('.party-bar');
+const GOOD_END = '全員が、経験点を4もらった';
 const CELLAR = '鐘の下亭の地下室';
 
 test('ベルハイムの四人で、試しの話を遊ぶ（#412）', async ({ page }) => {
@@ -125,7 +127,7 @@ test('閉門の鐘を、二手に分かれて、結末まで遊ぶ（#432）', a
   await put(page, 'ガレスが、小舟まで突っこむ');
   await fightOn(page, 0.99, `text=${TALK}`);
   await put(page, TALK);
-  await expect(page.locator('.end')).toContainText('全員が、経験点を4もらった');
+  await expect(page.locator('.end')).toContainText(GOOD_END);
   await shot(page, 'city-honest.png');
 });
 
@@ -150,13 +152,54 @@ test('夜の渡し屋を、二手に分かれて、結末まで遊ぶ（#447）'
   await expect(awayOf(page)).toHaveCount(0);
   await put(page, 'セナが、ぬしの前で名のる');
   // 体当たりを受けるのはセナだけ。水門の中には、ぬしと1匹しか残らない
-  await expect(page.locator('.party-bar')).toContainText('HP 4／6');
-  await expect(page.locator('.party-bar')).toContainText('HP 7／7');
+  await expect(bar(page)).toContainText('HP 4／6');
+  await expect(bar(page)).toContainText('HP 7／7');
   await expect(page.locator('main')).toContainText('大ねずみA');
   await expect(page.locator('main')).not.toContainText('大ねずみB');
   const tell = 'いっしょに、衛士に話そう';
   await fightWithArts(page, `text=${tell}`);
   await put(page, tell);
-  await expect(page.locator('.end')).toContainText('全員が、経験点を4もらった');
+  await expect(page.locator('.end')).toContainText(GOOD_END);
   await shot(page, 'city-gate-morning.png');
+});
+
+async function toPlan(page: Page) {
+  await page.goto('./#/bell');
+  await setGm(page, true);
+  await card(page, '門を開ける人').click();
+  await page.getByRole('button', { name: ACCEPT }).click();
+  await readThrough(page);
+  await put(page, '引き受ける');
+  await put(page, '砂時計を、調べさせてもらう');
+  await put(page, '二つ同時に、ひっくり返す');
+}
+
+test('門を開ける人を、早い鐘で待ちぶせて、結末まで遊ぶ（#450）', async ({ page }) => {
+  await toPlan(page);
+  await put(page, 'わざと、早く鳴らそう');
+  // ぶつかられるのはセナだけ。棒の男は、馬を追っていなくなる
+  await put(page, 'セナが、正面で名のる');
+  await expect(bar(page)).toContainText('HP 4／6');
+  await expect(page.locator('main')).toContainText('大男');
+  await expect(page.locator('main')).not.toContainText('棒の男');
+  const door = '夜も通れる、くぐり戸がほしい';
+  await fightWithArts(page, `text=${door}`);
+  await put(page, door);
+  await expect(page.locator('.end')).toContainText(GOOD_END);
+  await shot(page, 'city-small-door.png');
+});
+
+test('門を開ける人を、正しい時刻の鐘で、荷車を探して遊ぶ（#450）', async ({ page }) => {
+  await toPlan(page);
+  await shotView(page, 'city-plan.png');
+  await put(page, '正しい時刻に鳴らそう');
+  await put(page, 'ガレスが、道をふさぐ');
+  await expect(bar(page)).toContainText('HP 5／7');
+  await expect(page.locator('main')).toContainText('大男');
+  await expect(page.locator('main')).not.toContainText('棒の男');
+  const late = '門を閉めるのを、おそくしてほしい';
+  await fightWithArts(page, `text=${late}`);
+  await put(page, late);
+  await expect(page.locator('.end')).toContainText(GOOD_END);
+  await shot(page, 'city-late-bell.png');
 });
