@@ -107,7 +107,7 @@ export function License({
           <CardView
             key={c.id}
             card={c}
-            {...(c.up || ch.features?.some((f) => f.id === c.id)
+            {...(upText(c) || ch.features?.some((f) => f.id === c.id)
               ? { feature: 'found', note: upText(c) }
               : {})}
           />

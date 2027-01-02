@@ -70,7 +70,7 @@ test('ベルハイムの四人で、試しの話を遊ぶ（#412）', async ({ p
   await expect(page.getByRole('button', { name: TAKE })).toHaveCount(0);
   await shot(page, 'city-growth.png');
   await page.getByRole('button', { name: 'シナリオ選びへ' }).click();
-  await shot(page, 'city-can-rise.png');
+  await shot(page, 'city-ready.png');
   await putPlace(page, LEVEL_UP);
   const level = page.locator('.level-up');
   const take = page.getByRole('button', { name: TAKE });

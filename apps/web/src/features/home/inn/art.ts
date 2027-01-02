@@ -1,5 +1,6 @@
 import { type Art, own } from '../../../components/credit/credit.ts';
 import { PARTY } from '../../../components/party/places.ts';
+import rise from '../../../components/skill/rise.svg';
 import barrel from './icons/barrel.svg';
 import bell from './icons/bell.svg';
 import board from './icons/board.svg';
@@ -9,7 +10,6 @@ import inn from './icons/inn.svg';
 import join from './icons/join.svg';
 import ledger from './icons/ledger.svg';
 import license from './icons/license.svg';
-import rise from './icons/rise.svg';
 
 const jokki = own('ジョッキ');
 const taru = own('樽');

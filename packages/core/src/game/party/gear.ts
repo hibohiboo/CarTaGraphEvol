@@ -68,7 +68,7 @@ export function bonusText(g: Equip): string {
     ['HP', g.hp],
     ['MP', g.mp],
     ['守り', g.guard],
-    ['力', g.power],
+    ['ダメージ', g.power],
     ['速さ', g.speed],
   ];
   return parts.flatMap(([k, n]) => (n ? [`${k}${signed(n)}`] : [])).join('・');

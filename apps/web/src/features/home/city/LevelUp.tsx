@@ -19,6 +19,8 @@ export function LevelUp({
 }) {
   const [got, setGot] = useState<NextLevel>();
   const next = nextLevelOf(book, who);
+  // 手に入れたカードを見てから、次のレベルへ進む
+  const coming = got ? undefined : next;
   return (
     <section className="level-up" aria-label={`${who.name}のレベル`}>
       <div className="level-who">
@@ -27,22 +29,33 @@ export function LevelUp({
           {who.name}
           <br />
           レベル {skillsOf(book, who)?.level}
-          {next ? ` → ${String(next.level)}` : null}
+          {coming ? ` → ${String(coming.level)}` : null}
         </h2>
       </div>
-      {next ? (
+      {coming ? (
         <LevelCards
-          key={next.level}
-          next={next}
+          key={coming.level}
+          next={coming}
           onTake={(skill) => {
-            const picked = next.choices.filter((a) => a.id === skill);
-            setGot({ ...next, learned: [...next.learned, ...picked], choices: [] });
+            const picked = coming.choices.filter((a) => a.id === skill);
+            setGot({ ...coming, learned: [...coming.learned, ...picked], choices: [] });
             onRaise(skill);
             window.scrollTo(0, 0);
           }}
         />
       ) : null}
-      {got && !next ? <LevelCards next={got} /> : null}
+      {got ? <LevelCards next={got} /> : null}
+      {got && next ? (
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => {
+            setGot(undefined);
+          }}
+        >
+          次のレベル
+        </button>
+      ) : null}
     </section>
   );
 }

@@ -14,3 +14,13 @@
   text-align: center;
   font-weight: bold;
 }
+.ready-names img {
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.15em;
+}
+@media (prefers-color-scheme: dark) {
+  .ready-names img {
+    filter: invert(1);
+  }
+}
