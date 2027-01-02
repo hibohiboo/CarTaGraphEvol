@@ -194,7 +194,7 @@
   flex-wrap: wrap;
   place-content: start center;
   gap: 0 0.9rem;
-  min-height: 4.8em;
+  min-height: 6.4em;
   font-size: 0.85rem;
   line-height: 1.6;
   text-align: center;
@@ -225,9 +225,10 @@
   gap: 0.2rem;
   width: 3.6rem;
   aspect-ratio: 1 / 1.414;
-  padding: 0.1rem;
+  padding: 0;
+  text-align: center;
   border-top: 3px solid var(--kc, var(--accent));
-  font-size: 0.65rem;
+  font-size: 0.6rem;
   font-weight: bold;
   line-height: 1.25;
 }

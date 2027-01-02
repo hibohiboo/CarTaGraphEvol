@@ -28,7 +28,8 @@ export function SkillRow({
   return (
     <ul className="skill-row">
       {acts.map((a) => {
-        const spent = spentFor(f, a);
+        // 倒れた人の使った回数は、ラウンドが変わっても戻らない
+        const spent = f.hp > 0 ? spentFor(f, a) : undefined;
         const means = [countLabel(a), ...actNotes(a), ...(spent ? [SPENT[spent]] : [])].join(SPLIT);
         return (
           <li key={a.id} className={spent && 'spent'}>
