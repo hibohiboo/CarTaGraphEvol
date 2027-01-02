@@ -81,10 +81,8 @@ export function FaceGuide() {
               の <code>CARD_ARTS</code>（いつもの絵）と <code>CARD_LOOKS</code>
               （表情）につなぐ。ベルハイムの人なら、bell-cast.ts の <code>BELL_ARTS</code>
               （いつもの絵）と <code>BELL_LOOKS</code>
-              （表情）に1行ずつ足すだけでよい。表情の絵がまだ無い人は、表情を <code>
-                {'{}'}
-              </code>{' '}
-              と書く。鍵は、
+              （表情）に1行ずつ足すだけでよい。戦闘の敵の絵は、foes.ts
+              に足す。表情の絵がまだ無い人は、表情を <code>{'{}'}</code> と書く。鍵は、
               <a href={sourceUrl('data/world.json')} target="_blank" rel="noreferrer">
                 world.json
               </a>
