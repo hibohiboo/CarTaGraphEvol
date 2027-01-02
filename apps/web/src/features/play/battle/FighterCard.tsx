@@ -1,4 +1,4 @@
-import type { Fighter } from '@cartagraph/core/game/battle/battle.ts';
+import { nextMoveOf, type Fighter } from '@cartagraph/core/game/battle/battle.ts';
 import { guardOf } from '@cartagraph/core/game/battle/effects.ts';
 import { iconOf } from './CountIcon.tsx';
 
@@ -11,6 +11,12 @@ function foeState(f: Fighter): { label: string; tone: string } {
   if (rate < 1) return { label: '傷を負った', tone: 'high' };
   return { label: '無傷', tone: 'full' };
 }
+
+/** 次に来る大技。予告のある技だけを出す（#455） */
+const comingOf = (f: Fighter): string | undefined => {
+  const next = f.side === 'foe' ? nextMoveOf(f) : undefined;
+  return next?.sign && next.name;
+};
 
 /** 敵の守りは、技を選ぶのに要るので、数で見せる（#416） */
 function marksOf(f: Fighter): string[] {
@@ -27,6 +33,7 @@ function marksOf(f: Fighter): string[] {
 }
 
 export function FighterCard({ f }: { f: Fighter }) {
+  const coming = f.hp > 0 ? comingOf(f) : undefined;
   const s = f.side === 'foe' ? foeState(f) : undefined;
   return (
     <>
@@ -41,6 +48,13 @@ export function FighterCard({ f }: { f: Fighter }) {
           HP {Math.max(f.hp, 0)}／{f.maxHp}
         </span>
       )}
+      {coming ? (
+        <span className="coming">
+          次：
+          <wbr />
+          {coming}
+        </span>
+      ) : null}
       {marksOf(f).map((text) => (
         <span key={text} className="guarding">
           {text}

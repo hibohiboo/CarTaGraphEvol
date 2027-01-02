@@ -59,6 +59,16 @@
   font-size: 0.7rem;
   color: var(--muted);
 }
+.battle .fighter .coming {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.05rem 0.2rem;
+  border-radius: 4px;
+  text-align: center;
+  word-break: keep-all;
+  background: #b3372b;
+  color: #fff;
+}
 .battle .fighter .guarding {
   font-size: 0.6rem;
   padding: 0 0.3rem;

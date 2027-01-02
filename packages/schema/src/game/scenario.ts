@@ -128,6 +128,10 @@ export const moveSchema = z.strictObject({
   count: positiveInt,
   damage: z.int().min(0),
   once: z.boolean().optional(),
+  /** 何回に1回だけ出すか。3なら、3回め・6回めの行動で出す（#455） */
+  every: z.int().min(2).optional(),
+  /** 次にこの行動を出すとき、先に知らせる文（#455） */
+  sign: z.string().optional(),
   /** 次の自分の手番まで、敵の攻撃を引き受ける */
   guard: z.boolean().optional(),
   /** 指示する仲間の行動でだけ見つかる。敵の行動に書いても、何も起きない */
@@ -143,6 +147,10 @@ export const fighterSchema = z.strictObject({
 });
 export type FighterSpec = z.output<typeof fighterSchema>;
 
+/** weak は HP のいちばん少ない人、last は最後に攻撃してきた人。書かなければ、HP のいちばん多い人（#455） */
+export const aimSchema = z.enum(['weak', 'last'], { error: 'weak・last のどちらか' });
+export type Aim = z.output<typeof aimSchema>;
+
 /** evade は、冒険者の攻撃が当たるのに要る 2d6＋ボーナス */
 export const foeSchema = fighterSchema.extend({
   id: z.string(),
@@ -150,6 +158,7 @@ export const foeSchema = fighterSchema.extend({
   evade: z.int().min(2).max(13),
   /** 受けるダメージを減らす（最低1は受ける） */
   guard: z.int().min(1).optional(),
+  aim: aimSchema.optional(),
 });
 export type Foe = z.output<typeof foeSchema>;
 

@@ -75,7 +75,7 @@ const mean = (list: Fought[], of: (f: Fought) => number): string =>
   (list.reduce((n, f) => n + of(f), 0) / list.length).toFixed(1);
 
 const line = (list: Fought[]): string =>
-  `勝ち ${mean(list, (f) => (f.won ? 100 : 0))}%・ラウンド ${mean(list, (f) => f.rounds)}・倒れた人 ${mean(list, (f) => f.down)}・減ったHP ${mean(list, (f) => f.lost)}`;
+  `カードを出した回数 ${mean(list, (f) => f.used.length)}・勝ち ${mean(list, (f) => (f.won ? 100 : 0))}%・ラウンド ${mean(list, (f) => f.rounds)}・倒れた人 ${mean(list, (f) => f.down)}・減ったHP ${mean(list, (f) => f.lost)}`;
 
 function report(on: Scenario, beatId: string, level: number): string {
   const all = Array.from({ length: times }, () => {
@@ -89,7 +89,10 @@ function report(on: Scenario, beatId: string, level: number): string {
       ? [`  ${skill}：使った回数 ${used}`]
       : [`  ${skill}：使った回数 ${used}・${line(list)}`];
   });
-  return [`${beatId}　レベル${String(level)}`, `  ${line(all)}`, ...rows].join('\n');
+  const foeMoves = [...new Set(all.flatMap((f) => f.foeUsed))].map(
+    (m) => `  敵：${m}：${mean(all, (f) => f.foeUsed.filter((x) => x === m).length)}回`,
+  );
+  return [`${beatId}　レベル${String(level)}`, `  ${line(all)}`, ...foeMoves, ...rows].join('\n');
 }
 
 const stage = values.foe === undefined ? scenario : against(foeOf(values.foe));
