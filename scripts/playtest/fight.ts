@@ -3,27 +3,32 @@ import type { Act, Character, CharacterBook } from '@cartagraph/core/card/types.
 import {
   foesOf,
   memberIndexOf,
+  nextMoveOf,
   turnOf,
   type BattleState,
   type Fighter,
 } from '@cartagraph/core/game/battle/battle.ts';
 import { guardOf, isUseful } from '@cartagraph/core/game/battle/effects.ts';
+import { noticesOf } from '@cartagraph/core/game/footprint/footprint.ts';
 import { canUse } from '@cartagraph/core/game/battle/turn.ts';
 import type { Member } from '@cartagraph/core/game/party/members.ts';
 import { battleOf, type Play } from '@cartagraph/core/game/play.ts';
 import { playAct } from '@cartagraph/core/game/progress/act.ts';
 import { enter } from '@cartagraph/core/game/progress/arrive.ts';
 import { beginParty } from '@cartagraph/core/game/progress/start.ts';
-import type { Scenario } from '@cartagraph/core/scenario/types.ts';
+import type { Battle, Scenario } from '@cartagraph/core/scenario/types.ts';
 
 export interface Fought {
   won: boolean;
   rounds: number;
-  down: number;
+  /** 倒れた人の名前 */
+  down: string[];
   /** はじめと終わりの HP の差。技で払った分も入る */
   lost: number;
   /** 出した技の名前。出した順 */
   used: string[];
+  /** 敵が出した技の名前。出した順 */
+  foeUsed: string[];
 }
 
 /** 1カウントあたりのダメージの見込み。確率までは数えない */
@@ -35,7 +40,10 @@ function blow(b: BattleState, act: Act, pc: Fighter, foe: Fighter): number {
 }
 
 /** 敵が1カウントあたりに与えるダメージ */
-const threatOf = ({ moves: [m] }: Fighter): number => (m ? m.damage / m.count : 0);
+const threatOf = (f: Fighter): number => {
+  const next = nextMoveOf(f);
+  return next ? next.damage / next.count : 0;
+};
 
 /** 遅らせて減らせるダメージの見込み */
 const worthOfDaze = (b: BattleState, foe: Fighter, { slow = 0, count, all }: Act): number =>
@@ -84,6 +92,12 @@ function choose(b: BattleState, pc: Fighter, m: Member, book: CharacterBook) {
     .reduce((best, x) => (x.worth > best.worth ? x : best));
 }
 
+/** 直前の手番で、敵が出した技 */
+function foeMovesIn(play: Play, battle: Battle | undefined): string[] {
+  const names = (battle?.foes ?? []).flatMap((f) => f.moves.map((m) => `${f.name}の${m.name}`));
+  return noticesOf(play).flatMap((n) => names.filter((name) => n === `${name}！`));
+}
+
 export function fight(
   scenario: Scenario,
   beatId: string,
@@ -92,6 +106,8 @@ export function fight(
 ): Fought {
   let play: Play = enter(beginParty(scenario, book, party), beatId);
   const used: string[] = [];
+  const battle = scenario.beats[beatId]?.battle;
+  const foeUsed = foeMovesIn(play, battle);
   let rounds = 1;
   const full = play.party.reduce((n, m) => n + m.hp, 0);
   for (let b = battleOf(play); b && rounds < 50; b = battleOf(play)) {
@@ -102,13 +118,15 @@ export function fight(
     const { act, foe } = choose(b, pc, m, book);
     used.push(`${m.character.name}の${act.name}`);
     play = playAct(play, act, foe.key);
+    foeUsed.push(...foeMovesIn(play, battle));
   }
-  const won = play.beatId === scenario.beats[beatId]?.battle?.win;
+  const won = play.beatId === battle?.win;
   return {
     won,
     rounds,
-    down: play.party.filter((m) => m.hp <= 0).length,
+    down: play.party.filter((m) => m.hp <= 0).map((m) => m.character.name),
     lost: full - play.party.reduce((n, m) => n + m.hp, 0),
     used,
+    foeUsed,
   };
 }

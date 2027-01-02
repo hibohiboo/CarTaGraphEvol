@@ -2,10 +2,11 @@ import { noticesOf } from '../../../src/game/footprint/footprint.ts';
 import { describe, expect, it } from 'vitest';
 import { leaderOf } from '../../../src/game/party/members.ts';
 import { startAs } from '../../start.ts';
-import type { Foe, Scenario } from '@cartagraph/schema/game/scenario.ts';
+import type { Aim, Foe, Move, Scenario } from '@cartagraph/schema/game/scenario.ts';
 import { beat, book, character, ending } from '@cartagraph/schema/tests/fixtures.ts';
 import type { Act } from '@cartagraph/schema/game/card.ts';
-import { foesOf, pcOf, pcsOf, turnOf } from '../../../src/game/battle/battle.ts';
+import { foesOf, openBattle, pcOf, pcsOf, turnOf } from '../../../src/game/battle/battle.ts';
+import { advanceToPlayerTurn, pcTurn } from '../../../src/game/battle/turn.ts';
 import { battleOf, currentBeat, type Play } from '../../../src/game/play.ts';
 import { playAct, playMove } from '../../../src/game/progress/act.ts';
 import { playCard } from '../../../src/game/progress/card.ts';
@@ -70,6 +71,25 @@ const toFight = (s = arena(), st = stats) => {
   const go = currentBeat(start).sceneCards[0]?.card;
   if (!go) throw new Error('go');
   return playCard(start, go);
+};
+
+const orderErrors = (moves: Move[]) =>
+  checkScenario(arena([goblin({ moves })]), book).filter((p) => p.rule === 'plain-move-last');
+
+/** いちばん HP の多い人・少ない人・攻撃した人のうち、敵に打たれた人 */
+const struck = (aim?: Aim) => {
+  const foe = goblin({ hp: 30, speed: 5, ...(aim ? { aim } : {}) });
+  const heroes = [
+    { name: 'タフ', hp: 9, maxHp: 9, speed: 1 },
+    { name: 'ヨワ', hp: 2, maxHp: 9, speed: 1 },
+    { name: 'ハヤ', hp: 5, maxHp: 9, speed: 6 },
+  ];
+  const b = openBattle({ foes: [foe], win: 'w', lose: 'l' }, heroes, []);
+  const pc = pcsOf(b)[2];
+  if (!pc) throw new Error('pc');
+  const after = pcTurn(b, pc, { ...act('hit'), count: 6 }, 0, fixed([1, 1])).b;
+  const moved = advanceToPlayerTurn(after).b;
+  return pcsOf(moved).flatMap((f, n) => (f.hp < (heroes[n]?.hp ?? 0) ? [f.name] : []));
 };
 
 describe('戦闘（#102）', () => {
@@ -158,6 +178,28 @@ describe('戦闘（#102）', () => {
       ['foe:0', 6],
       ['foe:1', 1],
     ]);
+  });
+  it('何回に1回だけの行動は、その番に出し、予告があれば先に知らせる（#455）', () => {
+    const bite = { name: 'かむ', count: 3, damage: 2, every: 2, sign: '口を開けた' };
+    const club = { name: '棍棒', count: 3, damage: 0 };
+    const s = arena([goblin({ hp: 30, speed: 9, moves: [bite, club] })]);
+    const start = toFight(s);
+    expect(noticesOf(start).filter((n) => /！$|口を/.test(n))).toEqual([
+      'ゴブリンの棍棒！',
+      '口を開けた',
+    ]);
+    const next = playAct(start, act('hit'), 'foe:0', fixed([1, 1]));
+    expect(noticesOf(next).filter((n) => /ゴブリンの|口を/.test(n))).toContain('ゴブリンのかむ！');
+  });
+  it('狙い方は敵ごとに違い、last は攻撃してきた人、weak は HP の少ない人を狙う（#455）', () => {
+    expect([struck(), struck('weak'), struck('last')]).toEqual([['タフ'], ['ヨワ'], ['ハヤ']]);
+  });
+  it('いつでも出せる行動を、いちばん下に1つだけ書いていなければ、検査で見つける（#455）', () => {
+    const plain = { name: '棍棒', count: 3, damage: 1 };
+    const rare = { name: 'かむ', count: 3, damage: 2, every: 2 };
+    expect(orderErrors([rare, plain])).toEqual([]);
+    for (const moves of [[plain, rare], [rare], [plain, plain]])
+      expect(orderErrors(moves)).toHaveLength(1);
   });
   it('指示する仲間は、手番が来たら行動と狙いを選ぶ。かばうと、敵はその仲間を狙う（#109）', () => {
     const s = arena([goblin({ hp: 9, speed: 3 })]);

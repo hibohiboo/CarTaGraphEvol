@@ -7,6 +7,7 @@ export type {
   DealtGroup,
   EpithetKey,
   FighterSpec,
+  Aim,
   Foe,
   Lead,
   Move,

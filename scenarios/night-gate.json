@@ -562,29 +562,42 @@
           {
             "id": "box-man",
             "name": "箱の男",
-            "hp": 16,
-            "speed": 7,
+            "hp": 9,
+            "speed": 8,
             "evade": 7,
             "moves": [
               {
+                "name": "隠し刃を投げる",
+                "count": 4,
+                "damage": 2,
+                "every": 2
+              },
+              {
                 "name": "小刀",
                 "count": 4,
-                "damage": 2
+                "damage": 1
               }
             ]
           },
           {
             "id": "brute",
             "name": "大男",
-            "hp": 24,
-            "speed": 5,
+            "hp": 13,
+            "speed": 7,
             "evade": 7,
             "guard": 1,
+            "aim": "last",
             "moves": [
               {
-                "name": "なぐる",
+                "name": "投げとばす",
                 "count": 4,
-                "damage": 3
+                "damage": 4,
+                "every": 2
+              },
+              {
+                "name": "なぐる",
+                "count": 3,
+                "damage": 2
               }
             ]
           }
@@ -618,38 +631,52 @@
           {
             "id": "box-man",
             "name": "箱の男",
-            "hp": 16,
-            "speed": 7,
+            "hp": 9,
+            "speed": 8,
             "evade": 7,
             "moves": [
               {
+                "name": "隠し刃を投げる",
+                "count": 4,
+                "damage": 2,
+                "every": 2
+              },
+              {
                 "name": "小刀",
                 "count": 4,
-                "damage": 2
+                "damage": 1
               }
             ]
           },
           {
             "id": "brute",
             "name": "大男",
-            "hp": 24,
-            "speed": 5,
+            "hp": 13,
+            "speed": 7,
             "evade": 7,
             "guard": 1,
+            "aim": "last",
             "moves": [
               {
-                "name": "なぐる",
+                "name": "投げとばす",
                 "count": 4,
-                "damage": 3
+                "damage": 4,
+                "every": 2
+              },
+              {
+                "name": "なぐる",
+                "count": 3,
+                "damage": 2
               }
             ]
           },
           {
             "id": "club",
             "name": "棒の男",
-            "hp": 8,
+            "hp": 4,
             "speed": 5,
             "evade": 7,
+            "aim": "weak",
             "moves": [
               {
                 "name": "棒でうつ",

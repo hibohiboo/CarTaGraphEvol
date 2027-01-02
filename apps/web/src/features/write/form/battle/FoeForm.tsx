@@ -1,6 +1,13 @@
-import type { Foe } from '@cartagraph/core/scenario/types.ts';
+import type { Aim, Foe } from '@cartagraph/core/scenario/types.ts';
+import { setOptional } from '@cartagraph/core/scenario/write.ts';
 import { NumberField } from '../../../../components/form/NumberField.tsx';
 import { MovesForm } from './MovesForm.tsx';
+
+const AIMS: { value?: Aim; label: string }[] = [
+  { label: 'HP のいちばん多い人' },
+  { value: 'weak', label: 'HP のいちばん少ない人' },
+  { value: 'last', label: '最後に攻撃してきた人' },
+];
 
 export function FoeForm({
   foe,
@@ -52,6 +59,22 @@ export function FoeForm({
           }}
         />
       </div>
+      <label className="field-block">
+        <span className="field-label">ねらう相手</span>
+        <select
+          value={foe.aim ?? ''}
+          onChange={(e) => {
+            const picked = AIMS.find((a) => a.value === e.target.value);
+            onChange(setOptional(foe, 'aim', picked?.value));
+          }}
+        >
+          {AIMS.map((a) => (
+            <option key={a.label} value={a.value ?? ''}>
+              {a.label}
+            </option>
+          ))}
+        </select>
+      </label>
       <MovesForm
         moves={foe.moves}
         onChange={(moves) => {

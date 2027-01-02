@@ -2814,6 +2814,14 @@
                           "once": {
                             "type": "boolean"
                           },
+                          "every": {
+                            "type": "integer",
+                            "minimum": 2,
+                            "maximum": 9007199254740991
+                          },
+                          "sign": {
+                            "type": "string"
+                          },
                           "guard": {
                             "type": "boolean"
                           },
@@ -2910,6 +2918,13 @@
                       "type": "integer",
                       "minimum": 1,
                       "maximum": 9007199254740991
+                    },
+                    "aim": {
+                      "type": "string",
+                      "enum": [
+                        "weak",
+                        "last"
+                      ]
                     }
                   },
                   "required": [
@@ -3368,6 +3383,14 @@
                     },
                     "once": {
                       "type": "boolean"
+                    },
+                    "every": {
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 9007199254740991
+                    },
+                    "sign": {
+                      "type": "string"
                     },
                     "guard": {
                       "type": "boolean"
