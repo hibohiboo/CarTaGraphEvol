@@ -1,4 +1,4 @@
-import type { Move, FighterSpec, Battle } from '../../scenario/types.ts';
+import type { Aim, Move, FighterSpec, Battle } from '../../scenario/types.ts';
 
 /** カウント制の決まりと理由は docs/decisions/0032 */
 
@@ -18,13 +18,21 @@ export interface Fighter {
   usedMoves: string[];
   /** このラウンドに出した、回数の決まっている技の id */
   usedNow?: string[];
+  /** 行動した回数 */
+  done?: number;
   evade?: number;
+  aim?: Aim;
+  /** 世界観カードの id */
+  world?: string;
+  look?: string;
+  /** 最後に攻撃してきた人の key */
+  foughtBy?: string;
   command?: boolean;
   /** 次の自分の手番まで、敵はこの者を狙う */
   guarding?: boolean;
   armor?: number;
   power?: number;
-  /** このラウンドのあいだ、下がっている守り */
+  /** このラウンドのあいだ、下がっている防御 */
   stripped?: number;
   /** 次に受けるダメージを減らす */
   ward?: number;
@@ -118,6 +126,9 @@ export function openBattle(spec: Battle, heroes: Hero[], allies: Ally[]): Battle
       ...spec.foes.map((f, i) => ({
         ...fighter(`foe:${String(i)}`, 'foe', f.name, f, f.evade),
         ...(f.guard ? { armor: f.guard } : {}),
+        ...(f.aim ? { aim: f.aim } : {}),
+        ...(f.world ? { world: f.world } : {}),
+        ...(f.look ? { look: f.look } : {}),
       })),
     ],
   };
@@ -163,7 +174,13 @@ export const update = (
 export const spendCount = (b: BattleState, key: string, count: number): BattleState =>
   update(b, key, (f) => ({ ...f, count: f.count - count }));
 
-export const canMove = (f: Fighter, m: Move): boolean => !(m.once && f.usedMoves.includes(m.name));
+const isTurnFor = (f: Fighter, m: Move): boolean =>
+  m.every === undefined || ((f.done ?? 0) + 1) % m.every === 0;
+
+export const canMove = (f: Fighter, m: Move): boolean =>
+  isTurnFor(f, m) && !(m.once && f.usedMoves.includes(m.name));
+
+export const nextMoveOf = (f: Fighter): Move | undefined => f.moves.find((m) => canMove(f, m));
 
 /** upto は、知らせの何行目までを読んだか。ダメージが、文より先にボードへ出ないようにする（#115） */
 export interface Frame {

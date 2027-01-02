@@ -40,7 +40,7 @@ describe('足跡をシーンごとにまとめる（#106）', () => {
     expect(battle.end).toBe('win');
     const lines = battle.rounds.map((r) => r.lines);
     expect(battle.rounds.map((r) => r.round)).toEqual(lines.map((_, i) => i + 1));
-    expect(lines.flat()).not.toContain('戦闘が始まった');
+    expect(lines.flat()).not.toContain('戦闘開始');
     expect(lines.flat().at(-1)).toBe('戦いに勝った');
     expect(trail.at(-1)?.end).toBe(true);
   });

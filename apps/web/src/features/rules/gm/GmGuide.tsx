@@ -1,3 +1,4 @@
+import { BATTLE_HASH } from '@cartagraph/core/scenario/try/battle-only.ts';
 import { tryHash } from '@cartagraph/core/scenario/facts.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { FaceGuide } from './FaceGuide.tsx';
@@ -39,7 +40,11 @@ export function GmGuide({ stories }: { stories: Scenario[] }) {
           ：「遊ぶ」の「ベルハイム」に入る。結末カードと経験点も残る。「設定」でデバッグモードにすると「はじめから」のカードが出て、四人の冒険の記憶と経験点を消してやり直せる。
         </li>
         <li>
-          <b>育ったあとの戦闘を試したい</b>
+          <b>戦闘だけを試したい</b>：<a href={BATTLE_HASH}>戦闘を試すページ</a>
+          で、戦闘・レベル・覚える技を選んで「戦う」を押す。名簿にも冒険の記憶にも残らない。
+        </li>
+        <li>
+          <b>四人を育てて、話を遊びたい</b>
           ：「ベルハイム」の街の画面で、「GM：全員の経験点」の数を押す。四人がレベル1に戻り、経験点がその数になる。そのあと「レベルアップ」で、一人ずつ、カードを手に入れる。同じ数をもう一度押すと、初めからやり直せる。
         </li>
         <li>

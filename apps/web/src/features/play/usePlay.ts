@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { handItems } from '../../components/hand/hand.tsx';
 import { jobOf } from '@cartagraph/core/card/character.ts';
-import { partyHand } from '@cartagraph/core/game/party/members.ts';
+import { maxVitalsOf, partyHand } from '@cartagraph/core/game/party/members.ts';
 import { isUseful } from '@cartagraph/core/game/battle/effects.ts';
 import { canUse } from '@cartagraph/core/game/battle/turn.ts';
 import { memberIndexOf, turnOf } from '@cartagraph/core/game/battle/battle.ts';
@@ -133,6 +133,7 @@ export function usePlay(
       read();
     },
     acts: usableActs(book, play),
+    sheetOf: (key: string) => sheetOf(book, play, key),
     target,
     setTarget,
     act: (a: Act | 'flee') => {
@@ -163,10 +164,21 @@ export function usePlay(
 function usableActs(book: CharacterBook, play: Play): Act[] {
   const b = battleOf(play);
   const turn = b && turnOf(b);
-  const at = turn && memberIndexOf(turn.key);
-  const m = at === undefined ? undefined : play.party[at];
-  if (!turn || !m) return [];
-  return jobOf(book, m.character)
-    .acts.flatMap((id) => book.acts[id] ?? [])
-    .filter((a) => canUse(a, m.mp, turn.hp) && isUseful(b, a));
+  const sheet = turn && sheetOf(book, play, turn.key);
+  if (!sheet) return [];
+  return sheet.acts.filter((a) => canUse(a, sheet.mp, turn.hp) && isUseful(b, a));
+}
+
+export interface Sheet {
+  mp: number;
+  maxMp: number;
+  acts: Act[];
+}
+
+/** 敵と仲間には無い */
+function sheetOf(book: CharacterBook, play: Play, key: string): Sheet | undefined {
+  const m = play.party[memberIndexOf(key) ?? -1];
+  if (!m) return undefined;
+  const acts = jobOf(book, m.character).acts.flatMap((id) => book.acts[id] ?? []);
+  return { mp: m.mp, maxMp: maxVitalsOf(m).mp, acts };
 }

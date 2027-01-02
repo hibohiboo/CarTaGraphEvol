@@ -12,7 +12,7 @@ import { fight, type Fought } from './fight.ts';
 /**
  * 出来合いのパーティーで、戦闘を何度も試算する（#416）。選べる技は、1戦ごとに、でたらめに選ぶ。
  * 例：npm run battle -- cellar --times 2000
- * 強い敵1体と戦わせる：npm run battle -- cellar --foe HP,速さ,回避,守り,カウント,ダメージ
+ * 強い敵1体と戦わせる：npm run battle -- cellar --foe HP,速さ,回避,防御,カウント,ダメージ
  */
 
 const { values, positionals } = parseArgs({
@@ -75,7 +75,7 @@ const mean = (list: Fought[], of: (f: Fought) => number): string =>
   (list.reduce((n, f) => n + of(f), 0) / list.length).toFixed(1);
 
 const line = (list: Fought[]): string =>
-  `勝ち ${mean(list, (f) => (f.won ? 100 : 0))}%・ラウンド ${mean(list, (f) => f.rounds)}・倒れた人 ${mean(list, (f) => f.down)}・減ったHP ${mean(list, (f) => f.lost)}`;
+  `カードを出した回数 ${mean(list, (f) => f.used.length)}・勝ち ${mean(list, (f) => (f.won ? 100 : 0))}%・ラウンド ${mean(list, (f) => f.rounds)}・倒れた人 ${mean(list, (f) => f.down.length)}・減ったHP ${mean(list, (f) => f.lost)}`;
 
 function report(on: Scenario, beatId: string, level: number): string {
   const all = Array.from({ length: times }, () => {
@@ -89,7 +89,19 @@ function report(on: Scenario, beatId: string, level: number): string {
       ? [`  ${skill}：使った回数 ${used}`]
       : [`  ${skill}：使った回数 ${used}・${line(list)}`];
   });
-  return [`${beatId}　レベル${String(level)}`, `  ${line(all)}`, ...rows].join('\n');
+  const foeMoves = [...new Set(all.flatMap((f) => f.foeUsed))].map(
+    (m) => `  敵：${m}：${mean(all, (f) => f.foeUsed.filter((x) => x === m).length)}回`,
+  );
+  const downs = (campaign?.party ?? []).map(
+    ({ name }) => `${name} ${mean(all, (f) => (f.down.includes(name) ? 100 : 0))}%`,
+  );
+  return [
+    `${beatId}　レベル${String(level)}`,
+    `  ${line(all)}`,
+    `  倒れた割合：${downs.join('・')}`,
+    ...foeMoves,
+    ...rows,
+  ].join('\n');
 }
 
 const stage = values.foe === undefined ? scenario : against(foeOf(values.foe));

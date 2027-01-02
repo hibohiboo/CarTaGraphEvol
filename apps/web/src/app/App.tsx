@@ -1,3 +1,4 @@
+import { BATTLE_HASH } from '@cartagraph/core/scenario/try/battle-only.ts';
 import { tryableIn, tryHash } from '@cartagraph/core/scenario/facts.ts';
 import { worldCampaigns } from '@cartagraph/core/world/campaign.ts';
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
@@ -11,6 +12,7 @@ import { Catalog } from './catalog/Catalog.tsx';
 import { TalkFaces } from '../components/talk/faces.ts';
 import { book, campaigns, scenarios, world } from './data.ts';
 import { talkFaces } from './talk-faces.ts';
+import { BattleTry } from './BattleTry.tsx';
 import { Try } from './Try.tsx';
 import { gmMode, subscribeModes } from '../lib/mode-store.ts';
 import './app.css';
@@ -33,6 +35,7 @@ const routes: Record<string, { label?: string; gm?: boolean; page: () => ReactNo
   },
   '#/rules': { label: 'ルール', page: () => <Rules book={book} stories={stories} /> },
   '#/settings': { label: '設定', page: () => <Settings /> },
+  [BATTLE_HASH]: { page: () => <BattleTry /> },
   '#/catalog': { page: () => <Catalog /> },
   ...Object.fromEntries(stories.map((s) => [tryHash(s.id), { page: () => <Try scenario={s} /> }])),
 };
