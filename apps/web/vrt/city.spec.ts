@@ -163,7 +163,7 @@ test('夜の渡し屋を、二手に分かれて、結末まで遊ぶ（#447）'
   await shot(page, 'city-gate-morning.png');
 });
 
-async function toGlass(page: Page) {
+async function toPlan(page: Page) {
   await page.goto('./#/bell');
   await setGm(page, true);
   await card(page, '門を開ける人').click();
@@ -175,7 +175,7 @@ async function toGlass(page: Page) {
 }
 
 test('門を開ける人を、早い鐘で待ちぶせて、結末まで遊ぶ（#450）', async ({ page }) => {
-  await toGlass(page);
+  await toPlan(page);
   await put(page, 'わざと、早く鳴らそう');
   // ぶつかられるのはセナだけ。棒の男は、馬を追っていなくなる
   await put(page, 'セナが、正面で名のる');
@@ -190,8 +190,8 @@ test('門を開ける人を、早い鐘で待ちぶせて、結末まで遊ぶ�
 });
 
 test('門を開ける人を、正しい時刻の鐘で、荷車を探して遊ぶ（#450）', async ({ page }) => {
-  await toGlass(page);
-  await shotView(page, 'city-tower.png');
+  await toPlan(page);
+  await shotView(page, 'city-plan.png');
   await put(page, '正しい時刻に鳴らそう');
   await put(page, 'ガレスが、道をふさぐ');
   await expect(bar(page)).toContainText('HP 5／7');
