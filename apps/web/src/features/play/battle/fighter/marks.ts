@@ -28,11 +28,12 @@ const luring = (f: Fighter): boolean => Boolean(f.guarding && !f.ward && !f.dodg
 export function marksOf(f: Fighter): Mark[] {
   if (f.hp <= 0) return [];
   const foe = f.side === 'foe';
-  const guard = String(guardOf(f));
+  const guard = guardOf(f);
   const marks: [unknown, string, string][] = [
-    [foe && f.armor, `守り${guard}`, `受けるダメージが${guard}減る`],
+    [foe && guard > 0, `守り${String(guard)}`, `受けるダメージが${String(guard)}減る`],
+    [foe && f.armor && guard === 0, '守りなし', 'このラウンドは、ダメージがそのまま通る'],
     [f.blinded, '目くらみ', '次の攻撃が外れる'],
-    [foe && f.hindered && !f.blinded, '足止め', 'このラウンドは、もう遅らせられない'],
+    [foe && f.hindered && !f.blinded, 'くずれ', 'このラウンドは、もう足止めも目くらましも効かない'],
     [f.ward, '引きつけ', `敵に狙われ、次のダメージが${String(f.ward ?? 0)}減る`],
     [f.dodging, '見切り', '敵に狙われ、次の攻撃をかわす'],
     [luring(f), f.side === 'pc' ? '引きつけ' : 'かばう', '敵に狙われる'],

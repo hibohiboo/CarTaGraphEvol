@@ -21,6 +21,11 @@
   border-color: #b3261e;
   box-shadow: 0 0 0 2px #b3261e;
 }
+.fighter.is-turn[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px #b3261e,
+    0 0 0 5px #c98a1b;
+}
 .fighter.is-down {
   opacity: 0.4;
 }
@@ -45,7 +50,9 @@
   object-position: top;
 }
 .fighter-art b {
+  align-self: end;
   font-size: 1.4rem;
+  line-height: 1.5;
 }
 .fighter-top .count-icon {
   position: absolute;
@@ -117,10 +124,10 @@
   background: #4a7c59;
 }
 .tone-high {
-  background: #8a9a3b;
+  background: #6b7a22;
 }
 .tone-mid {
-  background: #c98a1b;
+  background: #a8660a;
 }
 .tone-low {
   background: #b3261e;
@@ -142,6 +149,7 @@
   border-radius: 0.4rem;
 }
 .fighter-detail .fighter-art b {
+  align-self: center;
   font-size: 4rem;
 }
 .fighter-detail h2,
