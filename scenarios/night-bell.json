@@ -728,7 +728,7 @@
                 "damage": 2
               }
             ],
-            "world": "giant-rat",
+            "art": "giant-rat",
             "look": "犬ほどもある大ねずみ。前歯が長い。"
           },
           {
@@ -752,7 +752,7 @@
                 "damage": 2
               }
             ],
-            "world": "giant-rat",
+            "art": "rat-ear",
             "look": "片方の耳がない。古い傷あとが重なって、皮がぶ厚くなっている。"
           }
         ],
@@ -795,7 +795,7 @@
                 "damage": 2
               }
             ],
-            "world": "giant-rat",
+            "art": "giant-rat",
             "look": "犬ほどもある大ねずみ。前歯が長い。"
           },
           {
@@ -811,7 +811,7 @@
                 "damage": 2
               }
             ],
-            "world": "giant-rat",
+            "art": "giant-rat",
             "look": "犬ほどもある大ねずみ。前歯が長い。"
           },
           {
@@ -828,7 +828,7 @@
                 "damage": 2
               }
             ],
-            "world": "giant-rat",
+            "art": "giant-rat",
             "look": "犬ほどもある大ねずみ。前歯が長い。"
           },
           {
@@ -852,7 +852,7 @@
                 "damage": 2
               }
             ],
-            "world": "giant-rat",
+            "art": "rat-ear",
             "look": "片方の耳がない。古い傷あとが重なって、皮がぶ厚くなっている。"
           }
         ],

@@ -680,7 +680,7 @@
                 "damage": 2
               }
             ],
-            "world": "giant-rat",
+            "art": "giant-rat",
             "look": "犬ほどもある大ねずみ。前歯が長い。"
           },
           {
@@ -704,7 +704,7 @@
                 "damage": 3
               }
             ],
-            "world": "giant-rat",
+            "art": "rat-lord",
             "look": "背中の毛だけが白い。太い毛がびっしり重なって、刃をはじきそうだ。"
           }
         ],
@@ -748,7 +748,7 @@
                 "damage": 2
               }
             ],
-            "world": "giant-rat",
+            "art": "giant-rat",
             "look": "犬ほどもある大ねずみ。前歯が長い。"
           },
           {
@@ -764,7 +764,7 @@
                 "damage": 2
               }
             ],
-            "world": "giant-rat",
+            "art": "giant-rat",
             "look": "犬ほどもある大ねずみ。前歯が長い。"
           },
           {
@@ -788,7 +788,7 @@
                 "damage": 3
               }
             ],
-            "world": "giant-rat",
+            "art": "rat-lord",
             "look": "背中の毛だけが白い。太い毛がびっしり重なって、刃をはじきそうだ。"
           }
         ],

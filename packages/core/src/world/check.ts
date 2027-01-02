@@ -55,13 +55,13 @@ export const worldRules: Rule<WorldWithScenarios>[] = [
   },
   {
     id: 'world-in-beat-exists',
-    description: 'シーンと敵に書く世界観カード（world）は、世界観カードにある',
+    description: 'シーンに出る世界観カード（world）は、世界観カードにある',
     origin: 221,
     check: ({ world, scenarios }) => {
       const known = new Set(world.cards.map((c) => c.id));
       return scenarios.flatMap((s) =>
         Object.entries(s.beats).flatMap(([beat, b]) =>
-          [...(b.world ?? []), ...(b.battle?.foes ?? []).flatMap((f) => f.world ?? [])]
+          (b.world ?? [])
             .filter((id) => !known.has(id))
             .map(
               (id) => `「${s.title}」のシーン "${beat}" の "${id}" が、世界観カードにありません`,

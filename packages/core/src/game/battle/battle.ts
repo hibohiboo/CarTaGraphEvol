@@ -22,8 +22,8 @@ export interface Fighter {
   done?: number;
   evade?: number;
   aim?: Aim;
-  /** 世界観カードの id */
-  world?: string;
+  /** 絵の名前 */
+  art?: string;
   look?: string;
   /** 最後に攻撃してきた人の key */
   foughtBy?: string;
@@ -127,7 +127,7 @@ export function openBattle(spec: Battle, heroes: Hero[], allies: Ally[]): Battle
         ...fighter(`foe:${String(i)}`, 'foe', f.name, f, f.evade),
         ...(f.guard ? { armor: f.guard } : {}),
         ...(f.aim ? { aim: f.aim } : {}),
-        ...(f.world ? { world: f.world } : {}),
+        ...(f.art ? { art: f.art } : {}),
         ...(f.look ? { look: f.look } : {}),
       })),
     ],

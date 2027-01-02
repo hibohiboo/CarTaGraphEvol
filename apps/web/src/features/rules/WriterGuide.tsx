@@ -344,7 +344,8 @@ export function WriterGuide() {
         に3と書いた行動は、3回に1回だけ出す。ふつうの行動より上に書く。sign
         に文を書くと、次にその行動を出すとき、先に知らせる（動きの分かりやすい敵にだけ付ける）。aim
         は狙う相手で、weak は HP のいちばん少ない人、last は最後に攻撃してきた人、書かなければ HP
-        のいちばん多い人。world に世界観カードの id を書くと、戦闘のカードにその絵が出る。look
+        のいちばん多い人。art
+        に絵の名前（components/world/foes.ts）を書くと、戦闘のカードにその絵が出る。look
         には見た目を書く（敵を押すと読める）。guard
         のある敵は、画面に数が出ないので、かたそうな見た目を書く。仲間を戦わせるときは、companions
         のその仲間に battle（hp・speed・moves）を書く。command: true

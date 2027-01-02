@@ -8,7 +8,7 @@ import type { Play } from '@cartagraph/core/game/play.ts';
 import { currentBeat } from '@cartagraph/core/game/play.ts';
 import { faceArtOf } from '../../../components/face/faces.ts';
 import { TalkFaces } from '../../../components/talk/faces.ts';
-import { CARD_ARTS } from '../../../components/world/arts.ts';
+import { FOE_ARTS } from '../../../components/world/foes.ts';
 import type { Sheet } from '../usePlay.ts';
 import { BattleBoard } from './BattleBoard.tsx';
 
@@ -30,7 +30,7 @@ export function BattleScene({
 }) {
   const faces = useContext(TalkFaces);
   const artOf = (f: Fighter): string | undefined => {
-    if (f.side === 'foe') return f.world && CARD_ARTS[f.world]?.icon;
+    if (f.side === 'foe') return f.art && FOE_ARTS[f.art]?.icon;
     const member = play.party[memberIndexOf(f.key) ?? -1];
     return member ? faceArtOf(member.character)?.icon : faces[f.name]?.icon;
   };
