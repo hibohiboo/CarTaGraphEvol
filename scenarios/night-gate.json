@@ -577,7 +577,8 @@
                 "count": 4,
                 "damage": 1
               }
-            ]
+            ],
+            "world": "box-man"
           },
           {
             "id": "brute",
@@ -646,7 +647,8 @@
                 "count": 4,
                 "damage": 1
               }
-            ]
+            ],
+            "world": "box-man"
           },
           {
             "id": "brute",

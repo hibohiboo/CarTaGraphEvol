@@ -40,10 +40,17 @@ describe('過去ログ（#330）', () => {
     play = playAct(play, bash, undefined, () => [6, 6]);
     const battle = logOf(play).find((s) => s.title === '広間の戦い');
     const story = cave.beats.fight?.text ?? [];
+    const [declared = '', ...results] = messagesOf(play).map((m) => m.text);
+    // 判定の式は、窓では読ませず、ここにだけ残す（#462）
+    const roll = battle?.lines.find((l) => l.text.includes('2d6'))?.text ?? '';
+    expect(roll).toContain('……命中');
+    expect([declared, ...results].filter((t) => t.includes('2d6'))).toEqual([]);
     expect(battle?.lines.map((l) => l.text)).toEqual([
       ...story,
       ...opening,
-      ...messagesOf(play).map((m) => m.text),
+      declared,
+      roll,
+      ...results,
     ]);
   });
   it('同じシーンにとどまっても、状況は1度だけ載る', () => {

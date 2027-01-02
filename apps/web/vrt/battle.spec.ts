@@ -16,6 +16,7 @@ import {
   WOLVES,
   AGAIN,
   shotView,
+  fightWithArts,
 } from './steps.ts';
 
 test('洞窟の実地試験の戦闘', async ({ page }) => {
@@ -74,4 +75,29 @@ test('森の狼退治で、仲間に指示する', async ({ page }) => {
   await expect(page.locator('.license').first()).toContainText('号令');
   await expect(page.locator('.license').first()).toContainText('引き際');
   await expect(page.locator('.license').first()).not.toContainText(SCENT);
+});
+
+test('傷や印が変わっても、カードの大きさは変わらない。狙っている敵を押すと、大きいカードが開く（#462）', async ({
+  page,
+}) => {
+  const sizes = () =>
+    page
+      .locator('.fighter')
+      .evaluateAll((all) => [
+        ...new Set(all.map((e) => `${String(e.clientWidth)}×${String(e.clientHeight)}`)),
+      ]);
+  await page.goto('./#/battle');
+  await card(page, '大ねずみB・白い背のぬし').click();
+  await page.getByRole('button', { name: '戦う' }).click();
+  await readThrough(page);
+  const first = await sizes();
+  await fightWithArts(page, '.coming');
+  expect(await sizes()).toEqual(first);
+  await shot(page, 'battle-coming.png');
+  const lord = page.locator('.fighter', { hasText: 'ぬし' });
+  await lord.click();
+  await expect(page.locator('.modal')).toHaveCount(0);
+  await lord.click();
+  await expect(page.locator('.modal')).toContainText('守り1');
+  await shot(page, 'battle-detail.png');
 });

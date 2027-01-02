@@ -2925,6 +2925,9 @@
                         "weak",
                         "last"
                       ]
+                    },
+                    "world": {
+                      "type": "string"
                     }
                   },
                   "required": [

@@ -727,7 +727,8 @@
                 "count": 3,
                 "damage": 2
               }
-            ]
+            ],
+            "world": "giant-rat"
           },
           {
             "id": "rat-ear",
@@ -749,7 +750,8 @@
                 "count": 3,
                 "damage": 2
               }
-            ]
+            ],
+            "world": "giant-rat"
           }
         ],
         "win": "before-dawn",
@@ -790,7 +792,8 @@
                 "count": 3,
                 "damage": 2
               }
-            ]
+            ],
+            "world": "giant-rat"
           },
           {
             "id": "rat-b",
@@ -804,7 +807,8 @@
                 "count": 3,
                 "damage": 2
               }
-            ]
+            ],
+            "world": "giant-rat"
           },
           {
             "id": "rat-c",
@@ -819,7 +823,8 @@
                 "count": 3,
                 "damage": 2
               }
-            ]
+            ],
+            "world": "giant-rat"
           },
           {
             "id": "rat-ear",
@@ -841,7 +846,8 @@
                 "count": 3,
                 "damage": 2
               }
-            ]
+            ],
+            "world": "giant-rat"
           }
         ],
         "win": "before-dawn",

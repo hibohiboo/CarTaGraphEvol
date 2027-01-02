@@ -159,6 +159,8 @@ export const foeSchema = fighterSchema.extend({
   /** 受けるダメージを減らす（最低1は受ける） */
   guard: z.int().min(1).optional(),
   aim: aimSchema.optional(),
+  /** 世界観カードの id。戦闘のカードに、その絵を出す（#462） */
+  world: z.string().optional(),
 });
 export type Foe = z.output<typeof foeSchema>;
 
