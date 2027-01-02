@@ -7,27 +7,34 @@ import {
   nextLevelOf,
   pickSkill,
   raiseLevel,
-  riseOf,
   skillsOf,
   toggleSkill,
 } from '../../src/card/growth.ts';
 import type { CharacterBook } from '../../src/card/types.ts';
 import type { Ending } from '../../src/roster/memories.ts';
 import { finishAdventure, type Roster } from '../../src/roster/roster.ts';
-import { beginParty } from '../../src/game/progress/start.ts';
-import { leaderOf } from '../../src/game/party/members.ts';
-import { beat, book as plain } from '@cartagraph/schema/tests/fixtures.ts';
+import { upText } from '../../src/card/character.ts';
+import { battleStatsOf, newMember } from '../../src/game/party/members.ts';
+import { book as plain } from '@cartagraph/schema/tests/fixtures.ts';
 
 const bookOf = (
   learn: JobGrowth['learn'],
-  levels: JobGrowth['levels'] = [{ acts: ['fire'] }, { acts: ['storm', 'smash'], hp: 2 }],
+  levels: JobGrowth['levels'] = [{ acts: ['fire'] }, { acts: ['storm', 'smash'] }],
 ) =>
   ({
     ...plain,
     growth: { xp: [0, 2], jobs: { f: { learn, fight: 'hit', levels } } },
   }) satisfies CharacterBook;
 
-const TWO = [{ acts: ['fire'] }, { acts: ['storm'], hp: 2 }];
+const beefy = {
+  name: '力自慢',
+  kind: '力わざ' as const,
+  text: '',
+  up: { 筋力: 1 },
+  hp: 2,
+  power: 1,
+};
+const TWO = [{ acts: ['fire'] }, { acts: ['storm'] }];
 const who = { id: 'a', name: 'セナ', origin: 'o', job: 'f', grown: { xp: 0 } };
 const ids = (acts: { id: string }[] | undefined) => acts?.map((a) => a.id);
 
@@ -103,31 +110,23 @@ describe('経験点とレベル（#416）', () => {
     expect(ids(skillsOf(book, late)?.rest)).toEqual(['storm']);
   });
 
-  it('レベルで「たたかう」が替わる', () => {
-    const book = bookOf('none', [{}, { fight: 'smash' }]);
-    const up = atLevel(book, who, 2);
-    expect(skillsOf(book, up)?.fight.id).toBe('smash');
-    expect(riseOf(book, who, up)).toMatchObject({ power: 3, learned: [] });
-  });
-
-  it('遊びはじめると、増えたHPと技を持っている', () => {
-    const book = bookOf('auto');
-    const scenario = {
-      id: 's',
-      title: '話',
-      summary: '',
-      kind: 'hunt' as const,
-      start: 'a',
-      beats: { a: beat({ title: 'a' }) },
-    };
-    expect(leaderOf(beginParty(scenario, book, [atLevel(book, who, 2)]).party).hp).toBe(5);
+  it('レベルで手に入れたカードで、能力値と HP とダメージが上がり、デッキにも入る', () => {
+    const arm = { ...beefy, id: 'arm' };
+    const book = { ...bookOf('none', [{}, { card: 'arm' }]), cards: { ...plain.cards, arm } };
+    const was = newMember(book, who);
+    expect(nextLevelOf(book, gainXp(who, 2))).toMatchObject({ level: 2, card: arm, learned: [] });
+    const now = newMember(book, atLevel(book, who, 2));
+    expect(now.hp - was.hp).toBe(2);
+    expect(battleStatsOf(now).power - battleStatsOf(was).power).toBe(1);
+    expect((now.stats.abilities.筋力 ?? 0) - (was.stats.abilities.筋力 ?? 0)).toBe(1);
+    expect(now.cards).toContain('arm');
+    expect(upText(arm)).toBe('筋力＋1・HP＋2・ダメージ＋1');
   });
 });
 
 const xpOf = (r: Roster) => r.list.map((c) => (isGrower(c) ? c.grown.xp : undefined));
 
 describe('結末でもらう経験点（#416）', () => {
-  const book = bookOf('auto', TWO);
   const roster = { list: [who], party: [0] };
   const won: Ending = {
     run: 'r1',
@@ -157,17 +156,10 @@ describe('結末でもらう経験点（#416）', () => {
   it('試したときは、入らない', () => {
     expect(xpOf(finishAdventure(roster, won, '2026-12-31', true))).toEqual([0]);
   });
-
-  it('レベルが上がった人だけ、増えたものを知らせる', () => {
-    const after = { ...who, grown: { xp: 3, level: 2 } };
-    expect(riseOf(book, who, after)).toMatchObject({ level: 2, hp: 2 });
-    expect(ids(riseOf(book, who, after)?.learned)).toEqual(['storm']);
-    expect(riseOf(book, after, after)).toBeUndefined();
-  });
 });
 
 describe('レベルは、上げるかどうかを遊ぶ人が決める（#454）', () => {
-  const plainBook = bookOf('auto', [...TWO, { acts: ['smash'], hp: 1 }]);
+  const plainBook = bookOf('auto', [...TWO, { acts: ['smash'] }]);
   const three = { ...plainBook, growth: { ...plainBook.growth, xp: [0, 2, 5] } };
 
   it('経験点がたまっても、上げるまではレベルも技も変わらない', () => {
@@ -188,9 +180,9 @@ describe('レベルは、上げるかどうかを遊ぶ人が決める（#454）
 
   it('ためた経験点で、1つずつ続けて上げられる', () => {
     const rich = gainXp(who, 5);
-    expect(nextLevelOf(three, rich)?.rise).toMatchObject({ level: 2, hp: 2 });
+    expect(nextLevelOf(three, rich)).toMatchObject({ level: 2 });
     const up = raiseLevel(three, rich);
-    expect(nextLevelOf(three, up)?.rise).toMatchObject({ level: 3, hp: 1 });
+    expect(nextLevelOf(three, up)).toMatchObject({ level: 3 });
     expect(skillsOf(three, raiseLevel(three, up))).toMatchObject({ level: 3 });
   });
 
@@ -202,6 +194,6 @@ describe('レベルは、上げるかどうかを遊ぶ人が決める（#454）
     expect(raiseLevel(one, rich, 'hit')).toBe(rich);
     expect(ids(skillsOf(one, raiseLevel(one, rich, 'smash'))?.set)).toEqual(['fire', 'smash']);
     const gifted = { ...who, grown: { xp: 2, gifts: ['storm'] } };
-    expect(ids(nextLevelOf(one, gifted)?.rise.learned)).toEqual(['smash']);
+    expect(ids(nextLevelOf(one, gifted)?.learned)).toEqual(['smash']);
   });
 });

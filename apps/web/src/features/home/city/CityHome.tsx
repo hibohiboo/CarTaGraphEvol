@@ -5,6 +5,7 @@ import { partyOf, type Roster } from '@cartagraph/core/roster/roster.ts';
 import { clearsIn } from '@cartagraph/core/scenario/ending.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 import { PartyStrip } from '../../../components/party/PartyStrip.tsx';
+import { ReadyNames } from '../../../components/skill/ReadyNames.tsx';
 import { CITY, type CityPlace } from '../inn/art.ts';
 import { InnHand } from '../inn/InnHand.tsx';
 import { LicensePage, type Decide } from '../license/LicensePage.tsx';
@@ -90,9 +91,7 @@ export function CityHome({
           }}
         />
         {onXp ? <XpSwitch book={book} party={party} onXp={onXp} /> : null}
-        {first ? (
-          <p className="can-rise">{ready.map((r) => r.name).join('・')}は、レベルを上げられる。</p>
-        ) : null}
+        <ReadyNames names={ready.map((r) => r.name)} />
         <Postings
           scenarios={readyFor(scenarios, who, roster.endings)}
           who={who}

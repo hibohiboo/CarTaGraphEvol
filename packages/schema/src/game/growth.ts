@@ -7,10 +7,8 @@ export const learnSchema = z.enum(['none', 'auto', 'one', 'any']);
 const levelSchema = z.strictObject({
   /** このレベルで覚える技。one で2つ以上あれば、1つを選ぶ */
   acts: z.array(z.string()).optional(),
-  /** 前のレベルから増える HP */
-  hp: z.int().min(1).optional(),
-  /** このレベルから替わる「たたかう」 */
-  fight: z.string().optional(),
+  /** このレベルで冒険者デッキに入る、能力値などの上がるカード（#454） */
+  card: z.string().optional(),
 });
 
 export const jobGrowthSchema = z.strictObject({

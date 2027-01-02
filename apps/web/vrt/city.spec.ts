@@ -20,7 +20,7 @@ import {
 const awayOf = (page: Page) => page.locator('.party-bar .is-away');
 const bar = (page: Page) => page.locator('.party-bar');
 const GOOD_END = '全員が、経験点を4もらった';
-const RAISE = 'レベル2に上げる';
+const TAKE = '手に入れる';
 const LEVEL_UP = 'レベルアップ';
 const CELLAR = '鐘の下亭の地下室';
 
@@ -65,39 +65,41 @@ test('ベルハイムの四人で、試しの話を遊ぶ（#412）', async ({ p
   await setGm(page, true);
   await fightOn(page, 0.99, '.end');
   await expect(page.locator('.end')).toContainText('全員が、経験点を3もらった');
-  // 結末では、上げられることだけを知らせる（#454）
-  await expect(page.locator('.end')).toContainText('イリスは、レベルを上げられる');
-  await expect(page.getByRole('button', { name: RAISE })).toHaveCount(0);
+  // 結末では、上げられる人だけを知らせる（#454）
+  await expect(page.locator('.ready-names')).toContainText('ガレス・セナ・ニコ・イリス');
+  await expect(page.getByRole('button', { name: TAKE })).toHaveCount(0);
   await shot(page, 'city-growth.png');
   await page.getByRole('button', { name: 'シナリオ選びへ' }).click();
   await shot(page, 'city-can-rise.png');
   await putPlace(page, LEVEL_UP);
   const level = page.locator('.level-up');
-  await expect(level).toContainText('HPが2増える');
-  await expect(level).toContainText('HP 7');
+  const take = page.getByRole('button', { name: TAKE });
+  await expect(level).toContainText('筋力＋1・HP＋2');
   await shot(page, 'city-level.png');
-  // 上げずに、次の人へ進める
+  // 上げずに、次の人へ進める。選ぶまで、手に入らない
   await putPlace(page, '次はセナ');
-  const raise = page.getByRole('button', { name: RAISE });
-  await expect(raise).toBeDisabled();
+  await expect(take).toBeDisabled();
   await card(page, '渾身の一撃').click();
   await shot(page, 'city-level-pick.png');
-  await raise.click();
-  await expect(level).toContainText('レベルが上がった');
+  await take.click();
+  await expect(level).toContainText('レベル 2');
+  await expect(level).not.toContainText('引きつけ');
   await shot(page, 'city-level-up.png');
   // 途中で閉じても、上げていない人だけが残る
   await putPlace(page, '街に戻る');
   await page.reload();
-  await expect(page.locator('.can-rise')).toHaveText(
-    'ガレス・ニコ・イリスは、レベルを上げられる。',
-  );
+  await expect(page.locator('.ready-names')).toContainText('ガレス・ニコ・イリス');
   await putPlace(page, LEVEL_UP);
-  await expect(level).toContainText('ガレス');
   await putPlace(page, '次はニコ');
   await expect(level).toContainText('鎧はずし');
   await putPlace(page, '次はイリス');
   // 飛ばしたガレスに、ひと回りして戻れる
   await putPlace(page, '次はガレス');
+  await card(page, '鍛えた体').click();
+  await take.click();
+  await putPlace(page, '街に戻る');
+  await card(page, 'ガレス').click();
+  await expect(page.locator('.license')).toContainText('筋力 7');
   await putPlace(page, '街に戻る');
   await card(page, 'セナ').click();
   await expect(page.locator('.license')).toContainText('渾身の一撃');

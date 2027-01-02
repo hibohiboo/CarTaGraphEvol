@@ -123,7 +123,7 @@ export function battleStatsOf(m: { stats: Stats; gear: Equip[] }): {
     maxHp: maxVitalsOf(m).hp,
     speed: Math.max(m.stats.speed + bonus.speed, 1),
     armor: bonus.guard,
-    power: bonus.power,
+    power: bonus.power + (m.stats.power ?? 0),
   };
 }
 

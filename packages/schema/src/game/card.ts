@@ -30,6 +30,9 @@ export const cardSchema = z.strictObject({
   text: z.string(),
   /** 冒険者デッキにあるあいだ、能力値に足す。減るものもある */
   up: abilitiesSchema.optional(),
+  /** 冒険者デッキにあるあいだ、いちばん多いときの HP と、攻撃のダメージに足す（#454） */
+  hp: z.int().min(1).optional(),
+  power: z.int().min(1).optional(),
 });
 export type Card = z.output<typeof cardSchema>;
 

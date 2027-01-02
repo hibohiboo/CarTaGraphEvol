@@ -1,4 +1,4 @@
-import './skill.css';
+import { ReadyNames } from './ReadyNames.tsx';
 
 /** 結末で見せるのは、ここまで。レベルは、冒険の合間に一人ずつ上げる（#454） */
 export function Growth({
@@ -17,9 +17,7 @@ export function Growth({
           ? `全員が、経験点を${String(xp)}もらった。`
           : '前にもらった結末カードなので、経験点は増えない。'}
       </p>
-      {ready.length > 0 ? (
-        <p className="rise-gain">{ready.join('・')}は、レベルを上げられる。</p>
-      ) : null}
+      <ReadyNames names={ready} />
     </>
   );
 }

@@ -12,18 +12,9 @@
   width: 6rem;
 }
 .level-up h2,
-.level-up p,
 .level-up .picks {
   margin: 0;
 }
-.level-up p {
-  text-align: center;
-}
 .level-up > .picks {
   width: 100%;
-}
-.can-rise {
-  margin: 0;
-  text-align: center;
-  font-weight: bold;
 }

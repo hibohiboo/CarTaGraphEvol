@@ -20,7 +20,6 @@ export function SkillList({
     <>
       <p className="license-level">
         レベル {level}　経験点 {xp}
-        {ready ? `（レベル${String(level + 1)}に上げられる）` : null}
         {next !== undefined && !ready
           ? `（あと${String(next - xp)}でレベル${String(level + 1)}）`
           : null}
