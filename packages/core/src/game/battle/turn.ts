@@ -4,6 +4,7 @@ import {
   update,
   alive,
   canMove,
+  nextMoveOf,
   ORDER,
   foesOf,
   spendCount,
@@ -31,17 +32,22 @@ function newRound(b: BattleState): BattleState {
   };
 }
 
-const nextMoveOf = (f: Fighter): Move | undefined => f.moves.find((m) => canMove(f, m));
-
 const pick = (list: Fighter[], better: (a: Fighter, c: Fighter) => boolean) =>
   list.reduce<Fighter | undefined>((best, c) => (best && !better(c, best) ? best : c), undefined);
+
+const isHardier = (a: Fighter, c: Fighter): boolean =>
+  a.hp > c.hp || (a.hp === c.hp && ORDER[a.side] < ORDER[c.side]);
+
+function preyOf(f: Fighter, side: Fighter[]): Fighter | undefined {
+  if (f.aim === 'weak') return pick(side, (a, c) => a.hp < c.hp);
+  const last = f.aim === 'last' ? side.find((x) => x.key === f.foughtBy) : undefined;
+  return last ?? pick(side, isHardier);
+}
 
 function targetOf(b: BattleState, f: Fighter): Fighter | undefined {
   if (f.side === 'foe') {
     const side = b.fighters.filter((x) => x.side !== 'foe' && alive(x));
-    const guard = side.find((x) => x.guarding);
-    if (guard) return guard;
-    return pick(side, (a, c) => a.hp > c.hp || (a.hp === c.hp && ORDER[a.side] < ORDER[c.side]));
+    return side.find((x) => x.guarding) ?? preyOf(f, side);
   }
   return pick(foesOf(b), (a, c) => a.hp < c.hp);
 }
@@ -49,6 +55,7 @@ function targetOf(b: BattleState, f: Fighter): Fighter | undefined {
 function doMove(b: BattleState, f: Fighter, move: Move, target: Fighter | undefined): Turn {
   const paid = update(spendCount(b, f.key, move.count), f.key, (x) => ({
     ...x,
+    done: (x.done ?? 0) + 1,
     usedMoves: move.once ? [...x.usedMoves, move.name] : x.usedMoves,
     guarding: move.guard === true,
   }));
@@ -59,8 +66,16 @@ function doMove(b: BattleState, f: Fighter, move: Move, target: Fighter | undefi
     const seen = update(paid, f.key, (x) => ({ ...x, blinded: false }));
     return { b: seen, lines: [...lines, `${f.name}の攻撃は、外れた`] };
   }
-  const hit = damage(paid, target.key, move.damage);
+  const fought = update(paid, target.key, (x) => ({ ...x, foughtBy: f.key }));
+  const hit = damage(fought, target.key, move.damage);
   return { b: hit.b, lines: [...lines, ...hit.lines] };
+}
+
+/** 次に大技が来る敵は、先に知らせる */
+function foretell(t: Turn, key: string): Turn {
+  const next = t.b.fighters.find((f) => f.key === key);
+  const sign = next && nextMoveOf(next)?.sign;
+  return sign && battleEndOf(t.b) === undefined ? { ...t, lines: [...t.lines, sign] } : t;
 }
 
 function npcTurn(b: BattleState, f: Fighter): Turn {
@@ -69,7 +84,7 @@ function npcTurn(b: BattleState, f: Fighter): Turn {
   if (!move || (!target && !move.guard)) {
     return { b: spendCount(b, f.key, f.count), lines: [`${f.name}は様子をうかがっている`] };
   }
-  return doMove(b, f, move, target);
+  return foretell(doMove(b, f, move, target), f.key);
 }
 
 export function allyTurn(
@@ -85,10 +100,16 @@ export function allyTurn(
   return doMove(b, f, move, foes.find((x) => x.key === target) ?? foes[0]);
 }
 
-export type BattleLine = { type: 'notice'; text: string } | { type: 'round'; round: number };
+/** roll は、判定の式。窓では読ませず、過去ログにだけ残す（#462） */
+export interface Told {
+  text: string;
+  roll?: string;
+}
 
-export const noticed = (lines: string[]): BattleLine[] =>
-  lines.map((text) => ({ type: 'notice', text }));
+export type BattleLine = ({ type: 'notice' } & Told) | { type: 'round'; round: number };
+
+export const noticed = (lines: (string | Told)[]): BattleLine[] =>
+  lines.map((x) => ({ type: 'notice', ...(typeof x === 'string' ? { text: x } : x) }));
 
 export function advanceToPlayerTurn(start: BattleState): {
   b: BattleState;
@@ -133,7 +154,7 @@ function rollHit(
 
 export interface PcTurn {
   b: BattleState;
-  lines: string[];
+  lines: (string | Told)[];
   dice?: Dice;
 }
 
@@ -173,6 +194,15 @@ const rawOf = (b: BattleState, pc: Fighter, act: Act): number =>
 
 const withoutCue = ({ cue: _cue, ...b }: BattleState): BattleState => b;
 
+function strike(b: BattleState, t: Fighter, act: Act, raw: number): Turn {
+  const hit = damage(b, t.key, raw, act.pierce);
+  const slowed = hinder(hit.b, t.key, act);
+  return { b: slowed.b, lines: [...hit.lines, ...slowed.lines] };
+}
+
+const withRoll = ([text = '', ...rest]: string[], roll: string | undefined): PcTurn['lines'] =>
+  roll ? [{ text, roll }, ...rest] : [text, ...rest];
+
 /** MP はここでは減らさず、遊びの状態（Play）で減らす */
 export function pcTurn(
   b: BattleState,
@@ -191,15 +221,15 @@ export function pcTurn(
   const d = act.sure || cued ? undefined : dice();
   const raw = rawOf(b, pc, act);
   let next = pay(cued ? withoutCue(b) : b, pc.key, act);
-  const lines = [actLine(b, pc, act)];
+  const lines: PcTurn['lines'] = [actLine(b, pc, act)];
   for (const t of targets) {
+    next = update(next, t.key, (f) => ({ ...f, foughtBy: pc.key }));
     const roll = rollHit(act, aimOf(b, act, bonus), d, t.evade ?? 0);
-    if (roll.text) lines.push(`${t.name}へ ${roll.text}`);
-    if (!roll.ok) continue;
-    const hit = damage(next, t.key, raw, act.pierce);
-    const slowed = hinder(hit.b, t.key, act);
-    next = slowed.b;
-    lines.push(...hit.lines, ...slowed.lines);
+    const struck = roll.ok
+      ? strike(next, t, act, raw)
+      : { b: next, lines: [`${t.name}は、かわした`] };
+    next = struck.b;
+    lines.push(...withRoll(struck.lines, roll.text && `${t.name}へ ${roll.text}`));
   }
   return { b: next, lines, ...(d ? { dice: d } : {}) };
 }

@@ -99,7 +99,7 @@ export const actSchema = z.strictObject({
   hit: z.int().optional(),
   /** 当たった敵のカウントを減らす */
   slow: z.int().min(1).optional(),
-  /** 当たった敵の守りを、そのラウンドのあいだ下げる */
+  /** 当たった敵の防御を、そのラウンドのあいだ下げる */
   strip: z.int().min(1).optional(),
   /** 敵を引きつけ、次に受けるダメージを減らす */
   ward: z.int().min(1).optional(),
@@ -111,7 +111,7 @@ export const actSchema = z.strictObject({
   once: z.boolean().optional(),
   /** 1ラウンドに出せる回数。書かなければ、何回でも */
   perRound: z.int().min(1).optional(),
-  /** 敵の守りを無視する */
+  /** 敵の防御を無視する */
   pierce: z.boolean().optional(),
   /** 敵を引きつけ、次の攻撃をかわす */
   dodge: z.boolean().optional(),

@@ -717,31 +717,43 @@
           {
             "id": "rat-a",
             "name": "大ねずみA",
-            "hp": 10,
+            "hp": 5,
             "speed": 5,
             "evade": 7,
+            "aim": "weak",
             "moves": [
               {
                 "name": "かじる",
                 "count": 3,
                 "damage": 2
               }
-            ]
+            ],
+            "art": "giant-rat",
+            "look": "犬ほどもある大ねずみ。前歯が長い。"
           },
           {
             "id": "rat-ear",
             "name": "片耳の大ねずみ",
-            "hp": 20,
-            "speed": 5,
+            "hp": 12,
+            "speed": 8,
             "evade": 7,
             "guard": 1,
+            "aim": "last",
             "moves": [
               {
-                "name": "体当たり",
+                "name": "かみつく",
                 "count": 4,
-                "damage": 4
+                "damage": 3,
+                "every": 2
+              },
+              {
+                "name": "体当たり",
+                "count": 3,
+                "damage": 2
               }
-            ]
+            ],
+            "art": "rat-ear",
+            "look": "片方の耳がない。古い傷あとが重なって、皮がぶ厚くなっている。"
           }
         ],
         "win": "before-dawn",
@@ -773,7 +785,7 @@
           {
             "id": "rat-a",
             "name": "大ねずみA",
-            "hp": 10,
+            "hp": 3,
             "speed": 5,
             "evade": 7,
             "moves": [
@@ -782,12 +794,14 @@
                 "count": 3,
                 "damage": 2
               }
-            ]
+            ],
+            "art": "giant-rat",
+            "look": "犬ほどもある大ねずみ。前歯が長い。"
           },
           {
             "id": "rat-b",
             "name": "大ねずみB",
-            "hp": 10,
+            "hp": 3,
             "speed": 5,
             "evade": 7,
             "moves": [
@@ -796,36 +810,50 @@
                 "count": 3,
                 "damage": 2
               }
-            ]
+            ],
+            "art": "giant-rat",
+            "look": "犬ほどもある大ねずみ。前歯が長い。"
           },
           {
             "id": "rat-c",
             "name": "大ねずみC",
-            "hp": 10,
+            "hp": 3,
             "speed": 5,
             "evade": 7,
+            "aim": "weak",
             "moves": [
               {
                 "name": "かじる",
                 "count": 3,
                 "damage": 2
               }
-            ]
+            ],
+            "art": "giant-rat",
+            "look": "犬ほどもある大ねずみ。前歯が長い。"
           },
           {
             "id": "rat-ear",
             "name": "片耳の大ねずみ",
-            "hp": 20,
-            "speed": 5,
+            "hp": 12,
+            "speed": 8,
             "evade": 7,
             "guard": 1,
+            "aim": "last",
             "moves": [
               {
-                "name": "体当たり",
+                "name": "かみつく",
                 "count": 4,
-                "damage": 4
+                "damage": 3,
+                "every": 2
+              },
+              {
+                "name": "体当たり",
+                "count": 3,
+                "damage": 2
               }
-            ]
+            ],
+            "art": "rat-ear",
+            "look": "片方の耳がない。古い傷あとが重なって、皮がぶ厚くなっている。"
           }
         ],
         "win": "before-dawn",

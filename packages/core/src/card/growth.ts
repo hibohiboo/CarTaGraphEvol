@@ -142,6 +142,12 @@ export const pickSkill = <T extends Character>(book: CharacterBook, ch: T, id: s
     ? grew(book, ch, (g) => ({ ...g, picks: [...(g.picks ?? []), id] }))
     : ch;
 
+/** 選ぶ技が残っていれば、並びのはじめのものを選ぶ */
+export function pickRest<T extends Character>(book: CharacterBook, ch: T): T {
+  const first = skillsOf(book, ch)?.choices[0];
+  return first ? pickRest(book, pickSkill(book, ch, first.id)) : ch;
+}
+
 /** スロットに入れるか、外す。空きが無ければ、入れない */
 export function toggleSkill<T extends Character>(book: CharacterBook, ch: T, id: string): T {
   const skills = skillsOf(book, ch);

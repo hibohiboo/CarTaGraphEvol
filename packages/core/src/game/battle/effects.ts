@@ -13,7 +13,7 @@ export const guardOf = (f: Fighter): number => Math.max((f.armor ?? 0) - (f.stri
 const find = (b: BattleState, key: string): Fighter | undefined =>
   b.fighters.find((f) => f.key === key);
 
-/** 守りでは最低1が残る。引きつけなら、0にもなる */
+/** 防御では最低1が残る。引きつけなら、0にもなる */
 const reduced = (f: Fighter, n: number, pierce: boolean): number => {
   const guard = pierce ? 0 : guardOf(f);
   return Math.max((guard > 0 ? Math.max(n - guard, 1) : n) - (f.ward ?? 0), 0);
@@ -66,7 +66,7 @@ export function hinder(b: BattleState, key: string, act: Act): Turn {
   if (!was || !alive(was)) return { b, lines: [] };
   const { f, told } = disturb(was, act);
   const next = act.strip ? { ...f, stripped: Math.max(f.stripped ?? 0, act.strip) } : f;
-  const loose = guardOf(next) < guardOf(was) ? [`${was.name}の守りが下がった`] : [];
+  const loose = guardOf(next) < guardOf(was) ? [`${was.name}に、攻撃が通りやすくなった`] : [];
   return { b: update(b, key, () => next), lines: [...told, ...loose] };
 }
 
@@ -99,15 +99,16 @@ export function support(b: BattleState, key: string, act: Act, targets: Fighter[
 
 const canDelay = (b: BattleState): boolean => foesOf(b).some((f) => !f.hindered);
 
-function isSpent(f: Fighter | undefined, act: Act): boolean {
-  if (act.once && f?.usedMoves.includes(act.id)) return true;
+/** 使いきった技が、いつまで使えないか */
+export function spentFor(f: Fighter | undefined, act: Act): 'round' | 'battle' | undefined {
+  if (act.once && f?.usedMoves.includes(act.id)) return 'battle';
   const now = f?.usedNow?.filter((id) => id === act.id).length ?? 0;
-  return act.perRound !== undefined && now >= act.perRound;
+  return act.perRound !== undefined && now >= act.perRound ? 'round' : undefined;
 }
 
 /** 使っても何も起きない技や、もう出せない技は、出させない */
 export function isUseful(b: BattleState, act: Act): boolean {
-  if (isSpent(turnOf(b), act)) return false;
+  if (spentFor(turnOf(b), act)) return false;
   if (act.damage > 0) return foesOf(b).length > 0;
   if (act.slow) return canDelay(b);
   if (act.light) return b.light === undefined;

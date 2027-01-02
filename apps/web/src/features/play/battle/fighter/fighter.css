@@ -1,0 +1,244 @@
+.fighter {
+  display: grid;
+  grid-template-rows: 1fr 1.5rem 0.9rem;
+  width: 100%;
+  aspect-ratio: 1 / 1.414;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--card);
+  color: var(--fg);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.fighter.is-turn {
+  box-shadow: 0 0 0 3px #c98a1b;
+}
+.fighter[aria-pressed='true'] {
+  border-color: #b3261e;
+  box-shadow: 0 0 0 2px #b3261e;
+}
+.fighter.is-turn[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px #b3261e,
+    0 0 0 5px #c98a1b;
+}
+.fighter.is-down {
+  opacity: 0.4;
+}
+.fighter-top {
+  position: relative;
+  min-height: 0;
+}
+.fighter-art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #f6ecd2;
+  color: #6b5a33;
+}
+.fighter-art img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  object-position: top;
+}
+.fighter-art b {
+  align-self: end;
+  font-size: 1.4rem;
+  line-height: 1.5;
+}
+.fighter-top .count-icon {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.1rem;
+  border-width: 1px;
+  font-size: 0.55rem;
+}
+.fighter-marks {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  display: grid;
+  justify-items: end;
+  gap: 1px;
+}
+.fighter-marks span {
+  padding: 0 0.2rem;
+  border-radius: 0.2rem;
+  background: rgb(30 30 30 / 80%);
+  color: #fff;
+  font-size: 0.5rem;
+  line-height: 1.4;
+}
+.fighter-top .coming {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0;
+  font-size: 0.55rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.coming {
+  background: #b3261e;
+  color: #fff;
+  font-weight: bold;
+}
+.fighter .who {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: 0.58rem;
+  font-weight: bold;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.fighter .nums {
+  font-size: 0.65rem;
+  line-height: 0.9rem;
+  color: var(--muted);
+}
+.foe-state {
+  color: #fff;
+}
+/* カードでは色だけを見せ、言葉は読み上げにだけ出す */
+.foe-state > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.tone-full {
+  background: #4a7c59;
+}
+.tone-high {
+  background: #6b7a22;
+}
+.tone-mid {
+  background: #a8660a;
+}
+.tone-low {
+  background: #b3261e;
+}
+.tone-down {
+  background: var(--muted);
+}
+.fighter-detail {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: 0 1rem 1.2rem;
+}
+.fighter-detail .fighter-art {
+  width: min(14rem, 70%);
+  height: auto;
+  aspect-ratio: 1;
+  border: 1px solid #cdbf9f;
+  border-radius: 0.4rem;
+}
+.fighter-detail .fighter-art b {
+  align-self: center;
+  font-size: 4rem;
+}
+.with-skills .fighter-art {
+  width: 7.5rem;
+}
+.fighter-detail h2,
+.fighter-detail p {
+  margin: 0;
+}
+.fighter-detail .foe-state,
+.fighter-detail .coming {
+  padding: 0.1rem 0.8rem;
+  border-radius: 0.3rem;
+}
+.fighter-detail button {
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+.fighter-detail button[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.detail-marks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+.detail-marks:empty {
+  display: none;
+}
+.detail-marks button {
+  min-height: 2.2rem;
+  padding: 0 0.8rem;
+}
+.detail-means {
+  display: flex;
+  flex-wrap: wrap;
+  place-content: start center;
+  gap: 0 0.9rem;
+  min-height: 3.2em;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  text-align: center;
+}
+.detail-marks:empty ~ .detail-means {
+  min-height: 0;
+}
+.with-skills .detail-marks ~ .detail-means {
+  min-height: 6.4em;
+}
+/* 横に倒しても、隣に重ならないように、そのますだけ広げる */
+.skill-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.skill-row li {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 5.2rem;
+}
+.skill-row .spent {
+  width: 5.1rem;
+}
+.skill-row button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.2rem;
+  width: 3.6rem;
+  aspect-ratio: 1 / 1.414;
+  padding: 0;
+  text-align: center;
+  border-top: 3px solid var(--kc, var(--accent));
+  font-size: 0.6rem;
+  font-weight: bold;
+  line-height: 1.25;
+}
+.skill-row .spent button {
+  transform: rotate(90deg);
+  opacity: 0.55;
+}

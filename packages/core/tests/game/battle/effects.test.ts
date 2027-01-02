@@ -39,12 +39,12 @@ const bad = (): Dice => [1, 1];
 const of = (b: BattleState, key: string) => b.fighters.find((f) => f.key === key);
 
 describe('ダメージのほかに、技が起こすこと（#416）', () => {
-  it('守りはダメージを減らすが、最低1は残る。守りを下げると、そのラウンドだけ通る', () => {
+  it('防御はダメージを減らすが、最低1は残る。防御を下げると、そのラウンドだけ通る', () => {
     const b = stateOf(fighter('鍋', 'foe', { armor: 2 }));
     expect(of(damage(b, '鍋', 3).b, '鍋')?.hp).toBe(5);
     expect(of(damage(b, '鍋', 1).b, '鍋')?.hp).toBe(5);
     const loose = hinder(b, '鍋', act({ strip: 1 }));
-    expect(loose.lines).toEqual(['鍋の守りが下がった']);
+    expect(loose.lines).toEqual(['鍋に、攻撃が通りやすくなった']);
     const pot = of(loose.b, '鍋');
     expect(pot && [guardOf(pot), guardOf(freshened(pot))]).toEqual([1, 2]);
     expect(of(damage(loose.b, '鍋', 3).b, '鍋')?.hp).toBe(4);
@@ -102,7 +102,7 @@ describe('ダメージのほかに、技が起こすこと（#416）', () => {
     expect(isUseful({ ...b, fighters: b.fighters.map(freshened) }, dodge)).toBe(true);
   });
 
-  it('一閃は、守りを無視し、1つの戦闘で1回だけ出せる', () => {
+  it('一閃は、防御を無視し、1つの戦闘で1回だけ出せる', () => {
     expect(of(damage(stateOf(fighter('鍋', 'foe', { armor: 2 })), '鍋', 3, true).b, '鍋')?.hp).toBe(
       3,
     );

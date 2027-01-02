@@ -46,6 +46,7 @@ function putOf({ card, by, roll }: Last): LogLine[] {
 
 const linesOf = (r: Result): LogLine[] => [
   ...(r.type === 'card' ? putOf(r.last) : []),
+  ...(r.type === 'notice' && r.roll ? [{ kind: 'note', text: r.roll } as const] : []),
   ...messagesIn([r]),
 ];
 

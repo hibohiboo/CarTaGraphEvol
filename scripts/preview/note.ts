@@ -1,3 +1,4 @@
+import { BATTLE_HASH } from '@cartagraph/core/scenario/try/battle-only.ts';
 import { tryableIn, tryHash } from '@cartagraph/core/scenario/facts.ts';
 import type { Scenario } from '@cartagraph/core/scenario/types.ts';
 
@@ -13,6 +14,8 @@ export function previewNote(scenarios: Scenario[], url: string, sha: string): st
     '1つの話だけを、すぐ遊ぶ（名簿や冒険の記憶には残らない）：',
     '',
     ...links,
+    '',
+    `戦闘だけを試す：${url}/${BATTLE_HASH}`,
     '',
     `コミット ${sha.slice(0, 7)} のビルド。冒険者証やトークンは、main（GitHub Pages）とは別に残ります。`,
   ].join('\n');
