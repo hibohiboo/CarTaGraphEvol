@@ -63,7 +63,7 @@ export function Playing({
       onEnd={remember}
       onFinish={(ending) => {
         const at = new Date().toISOString();
-        const next = finishAdventure(roster, ending, at, isUnfiled(), book);
+        const next = finishAdventure(roster, ending, at, isUnfiled());
         noteGrowth(ending);
         if (next !== roster) onKeep(next);
       }}

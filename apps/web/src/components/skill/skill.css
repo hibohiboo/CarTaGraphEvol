@@ -9,13 +9,6 @@
 .license .license-level {
   margin-top: 0.4rem;
 }
-.risen {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.3rem 1.2rem;
-  margin: 0;
-}
 .rise-gain {
   margin: 0;
   text-align: center;

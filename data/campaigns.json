@@ -5,50 +5,10 @@
       "name": "ベルハイム",
       "place": "town",
       "party": [
-        {
-          "name": "ガレス",
-          "origin": "market",
-          "job": "warrior",
-          "face": "gareth",
-          "nights": [
-            "荷かつぎと同じだ。続けていれば、前より長く立っていられる",
-            "斧の重さに、やっと慣れた。次は、もっと強く打てる",
-            "前に立つのは、任せてくれ。簡単には、たおれない"
-          ]
-        },
-        {
-          "name": "セナ",
-          "origin": "manor",
-          "job": "swordsman",
-          "face": "sena",
-          "nights": [
-            "思いきり振りぬくか、受けて立つか。どちらも、家では教わりませんでした",
-            "剣が、手になじんできました。振るのが、楽しくなってきたんです",
-            "相手の動きが、前より、よく見えます。あと少しで、つかめそうです"
-          ]
-        },
-        {
-          "name": "ニコ",
-          "origin": "downtown",
-          "job": "scout",
-          "face": "nico",
-          "nights": [
-            "鎧の留め具って、順番があるんだ。ひとつ外せば、ゆるむ",
-            "砂をひとつかみ、持っていくことにした。強い相手でも、目はつぶるだろ",
-            "合図を決めよう。おれが指を鳴らしたら、そこがすきだ"
-          ]
-        },
-        {
-          "name": "イリス",
-          "origin": "tower",
-          "job": "mage",
-          "face": "iris",
-          "nights": [
-            "杖の石に、刻印を、もう一つ入れられるようになったよ",
-            "刻印に流せる魔力が、ふえてきた。石が、前より明るい",
-            "石が、手の中であたたかい。いまなら、大きな術も流せると思う"
-          ]
-        }
+        { "name": "ガレス", "origin": "market", "job": "warrior", "face": "gareth" },
+        { "name": "セナ", "origin": "manor", "job": "swordsman", "face": "sena" },
+        { "name": "ニコ", "origin": "downtown", "job": "scout", "face": "nico" },
+        { "name": "イリス", "origin": "tower", "job": "mage", "face": "iris" }
       ]
     }
   ]

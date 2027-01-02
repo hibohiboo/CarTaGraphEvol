@@ -1,26 +1,25 @@
-.night {
+.level-up {
   display: grid;
   gap: 0.8rem;
   justify-items: center;
 }
-.night-who {
+.level-who {
   display: flex;
   align-items: center;
   gap: 1rem;
 }
-.night-who .portrait {
+.level-who .portrait {
   width: 6rem;
 }
-.night h2,
-.night .end-note,
-.night .picks {
+.level-up h2,
+.level-up p,
+.level-up .picks {
   margin: 0;
 }
-.night > .talk,
-.night > .picks {
+.level-up > .picks {
   width: 100%;
 }
-.city-risen {
+.can-rise {
   margin: 0;
   text-align: center;
   font-weight: bold;

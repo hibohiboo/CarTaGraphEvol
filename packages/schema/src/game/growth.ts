@@ -23,7 +23,7 @@ export const jobGrowthSchema = z.strictObject({
 export type JobGrowth = z.output<typeof jobGrowthSchema>;
 
 export const growthSchema = z.strictObject({
-  /** そのレベルになる、経験点の合計。先頭がレベル1 */
+  /** そのレベルに上げるのに要る、経験点の合計。先頭がレベル1 */
   xp: z.array(z.int().min(0)).min(1),
   /** 鍵は、職業の id */
   jobs: z.record(z.string(), jobGrowthSchema),
@@ -39,7 +39,7 @@ export const grownSchema = z.strictObject({
   gifts: z.array(z.string()).optional(),
   /** スロットに入れた技。覚えた技がスロットに収まるうちは、見ない */
   set: z.array(z.string()).optional(),
-  /** 冒険の合間に、本人から聞いたレベル。無ければ1（#454） */
-  heard: z.int().min(1).optional(),
+  /** 遊ぶ人が上げたレベル。無ければ1（#454） */
+  level: z.int().min(1).optional(),
 });
 export type Grown = z.output<typeof grownSchema>;

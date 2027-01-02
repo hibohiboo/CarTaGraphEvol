@@ -7,10 +7,13 @@ import './skill.css';
 export function SkillPick({
   name,
   acts,
+  label,
   onPick,
 }: {
   name: string;
   acts: Act[];
+  /** 決めるボタンの文字 */
+  label: string;
   onPick: (id: string) => void;
 }) {
   const [pushed, setChosen] = useState<string>();
@@ -38,7 +41,7 @@ export function SkillPick({
           if (chosen !== undefined) onPick(chosen);
         }}
       >
-        この技を覚える
+        {label}
       </button>
     </>
   );

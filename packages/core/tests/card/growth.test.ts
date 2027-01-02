@@ -3,13 +3,13 @@ import type { JobGrowth } from '@cartagraph/schema/game/growth.ts';
 import {
   atLevel,
   gainXp,
-  hearOut,
   isGrower,
+  nextLevelOf,
   pickSkill,
+  raiseLevel,
   riseOf,
   skillsOf,
   toggleSkill,
-  unheardOf,
 } from '../../src/card/growth.ts';
 import type { CharacterBook } from '../../src/card/types.ts';
 import type { Ending } from '../../src/roster/memories.ts';
@@ -32,7 +32,7 @@ const who = { id: 'a', name: 'セナ', origin: 'o', job: 'f', grown: { xp: 0 } }
 const ids = (acts: { id: string }[] | undefined) => acts?.map((a) => a.id);
 
 describe('経験点とレベル（#416）', () => {
-  it('経験点が足りるとレベルが上がり、スロットと技が増える', () => {
+  it('レベルが上がると、スロットと技が増える', () => {
     const book = bookOf('auto', TWO);
     expect(skillsOf(book, who)).toMatchObject({
       level: 1,
@@ -40,7 +40,7 @@ describe('経験点とレベル（#416）', () => {
       next: 2,
       fight: { id: 'hit' },
     });
-    const up = skillsOf(book, { ...who, grown: { xp: 3 } });
+    const up = skillsOf(book, { ...who, grown: { xp: 3, level: 2 } });
     expect(up).toMatchObject({ level: 2, slots: 2 });
     expect(ids(up?.set)).toEqual(['fire', 'storm']);
     expect(up?.next).toBeUndefined();
@@ -85,7 +85,10 @@ describe('経験点とレベル（#416）', () => {
     const swapped = toggleSkill(book, toggleSkill(book, rich, 'fire'), 'storm');
     expect(ids(skillsOf(book, swapped)?.set)).toEqual(['storm']);
     // 残りが1つなので、選ばずに覚える
-    expect(ids(skillsOf(book, gainXp(book, swapped, 2))?.set)).toEqual(['storm', 'smash']);
+    expect(ids(skillsOf(book, raiseLevel(book, gainXp(swapped, 2)))?.set)).toEqual([
+      'storm',
+      'smash',
+    ]);
   });
 
   it('もらった技は、選ぶ技に並ばない。あとからもらっても、選んだ技は変わらない', () => {
@@ -143,65 +146,62 @@ describe('結末でもらう経験点（#416）', () => {
   };
 
   it('同じ結末からは、1度しか入らない。別の結末からは入る', () => {
-    const once = finishAdventure(roster, won, '2026-12-31', false, book);
+    const once = finishAdventure(roster, won, '2026-12-31', false);
     expect(xpOf(once)).toEqual([3]);
-    const again = finishAdventure(once, { ...won, run: 'r2' }, '2026-12-31', false, book);
+    const again = finishAdventure(once, { ...won, run: 'r2' }, '2026-12-31', false);
     expect(xpOf(again)).toEqual([3]);
-    const other = finishAdventure(
-      once,
-      { ...won, run: 'r3', beat: 'x' },
-      '2026-12-31',
-      false,
-      book,
-    );
+    const other = finishAdventure(once, { ...won, run: 'r3', beat: 'x' }, '2026-12-31', false);
     expect(xpOf(other)).toEqual([6]);
   });
 
   it('試したときは、入らない', () => {
-    expect(xpOf(finishAdventure(roster, won, '2026-12-31', true, book))).toEqual([0]);
+    expect(xpOf(finishAdventure(roster, won, '2026-12-31', true))).toEqual([0]);
   });
 
   it('レベルが上がった人だけ、増えたものを知らせる', () => {
-    const after = { ...who, grown: { xp: 3 } };
+    const after = { ...who, grown: { xp: 3, level: 2 } };
     expect(riseOf(book, who, after)).toMatchObject({ level: 2, hp: 2 });
     expect(ids(riseOf(book, who, after)?.learned)).toEqual(['storm']);
     expect(riseOf(book, after, after)).toBeUndefined();
   });
 });
 
-describe('冒険の合間に、一人ずつ聞く（#454）', () => {
-  const book = { ...bookOf('auto', [...TWO, { acts: ['smash'], hp: 1 }]) };
-  const three = { ...book, growth: { ...book.growth, xp: [0, 2, 5] } };
+describe('レベルは、上げるかどうかを遊ぶ人が決める（#454）', () => {
+  const plainBook = bookOf('auto', [...TWO, { acts: ['smash'], hp: 1 }]);
+  const three = { ...plainBook, growth: { ...plainBook.growth, xp: [0, 2, 5] } };
 
-  it('レベルが上がると、聞くまで残る。聞き終えると無くなり、次に上がるとまた出る', () => {
-    expect(unheardOf(three, who)).toBeUndefined();
-    const up = gainXp(three, who, 2);
-    expect(unheardOf(three, up)).toMatchObject({ level: 2, hp: 2 });
-    const heard = hearOut(three, up);
-    expect(unheardOf(three, heard)).toBeUndefined();
-    expect(unheardOf(three, gainXp(three, heard, 3))).toMatchObject({ level: 3, hp: 1 });
+  it('経験点がたまっても、上げるまではレベルも技も変わらない', () => {
+    const rich = gainXp(who, 2);
+    expect(skillsOf(three, rich)).toMatchObject({ level: 1, xp: 2, ready: true });
+    expect(ids(skillsOf(three, rich)?.set)).toEqual(['fire']);
+    const up = raiseLevel(three, rich);
+    expect(skillsOf(three, up)).toMatchObject({ level: 2, xp: 2, ready: false });
+    expect(ids(skillsOf(three, up)?.set)).toEqual(['fire', 'storm']);
   });
 
-  it('聞かずに続けて上がったら、まとめて1回になる', () => {
-    const up = gainXp(three, gainXp(three, who, 2), 3);
-    const rise = unheardOf(three, up);
-    expect(rise).toMatchObject({ level: 3, hp: 3 });
-    expect(ids(rise?.learned)).toEqual(['storm', 'smash']);
+  it('足りないときと、いちばん上のときは、上げられない', () => {
+    expect(nextLevelOf(three, who)).toBeUndefined();
+    expect(raiseLevel(three, who)).toBe(who);
+    const top = atLevel(three, who, 3);
+    expect(raiseLevel(three, top)).toBe(top);
   });
 
-  it('もらった技を持っていても、新しい技には、選んだ技だけが出る', () => {
+  it('ためた経験点で、1つずつ続けて上げられる', () => {
+    const rich = gainXp(who, 5);
+    expect(nextLevelOf(three, rich)?.rise).toMatchObject({ level: 2, hp: 2 });
+    const up = raiseLevel(three, rich);
+    expect(nextLevelOf(three, up)?.rise).toMatchObject({ level: 3, hp: 1 });
+    expect(skillsOf(three, raiseLevel(three, up))).toMatchObject({ level: 3 });
+  });
+
+  it('技を選ぶレベルは、選ばないと上がらない。もらった技があっても、選んだ技を覚える', () => {
     const one = bookOf('one');
-    const gifted = { ...who, grown: { xp: 0, gifts: ['storm'] } };
-    const picked = pickSkill(one, gainXp(one, gifted, 2), 'smash');
-    expect(ids(unheardOf(one, picked)?.learned)).toEqual(['smash']);
-  });
-
-  it('技を選ぶ人は、選ぶまで聞き終えられない', () => {
-    const one = bookOf('one');
-    const up = gainXp(one, who, 2);
-    expect(hearOut(one, up)).toBe(up);
-    const picked = pickSkill(one, up, 'smash');
-    expect(ids(unheardOf(one, picked)?.learned)).toEqual(['smash']);
-    expect(unheardOf(one, hearOut(one, picked))).toBeUndefined();
+    const rich = gainXp(who, 2);
+    expect(ids(nextLevelOf(one, rich)?.choices)).toEqual(['storm', 'smash']);
+    expect(raiseLevel(one, rich)).toBe(rich);
+    expect(raiseLevel(one, rich, 'hit')).toBe(rich);
+    expect(ids(skillsOf(one, raiseLevel(one, rich, 'smash'))?.set)).toEqual(['fire', 'smash']);
+    const gifted = { ...who, grown: { xp: 2, gifts: ['storm'] } };
+    expect(ids(nextLevelOf(one, gifted)?.rise.learned)).toEqual(['smash']);
   });
 });

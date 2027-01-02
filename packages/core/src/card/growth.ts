@@ -20,11 +20,11 @@ function rulesOf({ growth }: CharacterBook, id: string): Rules {
   return { growth, job };
 }
 
-export const levelAt = ({ xp }: Growth, points: number): number =>
-  Math.max(xp.filter((need) => need <= points).length, 1);
+/** 経験点がたまっても、上げるまでは変わらない（#454） */
+const levelOf = ({ level }: Grown): number => level ?? 1;
 
-const reached = ({ growth, job }: Rules, { xp }: Grown): JobGrowth['levels'] =>
-  job.levels.slice(0, levelAt(growth, xp));
+const reached = ({ job }: Rules, grown: Grown): JobGrowth['levels'] =>
+  job.levels.slice(0, levelOf(grown));
 
 type Level = JobGrowth['levels'][number];
 
@@ -55,8 +55,8 @@ const knownOf = (rules: Rules, grown: Grown): string[] => [
 ];
 
 /** スロットは、レベルと同じ数 */
-const slotsOf = (rules: Rules, { xp }: Grown): number =>
-  rules.job.learn === 'none' ? 0 : levelAt(rules.growth, xp);
+const slotsOf = (rules: Rules, grown: Grown): number =>
+  rules.job.learn === 'none' ? 0 : levelOf(grown);
 
 function setOf(rules: Rules, grown: Grown): string[] {
   const known = knownOf(rules, grown);
@@ -86,8 +86,10 @@ export function grownJob(book: CharacterBook, job: Job, grown: Grown): Job {
 export interface Skills {
   level: number;
   xp: number;
-  /** 次のレベルになる、経験点の合計。いちばん上なら無い */
+  /** 次のレベルに要る、経験点の合計。いちばん上なら無い */
   next?: number;
+  /** 経験点が足りていて、次のレベルに上げられる */
+  ready: boolean;
   slots: number;
   fight: Act;
   set: Act[];
@@ -106,7 +108,7 @@ export function skillsOf(book: CharacterBook, ch: Character): Skills | undefined
   const set = setOf(rules, ch.grown);
   const { choices } = learnedOf(rules, ch.grown);
   const slots = slotsOf(rules, ch.grown);
-  const level = levelAt(rules.growth, ch.grown.xp);
+  const level = levelOf(ch.grown);
   const next = rules.growth.xp[level];
   const actsIn = (ids: string[]) => ids.flatMap((id) => book.acts[id] ?? []);
   const [fight] = actsIn([fightOf(rules, ch.grown)]);
@@ -115,6 +117,7 @@ export function skillsOf(book: CharacterBook, ch: Character): Skills | undefined
     level,
     xp: ch.grown.xp,
     ...(next === undefined ? {} : { next }),
+    ready: next !== undefined && ch.grown.xp >= next,
     slots,
     fight,
     set: actsIn(set),
@@ -133,8 +136,8 @@ function grew<T extends Character>(book: CharacterBook, ch: T, change: (g: Grown
   return withGrown(ch, (g) => grow(rules, g, change(g)));
 }
 
-export const gainXp = <T extends Character>(book: CharacterBook, ch: T, points: number): T =>
-  grew(book, ch, (g) => ({ ...g, xp: g.xp + points }));
+export const gainXp = <T extends Character>(ch: T, points: number): T =>
+  withGrown(ch, (g) => ({ ...g, xp: g.xp + points }));
 
 /** 選べる技でなければ、何も変わらない */
 export const pickSkill = <T extends Character>(book: CharacterBook, ch: T, id: string): T =>
@@ -152,9 +155,12 @@ export function toggleSkill<T extends Character>(book: CharacterBook, ch: T, id:
   return withGrown(ch, (g) => ({ ...g, set: [...set, id] }));
 }
 
-/** GM モードで、育ったあとの手触りを試す */
+/** GM モードで、育ったあとの手触りを試す。レベルは1から上げ直す */
+export const withXp = <T extends Character>(ch: T, xp: number): T => withGrown(ch, () => ({ xp }));
+
+/** 選ぶ技が残ったままの、そのレベルの姿 */
 export const atLevel = <T extends Character>(book: CharacterBook, ch: T, level: number): T =>
-  withGrown(ch, () => ({ xp: book.growth?.xp[level - 1] ?? 0 }));
+  withGrown(ch, () => ({ xp: book.growth?.xp[level - 1] ?? 0, level }));
 
 /** レベルが上がった人の、増えたもの */
 export interface Rise {
@@ -184,16 +190,29 @@ export function riseOf(book: CharacterBook, before: Character, after: Character)
   };
 }
 
-/** まだ本人から聞いていない、上がったレベル。何回分でも、まとめて1つにする（#454） */
-export function unheardOf(book: CharacterBook, ch: Character): Rise | undefined {
-  if (!isGrower(ch)) return undefined;
-  const xp = book.growth?.xp[(ch.grown.heard ?? 1) - 1] ?? 0;
-  return riseOf(book, { ...ch, grown: { ...ch.grown, xp } }, ch);
+export interface NextLevel {
+  rise: Rise;
+  fight: Act;
+  /** 上げるときに、この中から1つを選ぶ技 */
+  choices: Act[];
 }
 
-/** 技を選び終えるまでは、聞き終えたことにしない */
-export function hearOut<T extends Character>(book: CharacterBook, ch: T): T {
-  const skills = skillsOf(book, ch);
-  if (!skills || skills.choices.length > 0) return ch;
-  return withGrown(ch, (g) => ({ ...g, heard: skills.level }));
+const oneUp = <T extends Character>(book: CharacterBook, ch: T): T =>
+  grew(book, ch, (g) => ({ ...g, level: levelOf(g) + 1 }));
+
+/** 次のレベルに上げると、増えるもの。経験点が足りなければ無い */
+export function nextLevelOf(book: CharacterBook, ch: Character): NextLevel | undefined {
+  if (!skillsOf(book, ch)?.ready) return undefined;
+  const up = oneUp(book, ch);
+  const rise = riseOf(book, ch, up);
+  const skills = skillsOf(book, up);
+  return rise && skills ? { rise, fight: skills.fight, choices: skills.choices } : undefined;
+}
+
+/** レベルを1つ上げる。技を選ぶレベルでは、選んだ技が要る。上げられなければ、何も変わらない */
+export function raiseLevel<T extends Character>(book: CharacterBook, ch: T, skill?: string): T {
+  if (!skillsOf(book, ch)?.ready) return ch;
+  const up = oneUp(book, ch);
+  const done = skill === undefined ? up : pickSkill(book, up, skill);
+  return skillsOf(book, done)?.choices.length === 0 ? done : ch;
 }

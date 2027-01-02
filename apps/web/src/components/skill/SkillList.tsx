@@ -13,14 +13,17 @@ export function SkillList({
   onToggle?: ((id: string) => void) | undefined;
 }) {
   if (!skills) return null;
-  const { level, xp, next, slots, fight, set, rest, swaps } = skills;
+  const { level, xp, next, ready, slots, fight, set, rest, swaps } = skills;
   const change = swaps ? onToggle : undefined;
   const full = set.length >= slots;
   return (
     <>
       <p className="license-level">
         レベル {level}　経験点 {xp}
-        {next === undefined ? '' : `（あと${String(next - xp)}でレベル${String(level + 1)}）`}
+        {ready ? `（レベル${String(level + 1)}に上げられる）` : null}
+        {next !== undefined && !ready
+          ? `（あと${String(next - xp)}でレベル${String(level + 1)}）`
+          : null}
       </p>
       <p className="lbl">
         技能カード{slots > 0 ? `（スロット ${String(set.length)}／${String(slots)}）` : ''}

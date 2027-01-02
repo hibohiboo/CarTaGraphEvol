@@ -4,7 +4,7 @@ import { gainXp } from '../card/growth.ts';
 import { adopt } from '../card/features.ts';
 import { addKeepsakes } from '../card/keepsakes.ts';
 import type { EndCard, Gone } from '@cartagraph/schema/game/memory.ts';
-import type { Card, Character, CharacterBook, Face, Joined } from '../card/types.ts';
+import type { Card, Character, Face, Joined } from '../card/types.ts';
 import { leftOf, memoryId, type Ending } from './memories.ts';
 
 /** party は名簿の中の位置の並びで、先頭がリーダー */
@@ -181,29 +181,23 @@ export const withBirth = (r: Roster, i: number, birth: string): Roster => ({
 export const hasEnding = (r: Roster, { scenario, beat }: Pick<EndCard, 'scenario' | 'beat'>) =>
   (r.endings ?? []).some((c) => c.scenario === scenario && c.beat === beat);
 
-function gainFrom(filed: Roster, before: Roster, e: Ending, book: CharacterBook): Roster {
+function gainFrom(filed: Roster, before: Roster, e: Ending): Roster {
   const { xp } = e;
   if (xp === undefined || hasEnding(before, e)) return filed;
   return e.members.reduce(
-    (acc, { id }) => (id ? changeById(acc, id, (ch) => gainXp(book, ch, xp)) : acc),
+    (acc, { id }) => (id ? changeById(acc, id, (ch) => gainXp(ch, xp)) : acc),
     filed,
   );
 }
 
 /** trial は、GM モードで試したとき（ベルハイムを除く。決定 0080）。依頼を済ませず（#211）、亡くなっても名簿に残す（#259） */
-export function finishAdventure(
-  r: Roster,
-  e: Ending,
-  at: string,
-  trial: boolean,
-  book: CharacterBook,
-): Roster {
+export function finishAdventure(r: Roster, e: Ending, at: string, trial: boolean): Roster {
   const last = { title: e.title, end: e.end, at };
   const who = e.members.flatMap((m) => m.id ?? []);
   const filed = trial
     ? r
     : fileEnding(r, { scenario: e.scenario, beat: e.beat, who, ...last, xp: e.xp });
-  const taught = trial ? r : gainFrom(filed, r, e, book);
+  const taught = trial ? r : gainFrom(filed, r, e);
   // 亡くなった人にも思い出のカードが残るように、「旅の終わり」に移す前に渡す（#222）
   return holdFinds(bury(keepGrants(keepKeepsakes(taught, e), e), trial ? [] : e.deadIds, last), e);
 }

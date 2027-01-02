@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { skillsOf } from '@cartagraph/core/card/growth.ts';
 import type { CharacterBook, Face } from '@cartagraph/core/card/types.ts';
 import { partyOf, type Roster } from '@cartagraph/core/roster/roster.ts';
 import { clearsIn } from '@cartagraph/core/scenario/ending.ts';
@@ -9,19 +10,12 @@ import { InnHand } from '../inn/InnHand.tsx';
 import { LicensePage, type Decide } from '../license/LicensePage.tsx';
 import { readyFor } from '../open.ts';
 import { Postings } from '../Postings.tsx';
-import { LevelSwitch } from './LevelSwitch.tsx';
-import { Night } from './Night.tsx';
-import { waitingIn, type Waiting } from './waiting.ts';
-import { goInn, leaveTo, type CityPage } from '../useInnPage.ts';
+import { LevelUp } from './LevelUp.tsx';
+import { XpSwitch } from './XpSwitch.tsx';
+import { goInn, type CityPage } from '../useInnPage.ts';
 import '../home.css';
 
-const TITLES = { city: CITY.city, 'city-license': CITY.license, 'city-night': CITY.night };
-
-/** 技を選び終えるまでは、次の人へ進めない。最後の人では、終えることが街に戻ることになる */
-const nightPlaces = (now?: Waiting, after?: Waiting): CityPlace[] => {
-  if (!now || now.choices.length > 0) return ['back'];
-  return after ? ['next', 'back'] : ['next'];
-};
+const TITLES = { city: CITY.city, 'city-license': CITY.license, 'city-level': CITY.level };
 
 /** 出来合いのパーティーの拠点（#412）。四人の顔を押すと、その人の冒険者証を見る */
 export function CityHome({
@@ -32,10 +26,8 @@ export function CityHome({
   scenarios,
   onPlay,
   onReset,
-  onLevel,
-  words,
-  onPick,
-  onHeard,
+  onXp,
+  onRaise,
   ...people
 }: {
   page: CityPage;
@@ -48,12 +40,9 @@ export function CityHome({
   /** デバッグモードのときだけ渡す */
   onReset?: (() => void) | undefined;
   /** GM モードのときだけ渡す */
-  onLevel?: ((level: number) => void) | undefined;
-  /** 名前とレベルから、その夜のひとことを引く */
-  words: (name: string, level: number) => string | undefined;
-  onPick: (i: number, id: string) => void;
-  /** その人の話を聞き終えた */
-  onHeard: (i: number) => void;
+  onXp?: ((xp: number) => void) | undefined;
+  /** i は名簿の中の位置 */
+  onRaise: (i: number, skill?: string) => void;
   onFace: (i: number, face: Face) => void;
   onDecide: Decide;
   onSwap: (i: number, id: string) => void;
@@ -61,31 +50,31 @@ export function CityHome({
   const [at, setAt] = useState(0);
   const top = page === 'city';
   const party = partyOf(roster);
-  const waiting = waitingIn(book, roster);
-  const [now, after] = waiting;
+  const ready = roster.party.flatMap((i) => {
+    const ch = roster.list[i];
+    return ch && skillsOf(book, ch)?.ready ? [{ i, name: ch.name }] : [];
+  });
+  const [first] = ready;
+  const next = ready.find(({ i }) => i > at);
+  const now = roster.list[at];
   const places: Record<CityPage, CityPlace[]> = {
-    city: [...(now ? (['night'] as const) : []), ...(onReset ? (['reset'] as const) : []), 'door'],
+    city: [
+      ...(first ? (['level'] as const) : []),
+      ...(onReset ? (['reset'] as const) : []),
+      'door',
+    ],
     'city-license': ['back'],
-    'city-night': nightPlaces(now, after),
+    'city-level': next ? ['next', 'back'] : ['back'],
   };
-  const put: Record<CityPlace, () => void> = {
-    city: () => undefined,
-    license: () => undefined,
-    night: () => {
-      goInn('city-night');
-    },
-    next: () => {
-      if (now) onHeard(now.i);
-      if (!after) leaveTo('city');
+  const put = (place: CityPlace) => {
+    if (place === 'reset') onReset?.();
+    else if (place === 'next') {
+      setAt(next?.i ?? at);
       window.scrollTo(0, 0);
-    },
-    back: () => {
-      goInn('city');
-    },
-    reset: () => onReset?.(),
-    door: () => {
-      goInn('door');
-    },
+    } else if (place === 'level') {
+      setAt(first?.i ?? at);
+      goInn('city-level');
+    } else goInn(place === 'door' ? 'door' : 'city');
   };
   const who = roster.list.flatMap((c) => c.id ?? []);
   const pages = {
@@ -99,11 +88,9 @@ export function CityHome({
             goInn('city-license');
           }}
         />
-        {onLevel ? <LevelSwitch book={book} party={party} onLevel={onLevel} /> : null}
-        {now ? (
-          <p className="city-risen">
-            {waiting.map((w) => w.rise.name).join('・')}のレベルが上がった。
-          </p>
+        {onXp ? <XpSwitch book={book} party={party} onXp={onXp} /> : null}
+        {first ? (
+          <p className="can-rise">{ready.map((r) => r.name).join('・')}は、レベルを上げられる。</p>
         ) : null}
         <Postings
           scenarios={readyFor(scenarios, who, roster.endings)}
@@ -128,7 +115,16 @@ export function CityHome({
         {...people}
       />
     ),
-    'city-night': <Night now={now} words={words} onPick={onPick} />,
+    'city-level': now ? (
+      <LevelUp
+        key={at}
+        book={book}
+        who={now}
+        onRaise={(skill) => {
+          onRaise(at, skill);
+        }}
+      />
+    ) : null,
   };
   return (
     <section className="home full-page">
@@ -138,12 +134,10 @@ export function CityHome({
       </h1>
       {pages[page]}
       <InnHand
-        arts={after ? { ...CITY, next: { ...CITY.next, label: `次は、${after.rise.name}` } } : CITY}
+        arts={next ? { ...CITY, next: { ...CITY.next, label: `次は${next.name}` } } : CITY}
         places={places[page]}
         low={!top}
-        onPut={(place) => {
-          put[place]();
-        }}
+        onPut={put}
       />
     </section>
   );

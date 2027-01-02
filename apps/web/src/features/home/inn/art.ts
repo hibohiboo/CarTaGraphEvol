@@ -9,6 +9,7 @@ import inn from './icons/inn.svg';
 import join from './icons/join.svg';
 import ledger from './icons/ledger.svg';
 import license from './icons/license.svg';
+import rise from './icons/rise.svg';
 
 const jokki = own('ジョッキ');
 const taru = own('樽');
@@ -39,9 +40,9 @@ const gate = own('鐘のある門');
 export const CITY = {
   city: { label: '街', icon: bell, credit: gate },
   license: INN.license,
-  night: { label: '鐘の下亭の夜', icon: candle, credit: own('ろうそく') },
-  /** 次の人がいるときは、名前を「次は、だれ」に替える */
-  next: { label: '夜を終える', icon: candle, credit: own('ろうそく') },
+  level: { label: 'レベルアップ', icon: rise, credit: own('上向きの山形') },
+  /** 名前は「次は、だれ」に替えて出す */
+  next: { label: '次の人', icon: rise, credit: own('上向きの山形') },
   back: { label: '街に戻る', icon: bell, credit: gate },
   reset: { ...INN.join, label: 'はじめから' },
   door: { ...INN.door, label: '街を出る' },

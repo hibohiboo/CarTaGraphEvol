@@ -78,20 +78,6 @@ export const campaignRules: Rule<CampaignsWithBook>[] = [
       ),
   },
   {
-    id: 'campaign-cast-nights',
-    description:
-      '出来合いのパーティーの人には、レベルが上がった夜のひとこと（nights）を、レベル2からいちばん上まで書く',
-    origin: 454,
-    check: ({ campaigns, book }) => {
-      const need = (book.growth?.xp.length ?? 1) - 1;
-      return campaigns.flatMap((c) =>
-        c.party
-          .filter(({ nights = [] }) => nights.length !== need)
-          .map(({ name }) => `「${c.name}」の${name}の nights が、${String(need)}つではありません`),
-      );
-    },
-  },
-  {
     id: 'here-in-cast',
     description:
       '行動カードの when の here には、そのキャンペーンの、出来合いのパーティーの名前を書く。ほかの話には書かない',

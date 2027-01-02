@@ -20,8 +20,8 @@ import {
 const awayOf = (page: Page) => page.locator('.party-bar .is-away');
 const bar = (page: Page) => page.locator('.party-bar');
 const GOOD_END = '全員が、経験点を4もらった';
-const LEARN = 'この技を覚える';
-const NIGHT = '鐘の下亭の夜';
+const RAISE = 'レベル2に上げる';
+const LEVEL_UP = 'レベルアップ';
 const CELLAR = '鐘の下亭の地下室';
 
 test('ベルハイムの四人で、試しの話を遊ぶ（#412）', async ({ page }) => {
@@ -65,35 +65,36 @@ test('ベルハイムの四人で、試しの話を遊ぶ（#412）', async ({ p
   await setGm(page, true);
   await fightOn(page, 0.99, '.end');
   await expect(page.locator('.end')).toContainText('全員が、経験点を3もらった');
-  // 結末では、上がったことだけを見せる（#454）
-  await expect(page.locator('.risen')).toContainText('セナ　レベル 2');
-  await expect(page.locator('.end').getByRole('button', { name: LEARN })).toHaveCount(0);
+  // 結末では、上げられることだけを知らせる（#454）
+  await expect(page.locator('.end')).toContainText('イリスは、レベルを上げられる');
+  await expect(page.getByRole('button', { name: RAISE })).toHaveCount(0);
   await shot(page, 'city-growth.png');
   await page.getByRole('button', { name: 'シナリオ選びへ' }).click();
-  await shot(page, 'city-risen.png');
-  await putPlace(page, NIGHT);
-  const night = page.locator('.night');
-  await expect(night).toContainText('ガレス');
-  await expect(night).toContainText('HPが2増えた');
-  await shot(page, 'city-night.png');
-  await page.getByRole('button', { name: '次は、セナ' }).click();
-  // 選ぶまで、次の人へ進めない
-  await expect(page.getByRole('button', { name: '次は、ニコ' })).toHaveCount(0);
-  await shot(page, 'city-night-pick.png');
-  // 途中で街に戻っても、続きから始められる
+  await shot(page, 'city-can-rise.png');
+  await putPlace(page, LEVEL_UP);
+  const level = page.locator('.level-up');
+  await expect(level).toContainText('HPが2増える');
+  await shot(page, 'city-level.png');
+  // 上げずに、次の人へ進める
+  await putPlace(page, '次はセナ');
+  const raise = page.getByRole('button', { name: RAISE });
+  await expect(raise).toBeDisabled();
+  await card(page, '渾身の一撃').click();
+  await shot(page, 'city-level-pick.png');
+  await raise.click();
+  await expect(level).toContainText('レベルが上がった');
+  await shot(page, 'city-level-up.png');
+  // 途中で閉じても、上げていない人だけが残る
   await putPlace(page, '街に戻る');
   await page.reload();
-  await putPlace(page, NIGHT);
-  await expect(night).toContainText('セナ');
-  await card(page, '渾身の一撃').click();
-  await page.getByRole('button', { name: LEARN }).click();
-  await page.getByRole('button', { name: '次は、ニコ' }).click();
-  await expect(night).toContainText('鎧はずし');
-  await page.getByRole('button', { name: '次は、イリス' }).click();
-  await card(page, '灯り').click();
-  await page.getByRole('button', { name: LEARN }).click();
-  await page.getByRole('button', { name: '夜を終える' }).click();
-  await expect(card(page, NIGHT)).toHaveCount(0);
+  await expect(page.locator('.can-rise')).toHaveText(
+    'ガレス・ニコ・イリスは、レベルを上げられる。',
+  );
+  await putPlace(page, LEVEL_UP);
+  await expect(level).toContainText('ガレス');
+  await putPlace(page, '次はニコ');
+  await expect(level).toContainText('鎧はずし');
+  await putPlace(page, '街に戻る');
   await card(page, 'セナ').click();
   await expect(page.locator('.license')).toContainText('渾身の一撃');
 });
